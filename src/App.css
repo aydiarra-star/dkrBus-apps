@@ -4323,3 +4323,54 @@ button:disabled { cursor: not-allowed; }
 .ter-dd-unavailable { margin: 0; color: var(--muted); font-size: 10px; }
 .ter-dd-frequency-note { margin: 0; color: var(--muted); font-size: 8.5px; line-height: 1.4; }
 @media (max-width: 380px) { .ter-dd-summary { gap: 4px; } .ter-dd-summary-card { padding-inline: 4px; } .ter-dd-summary-card > strong { font-size: 11.5px; } .ter-dd-summary-card > small { font-size: 7px; } }
+
+/* PassBi native-stop timetable panel: scheduled-only countdowns. */
+
+.passbi-countdown-board {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border, #dce5df);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+}
+.passbi-countdown-head, .passbi-countdown-selected, .passbi-countdown-results li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.passbi-countdown-head strong { font-size: .95rem; }
+.passbi-countdown-head span, .passbi-countdown-provenance, .passbi-countdown-coverage,
+.passbi-countdown-state, .passbi-countdown-error, .passbi-countdown-route small,
+.passbi-countdown-selected small, .passbi-countdown-suggestions small,
+.passbi-countdown-time small {
+  color: var(--muted, #64746a);
+  font-size: .78rem;
+}
+.passbi-countdown-provenance, .passbi-countdown-coverage { line-height: 1.45; margin: .55rem 0; }
+.passbi-countdown-search { display: grid; gap: .35rem; margin-top: .75rem; font-size: .82rem; font-weight: 600; }
+.passbi-countdown-search input {
+  width: 100%; min-height: 42px; border: 1px solid var(--border, #dce5df);
+  border-radius: 9px; padding: .6rem .75rem; background: var(--surface, #fff); color: inherit;
+}
+.passbi-countdown-suggestions, .passbi-countdown-results ul { list-style: none; padding: 0; margin: .45rem 0 0; }
+.passbi-countdown-suggestions li + li, .passbi-countdown-results li + li { border-top: 1px solid var(--border, #e6ece8); }
+.passbi-countdown-suggestions button {
+  width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: .15rem;
+  padding: .6rem .2rem; background: transparent; border: 0; color: inherit; text-align: left;
+}
+.passbi-countdown-suggestions button:hover { background: var(--surface-soft, #f5f8f6); }
+.passbi-countdown-selected { padding: .7rem 0; flex-wrap: wrap; }
+.passbi-countdown-selected strong { display: block; }
+.passbi-countdown-selected button {
+  border: 1px solid var(--border, #dce5df); border-radius: 8px; padding: .4rem .6rem;
+  background: transparent; color: inherit; font-size: .78rem;
+}
+.passbi-countdown-results li { padding: .7rem 0; }
+.passbi-countdown-route { display: flex; flex-direction: column; min-width: 0; gap: .15rem; }
+.passbi-countdown-route strong { font-size: .92rem; }
+.passbi-countdown-route small { line-height: 1.35; }
+.passbi-countdown-time { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; gap: .1rem; }
+.passbi-countdown-time strong { font-size: .88rem; }
+.passbi-countdown-time .passage-clock { font-variant-numeric: tabular-nums; font-size: .75rem; }
+.passbi-countdown-error { color: var(--danger, #b42318); }
