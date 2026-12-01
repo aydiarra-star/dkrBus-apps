@@ -67,11 +67,13 @@ Conséquence panneau : le trip comportant l'incohérence doit être mis en quara
 
 L'ancien dépôt `aydiarra-star/dakar-bus` possède déjà un générateur déterministe `scripts/build-passbi-processed.mjs`, un lecteur générique `gtfs_source.dart`, le moteur `passbi_source.dart` et les tests associés. Ils constituent le modèle de portage fonctionnel à réutiliser. Le présent dépôt React utilise une autre chaîne de publication et un modèle `Pattern` qui exige des géométries directionnelles revues ; il ne suffit donc pas de copier les anciens JSON et de les présenter comme des lignes validées.
 
-## État final de ce lot
+## État du lot après intégration du panneau
 
 - Archives source : récupérées et empreintes vérifiées.
-- Calendrier applicatif ACTIVE/ROLLING : reconnu, dates d'origine conservées.
-- Validation source : quatre feeds bloqués par des anomalies explicites.
-- Staging et snapshots : aucun dataset PassBi publié.
-- Panneaux de compte à rebours : le moteur existant reste opérationnel pour les données déjà publiées ; les nouveaux départs PassBi ne sont pas encore branchés en production.
-- Prochaine étape : porter le lecteur PassBi comme source de départs par arrêt, avec quarantaine par trip, identifiants natifs, service ROLLING et affichage « programmé », puis faire valider les directions et les géométries avant publication.
+- Normalisation : un dérivé horaire distinct est produit par `scripts/normalize_passbi_gtfs.py` ; les ZIP originaux restent conservés. Trips sans horaires, séquences dupliquées et ordres horaires invalides sont exclus du dérivé, tandis que les passages DDD traversant minuit sont normalisés en heures GTFS supérieures à 24 h.
+- Assets d'affichage : `tools/build_passbi_countdown_data.py` génère quatre fichiers gzip à partir du dérivé horaire, avec manifeste ACTIVE/ROLLING et dates source intactes.
+- Interface : `PassBiCountdownBoard` est intégré dans Explorer pour TER, BRT, DDD et AFTU. Recherche d'arrêt natif, prochain départ par route/sens GTFS et compte à rebours programmé.
+- Limites : le panneau n'ajoute pas de géométrie ni de correspondance avec les arrêts locaux et ne nourrit pas le calculateur d'itinéraires. Aucun GPS bus ni temps réel n'est déduit.
+- Validation de publication : le staging standard conserve ses portes de contrôle ; le BRT garde notamment son URL d'agence source vide. Aucun snapshot PassBi n'est déclaré publié par ce panneau.
+- Déploiement : les workflows Pages génèrent les assets avant le build, mais la PR #286 reste non fusionnée ; le site public n'a donc pas encore reçu cette interface.
+- Suite : terminer la validation CI des quatre assets, revoir les sens et les géométries, puis seulement après revue autorisée, alimenter les snapshots routables.
