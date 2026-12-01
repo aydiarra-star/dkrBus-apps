@@ -74,3 +74,13 @@ Les commandes ci-dessus constituent la recette attendue ; cet audit distant n'af
 ## Décision
 
 Continuer sur `dkrBus-apps` comme dépôt de production. Les données existantes et leurs garde-fous sont la base de continuité ; les nouvelles données doivent être ajoutées de façon traçable et additive. Aucun déploiement ne doit être présenté comme certifié tant que les tests, les audits de données et la recette du build publié n'ont pas été vérifiés.
+
+
+## Sources externes à exploiter sans extraction non autorisée (vérification du 1er décembre 2026)
+
+- **CETUD Mobilités** — la fiche officielle de l'application annonce les lignes, arrêts, horaires et itinéraires AFTU, DDD, BRT et TER. C'est une référence de comparaison manuelle et un canal de signalement ; la fiche publique ne fournit pas à elle seule un flux téléchargeable ou une API réutilisable. URL : https://play.google.com/store/apps/details?id=sn.cetud.move
+- **Moovit** — une API officielle existe, avec authentification par clé et signature HMAC ; la documentation décrit notamment les arrivées aux arrêts et un flux GTFS-RT. L'intégration doit passer par un accès contractuel/API autorisé, avec respect des en-têtes de cache. La WebApp Moovit interdit notamment le scraping, l'export, l'extraction en masse et la constitution d'une base de données à partir de son contenu. URLs : https://api-docs.moovit.com/ et https://moovit.com/legal/webappterms/
+- **PassBi** — le site public affiche actuellement une offre de planification, paiement et suivi multimodal. Cette présentation commerciale ne prouve pas qu'un endpoint public, une licence de réutilisation ou un flux de positions véhicule soit disponible pour Dakar Bus. À vérifier par documentation technique et autorisation avant intégration. URL : https://senpassbi.com/
+- **Flux GTFS-RT** — pour qualifier un vrai temps réel, rechercher un flux GTFS-RT/SIRI documenté, avec horodatage, fraîcheur, identifiants de courses/véhicules et licence. Le standard GTFS-RT et les exigences de publication sont décrits ici : https://doc.transport.data.gouv.fr/type-donnees/operateurs-de-transport-regulier-de-personnes/administration-des-donnees-transport-collectif/publier-des-donnees-temps-reel/temps-reel-des-transports-en-commun
+
+Aucun de ces constats ne confirme qu'un flux de véhicules DDD/AFTU/TER/BRT de Dakar est actuellement accessible à Dakar Bus. Les sources applicatives sont des pistes de vérification, pas une autorisation d'aspirer leurs données ni une preuve de positions en direct.
