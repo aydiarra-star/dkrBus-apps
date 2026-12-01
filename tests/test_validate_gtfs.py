@@ -148,6 +148,14 @@ class GTFSValidatorTests(unittest.TestCase):
         self.assertFalse(invalid["structure_valid"])
         self.assertIn("UNKNOWN_FARE_RULE_ROUTE", self.issue_codes(invalid))
 
+    def test_empty_calendar_file_is_allowed_when_calendar_dates_has_services(self) -> None:
+        tables = dict(VALID_TABLES)
+        tables["calendar.txt"] = ""
+        tables["calendar_dates.txt"] = "service_id,date,exception_type\\nWK,20261008,1\\n"
+        report = validate_gtfs_archive(self.make_archive(tables))
+        self.assertTrue(report["structure_valid"], report["issues"])
+        self.assertIn("EMPTY_CALENDAR_WITH_EXCEPTIONS", self.issue_codes(report))
+
     def test_calendar_dates_can_be_the_only_service_calendar(self) -> None:
         tables = {name: value for name, value in VALID_TABLES.items() if name != "calendar.txt"}
         tables["calendar_dates.txt"] = "service_id,date,exception_type\nWK,20261008,1\n"
