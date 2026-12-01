@@ -39,7 +39,28 @@ class PassBiImportReportTests(unittest.TestCase):
                 "total_unique": 191,
             },
             "excluded_trip_breakdown_by_route": route_breakdown,
-            "routes_without_trips": ["AFTU_84"],
+            "routes_without_trips": ["AFTU_47", "AFTU_84"],
+            "route_trip_audit": [
+                {
+                    "route_id": "AFTU_47",
+                    "route_short_name": "A47",
+                    "route_long_name": "Route sans service source",
+                    "source_trip_count": 0,
+                    "retained_trip_count": 0,
+                    "excluded_trip_count": 0,
+                    "excluded_trip_counts": {
+                        "without_stop_times": 0,
+                        "duplicate_stop_sequence": 0,
+                        "invalid_time_order": 0,
+                    },
+                    "excluded_trip_ids": {
+                        "without_stop_times": [],
+                        "duplicate_stop_sequence": [],
+                        "invalid_time_order": [],
+                    },
+                    "no_retained_trips": True,
+                }
+            ],
             "normalized_midnight_trip_ids": [],
             "blanked_missing_shape_ids": [],
             "removed_ambiguous_shape_ids": [],
@@ -95,7 +116,14 @@ class PassBiImportReportTests(unittest.TestCase):
                 result["normalization"]["excluded_trip_breakdown_by_route"],
                 route_breakdown,
             )
-            self.assertEqual(result["normalization"]["routes_without_trips"], ["AFTU_84"])
+            self.assertEqual(
+                result["normalization"]["routes_without_trips"],
+                ["AFTU_47", "AFTU_84"],
+            )
+            self.assertEqual(
+                result["normalization"]["route_trip_audit"],
+                normalization["route_trip_audit"],
+            )
             self.assertEqual(
                 (source_archive_dir / FEEDS["AFTU"]["filename"]).read_bytes(),
                 source_payload,
