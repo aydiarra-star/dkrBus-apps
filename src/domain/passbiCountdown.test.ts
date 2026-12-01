@@ -20,12 +20,12 @@ const feed = (overrides: Partial<PassBiFeed> = {}): PassBiFeed => ({
     ['trip-invalid', 0, 0, '0', ''],
   ],
   stop_times: [
-    [0, 0, 1, 8 * 3600, 8 * 3600],
-    [0, 1, 2, 8 * 3600 + 600, 8 * 3600 + 600],
-    [1, 0, 1, 8 * 3600 + 1800, 8 * 3600 + 1800],
-    [1, 1, 2, 8 * 3600 + 2400, 8 * 3600 + 2400],
-    [2, 0, 1, 9 * 3600, 9 * 3600],
-    [2, 0, 1, 9 * 3600 + 60, 9 * 3600 + 60],
+    [0, 0, 1, 8 * 3600, 8 * 3600, 0],
+    [0, 1, 2, 8 * 3600 + 600, 8 * 3600 + 600, 0],
+    [1, 0, 1, 8 * 3600 + 1800, 8 * 3600 + 1800, 0],
+    [1, 1, 2, 8 * 3600 + 2400, 8 * 3600 + 2400, 0],
+    [2, 0, 1, 9 * 3600, 9 * 3600, 0],
+    [2, 0, 1, 9 * 3600 + 60, 9 * 3600 + 60, 0],
   ],
   quarantined_trip_indexes: [2],
   ...overrides,
@@ -67,8 +67,8 @@ describe('PassBi rolling scheduled countdown', () => {
       ],
       trips: [['north-trip', 0, 0, '', ''], ['south-trip', 0, 0, '', '']],
       stop_times: [
-        [0, 0, 1, 8 * 3600, 8 * 3600], [0, 1, 2, 8 * 3600 + 600, 8 * 3600 + 600],
-        [1, 0, 1, 8 * 3600 + 300, 8 * 3600 + 300], [1, 2, 2, 8 * 3600 + 900, 8 * 3600 + 900],
+        [0, 0, 1, 8 * 3600, 8 * 3600], [0, 1, 2, 8 * 3600 + 600, 8 * 3600 + 600, 0],
+        [1, 0, 1, 8 * 3600 + 300, 8 * 3600 + 300], [1, 2, 2, 8 * 3600 + 900, 8 * 3600 + 900, 0],
       ],
       quarantined_trip_indexes: [],
     })
@@ -93,6 +93,18 @@ describe('PassBi rolling scheduled countdown', () => {
     expect(result).toHaveLength(1)
     expect(result[0].at).toBe(tuesday + 10 * 60_000)
     expect(result[0].headsign).toBe('Stop Two')
+  })
+
+  it('does not count calls where GTFS forbids pickup or requires booking', () => {
+    const data = feed({
+      stop_times: [
+        [0, 0, 1, 8 * 3600, 8 * 3600, 1],
+        [0, 1, 2, 8 * 3600 + 600, 8 * 3600 + 600, 0],
+      ],
+      trips: [['trip-a', 0, 0, '0', '']],
+      quarantined_trip_indexes: [],
+    })
+    expect(nextPassBiDeparturesAtStop(data, indexPassBiFeed(data), 0, monday + 7 * 3600_000)).toEqual([])
   })
 
   it('does not show a terminus arrival as a boardable departure', () => {
