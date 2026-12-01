@@ -63,6 +63,19 @@ Conséquence panneau : le trip comportant l'incohérence doit être mis en quara
 6. Une heure statique PassBi peut être affichée comme « horaire programmé » après validation. Elle ne devient jamais une arrivée temps réel.
 7. Le moteur actuel `datedBusBoards` exige des motifs publiés avec géométrie `REVIEWED_GTFS_SHAPE`. Les ZIP PassBi ne satisfont pas encore cette porte de publication ; le fait de les télécharger ou de les analyser ne les rend pas visibles en production.
 
+## Dérivé horaire et panneaux PassBi
+
+Le panneau de compte à rebours utilise un dérivé d'affichage, pas les ZIP bruts directement. `scripts/normalize_passbi_gtfs.py` garde les ZIP sources intacts et produit un ZIP dérivé traçable :
+
+- DDD : 333 trips sans `stop_times` ne produisent aucun départ ; huit trips traversant minuit sont exprimés en heures GTFS supérieures à 24 h dans le dérivé.
+- AFTU : 738 trips sans horaires, 289 trips à séquence dupliquée et 109 trips avec ordre horaire non monotone sont exclus du calcul ; les références de géométrie absentes ou ambiguës ne sont pas présentées comme des tracés valides.
+- BRT : les horaires restent exploitables ; les distances de forme non monotones, facultatives, sont écartées du dérivé sans changer l'ordre des arrêts.
+- TER : le trip contenant l'incohérence arrivée/départ non embarquable est exclu du calcul.
+
+Aucun `stop_sequence` n'est réécrit, aucun trip ou horaire n'est inventé. Les identifiants natifs et les exceptions calendaires sont conservés. Les panneaux indiquent les trajets retenus, les trips sans horaires et les trips mis en quarantaine. Le calcul du compte à rebours inclut aussi un trip de la veille lorsque son heure GTFS est supérieure à 24 h.
+
+Le générateur `tools/build_passbi_countdown_data.py` vérifie les quatre SHA-256 source, appelle ce normaliseur et produit les assets gzip consommés par `PassBiCountdownBoard`. Le panneau est une source horaire autonome par arrêt PassBi ; il ne crée ni correspondance locale, ni géométrie, ni données temps réel. Le staging de routage, les attestations et la publication des snapshots restent des portes séparées.
+
 ## Patrimoine ancien réutilisable
 
 L'ancien dépôt `aydiarra-star/dakar-bus` possède déjà un générateur déterministe `scripts/build-passbi-processed.mjs`, un lecteur générique `gtfs_source.dart`, le moteur `passbi_source.dart` et les tests associés. Ils constituent le modèle de portage fonctionnel à réutiliser. Le présent dépôt React utilise une autre chaîne de publication et un modèle `Pattern` qui exige des géométries directionnelles revues ; il ne suffit donc pas de copier les anciens JSON et de les présenter comme des lignes validées.
