@@ -30,7 +30,7 @@ class PassBiProjectionTests(unittest.TestCase):
             "stops.txt": "stop_id,stop_name,stop_lat,stop_lon\nS1,Stop One,14.7,-17.4\nS2,Stop Two,14.8,-17.5\n",
             "calendar.txt": "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\nWK,1,1,1,1,1,0,0,20220101,20231231\n",
             "calendar_dates.txt": "service_id,date,exception_type\nWK,20220404,2\n",
-            "trips.txt": "route_id,service_id,trip_id,direction_id,trip_headsign\nR1,WK,T1,0,\nR1,WK,T2,1,\nR1,WK,T3,0,\nR1,WK,T4,0,\n",
+            "trips.txt": "route_id,service_id,trip_id,direction_id,trip_headsign\nR1,WK,T1,0,\nR1,WK,T2,1,\nR1,WK,T3,0,\nR1,WK,T4,0,\nR1,WK,T5,0,\n",
             "stop_times.txt": "trip_id,arrival_time,departure_time,stop_id,stop_sequence\nT1,08:00:00,08:00:00,S1,1\nT1,08:10:00,08:10:00,S2,2\nT2,09:00:00,09:00:00,S1,1\nT2,09:10:00,09:10:00,S2,2\nT3,10:00:00,10:00:00,S1,1\nT3,10:01:00,10:01:00,S1,1\nT4,11:00:00,11:00:00,S1,1\n",
         })
         result = self.parse("DDD", data)
@@ -38,8 +38,10 @@ class PassBiProjectionTests(unittest.TestCase):
         self.assertEqual(result["meta"]["source_valid_to"], "2023-12-31")
         self.assertEqual([row[0] for row in result["routes"]], ["R1"])
         self.assertEqual(result["exceptions"], [["WK", "20220404", 2]])
-        self.assertEqual(result["meta"]["trip_without_stop_times"], 0)
+        self.assertEqual(result["meta"]["trip_without_stop_times"], 1)
         self.assertEqual(result["meta"]["trip_quarantined"], 1)
+        self.assertEqual(result["meta"]["trip_count"], 3)
+        self.assertEqual(result["meta"]["source_trip_count"], 5)
         self.assertEqual(result["quarantined_trip_indexes"], [2])
 
     def test_normalizes_historical_calendar_dates_header_without_mutating_source(self):
