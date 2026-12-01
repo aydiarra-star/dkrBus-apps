@@ -61,7 +61,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
         Horaires programmés uniquement, pas de GPS bus ni de suivi temps réel ; ce panneau ne crée pas de correspondance avec les arrêts locaux.
       </p>
       <p className="passbi-countdown-coverage">
-        {feed.meta.trip_count.toLocaleString('fr-FR')} trajets source · {feed.meta.stop_time_count.toLocaleString('fr-FR')} appels horaires · {feed.meta.trip_without_stop_times} trajets sans horaires · {feed.meta.trip_quarantined} trajets écartés pour ordre horaire ambigu.
+        {feed.meta.trip_count.toLocaleString('fr-FR')} trajets retenus sur {feed.meta.source_trip_count.toLocaleString('fr-FR')} sources · {feed.meta.stop_time_count.toLocaleString('fr-FR')} appels horaires · {feed.meta.trip_without_stop_times} trajets sans horaires · {feed.meta.trip_quarantined} trajets mis en quarantaine · {feed.meta.normalized_midnight_trip_count} passages de nuit normalisés.
       </p>
       <label className="passbi-countdown-search">
         <span>Rechercher un arrêt PassBi</span>
