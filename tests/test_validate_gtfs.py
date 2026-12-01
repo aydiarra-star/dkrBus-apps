@@ -137,6 +137,17 @@ class GTFSValidatorTests(unittest.TestCase):
         self.assertIn("NONSTANDARD_CALENDAR_DATES_DELIMITER", self.issue_codes(report))
         self.assertEqual(report["tables"]["calendar_dates.txt"], 1)  # type: ignore[index]
 
+    def test_fare_rules_are_preserved_and_route_references_checked(self) -> None:
+        tables = dict(VALID_TABLES)
+        tables["fare_rules.txt"] = "fare_id,route_id,origin_id,destination_id,contains_id\\nF1,R1,Z1,Z2,\\n"
+        valid = validate_gtfs_archive(self.make_archive(tables))
+        self.assertTrue(valid["structure_valid"], valid["issues"])
+        self.assertEqual(valid["tables"]["fare_rules.txt"], 1)  # type: ignore[index]
+        tables["fare_rules.txt"] = "fare_id,route_id\\nF1,MISSING\\n"
+        invalid = validate_gtfs_archive(self.make_archive(tables))
+        self.assertFalse(invalid["structure_valid"])
+        self.assertIn("UNKNOWN_FARE_RULE_ROUTE", self.issue_codes(invalid))
+
     def test_calendar_dates_can_be_the_only_service_calendar(self) -> None:
         tables = {name: value for name, value in VALID_TABLES.items() if name != "calendar.txt"}
         tables["calendar_dates.txt"] = "service_id,date,exception_type\nWK,20261008,1\n"
