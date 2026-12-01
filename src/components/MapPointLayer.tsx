@@ -31,6 +31,9 @@ function summarize({ point, members }: PointGroup<MapPoint>) {
   const title = members.length === 1 ? point.title : [`${members.length} points sur la carte`, badges.join(' / '), `autour de ${point.name}`].filter(Boolean).join(' · ')
   const icon = document.createElement('span')
   icon.className = 'map-point-face'; icon.setAttribute('aria-hidden', 'true')
+  // Stable, non-visual ownership metadata for accessible map-selection tests.
+  icon.dataset.pointKeys = members.map(member => member.key).join(' ')
+  icon.dataset.pointCount = String(members.length)
   const stripe = icon.appendChild(document.createElement('span')); stripe.className = 'map-point-stripe'
   for (const b of badges) stripe.appendChild(document.createElement('i')).className = badgeClass(b)
   const label = icon.appendChild(document.createElement('b'))
