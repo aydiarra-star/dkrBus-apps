@@ -169,7 +169,7 @@ class GTFSValidatorTests(unittest.TestCase):
     def test_missing_agency_url_and_vehicle_type_extension_are_preserved_as_warnings(self) -> None:
         tables = dict(VALID_TABLES)
         tables["agency.txt"] = "agency_id,agency_name,agency_url,agency_timezone\nA,Operator,,Africa/Dakar\n"
-        tables["stops.txt"] = "stop_id,stop_name,stop_lat,stop_lon,vehicle_type\nS1,Stop 1,14.7,-17.4,bus\n"
+        tables["stops.txt"] = "stop_id,stop_name,stop_lat,stop_lon,vehicle_type\nS1,Stop 1,14.7,-17.4,bus\nS2,Stop 2,14.8,-17.5,bus\n"
         report = validate_gtfs_archive(self.make_archive(tables))
         self.assertTrue(report["structure_valid"], report["issues"])
         self.assertIn("MISSING_AGENCY_URL", self.issue_codes(report))
@@ -249,7 +249,7 @@ class GTFSValidatorTests(unittest.TestCase):
 
     def test_unchecked_optional_tables_are_rejected_until_supported(self) -> None:
         tables = dict(VALID_TABLES)
-        tables["fare_attributes.txt"] = "fare_id,price,currency_type,payment_method,transfers\nF1,100,XOF,0,0\n"
+        tables["pathways.txt"] = "pathway_id,from_stop_id,to_stop_id,pathway_mode,is_bidirectional\nP1,S1,S2,1,1\n"
         report = validate_gtfs_archive(self.make_archive(tables))
         self.assertFalse(report["structure_valid"])
         self.assertGreater(report["counts"]["errors"], 0)  # type: ignore[index]
