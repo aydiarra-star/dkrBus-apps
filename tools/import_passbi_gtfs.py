@@ -155,6 +155,7 @@ def import_feed(network: str, feed: dict[str, object], output_dir: Path, temp_di
             # normalization.json in each staged candidate remains the full record.
             "routes_without_trips": normalization["routes_without_trips"],
             "excluded_trip_breakdown_by_route": normalization["excluded_trip_breakdown_by_route"],
+            "route_trip_audit": normalization["route_trip_audit"],
         },
         "staged": staged.get("staged", False),
         "dataset_id": staged.get("dataset_id"),
