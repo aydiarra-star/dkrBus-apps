@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -87,9 +88,12 @@ def download_verified(feed: dict[str, object], destination: Path) -> dict[str, o
     return {"url": url, "bytes": size, "sha256": actual_hash}
 
 
-def import_feed(network: str, feed: dict[str, object], output_dir: Path, temp_dir: Path) -> dict[str, object]:
+def import_feed(network: str, feed: dict[str, object], output_dir: Path, temp_dir: Path, source_archive_dir: Path | None) -> dict[str, object]:
     archive_path = temp_dir / str(feed["filename"])
     source = download_verified(feed, archive_path)
+    if source_archive_dir is not None:
+        source_archive_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(archive_path, source_archive_dir / str(feed["filename"]))
     metadata = IngestMetadata(
         source="PassBi (impactsolutionsas/passbi_core)",
         source_type="GTFS",
@@ -122,6 +126,7 @@ def main() -> int:
     )
     parser.add_argument("--output-dir", type=Path, default=Path("data/staging"))
     parser.add_argument("--networks", nargs="+", choices=sorted(FEEDS), default=sorted(FEEDS))
+    parser.add_argument("--source-archive-dir", type=Path, default=None, help="Copie les ZIP sources vérifiés dans ce dossier pour audit ; aucune modification des ZIP.")
     args = parser.parse_args()
 
     results: list[dict[str, object]] = []
@@ -129,7 +134,7 @@ def main() -> int:
         temp_dir = Path(directory)
         for network in args.networks:
             try:
-                result = import_feed(network, FEEDS[network], args.output_dir, temp_dir)
+                result = import_feed(network, FEEDS[network], args.output_dir, temp_dir, args.source_archive_dir)
             except Exception as error:  # surfaced in the JSON report; no destructive recovery
                 result = {"network": network, "staged": False, "stage_error": "IMPORT_FAILED", "message": str(error)}
             results.append(result)
