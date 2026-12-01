@@ -26,6 +26,34 @@ export interface PassBiDeparture {
 }
 
 const DAY_MS = 86_400_000
+export interface PassBiIndex {
+  rowsByStop: ReadonlyMap<number, readonly PassBiFeed['stop_times'][number][]>
+  lastSequenceByTrip: readonly number[]
+  quarantinedTrips: ReadonlySet<number>
+  exceptionsByService: ReadonlyMap<string, ReadonlyMap<string, number>>
+}
+
+export function indexPassBiFeed(feed: PassBiFeed): PassBiIndex {
+  const rowsByStop = new Map<number, PassBiFeed['stop_times'][number][]>()
+  const lastSequenceByTrip = Array<number>(feed.trips.length).fill(-Infinity)
+  for (const row of feed.stop_times) {
+    const [tripIndex, stopIndex, sequence] = row
+    const bucket = rowsByStop.get(stopIndex) ?? []
+    bucket.push(row)
+    rowsByStop.set(stopIndex, bucket)
+    lastSequenceByTrip[tripIndex] = Math.max(lastSequenceByTrip[tripIndex] ?? -Infinity, sequence)
+  }
+  const exceptionsByService = new Map<string, Map<string, number>>()
+  for (const [serviceId, date, kind] of feed.exceptions) {
+    const dates = exceptionsByService.get(serviceId) ?? new Map<string, number>()
+    dates.set(date, kind)
+    exceptionsByService.set(serviceId, dates)
+  }
+  return {
+    rowsByStop, lastSequenceByTrip, quarantinedTrips: new Set(feed.quarantined_trip_indexes),
+    exceptionsByService,
+  }
+}
 
 export function dakarDayStart(now: number): number {
   // Dakar is UTC+0. Using UTC here avoids the traveller's device timezone.
@@ -33,13 +61,12 @@ export function dakarDayStart(now: number): number {
   return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
 }
 
-export function passBiServiceActive(feed: PassBiFeed, serviceIndex: number, dayStart: number): boolean {
+export function passBiServiceActive(feed: PassBiFeed, index: PassBiIndex, serviceIndex: number, dayStart: number): boolean {
   const service = feed.services[serviceIndex]
   if (!service) return false
   const day = new Date(dayStart)
   const dateKey = `${day.getUTCFullYear().toString().padStart(4, '0')}${(day.getUTCMonth() + 1).toString().padStart(2, '0')}${day.getUTCDate().toString().padStart(2, '0')}`
-  let exception: number | undefined
-  for (const row of feed.exceptions) if (row[0] === service[0] && row[1] === dateKey) exception = row[2]
+  const exception = index.exceptionsByService.get(service[0])?.get(dateKey)
   if (exception !== undefined) return exception === 1
   const mondayIndex = (day.getUTCDay() + 6) % 7
   return (service[1] & (1 << mondayIndex)) !== 0
@@ -49,21 +76,10 @@ export function passBiServiceActive(feed: PassBiFeed, serviceIndex: number, dayS
  * Trips with ambiguous order or invalid times are quarantined; no direction
  * is inferred from route numbers, endpoint names or direction_id values.
  */
-export function nextPassBiDeparturesAtStop(feed: PassBiFeed, stopIndex: number, now: number): PassBiDeparture[] {
+export function nextPassBiDeparturesAtStop(feed: PassBiFeed, index: PassBiIndex, stopIndex: number, now: number): PassBiDeparture[] {
   if (!Number.isInteger(stopIndex) || stopIndex < 0 || stopIndex >= feed.stops.length || !Number.isFinite(now)) return []
-  const quarantined = new Set(feed.quarantined_trip_indexes)
-  const tripRows = new Map<number, typeof feed.stop_times>()
-  const rowsAtStop: typeof feed.stop_times = []
-  const lastSequence = new Map<number, number>()
-  for (const row of feed.stop_times) {
-    const [tripIndex, rowStop, sequence] = row
-    if (rowStop === stopIndex) rowsAtStop.push(row)
-    const current = tripRows.get(tripIndex) ?? []
-    current.push(row)
-    tripRows.set(tripIndex, current)
-    lastSequence.set(tripIndex, Math.max(lastSequence.get(tripIndex) ?? -Infinity, sequence))
-  }
-  if (!rowsAtStop.length) return []
+  const rowsAtStop = index.rowsByStop.get(stopIndex)
+  if (!rowsAtStop?.length) return []
   const day0 = dakarDayStart(now)
   const nowSeconds = Math.floor((now - day0) / 1000)
   const best = new Map<string, PassBiDeparture>()
@@ -71,11 +87,11 @@ export function nextPassBiDeparturesAtStop(feed: PassBiFeed, stopIndex: number, 
     const dayStart = day0 + offset * DAY_MS
     for (const row of rowsAtStop) {
       const [tripIndex, , sequence, , departureSec] = row
-      if (quarantined.has(tripIndex) || departureSec === null || departureSec < 0) continue
-      if ((lastSequence.get(tripIndex) ?? sequence) <= sequence) continue
+      if (index.quarantinedTrips.has(tripIndex) || departureSec === null || departureSec < 0) continue
+      if ((index.lastSequenceByTrip[tripIndex] ?? sequence) <= sequence) continue
       if (offset === 0 && departureSec < nowSeconds) continue
       const trip = feed.trips[tripIndex]
-      if (!trip || trip[1] < 0 || !passBiServiceActive(feed, trip[2], dayStart)) continue
+      if (!trip || trip[1] < 0 || !passBiServiceActive(feed, index, trip[2], dayStart)) continue
       const route = feed.routes[trip[1]]
       if (!route) continue
       const at = dayStart + departureSec * 1000
