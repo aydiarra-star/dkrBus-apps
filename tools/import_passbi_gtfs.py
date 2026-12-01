@@ -146,7 +146,7 @@ def import_feed(network: str, feed: dict[str, object], output_dir: Path, temp_di
             "blanked_missing_shape_count": len(normalization["blanked_missing_shape_ids"]),
             "removed_ambiguous_shape_count": len(normalization["removed_ambiguous_shape_ids"]),
             "blanked_non_monotonic_shape_distance_count": len(normalization["blanked_non_monotonic_shape_distance_ids"]),
-            "removed_route_count": len(normalization["removed_route_ids_without_trips"]),
+            "routes_without_trips_count": len(normalization["routes_without_trips"]),
         },
         "staged": staged.get("staged", False),
         "dataset_id": staged.get("dataset_id"),
