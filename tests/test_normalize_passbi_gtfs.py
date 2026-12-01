@@ -21,7 +21,7 @@ class NormalizePassBiTests(unittest.TestCase):
         tables = {
             "agency.txt": "agency_id,agency_name,agency_url,agency_timezone\nA,Operator,https://example.test,Africa/Dakar\n",
             "stops.txt": "stop_id,stop_name,stop_lat,stop_lon\nS1,Stop 1,14.7,-17.4\nS2,Stop 2,14.8,-17.5\n",
-            "routes.txt": "route_id,route_short_name,route_type\nR1,1,3\n",
+            "routes.txt": "route_id,route_short_name,route_long_name,route_type\nR1,1,Line 1,3\n",
             "trips.txt": "route_id,service_id,trip_id,direction_id,shape_id\nR1,W,midnight,0,\nR1,W,no_times,0,\nR1,W,duplicate,0,\nR1,W,bad_order,0,\n",
             "stop_times.txt": (
                 "trip_id,arrival_time,departure_time,stop_id,stop_sequence\n"
