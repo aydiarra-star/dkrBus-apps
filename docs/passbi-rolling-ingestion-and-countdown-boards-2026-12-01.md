@@ -45,10 +45,10 @@ Les identifiants, dates d'origine et empreintes attendues sont déclarés dans l
 Le panneau PassBi natif est maintenant raccordé à l'explorateur :
 
 - `src/components/PassBiCountdownBoard.tsx` est monté lorsqu'un réseau est ouvert dans Explorer (TER, BRT, DDD ou AFTU).
-- L'utilisateur recherche un arrêt PassBi natif et obtient le prochain départ programmé par route et par `direction_id`, avec compte à rebours et heure de passage.
+- L'utilisateur recherche un arrêt PassBi natif et obtient le prochain départ programmé par route et direction de trajet, avec compte à rebours et heure de passage. Le regroupement conserve le `direction_id` source et, lorsqu'il est vide, utilise l'identifiant du dernier arrêt réellement parcouru par le trip.
 - Aucun rapprochement automatique avec les arrêts locaux : les identifiants PassBi restent distincts.
-- Les sens restent étiquetés selon le headsign réel ou « Direction GTFS 0/1 » ; aucun `direction_id` n'est converti arbitrairement en Aller/Retour.
-- Le calcul porte sur sept jours glissants, applique les exceptions datées puis le motif hebdomadaire ROLLING, et n'affiche que les départs embarquables (le trip continue après l'arrêt).
+- Le libellé de sens utilise le `trip_headsign` source ou, s'il est vide, le nom du dernier arrêt du trip. Le `direction_id` reste brut ; il n'est jamais converti arbitrairement en Aller/Retour.
+- Le calcul porte sur sept jours calendaires de Dakar, applique les exceptions datées puis le motif hebdomadaire ROLLING, inclut les trips de la veille dont l'heure GTFS dépasse 24 h et n'affiche que les départs embarquables (le trip continue après l'arrêt).
 - Les trajets sans `stop_times`, à séquence dupliquée ou à ordre horaire invalide sont écartés du panneau. Les passages DDD traversant minuit sont normalisés en heures GTFS supérieures à 24 h dans un dérivé traçable ; le ZIP original est conservé.
 - Le panneau affiche le nombre de trajets source, conservés, sans horaires et mis en quarantaine, ainsi que les dates de validité originales. Il ne présente jamais ces données comme du GPS bus ou du temps réel.
 
