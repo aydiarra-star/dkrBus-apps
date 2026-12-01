@@ -5,7 +5,7 @@ export interface PassBiFeed {
   meta: {
     network: PassBiNetwork; source: string; source_commit: string; source_date: string
     source_sha256: string; source_bytes: number; source_valid_from: string; source_valid_to: string
-    operational_status: 'ACTIVE'; calendar_mode: 'ROLLING'; time_semantics: 'SCHEDULED_ONLY'
+    operational_status: 'ACTIVE'; calendar_mode: 'ROLLING'; time_semantics: 'SCHEDULED_ONLY'; calendar_basis: string
     operator: string; trip_count: number; stop_time_count: number; trip_without_stop_times: number
     trip_quarantined: number; quarantined_trip_reasons: Record<string, number>
   }
