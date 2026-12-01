@@ -131,10 +131,10 @@ class GTFSValidatorTests(unittest.TestCase):
 
     def test_legacy_passbi_semicolon_calendar_dates_is_read_with_warning(self) -> None:
         tables = {name: value for name, value in VALID_TABLES.items() if name != "calendar.txt"}
-        tables["calendar_dates.txt"] = "service_id;date;exception_type\nWK;20261008;1\n"
+        tables["calendar_dates.txt"] = "service_id;date;exception_type\nWK,20261008,1\n"
         report = validate_gtfs_archive(self.make_archive(tables))
         self.assertTrue(report["structure_valid"], report["issues"])
-        self.assertIn("NONSTANDARD_CALENDAR_DATES_DELIMITER", self.issue_codes(report))
+        self.assertIn("NONSTANDARD_CALENDAR_DATES_HEADER_DELIMITER", self.issue_codes(report))
         self.assertEqual(report["tables"]["calendar_dates.txt"], 1)  # type: ignore[index]
 
     def test_fare_rules_are_preserved_and_route_references_checked(self) -> None:
