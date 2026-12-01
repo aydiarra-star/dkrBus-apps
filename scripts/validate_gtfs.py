@@ -443,6 +443,16 @@ class GTFSValidator:
         if info is None:
             self.report.tables[filename] = 0
             return
+        if filename == "calendar.txt" and info.file_size == 0 and "calendar_dates.txt" in self.table_infos:
+            # BRT's pinned feed has no weekly calendar rows and relies on
+            # calendar_dates exceptions; an empty calendar.txt is harmless.
+            self.report.add(
+                "WARNING", "EMPTY_CALENDAR_WITH_EXCEPTIONS",
+                "calendar.txt est vide ; le feed fournit ses services via calendar_dates.txt.",
+                filename, 1,
+            )
+            self.report.tables[filename] = 0
+            return
 
         count = 0
         try:
