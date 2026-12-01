@@ -444,8 +444,21 @@ class GTFSValidator:
         count = 0
         try:
             with self.archive.open(info, "r") as binary:
+                delimiter = ","
+                if filename == "calendar_dates.txt":
+                    first_line = binary.readline().decode("utf-8-sig", errors="replace")
+                    binary.seek(0)
+                    if ";" in first_line and "," not in first_line:
+                        # One archived PassBi DDD export used a semicolon here.
+                        # Read it losslessly and flag the non-standard source format.
+                        delimiter = ";"
+                        self.report.add(
+                            "WARNING", "NONSTANDARD_CALENDAR_DATES_DELIMITER",
+                            "calendar_dates.txt utilise « ; » au lieu de la virgule GTFS ; le contenu source reste inchangé.",
+                            filename, 1,
+                        )
                 with io.TextIOWrapper(binary, encoding="utf-8-sig", newline="") as text:
-                    reader = csv.DictReader(text, strict=True)
+                    reader = csv.DictReader(text, strict=True, delimiter=delimiter)
                     headers = reader.fieldnames
                     if not headers:
                         self.report.add("ERROR", "EMPTY_TABLE", "La table ne contient pas de ligne d’en-tête.", filename)
