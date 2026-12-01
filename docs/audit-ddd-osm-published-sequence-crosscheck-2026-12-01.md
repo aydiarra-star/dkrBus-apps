@@ -5,13 +5,13 @@
 Audit en lecture seule des relations OSM du PBF déjà extrait par la CI, comparées aux séquences publiées sur le site Dakar Dem Dikk. Il s'agit d'un contrôle de cohérence documentaire, pas d'une certification de ligne, de sens, d'arrêt, de quai ou de service actif.
 
 Sources examinées :
-- Relations OSM : artefact CI `dakar-bus-route-relations.json`, extrait du PBF Geofabrik Sénégal–Gambie dont le SHA-256 source est `e03f469bf69e09cc5649df66e7d8b11b98f558cd46cae4b704f1969107a19807`.
+- Relations OSM : artefact CI `dakar-bus-route-relations.json`, extrait du PBF Geofabrik Sénégal–Gambie dont le SHA-256 source est `27ff563e82d3ef047bc74cf8ff80e89f62096a299f323cdb18a685eb3f4fe840` (artefact de la dernière CI).
 - Séquences publiées : `https://demdikk.sn/reseau-urbain-dakar/`, récupérées le 13 novembre 2026 ; 39 séquences uniques publiées dans l'artefact `ddd-official-published-route-candidates.json`.
 - Contrôle ArcGIS/ordre publié existant : artefact `official-sequence-crosscheck.json`.
 
 Empreintes des fichiers JSON analysés :
-- Relations OSM : `cd8e22789a640292da519f56b792a2632b151a7b4f6b9e47062f6c4ed182a799`.
-- Séquences DDD publiées : `432c00a28035e9cce6b3d4d782b949f8971e383d26f28ea0fbbd3b3307a2f71b`.
+- Relations OSM : `c2482e61d9f3426e91da9bf525bdf03a02054be720eab140ebb35992fa41e719`.
+- Séquences DDD publiées : `2a3cee21edebbb705a7bb7dcdaaf09907a052e99416de56d666ed8c590f70de9`.
 - Comparaison ArcGIS / séquences publiées : `7cfb685cae5d027e969a8cdeed2681157c21eff17a43bda3a77478fbd9aecb24`.
 
 ## Méthode de rapprochement des noms
@@ -26,24 +26,24 @@ Ce seuil est un filtre de revue, pas une preuve d'identité : les ancres restent
 
 ## Résultats par relation OSM
 
-| Relation OSM | Réf. | Membres d'arrêt | Arrêts nommés | Ancres candidates distinctes ≥ 0,80 |
+| Relation OSM | Réf. | Membres d'arrêt | Arrêts nommés (occurrences / noms distincts) | Ancres candidates distinctes ≥ 0,80 |
 |---:|:---:|---:|---:|---|
-| 6951328 | 1 | 38 | 14 | Terminus Parcelles-Assainies ; Terrain Acapes ; UCAD ; Marché Tilène ; Place de l’Indépendance |
-| 6990845 | 10 | 30 | 5 | Aucune au seuil ; « Gare Palais 2 » et « Khar Yalla » restent des rapprochements faibles (< 0,80) |
-| 7488283 | 10 | 25 | 2 | Hôpital Principal |
-| 2792903 | 121 | 3 | 0 | Aucune |
-| 6990794 | 121 | 27 | 7 | Place de l’Indépendance |
-| 6999013 | 121 | 7 | 1 | Aucune |
-| 7499475 | 18 | 0 | 0 | Aucune ; relation sans membre d’arrêt |
-| 6990830 | 4 | 34 | 11 | Marché Tilène |
-| 7203970 | 4 | 32 | 7 | Marché Tilène ; Place de l’Indépendance |
-| 7499433 | 6 | 1 | 0 | Aucune ; conflit entre `ref=6` et le nom « 7 Palais 1 → Parcelles-Assainies » |
-| 6990669 | 7 | 31 | 14 | Marché Tilène ; UCAD |
-| 7500475 | 7 | 34 | 11 | UCAD ; Marché Tilène ; Hôpital Principal |
-| 6996431 | 9 | 32 | 10 | Terminus Liberté 6 |
-| 7487218 | 9 | 29 | 8 | Terminus Liberté 6 ; Hôpital Principal |
-| 7495279 | 23 (tag `L 23`) | 51 | 31 | UCAD ; Rond Point Sahm ; Police Parcelles ; École Dior |
-| 7495137 | 8 (tag `L8`) | 0 | 0 | Aucune ; relation sans membre d’arrêt |
+| 6951328 | 1 | 38 | 14 / 13 | Terminus Parcelles-Assainies ; Terrain Acapes ; UCAD ; Marché Tilène ; Place de l’Indépendance |
+| 6990845 | 10 | 30 | 5 / 5 | Aucune au seuil ; « Gare Palais 2 » et « Khar Yalla » restent sous 0,80 |
+| 7488283 | 10 | 25 | 2 / 2 | Hôpital Principal |
+| 2792903 | 121 | 3 | 0 / 0 | Aucune |
+| 6990794 | 121 | 27 | 7 / 7 | Place de l’Indépendance |
+| 6999013 | 121 | 7 | 1 / 1 | Aucune |
+| 7499475 | 18 | 0 | 0 / 0 | Aucune ; relation sans membre d’arrêt |
+| 6990830 | 4 | 34 | 11 / 9 | Marché Tilène |
+| 7203970 | 4 | 32 | 7 / 6 | Marché Tilène ; Place de l’Indépendance |
+| 7499433 | 6 | 1 | 0 / 0 | Aucune ; conflit entre `ref=6` et le nom « 7 Palais 1 → Parcelles-Assainies » |
+| 6990669 | 7 | 31 | 14 / 13 | Marché Tilène ; UCAD |
+| 7500475 | 7 | 34 | 11 / 10 | UCAD ; Marché Tilène ; Hôpital Principal |
+| 6996431 | 9 | 32 | 12 / 12 | Terminus Liberté 6 |
+| 7487218 | 9 | 29 | 11 / 11 | Terminus Liberté 6 ; Hôpital Principal |
+| 7495279 | 23 (tag `L 23`) | 51 | 34 / 34 | UCAD ; Police Parcelles |
+| 7495137 | 8 (tag `L8`) | 0 | 0 / 0 | Aucune ; relation sans membre d’arrêt |
 
 Les deux relations 121 `6990794` et `6999013` n'ont pas de tag `operator=Dakar Dem Dikk` dans l'extrait, contrairement à la relation 121 `2792903`. Elles sont recensées à part sur la seule base de leur référence 121 et ne sont pas considérées comme une paire certifiée.
 
@@ -64,11 +64,15 @@ La relation `7499433` porte `ref=6`, mais son nom est « 7 Palais 1 → Parcelle
 
 ### Référence 23 et références partagées
 
-La relation `7495279` (`ref=L 23`) contient 51 membres d'arrêt, dont 31 nommés ; quatre ancres textuelles fortes sont relevées, mais elles ne suffisent pas à établir une correspondance complète des 40 arrêts publiés. La relation `7108131` porte `ref=L23;L5` et décrit un arrêt/segment partagé : elle est volontairement exclue d'une comparaison mono-ligne. Le route_master `7499003` n'est pas une relation de parcours et ne doit pas être traité comme une séquence d'arrêts.
+La relation `7495279` (`ref=L 23`) contient 51 membres d'arrêt, dont 34 nommés distincts ; deux ancres textuelles candidates sont relevées (UCAD et Police Parcelles), ce qui ne suffit pas à établir une correspondance complète des 40 arrêts publiés. La relation `7108131` porte `ref=L23;L5` et décrit un arrêt/segment partagé : elle est volontairement exclue d'une comparaison mono-ligne. Le route_master `7499003` n'est pas une relation de parcours et ne doit pas être traité comme une séquence d'arrêts.
 
 ### Couverture partielle des noms
 
-Plusieurs relations ont de nombreux membres d'arrêt sans nom. Pour ces membres, aucune identité n'est déduite par proximité. Les répétitions d'un même nom (par exemple Marché Tilène) sont conservées comme occurrences OSM, mais ne créent pas de nouveaux arrêts officiels.
+Plusieurs relations ont de nombreux membres d'arrêt sans nom. Pour ces membres, aucune identité n'est déduite par proximité. Les répétitions d'un même nom (par exemple Marché Tilène) sont conservées comme occurrences OSM, mais ne créent pas de nouveaux arrêts officiels. Le tableau distingue désormais les occurrences nommées du nombre de noms distincts.
+
+## Contrôle Overpass complémentaire des références DDD 217, 218, 219 et 228
+
+La dernière CI a interrogé deux instances Overpass pour les références 217, 218, 219 et 228 dans l'emprise de Dakar. Une instance a expiré ; l'autre a répondu avec zéro relation. Le diagnostic a été conservé dans l'artefact `ddd-osm-217-218-219-228` (SHA-256 `029f099ea7cf88d52fb6d5c68e4cd6e6489f6292e30acd46f3d79f70eca8b171`). Ce résultat ne prouve pas l'absence de ces lignes dans OSM : il indique seulement qu'aucune relation n'a été retournée par cette requête bornée.
 
 ## Articulation avec le contrôle ArcGIS existant
 
