@@ -214,7 +214,7 @@ def stage_gtfs_archive(
     if normalized["service_status"] != "ACTIVE":
         review_reasons.append("Le statut du service n’est pas déclaré ACTIVE.")
     if effective_validity_status != "CURRENT":
-        review_reasons.append("La période de validité effective n’est pas en cours (calendrier fixe ou service roulant non actif).")
+        review_reasons.append("La période de validité déclarée n’est pas en cours.")
     if normalized["source_type"] == "COMMUNITY":
         review_reasons.append("Une donnée communautaire doit rester explicitement identifiée comme telle.")
 
