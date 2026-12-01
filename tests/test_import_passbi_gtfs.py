@@ -40,6 +40,28 @@ class PassBiImportReportTests(unittest.TestCase):
             },
             "excluded_trip_breakdown_by_route": route_breakdown,
             "routes_without_trips": ["AFTU_47", "AFTU_84"],
+            "route_direction_audit": [
+                {
+                    "route_id": "AFTU_84",
+                    "route_short_name": "84",
+                    "route_long_name": "Ligne 84",
+                    "direction_id": "1",
+                    "source_trip_count": 109,
+                    "retained_trip_count": 0,
+                    "excluded_trip_count": 109,
+                    "excluded_trip_counts": {
+                        "without_stop_times": 0,
+                        "duplicate_stop_sequence": 0,
+                        "invalid_time_order": 109,
+                    },
+                    "excluded_trip_ids": {
+                        "without_stop_times": [],
+                        "duplicate_stop_sequence": [],
+                        "invalid_time_order": ["trip-invalid-1"],
+                    },
+                    "no_retained_trips": True,
+                }
+            ],
             "route_trip_audit": [
                 {
                     "route_id": "AFTU_47",
@@ -123,6 +145,10 @@ class PassBiImportReportTests(unittest.TestCase):
             self.assertEqual(
                 result["normalization"]["route_trip_audit"],
                 normalization["route_trip_audit"],
+            )
+            self.assertEqual(
+                result["normalization"]["route_direction_audit"],
+                normalization["route_direction_audit"],
             )
             self.assertEqual(
                 (source_archive_dir / FEEDS["AFTU"]["filename"]).read_bytes(),
