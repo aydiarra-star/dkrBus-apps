@@ -256,6 +256,39 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
         used_routes = {row.get("route_id", "") for row in kept_trips}
         routes_without_trips = {row.get("route_id", "") for row in routes} - used_routes
 
+        source_trip_counts: dict[str, int] = defaultdict(int)
+        retained_trip_counts: dict[str, int] = defaultdict(int)
+        for row in trips:
+            source_trip_counts[row.get("route_id", "")] += 1
+        for row in kept_trips:
+            retained_trip_counts[row.get("route_id", "")] += 1
+        excluded_by_route = {
+            row["route_id"]: row for row in excluded_trip_breakdown
+        }
+        route_trip_audit = []
+        for route in sorted(routes, key=lambda row: row.get("route_id", "")):
+            route_id = route.get("route_id", "")
+            excluded = excluded_by_route.get(route_id, {})
+            route_trip_audit.append({
+                "route_id": route_id,
+                "route_short_name": route.get("route_short_name", ""),
+                "route_long_name": route.get("route_long_name", ""),
+                "source_trip_count": source_trip_counts[route_id],
+                "retained_trip_count": retained_trip_counts[route_id],
+                "excluded_trip_count": source_trip_counts[route_id] - retained_trip_counts[route_id],
+                "excluded_trip_counts": {
+                    "without_stop_times": excluded.get("without_stop_times", 0),
+                    "duplicate_stop_sequence": excluded.get("duplicate_stop_sequence", 0),
+                    "invalid_time_order": excluded.get("invalid_time_order", 0),
+                },
+                "excluded_trip_ids": excluded.get("trip_ids", {
+                    "without_stop_times": [],
+                    "duplicate_stop_sequence": [],
+                    "invalid_time_order": [],
+                }),
+                "no_retained_trips": route_id in routes_without_trips,
+            })
+
         tables["trips.txt"] = (trips_fields, kept_trips)
         tables["stop_times.txt"] = (stop_fields, kept_stop_times)
         if "shapes.txt" in tables:
@@ -292,6 +325,7 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
             "invalid_time_order": sorted(removed_time_order),
         },
         "excluded_trip_breakdown_by_route": excluded_trip_breakdown,
+        "route_trip_audit": route_trip_audit,
         "normalized_midnight_trip_ids": sorted(normalized_midnight),
         "blanked_missing_shape_ids": sorted(trip_shape_blanked - duplicate_shape_ids),
         "removed_ambiguous_shape_ids": sorted(duplicate_shape_ids),
