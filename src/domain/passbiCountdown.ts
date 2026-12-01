@@ -96,6 +96,7 @@ export function nextPassBiDeparturesAtStop(feed: PassBiFeed, index: PassBiIndex,
       const route = feed.routes[trip[1]]
       if (!route) continue
       const at = dayStart + departureSec * 1000
+      if (at >= day0 + 7 * DAY_MS) continue
       const key = JSON.stringify([route[0], trip[3]])
       const existing = best.get(key)
       if (!existing || at < existing.at) {
