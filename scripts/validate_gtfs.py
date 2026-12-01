@@ -51,7 +51,7 @@ OPTIONAL_HEADERS = {
     "feed_info.txt": {"feed_publisher_name", "feed_publisher_url", "feed_lang"},
 }
 KNOWN_TABLES = set(REQUIRED_TABLES) | CALENDAR_TABLES | set(OPTIONAL_HEADERS) | EXTENDED_TABLES
-SUPPORTED_TABLES = set(REQUIRED_TABLES) | CALENDAR_TABLES | {"frequencies.txt", "shapes.txt", "transfers.txt", "feed_info.txt"}
+SUPPORTED_TABLES = set(REQUIRED_TABLES) | CALENDAR_TABLES | {"frequencies.txt", "shapes.txt", "transfers.txt", "feed_info.txt", "fare_rules.txt"}
 
 # A file is accepted only when every declared column is actually checked below.
 # Standard GTFS columns that are not implemented yet fail closed instead of
@@ -73,6 +73,7 @@ VALIDATED_COLUMNS = {
         "from_route_id", "to_route_id", "from_trip_id", "to_trip_id", "min_transfer_time",
     },
     "feed_info.txt": OPTIONAL_HEADERS["feed_info.txt"] | {"feed_start_date", "feed_end_date"},
+    "fare_rules.txt": {"fare_id", "route_id", "origin_id", "destination_id", "contains_id"},
 }
 
 TIME_RE = re.compile(r"^(\d{1,3}):(\d{2}):(\d{2})$")
@@ -433,6 +434,8 @@ class GTFSValidator:
             self._scan("transfers.txt", OPTIONAL_HEADERS["transfers.txt"], self._transfer_row)
         if "feed_info.txt" in self.table_infos:
             self._scan("feed_info.txt", OPTIONAL_HEADERS["feed_info.txt"], self._feed_info_row)
+        if "fare_rules.txt" in self.table_infos:
+            self._scan("fare_rules.txt", {"fare_id"}, self._fare_rule_row)
 
     def _scan(self, filename: str, required_headers: set[str], handler: Callable[[dict[str, str | None], int], None]) -> None:
         assert self.archive is not None
@@ -748,6 +751,20 @@ class GTFSValidator:
                 self.report.add("ERROR", "DUPLICATE_SHAPE_SEQUENCE", f"shape_pt_sequence {sequence} répété pour « {shape_id} ».", "shapes.txt", line)
             if shape_distance is not None:
                 self.shape_distances.setdefault(shape_id, []).append((sequence, shape_distance, line))
+
+    def _fare_rule_row(self, row: dict[str, str | None], line: int) -> None:
+        # Fare products do not affect departure times, but the large AFTU
+        # fare_rules table is retained and its route references are checked.
+        fare_id = self._value(row, "fare_id")
+        route_id = self._value(row, "route_id")
+        if not fare_id:
+            self.report.add("ERROR", "EMPTY_FARE_REFERENCE", "fare_id est vide.", "fare_rules.txt", line)
+        if route_id and route_id not in self.route_ids:
+            self.report.add(
+                "ERROR", "UNKNOWN_FARE_RULE_ROUTE",
+                f"fare_rules.txt référence une route absente : « {route_id} ».",
+                "fare_rules.txt", line,
+            )
 
     def _transfer_row(self, row: dict[str, str | None], line: int) -> None:
         from_stop = self._value(row, "from_stop_id")
