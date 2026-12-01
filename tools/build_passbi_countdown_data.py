@@ -189,7 +189,6 @@ def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = N
         "trip_quarantined": (normalization["excluded_trip_counts"]["duplicate_stop_sequence"] + normalization["excluded_trip_counts"]["invalid_time_order"]) if normalization else len(quarantined),
         "quarantined_trip_reasons": ({"DUPLICATE_STOP_SEQUENCE": normalization["excluded_trip_counts"]["duplicate_stop_sequence"], "INVALID_TIME_ORDER": normalization["excluded_trip_counts"]["invalid_time_order"]} if normalization else {key: sum(1 for value in quarantined.values() if value == key) for key in sorted(set(quarantined.values()))}),
         "normalized_midnight_trip_count": len(normalization["normalized_midnight_trip_ids"]) if normalization else 0,
-        "calendar_basis": "WEEKLY_CALENDAR" if calendar_raw else ("WEEKDAYS_DERIVED_FROM_DATED_EXCEPTIONS" if exceptions else "NONE"),
       },
       "routes": routes, "stops": stops, "services": services, "exceptions": exceptions,
       "trips": trips, "stop_times": stop_times,
