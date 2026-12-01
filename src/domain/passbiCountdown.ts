@@ -15,7 +15,7 @@ export interface PassBiFeed {
   services: [string, number, string, string][]
   exceptions: [string, string, number][]
   trips: [string, number, number, string, string][]
-  stop_times: [number, number, number, number | null, number | null][]
+  stop_times: [number, number, number, number | null, number | null, number][]
   quarantined_trip_indexes: number[]
 }
 export interface PassBiDeparture {
@@ -95,8 +95,8 @@ export function nextPassBiDeparturesAtStop(feed: PassBiFeed, index: PassBiIndex,
   for (let offset = -1; offset < 7; offset++) {
     const dayStart = day0 + offset * DAY_MS
     for (const row of rowsAtStop) {
-      const [tripIndex, , sequence, , departureSec] = row
-      if (index.quarantinedTrips.has(tripIndex) || departureSec === null || departureSec < 0) continue
+      const [tripIndex, , sequence, , departureSec, pickupType] = row
+      if (index.quarantinedTrips.has(tripIndex) || departureSec === null || departureSec < 0 || pickupType !== 0) continue
       if ((index.lastSequenceByTrip[tripIndex] ?? sequence) <= sequence) continue
       const trip = feed.trips[tripIndex]
       if (!trip || trip[1] < 0 || !passBiServiceActive(feed, index, trip[2], dayStart)) continue
