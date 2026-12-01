@@ -155,6 +155,48 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
             repaired_stop_times.extend(trip_rows)
 
         removed_trips = removed_no_times | removed_duplicate_sequence | removed_time_order
+
+        # Preserve the exact excluded trip IDs while adding an operator-readable
+        # breakdown by source route. This is diagnostic only: it never repairs,
+        # reorders, deletes, or republishes source timetable rows.
+        route_by_id = {row.get("route_id", ""): row for row in routes}
+        trip_by_id = {row.get("trip_id", ""): row for row in trips}
+        excluded_trip_breakdown_by_route: dict[str, dict[str, Any]] = {}
+        exclusion_groups = {
+            "without_stop_times": removed_no_times,
+            "duplicate_stop_sequence": removed_duplicate_sequence,
+            "invalid_time_order": removed_time_order,
+        }
+        for reason, trip_ids in exclusion_groups.items():
+            for trip_id in sorted(trip_ids):
+                trip = trip_by_id.get(trip_id, {})
+                route_id = trip.get("route_id", "")
+                route = route_by_id.get(route_id, {})
+                group = excluded_trip_breakdown_by_route.setdefault(
+                    route_id,
+                    {
+                        "route_id": route_id,
+                        "route_short_name": route.get("route_short_name", ""),
+                        "route_long_name": route.get("route_long_name", ""),
+                        "without_stop_times": 0,
+                        "duplicate_stop_sequence": 0,
+                        "invalid_time_order": 0,
+                        "total_unique": 0,
+                        "trip_ids": {
+                            "without_stop_times": [],
+                            "duplicate_stop_sequence": [],
+                            "invalid_time_order": [],
+                        },
+                    },
+                )
+                group[reason] += 1
+                group["total_unique"] += 1
+                group["trip_ids"][reason].append(trip_id)
+        excluded_trip_breakdown = [
+            excluded_trip_breakdown_by_route[route_id]
+            for route_id in sorted(excluded_trip_breakdown_by_route)
+        ]
+
         kept_trips = [row for row in trips if row.get("trip_id", "") not in removed_trips]
         kept_trip_ids = {row.get("trip_id", "") for row in kept_trips}
         kept_stop_times = [row for row in repaired_stop_times if row.get("trip_id", "") in kept_trip_ids]
@@ -249,6 +291,7 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
             "duplicate_stop_sequence": sorted(removed_duplicate_sequence),
             "invalid_time_order": sorted(removed_time_order),
         },
+        "excluded_trip_breakdown_by_route": excluded_trip_breakdown,
         "normalized_midnight_trip_ids": sorted(normalized_midnight),
         "blanked_missing_shape_ids": sorted(trip_shape_blanked - duplicate_shape_ids),
         "removed_ambiguous_shape_ids": sorted(duplicate_shape_ids),
