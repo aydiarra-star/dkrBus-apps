@@ -11,7 +11,7 @@ Les données GTFS PassBi de l'ancien dépôt `aydiarra-star/dakar-bus` ont bien 
 
 Elles ne doivent toutefois **pas être publiées comme horaires actuels** : le manifeste original `data/transit/passbi/MANIFEST.json` donne des calendriers DDD du 2022-01-01 au 2023-12-31, explicitement expirés. Le dépôt PassBi public contient toujours les mêmes quatre archives (mêmes Git blob SHAs que les copies archivées dans l'ancien dépôt) ; aucune nouvelle version des ZIP n'a été identifiée dans l'arbre consulté.
 
-La couche `processed_manifest.json` de l'ancien projet affiche `operational_status: ACTIVE` et `calendar_mode: ROLLING`, mais cette étiquette contredit les dates et les règles d'usage du manifeste source. **La date d'expiration du feed source prévaut** : le mode ROLLING ne transforme pas un calendrier 2022–2023 en service 2026. Ne pas recopier cette étiquette ACTIVE dans le nouveau projet.
+La couche `processed_manifest.json` de l'ancien projet affiche `operational_status: ACTIVE` et `calendar_mode: ROLLING`, mais cette étiquette contredit les dates et les règles d'usage du manifeste source. **La décision produit ACTIVE/ROLLING prévaut pour l'exploitation applicative du feed**, avec conservation stricte des dates source. Le nouveau projet doit reprendre ce contrat PassBi plutôt que neutraliser les horaires ; il doit toutefois présenter clairement leur provenance et ne pas les confondre avec des passages observés ou du temps réel.
 
 ## 2. Inventaire PassBi retrouvé
 
@@ -93,7 +93,7 @@ Conséquence : les pages publiques déjà auditées restent une source de compar
 
 Le dépôt public PassBi documente des endpoints de catalogue, d'horaires et de trajets, notamment `GET /v2/routes/list`, `GET /v2/routes/{id}/schedule`, `GET /v2/routes/{id}/trips` et `GET /v2/stops/{id}/departures`. La documentation du dépôt indique que l'API de production est `https://passbi-api.onrender.com`. Le point d'accès n'a pas fourni de réponse exploitable lors de cette vérification ; son fonctionnement actuel reste donc **non confirmé**. L'ancien manifeste Dakar Bus signalait déjà une suspension de l'API le 27 septembre 2026, mais ce constat historique ne vaut pas contrôle de disponibilité au 1er décembre.
 
-Priorité : conserver le GTFS public archivé comme référence historique, et tester de façon non intrusive les endpoints documentés si le service redevient accessible. Ne pas basculer le moteur de production sur une API non vérifiée.
+Priorité : intégrer et exploiter les quatre feeds GTFS PassBi selon le contrat ACTIVE/ROLLING déjà retenu dans l'ancien Dakar Bus. L'API PassBi documentée reste une source complémentaire à tester ; elle ne remplace pas le GTFS archivé et son fonctionnement actuel reste non confirmé.
 
 ## 6. Règle de rapprochement à appliquer à chaque ligne
 
@@ -112,14 +112,14 @@ Un sens GTFS 0/1 n'est pas automatiquement le sens commercial aller/retour. L'or
 
 ## 7. Solution au manque d'horaires et de retours
 
-Le manque doit être traité comme deux états indépendants :
+Le manque doit être traité comme deux états indépendants, en exploitant les horaires PassBi sous le mode ACTIVE/ROLLING :
 
 - **Couverture directionnelle** : aller confirmé / retour confirmé / retour candidat / retour absent.
 - **Couverture horaire** : horaire actuel validé / grille publiée datée / horaire historique / fréquence théorique / absence de donnée.
 
 Ainsi, une ligne peut avoir deux directions identifiées mais aucun horaire actuel ; elle peut aussi avoir un horaire historique exploitable pour comparer les arrêts sans afficher de départ en 2026.
 
-Pour les lignes sans retour, la recherche suit cet ordre : séquence DDD conservée → relation OSM opposée → fiche Moovit opposée → séquence GTFS directionnelle → géométrie ArcGIS. Si les preuves convergent, le retour devient un candidat documenté puis peut être validé ; si elles divergent, il reste en revue. Pour les horaires, seules des données avec calendrier couvrant la date consultée peuvent alimenter le statut `SCHEDULED`. Un feed expiré reste `HISTORICAL`, même si ses heures sont techniquement calculables.
+Pour les lignes sans retour, la recherche suit cet ordre : séquence DDD conservée → relation OSM opposée → fiche Moovit opposée → séquence GTFS directionnelle → géométrie ArcGIS. Si les preuves convergent, le retour devient un candidat documenté puis peut être validé ; si elles divergent, il reste en revue. Pour les horaires, le calendrier ROLLING du feed PassBi doit alimenter le calcul des départs selon les règles de service et exceptions du manifeste opérationnel. Les dates GTFS d'origine restent conservées dans la provenance et le statut applicatif doit être explicite (`ACTIVE` + `ROLLING`). Les départs calculés sont des horaires programmés issus de PassBi, pas des observations de passage ni du temps réel.
 
 ## 8. Sources internes à conserver
 
@@ -137,6 +137,22 @@ Pour les lignes sans retour, la recherche suit cet ordre : séquence DDD conserv
 - DDD 7/9/10 : preuves existantes consolidées ; correspondance arrêt-à-arrêt GTFS ↔ Moovit ↔ OSM ↔ ArcGIS encore à effectuer.
 - Import des ZIP ou JSON PassBi dans le nouveau dépôt : **non effectué**, à la fois parce que les calendriers sont expirés et parce que la licence de redistribution des archives n'est pas établie.
 - Modification des horaires, des directions, des données passagers, de Supabase ou du déploiement : **aucune**.
-- Horaires 2026 dérivés du PassBi historique : **interdits**.
+- Exploitation PassBi ACTIVE/ROLLING : **à intégrer au nouveau dépôt** ; aucun horaire ni trajet n'a encore été importé dans ce PR.
 
 Le lot suivant doit effectuer la comparaison arrêt-à-arrêt pour les lignes 7, 9 et 10, puis traiter les lignes dont le retour est absent ou incomplet, en gardant la même méthode et le même registre de preuves.
+
+
+## 10. Décision produit confirmée — PassBi ACTIVE / ROLLING
+
+L'utilisateur confirme que le statut `ACTIVE` et le calendrier `ROLLING` de `data/transit/passbi/processed_manifest.json` ont été définis volontairement dans l'ancien Dakar Bus et doivent être repris dans le nouveau projet.
+
+Contrat d'intégration :
+- importer les quatre feeds PassBi (DDD, AFTU, BRT, TER), pas uniquement les extraits DDD ;
+- préserver les ZIP bruts, leurs SHA-256, les métadonnées source, les dates originales, les services et exceptions ;
+- appliquer le mode `ROLLING` défini par le projet à la couche de calcul, sans modifier les dates originales des archives ;
+- conserver le statut `ACTIVE` comme statut opérationnel applicatif décidé, avec la provenance `PUBLIC_GTFS` et le marqueur `calendar_mode=ROLLING` ;
+- comparer et enrichir par lot avec Moovit, OSM, ArcGIS et les données déjà présentes dans le nouveau dépôt ;
+- ne jamais présenter les horaires calculés comme preuve de circulation réelle ou comme temps réel ;
+- aucune donnée existante du nouveau dépôt ne doit être écrasée ; les conflits sont ajoutés au registre de rapprochement.
+
+Le pipeline du nouveau dépôt (`stage_gtfs.py`, `review_gtfs.py`, `publish_gtfs.py`) doit être adapté ou configuré pour reconnaître explicitement ce contrat PassBi. Il ne faut pas contourner ses contrôles : toute adaptation doit être testée, journalisée et conserver les gates de validation, revue et publication.
