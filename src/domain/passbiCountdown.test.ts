@@ -54,7 +54,7 @@ describe('PassBi rolling scheduled countdown', () => {
     const result = nextPassBiDeparturesAtStop(data, indexPassBiFeed(data), 0, monday + 7 * 3600_000)
     expect(result).toHaveLength(2)
     expect(result.map(item => item.directionId).sort()).toEqual(['0', '1'])
-    expect(result.every(item => item.headsign === 'Stop Two')).toBe(true)
+    expect(result.every(item => item.headsign === 'Liberté 6')).toBe(true)
     expect(new Set(result.map(item => item.directionKey)).size).toBe(2)
   })
 
@@ -92,7 +92,7 @@ describe('PassBi rolling scheduled countdown', () => {
     const result = nextPassBiDeparturesAtStop(data, indexPassBiFeed(data), 0, tuesday + 5 * 60_000)
     expect(result).toHaveLength(1)
     expect(result[0].at).toBe(tuesday + 10 * 60_000)
-    expect(result[0].headsign).toBe('Stop Two')
+    expect(result[0].headsign).toBe('Liberté 6')
   })
 
   it('does not count calls where GTFS forbids pickup or requires booking', () => {
