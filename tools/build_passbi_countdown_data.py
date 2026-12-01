@@ -187,7 +187,7 @@ def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = N
         "operational_status": "ACTIVE", "calendar_mode": "ROLLING",
         "time_semantics": "SCHEDULED_ONLY", "calendar_basis": "WEEKLY_CALENDAR" if calendar_raw else ("WEEKDAYS_DERIVED_FROM_DATED_EXCEPTIONS" if exceptions else "NONE"), "operator": operator,
         "trip_count": len(trips),
-        "source_trip_count": len(trips) + (normalization["excluded_trip_counts"]["total_unique"] if normalization else len(no_times) + len(quarantined)),
+        "source_trip_count": len(trips) + (normalization["excluded_trip_counts"]["total_unique"] if normalization else 0),
         "stop_time_count": len(stop_times),
         "trip_without_stop_times": normalization["excluded_trip_counts"]["without_stop_times"] if normalization else len(no_times),
         "trip_quarantined": (normalization["excluded_trip_counts"]["duplicate_stop_sequence"] + normalization["excluded_trip_counts"]["invalid_time_order"]) if normalization else len(quarantined),
