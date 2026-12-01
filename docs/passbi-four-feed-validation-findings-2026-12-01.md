@@ -7,48 +7,55 @@ Sémantique : horaires programmés uniquement (`SCHEDULED_ONLY`).
 
 ## Résultat de l'import contrôlé
 
-Les quatre ZIP ont été téléchargés dans la CI, leur taille et leur SHA-256 ont été vérifiés. Les originaux ont été conservés comme artefacts de contrôle CI. Le staging standard a refusé les quatre archives, car la validation a relevé des anomalies de structure ou de contenu. Aucun snapshot n'a été publié et aucun panneau de production n'a été alimenté par ces nouveaux feeds.
+Les quatre ZIP ont été téléchargés depuis le commit épinglé, leurs tailles et SHA-256 vérifiés, puis conservés dans le staging sous `source.zip`. Le normaliseur a produit un dérivé horaire distinct. **Les quatre dérivés ont franchi le staging avec zéro erreur bloquante** ; les avertissements sont conservés dans les rapports et ne valent pas certification d'exploitation.
 
-| Feed | Routes | Arrêts | Trips | Stop times | Résultat |
-|---|---:|---:|---:|---:|---|
-| DDD | 53 | 1 277 | 9 529 | 314 029 | Quarantaine de validation |
-| AFTU | 73 | 2 401 | 11 077 | 677 918 | Quarantaine de validation |
-| BRT | 2 | 79 | 4 036 | 58 674 | Quarantaine de validation |
-| TER | 6 | 26 | 572 | 7 332 | Quarantaine de validation |
+| Feed | Routes source → retenues | Trips source → retenus | Stop times source → retenus | Erreurs | Avertissements |
+|---|---:|---:|---:|---:|---:|
+| DDD | 53 → 52 | 9 529 → 9 196 | 314 029 → 314 029 | 0 | 91 |
+| AFTU | 73 → 70 | 11 077 → 9 941 | 677 918 → 643 602 | 0 | 186 |
+| BRT | 2 → 2 | 4 036 → 4 036 | 58 674 → 58 674 | 0 | 88 |
+| TER | 6 → 6 | 572 → 571 | 7 332 → 7 319 | 0 | 13 |
 
-Les chiffres décrivent les archives source, pas le nombre de départs actuellement disponibles.
+Identifiants des datasets en staging :
+
+- DDD : `dakar-dem-dikk-passbi-7a2b998-ddd-c3f2487a8bc7`
+- AFTU : `association-de-financement-des-professio-passbi-7a2b998-aftu-ec050d8e21f9`
+- BRT : `brt-dakar-mobilit-passbi-7a2b998-brt-37218f13506e`
+- TER : `seter-passbi-7a2b998-ter-95386381a92d`
+
+Le staging n'est pas une publication. Aucun snapshot public ni graphe d'itinéraires PassBi n'a été déclaré publié.
 
 ## Anomalies constatées directement dans les ZIP
 
 ### DDD
 
-- 333 trips n'ont aucune ligne dans `stop_times.txt` : 288 sur `DDD_323`, 41 sur `DDD_311`, 4 sur `DDD_217`.
-- Huit reculs horaires ont été signalés dans des séquences de passage.
+- 333 trips n'ont aucune ligne dans `stop_times.txt` ; ils sont retirés du dérivé horaire. La route `DDD_323`, devenue vide, est retirée du dérivé, les deux autres routes conservent leurs trips valides.
+- Huit trips DDD traversent minuit ; leurs heures sont normalisées à 24 h+ (sans changer l'instant du passage). Aucun trip supplémentaire ne reste en anomalie d'ordre horaire.
 - `calendar_dates.txt` a un en-tête séparé par `;` alors que les lignes de données sont séparées par des virgules. Le lecteur de validation normalise uniquement l'en-tête en mémoire ; le ZIP reste inchangé.
 
 Conséquence panneau : un trip sans stop_times ne peut jamais fournir un compte à rebours. Les trips présentant un ordre horaire incohérent restent exclus d'une projection de départ jusqu'à vérification.
 
 ### AFTU
 
-- 738 trips n'ont aucune ligne dans `stop_times.txt`, répartis sur les routes `AFTU_31`, `38`, `41`, `46`, `52`, `53`, `57` et `69`.
-- 289 trips comportent des `stop_sequence` dupliqués ; les anomalies sont notamment répétées sur les trips de `AFTU_43_Comico` et `AFTU_59_Diamalaye`.
-- Six shapes ont des `shape_pt_sequence` dupliqués.
-- Le séparateur de l'en-tête de `calendar_dates.txt` diffère de celui des lignes de données, comme pour DDD.
+- 738 trips sans `stop_times`, 289 trips avec `stop_sequence` dupliqués et 109 trips avec ordre horaire invalide sont exclus du dérivé (1 136 trips uniques).
+- Six shapes ambigus sont retirés du dérivé ; deux mesures `shape_dist_traveled` non monotones sont vidées sans toucher aux coordonnées.
+- Trois routes sans trip valide (`AFTU_47`, `AFTU_52`, `AFTU_84`) sont retirées du dérivé.
+- Le séparateur de l'en-tête de `calendar_dates.txt` diffère de celui des lignes de données ; l'en-tête est normalisé uniquement dans le dérivé.
 
 Conséquence panneau : aucun sens ne doit être fabriqué depuis ces séquences. Les trips ambigus ne peuvent pas devenir des itinéraires ordonnés. Les autres départs ne seront utilisables qu'après admission d'un modèle de panneau fondé sur les stop_times réellement valides.
 
 ### BRT
 
-- `agency_url` est vide alors que ce champ est obligatoire pour le feed.
-- `stops.txt` contient une colonne d'extension `vehicle_type` qui n'est pas encore interprétée par le validateur.
-- Dix séquences de shape présentent une distance non croissante.
-- `calendar.txt` est vide ; le feed porte ses jours dans `calendar_dates.txt`. La dérivation d'un motif hebdomadaire roulant doit rester documentée et testée, sans remplacer les exceptions source.
+- `agency_url` est vide et reste vide ; le validateur émet un avertissement sans inventer d'URL.
+- `stops.txt` contient une extension `vehicle_type`, conservée et signalée comme non utilisée pour les horaires.
+- Dix mesures `shape_dist_traveled` non croissantes sont vidées dans le dérivé ; les coordonnées et séquences de points sont conservées.
+- `calendar.txt` est vide ; le feed porte ses jours dans `calendar_dates.txt`. Le masque hebdomadaire roulant est dérivé des exceptions datées et la source reste inchangée.
 
 Conséquence panneau : les heures de stop_times peuvent être auditées indépendamment des géométries, mais aucune géométrie BRT ne doit être publiée à partir de ces shapes non revues.
 
 ### TER
 
-- Un trip contient une incohérence au rang d'arrêt 13 : arrivée `15:45:12`, départ `15:39:33`.
+- Un trip contient une incohérence au rang d'arrêt 13 : arrivée `15:45:12`, départ `15:39:33`. Ce trip est exclu du dérivé ; les 571 autres sont conservés.
 - Les 13 gares du référentiel restent un patrimoine distinct ; les 26 arrêts GTFS ne sont pas substitués automatiquement au référentiel.
 
 Conséquence panneau : le trip comportant l'incohérence doit être mis en quarantaine ; les autres horaires peuvent être étudiés, mais la validation globale du feed reste bloquée.
@@ -87,6 +94,6 @@ L'ancien dépôt `aydiarra-star/dakar-bus` possède déjà un générateur déte
 - Assets d'affichage : `tools/build_passbi_countdown_data.py` génère quatre fichiers gzip à partir du dérivé horaire, avec manifeste ACTIVE/ROLLING et dates source intactes.
 - Interface : `PassBiCountdownBoard` est intégré dans Explorer pour TER, BRT, DDD et AFTU. Recherche d'arrêt natif, prochain départ par route/sens GTFS et compte à rebours programmé.
 - Limites : le panneau n'ajoute pas de géométrie ni de correspondance avec les arrêts locaux et ne nourrit pas le calculateur d'itinéraires. Aucun GPS bus ni temps réel n'est déduit.
-- Validation de publication : le staging standard conserve ses portes de contrôle ; le BRT garde notamment son URL d'agence source vide. Aucun snapshot PassBi n'est déclaré publié par ce panneau.
+- Validation de publication : les quatre dérivés sont en staging avec zéro erreur bloquante et les avertissements source conservés. Le BRT garde notamment son URL d'agence source vide ; elle n'est pas inventée. Aucun snapshot PassBi n'est déclaré publié par ce panneau.
 - Déploiement : les workflows Pages génèrent les assets avant le build, mais la PR #286 reste non fusionnée ; le site public n'a donc pas encore reçu cette interface.
 - Suite : terminer la validation CI des quatre assets, revoir les sens et les géométries, puis seulement après revue autorisée, alimenter les snapshots routables.
