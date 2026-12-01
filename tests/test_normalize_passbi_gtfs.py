@@ -122,7 +122,7 @@ class NormalizePassBiTests(unittest.TestCase):
                 for name in original.namelist():
                     raw = original.read(name)
                     if name == "trips.txt":
-                        raw += b"R1,W,return_no_times,1,\\n"
+                        raw += b"R1,W,return_no_times,1,\n"
                     target.writestr(name, raw)
             output = root / "derived.zip"
 
