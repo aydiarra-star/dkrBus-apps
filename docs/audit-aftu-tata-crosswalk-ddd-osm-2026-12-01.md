@@ -27,9 +27,35 @@ Le croisement strict par nom normalisé donne :
 
 Les 18 noms candidats comprennent notamment Cambérène, Case-Ba, Derklé, Golf, Marché Jeudi, Petit Mbao, Police des Parcelles Assainies, Poste Fann, Route de Malika, Rue 34 et Rue 9. D'autres candidats recouvrent plusieurs entités DDD portant le même nom : Allées Papa Guèye Fall (2), Gare de Keur Massar (2), Hôtel de Ville (5), Rocade Fann–Bel Air (2), Stade (4) et Terminus Gare des Parcelles Assainies (3). Même les 18 candidats restent REVIEW_ONLY : le nom commun ne prouve ni le point d'embarquement AFTU/TATA, ni l'actualité de l'arrêt, ni son côté de chaussée.
 
+## Détail des 18 candidats DDD à point unique
+
+Le dernier artefact CI « aftu-tata-ddd-stop-name-crosswalk » (généré le 1er décembre 2026 à 16:53 UTC) permet de rendre les 18 candidats auditables. « Point unique » signifie ici une seule position candidate dans le crosswalk, pas une preuve que l'arrêt AFTU/TATA est le même quai, ni que les entités DDD portant le nom sont une seule installation. Les coordonnées sont des points DDD de référence, non des coordonnées validées pour AFTU/TATA.
+
+| Nom AFTU/TATA normalisé | Point DDD candidat (lat, lon) | Entités DDD de support | Lignes DDD associées | Occurrences AFTU/TATA |
+|---|---:|---:|---|---:|
+| Allées Papa Guèye Fall | 14.678021, -17.441931 | 2 | 6, 121 | 9 |
+| Cambérène | 14.773464, -17.418294 | 1 | 6 | 4 |
+| Case-Ba | 14.756216, -17.429750 | 1 | 227 | 19 |
+| Caserne Sapeurs-Pompiers | 14.761086, -17.437432 | 1 | 227 | 1 |
+| Derklé | 14.724603, -17.457056 | 1 | 10 | 1 |
+| Gare De Keur Massar | 14.785414, -17.309209 | 2 | 11, 227 | 48 |
+| Golf | 14.776305, -17.393024 | 1 | 2 | 7 |
+| Hotel De Ville | 14.671803, -17.432139 | 5 | 1, 4, 16A, 18, 121 | 2 |
+| Marché Jeudi | 14.775779, -17.401428 | 1 | 2 | 2 |
+| Petit Mbao | 14.749812, -17.334240 | 1 | 16B | 2 |
+| Police des Parcelles Assainies | 14.750026, -17.447617 | 1 | 6 | 4 |
+| Poste Fann | 14.695966, -17.465601 | 1 | 1 | 2 |
+| Rocade Fann–Bel Air | 14.697832, -17.438535 | 2 | 16A, 18 | 5 |
+| Route de Malika | 14.793653, -17.336456 | 1 | 227 | 2 |
+| Rue 34 | 14.692639, -17.451660 | 1 | 4 | 3 |
+| Rue 9 | 14.707770, -17.466238 | 1 | 4 | 2 |
+| Stade | 14.678471, -17.447162 | 4 | 4, 7, 8, 12 | 2 |
+| Terminus Gare des Parcelles Assainies | 14.760435, -17.439306 | 3 | 1, 23, 227 | 5 |
+
+Priorité de revue : Gare De Keur Massar (48 occurrences), Case-Ba (19), Allées Papa Guèye Fall (9), Golf (7), Rocade Fann–Bel Air (5), Cambérène et Police des Parcelles Assainies (4 chacune). Cette priorité reflète seulement la fréquence des références dans le catalogue, pas une certitude de correspondance. Les candidats soutenus par plusieurs entités DDD (Hôtel de Ville, Stade, Terminus Gare des Parcelles Assainies, etc.) exigent une désambiguïsation par identifiant et quai avant tout usage.
 ## Croisement nominal avec OpenStreetMap
 
-L'audit OSM du 1er décembre couvre 458 objets d'arrêt nommés dans l'emprise géographique définie par le workflow. Résultat du croisement strict :
+L'audit OSM du 1er décembre couvre 454 objets d'arrêt nommés dans l'emprise géographique définie par le workflow. Résultat du croisement strict :
 
 | Statut | Noms uniques |
 |---|---:|
@@ -62,6 +88,6 @@ Les 15 références OSM inter-réseaux sont principalement des objets DDD ou BRT
 
 ## Provenance et limites
 
-Couverture et crosswalk DDD : artefact CI « aftu-tata-ddd-stop-name-crosswalk » (rapport généré le 2026-12-01 à 13:30 UTC). Crosswalk OSM : artefact « aftu-tata-osm-stop-crosswalk » de l'audit OSM en lecture seule sur le commit bfa76cb65588cc9fd46f35fbb1e086ffad081619 (rapport généré le 2026-12-01 à 13:59 UTC).
+Couverture et crosswalk DDD : artefacts CI du commit ee92ee26b3b7a062ead4e8f8f7ddeb7f338937f8, générés le 2026-12-01 à 16:53 UTC. SHA-256 ddd-stop-name-crosswalk.json : b0b2c7f057db9679a59577489bb5bc68fd2391445200ea8931be0b0dcd3df35b ; SHA-256 source-coverage.json : b4a5b9ab01856c894a59a969eb0b79b3654c2e1572b4be41e8510dcc6827bf63. Crosswalk OSM : artefact « aftu-tata-osm-stop-crosswalk » de la CI sur le commit ee92ee26b3b7a062ead4e8f8f7ddeb7f338937f8 (généré le 2026-12-01 à 16:51 UTC). Le dernier artefact compte 454 objets OSM nommés dans l'emprise (contre 458 dans l'extraction précédente) ; les statuts du crosswalk restent 0 candidat explicitement AFTU/TATA, 15 références inter-réseaux, 11 groupes multi-objets dans une même zone, 13 groupes multi-localisations, 1 362 sans correspondance exacte et 3 libellés génériques.
 
-Les deux croisements utilisent des noms normalisés exacts ; aucun géocodage flou ni rapprochement par proximité n'est utilisé pour attribuer les arrêts AFTU/TATA. Les décomptes de ces artefacts sont des mesures de recherche, pas une certification du réseau. Aucun ZIP source n'a été modifié, aucune donnée n'a été activée et aucune écriture en base ou publication n'a été effectuée.
+Le crosswalk OSM de la dernière CI a pour SHA-256 ea42862154b28c39bb323715a2a97b41bbfacdb62f6df368b139e62fc07e4a88. Les deux croisements utilisent des noms normalisés exacts ; aucun géocodage flou ni rapprochement par proximité n'est utilisé pour attribuer les arrêts AFTU/TATA. Les décomptes de ces artefacts sont des mesures de recherche, pas une certification du réseau. Aucun ZIP source n'a été modifié, aucune donnée n'a été activée et aucune écriture en base ou publication n'a été effectuée.
