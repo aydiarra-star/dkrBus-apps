@@ -552,7 +552,7 @@ class GTFSValidator:
         if language and not re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", language):
             self.report.add("ERROR", "INVALID_AGENCY_LANGUAGE", "agency_lang doit être une étiquette de langue valide.", "agency.txt", line)
         email = self._value(row, "agency_email")
-        if email and not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", email):
+        if email and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
             self.report.add("ERROR", "INVALID_AGENCY_EMAIL", "agency_email n’a pas un format d’adresse valide.", "agency.txt", line)
 
     def _stop_row(self, row: dict[str, str | None], line: int) -> None:
