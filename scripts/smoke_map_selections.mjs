@@ -76,7 +76,12 @@ async function verify(page, touch) {
     const markerIcon = page.locator(`.map-point-marker .map-point-face[data-point-keys~="${id}"]`)
     await markerIcon.waitFor()
     const grouped = Number(await markerIcon.getAttribute('data-point-count')) > 1
-    await activate(page.locator(`.map-point-marker:has(.map-point-face[data-point-keys~="${id}"])`))
+    // Pointer hit-testing (including touch) is covered by smoke_map_points.mjs.
+    // This exhaustive selection test deliberately traverses every reference,
+    // including distant stops after the camera has followed the previous pick.
+    // Dispatch the Leaflet marker click so camera position cannot make a valid
+    // reference unreachable to the test itself.
+    await page.locator(`.map-point-marker:has(.map-point-face[data-point-keys~="${id}"])`).dispatchEvent('click')
     if (grouped) {
       await dialog.waitFor()
       const search = dialog.getByRole('searchbox'); if (await search.count()) await search.fill(s.name)
