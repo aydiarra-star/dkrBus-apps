@@ -1,0 +1,97 @@
+export type PassBiNetwork = 'TER' | 'BRT' | 'DDD' | 'AFTU'
+export interface PassBiRouteRow { id: string; short: string; long: string; type: number }
+export interface PassBiStopRow { id: string; name: string; lat: number; lon: number; used: number }
+export interface PassBiFeed {
+  meta: {
+    network: PassBiNetwork; source: string; source_commit: string; source_date: string
+    source_sha256: string; source_bytes: number; source_valid_from: string; source_valid_to: string
+    operational_status: 'ACTIVE'; calendar_mode: 'ROLLING'; time_semantics: 'SCHEDULED_ONLY'
+    operator: string; trip_count: number; stop_time_count: number; trip_without_stop_times: number
+    trip_quarantined: number; quarantined_trip_reasons: Record<string, number>
+  }
+  routes: [string, string, string, number][]
+  stops: [string, string, number, number, number][]
+  services: [string, number, string, string][]
+  exceptions: [string, string, number][]
+  trips: [string, number, number, string, string][]
+  stop_times: [number, number, number, number | null, number | null][]
+  quarantined_trip_indexes: number[]
+}
+export interface PassBiDeparture {
+  route: PassBiRouteRow
+  directionId: string
+  headsign: string
+  at: number
+  tripId: string
+}
+
+const DAY_MS = 86_400_000
+
+export function dakarDayStart(now: number): number {
+  // Dakar is UTC+0. Using UTC here avoids the traveller's device timezone.
+  const date = new Date(now)
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
+}
+
+export function passBiServiceActive(feed: PassBiFeed, serviceIndex: number, dayStart: number): boolean {
+  const service = feed.services[serviceIndex]
+  if (!service) return false
+  const day = new Date(dayStart)
+  const dateKey = `${day.getUTCFullYear().toString().padStart(4, '0')}${(day.getUTCMonth() + 1).toString().padStart(2, '0')}${day.getUTCDate().toString().padStart(2, '0')}`
+  let exception: number | undefined
+  for (const row of feed.exceptions) if (row[0] === service[0] && row[1] === dateKey) exception = row[2]
+  if (exception !== undefined) return exception === 1
+  const mondayIndex = (day.getUTCDay() + 6) % 7
+  return (service[1] & (1 << mondayIndex)) !== 0
+}
+
+/** One next scheduled, boardable departure per exact PassBi route/direction.
+ * Trips with ambiguous order or invalid times are quarantined; no direction
+ * is inferred from route numbers, endpoint names or direction_id values.
+ */
+export function nextPassBiDeparturesAtStop(feed: PassBiFeed, stopIndex: number, now: number): PassBiDeparture[] {
+  if (!Number.isInteger(stopIndex) || stopIndex < 0 || stopIndex >= feed.stops.length || !Number.isFinite(now)) return []
+  const quarantined = new Set(feed.quarantined_trip_indexes)
+  const tripRows = new Map<number, typeof feed.stop_times>()
+  const rowsAtStop: typeof feed.stop_times = []
+  const lastSequence = new Map<number, number>()
+  for (const row of feed.stop_times) {
+    const [tripIndex, rowStop, sequence] = row
+    if (rowStop === stopIndex) rowsAtStop.push(row)
+    const current = tripRows.get(tripIndex) ?? []
+    current.push(row)
+    tripRows.set(tripIndex, current)
+    lastSequence.set(tripIndex, Math.max(lastSequence.get(tripIndex) ?? -Infinity, sequence))
+  }
+  if (!rowsAtStop.length) return []
+  const day0 = dakarDayStart(now)
+  const nowSeconds = Math.floor((now - day0) / 1000)
+  const best = new Map<string, PassBiDeparture>()
+  for (let offset = 0; offset < 7; offset++) {
+    const dayStart = day0 + offset * DAY_MS
+    for (const row of rowsAtStop) {
+      const [tripIndex, , sequence, , departureSec] = row
+      if (quarantined.has(tripIndex) || departureSec === null || departureSec < 0) continue
+      if ((lastSequence.get(tripIndex) ?? sequence) <= sequence) continue
+      if (offset === 0 && departureSec < nowSeconds) continue
+      const trip = feed.trips[tripIndex]
+      if (!trip || trip[1] < 0 || !passBiServiceActive(feed, trip[2], dayStart)) continue
+      const route = feed.routes[trip[1]]
+      if (!route) continue
+      const at = dayStart + departureSec * 1000
+      const key = JSON.stringify([route[0], trip[3]])
+      const existing = best.get(key)
+      if (!existing || at < existing.at) {
+        best.set(key, {
+          route: { id: route[0], short: route[1], long: route[2], type: route[3] },
+          directionId: trip[3], headsign: trip[4], at, tripId: trip[0],
+        })
+      }
+    }
+  }
+  return [...best.values()].sort((a, b) => a.at - b.at || a.route.id.localeCompare(b.route.id))
+}
+
+export function passBiFeedUrl(network: PassBiNetwork, baseUrl: string): string {
+  return `${baseUrl.replace(/\/$/, '')}data/passbi/${network.toLowerCase()}.json.gz`
+}
