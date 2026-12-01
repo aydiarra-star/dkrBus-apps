@@ -113,6 +113,67 @@ class NormalizePassBiTests(unittest.TestCase):
                     },
                 ],
             )
+    def test_direction_audit_keeps_gtfs_direction_ids_separate(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = self.make_source(root)
+            rewritten = root / "source-with-direction.zip"
+            with zipfile.ZipFile(source) as original, zipfile.ZipFile(rewritten, "w") as target:
+                for name in original.namelist():
+                    raw = original.read(name)
+                    if name == "trips.txt":
+                        raw += b"R1,W,return_no_times,1,\\n"
+                    target.writestr(name, raw)
+            output = root / "derived.zip"
+
+            report = normalize_passbi_archive(rewritten, output, "AFTU")
+
+            self.assertEqual(
+                report["route_direction_audit"],
+                [
+                    {
+                        "route_id": "R1",
+                        "route_short_name": "1",
+                        "route_long_name": "Line 1",
+                        "direction_id": "0",
+                        "source_trip_count": 4,
+                        "retained_trip_count": 1,
+                        "excluded_trip_count": 3,
+                        "excluded_trip_counts": {
+                            "without_stop_times": 1,
+                            "duplicate_stop_sequence": 1,
+                            "invalid_time_order": 1,
+                        },
+                        "excluded_trip_ids": {
+                            "without_stop_times": ["no_times"],
+                            "duplicate_stop_sequence": ["duplicate"],
+                            "invalid_time_order": ["bad_order"],
+                        },
+                        "no_retained_trips": False,
+                    },
+                    {
+                        "route_id": "R1",
+                        "route_short_name": "1",
+                        "route_long_name": "Line 1",
+                        "direction_id": "1",
+                        "source_trip_count": 1,
+                        "retained_trip_count": 0,
+                        "excluded_trip_count": 1,
+                        "excluded_trip_counts": {
+                            "without_stop_times": 1,
+                            "duplicate_stop_sequence": 0,
+                            "invalid_time_order": 0,
+                        },
+                        "excluded_trip_ids": {
+                            "without_stop_times": ["return_no_times"],
+                            "duplicate_stop_sequence": [],
+                            "invalid_time_order": [],
+                        },
+                        "no_retained_trips": True,
+                    },
+                ],
+            )
+
             self.assertEqual(report["normalized_midnight_trip_ids"], ["midnight"])
             with zipfile.ZipFile(output) as archive:
                 trips = list(csv.DictReader(io.StringIO(archive.read("trips.txt").decode("utf-8"))))
