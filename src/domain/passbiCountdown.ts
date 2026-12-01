@@ -21,6 +21,7 @@ export interface PassBiFeed {
 export interface PassBiDeparture {
   route: PassBiRouteRow
   directionId: string
+  directionKey: string
   headsign: string
   at: number
   tripId: string
@@ -30,6 +31,7 @@ const DAY_MS = 86_400_000
 export interface PassBiIndex {
   rowsByStop: ReadonlyMap<number, readonly PassBiFeed['stop_times'][number][]>
   lastSequenceByTrip: readonly number[]
+  lastStopByTrip: readonly number[]
   quarantinedTrips: ReadonlySet<number>
   exceptionsByService: ReadonlyMap<string, ReadonlyMap<string, number>>
 }
@@ -37,12 +39,16 @@ export interface PassBiIndex {
 export function indexPassBiFeed(feed: PassBiFeed): PassBiIndex {
   const rowsByStop = new Map<number, PassBiFeed['stop_times'][number][]>()
   const lastSequenceByTrip = Array<number>(feed.trips.length).fill(-Infinity)
+  const lastStopByTrip = Array<number>(feed.trips.length).fill(-1)
   for (const row of feed.stop_times) {
     const [tripIndex, stopIndex, sequence] = row
     const bucket = rowsByStop.get(stopIndex) ?? []
     bucket.push(row)
     rowsByStop.set(stopIndex, bucket)
-    lastSequenceByTrip[tripIndex] = Math.max(lastSequenceByTrip[tripIndex] ?? -Infinity, sequence)
+    if (sequence >= (lastSequenceByTrip[tripIndex] ?? -Infinity)) {
+      lastSequenceByTrip[tripIndex] = sequence
+      lastStopByTrip[tripIndex] = stopIndex
+    }
   }
   const exceptionsByService = new Map<string, Map<string, number>>()
   for (const [serviceId, date, kind] of feed.exceptions) {
@@ -51,7 +57,7 @@ export function indexPassBiFeed(feed: PassBiFeed): PassBiIndex {
     exceptionsByService.set(serviceId, dates)
   }
   return {
-    rowsByStop, lastSequenceByTrip, quarantinedTrips: new Set(feed.quarantined_trip_indexes),
+    rowsByStop, lastSequenceByTrip, lastStopByTrip, quarantinedTrips: new Set(feed.quarantined_trip_indexes),
     exceptionsByService,
   }
 }
@@ -82,27 +88,34 @@ export function nextPassBiDeparturesAtStop(feed: PassBiFeed, index: PassBiIndex,
   const rowsAtStop = index.rowsByStop.get(stopIndex)
   if (!rowsAtStop?.length) return []
   const day0 = dakarDayStart(now)
-  const nowSeconds = Math.floor((now - day0) / 1000)
+  const horizon = day0 + 7 * DAY_MS
   const best = new Map<string, PassBiDeparture>()
-  for (let offset = 0; offset < 7; offset++) {
+  // A trip may start on the previous service day and have a GTFS time >=24:00.
+  // Include yesterday so a 24:10 stop call can appear at 00:05 today.
+  for (let offset = -1; offset < 7; offset++) {
     const dayStart = day0 + offset * DAY_MS
     for (const row of rowsAtStop) {
       const [tripIndex, , sequence, , departureSec] = row
       if (index.quarantinedTrips.has(tripIndex) || departureSec === null || departureSec < 0) continue
       if ((index.lastSequenceByTrip[tripIndex] ?? sequence) <= sequence) continue
-      if (offset === 0 && departureSec < nowSeconds) continue
       const trip = feed.trips[tripIndex]
       if (!trip || trip[1] < 0 || !passBiServiceActive(feed, index, trip[2], dayStart)) continue
       const route = feed.routes[trip[1]]
       if (!route) continue
       const at = dayStart + departureSec * 1000
-      if (at >= day0 + 7 * DAY_MS) continue
-      const key = JSON.stringify([route[0], trip[3]])
+      if (at < now || at >= horizon) continue
+      const terminalIndex = index.lastStopByTrip[tripIndex] ?? -1
+      const terminal = terminalIndex >= 0 ? feed.stops[terminalIndex] : undefined
+      const headsign = trip[4] || terminal?.[1] || ''
+      // direction_id is retained verbatim; when it is blank, the actual final
+      // stop ID from this trip's stop_times keeps distinct directions separate.
+      const directionKey = JSON.stringify([trip[3] || '', terminal?.[0] || 'unknown'])
+      const key = JSON.stringify([route[0], directionKey])
       const existing = best.get(key)
       if (!existing || at < existing.at) {
         best.set(key, {
           route: { id: route[0], short: route[1], long: route[2], type: route[3] },
-          directionId: trip[3], headsign: trip[4], at, tripId: trip[0],
+          directionId: trip[3], directionKey, headsign, at, tripId: trip[0],
         })
       }
     }
