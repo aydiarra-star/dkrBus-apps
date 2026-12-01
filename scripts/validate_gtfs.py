@@ -457,20 +457,27 @@ class GTFSValidator:
         count = 0
         try:
             with self.archive.open(info, "r") as binary:
-                delimiter = ","
-                if filename == "calendar_dates.txt":
-                    first_line = binary.readline().decode("utf-8-sig", errors="replace")
-                    binary.seek(0)
-                    if ";" in first_line and "," not in first_line:
-                        # One archived PassBi DDD export used a semicolon here.
-                        # Read it losslessly and flag the non-standard source format.
-                        delimiter = ";"
-                        self.report.add(
-                            "WARNING", "NONSTANDARD_CALENDAR_DATES_DELIMITER",
-                            "calendar_dates.txt utilise « ; » au lieu de la virgule GTFS ; le contenu source reste inchangé.",
-                            filename, 1,
-                        )
                 with io.TextIOWrapper(binary, encoding="utf-8-sig", newline="") as text:
+                    delimiter = ","
+                    if filename == "calendar_dates.txt":
+                        raw_text = text.read()
+                        lines = raw_text.splitlines()
+                        header_index = next((i for i, value in enumerate(lines) if value.strip()), None)
+                        data_line = next((value for value in lines[(header_index + 1):] if value.strip()), "") if header_index is not None else ""
+                        if header_index is not None and ";" in lines[header_index] and "," not in lines[header_index]:
+                            # Archived PassBi DDD/AFTU feeds have a semicolon
+                            # header but comma-separated data rows. Normalize
+                            # only the in-memory header; source ZIP bytes remain untouched.
+                            if "," in data_line and ";" not in data_line:
+                                lines[header_index] = lines[header_index].replace(";", ",")
+                            elif ";" in data_line and "," not in data_line:
+                                delimiter = ";"
+                            self.report.add(
+                                "WARNING", "NONSTANDARD_CALENDAR_DATES_HEADER_DELIMITER",
+                                "calendar_dates.txt utilise un séparateur d’en-tête non standard ; le contenu source reste inchangé.",
+                                filename, 1,
+                            )
+                        text = io.StringIO("\n".join(lines))
                     reader = csv.DictReader(text, strict=True, delimiter=delimiter)
                     headers = reader.fieldnames
                     if not headers:
