@@ -140,9 +140,13 @@ def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = N
             sequence = int(stop_time.get("stop_sequence") or 0)
         except ValueError:
             sequence = 0
+        try:
+            pickup_type = int(stop_time.get("pickup_type") or 0)
+        except ValueError:
+            pickup_type = -1
         stop_times.append([trip_idx, stop_idx, sequence,
                            time_sec(stop_time.get("arrival_time")),
-                           time_sec(stop_time.get("departure_time"))])
+                           time_sec(stop_time.get("departure_time")), pickup_type])
         used_stops.add(stop_idx)
     for index, stop in enumerate(stops):
         stop[4] = 1 if index in used_stops else 0
