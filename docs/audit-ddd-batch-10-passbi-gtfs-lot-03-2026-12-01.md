@@ -62,3 +62,29 @@ Aucun crosswalk ni géométrie routable n'est créé. Les identifiants natifs et
 Le manifeste DDD du staging indique 53 routes, 9 196 trips, 314 029 stop_times, zéro erreur structurelle et 92 avertissements ; `production_ready=false`. L'intégrité structurelle ne prouve ni droits de réutilisation, ni accord opérateur, ni actualité du service.
 
 Aucune donnée applicative, horaire existant, géométrie, crosswalk, base Supabase ou publication n'est modifiée par cet audit.
+
+## Recoupement avec les informations voyageurs DDD
+
+Consultation des pages publiques officielles DDD le 1 décembre 2026 :
+
+- La page [Info voyageurs](https://demdikk.sn/info-voyageurs/) publie les lignes 208 (Bayakh–Rufisque), 213 (Rufisque–Dieuppeul), 217 (Thiaroye–Ouakam), 218 (Thiaroye–Aéroport LSS), 219 (Daroukhane–Ouakam), 220 (Rufisque–Guédiawaye) et 221 (Gadaye–Almadies). Elle publie également 121 comme SCAT URBAM–Leclerc.
+- La page [Réseau urbain Dakar](https://demdikk.sn/reseau-urbain-dakar/) donne des listes d'arrêts pour 208, 213, 217, 218, 219, 220 et 221. Ces listes permettent un contrôle d'identité et de quelques ancres, mais pas de certifier la totalité des séquences GTFS.
+- La ligne 111 n'apparaît pas dans la liste actuelle affichée sur la page Info voyageurs. Elle reste donc une route du feed PassBi historique, non confirmée par cette liste publique.
+- La ligne 210 n'apparaît pas non plus dans cette liste officielle. Un répertoire tiers (TransitRun) donne « Tivaouane Peul – Baux Maraîchers », mais ce résultat ne constitue pas une confirmation opérateur.
+- Pour 208, la page officielle énumère Gorom 01, Gorom 02, Bambilor, Noflaye, Sangalkam, Keur Ndiaye Lo et Rufisque. Le GTFS, lui, utilise Bayakh et Rufisque P15. Ne pas fusionner Bayakh avec Gorom ni Rufisque P15 avec un autre terminus sans preuve.
+- Pour 213, l'ordre officiel publié part de Gare de Rufisque vers Dieuppeul. La séquence brute GTFS `direction_id=1` part de Gare de Rufisque et finit à Liberté 5, compatible au niveau des terminus commerciaux. Cela ne valide pas tous les arrêts intermédiaires.
+- Pour 217 et 218, la liste détaillée affichée sur la page DDD contient une extension vers l'aéroport LSS alors que les intitulés de ligne diffèrent (Thiaroye–Ouakam pour 217, Thiaroye–Aéroport LSS pour 218). Les deux routes PassBi utilisent le même couple de stops D_23 « Terminus 7218/219 » et D_686 « Poste Thiaroye ». Ce couple ne suffit pas à identifier le terminus « 7218/219 » comme Ouakam ou Aéroport LSS.
+- Pour 219, la page officielle indique Daroukhane–Ouakam ; le GTFS utilise Daroukhane et D_23 « Terminus 7218/219 ». La correspondance de ce dernier avec Ouakam reste non prouvée.
+- Pour 220, la page officielle indique Rufisque–Guédiawaye, tandis que le `route_long_name` PassBi est Daroukhane–Rufisque et les extrémités GTFS sont « Supérette » et « Devant la mairie de Guédiawaye ». Conflit de libellés/terminus à conserver en revue.
+- Pour 221, l'identité commerciale Gadaye–Almadies est publiée ; le GTFS présente Gadaye et « Rond-point Garage Ngor ». Compatibilité générale, mais pas de preuve que ce dernier arrêt soit exactement le terminus Almadies.
+
+La carte publique Moovit de la ligne 121 indique une mise à jour au 14 novembre 2026 et expose un ordre d'arrêts ; elle est utilisée ici uniquement comme indice documentaire complémentaire, pas comme source d'accès authentifié ni comme validation opérateur : https://moovitapp.com/index/fr/transport_en_commun-map-121-Dakar-5996-1618037-18051508-1
+
+## Décisions affinées après recoupement
+
+- **121** : l'identité commerciale SCAT URBAM–Leclerc est corroborée par DDD ; le terminus GTFS D_1264 « Terminus 121 » n'est pas résolu en SCAT URBAM. Le candidat ArcGIS et les sept ancres ordonnées demeurent des indices de compatibilité seulement.
+- **208, 213, 217, 218, 219, 220, 221** : identité de ligne publiée par DDD, mais conserver les divergences et réserves de terminus détaillées ci-dessus.
+- **111, 210** : aucune confirmation dans la liste officielle DDD consultée ; conserver uniquement comme données archivées PassBi jusqu'à corroboration.
+- **217/218** : les groupes ArcGIS exclus pour revue géométrique ne sont pas réintégrés sur la seule base des noms ou des numéros.
+
+Les résultats officiels confirment certains noms de lignes, pas la fraîcheur des calendriers GTFS 2022–2023. Aucune géométrie, séquence d'arrêts ni horaire n'est certifié en production par ce recoupement.
