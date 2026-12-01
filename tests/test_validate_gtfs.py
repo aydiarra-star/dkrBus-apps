@@ -131,7 +131,7 @@ class GTFSValidatorTests(unittest.TestCase):
 
     def test_legacy_passbi_semicolon_calendar_dates_is_read_with_warning(self) -> None:
         tables = {name: value for name, value in VALID_TABLES.items() if name != "calendar.txt"}
-        tables["calendar_dates.txt"] = "service_id;date;exception_type\\nWK;20261008;1\\n"
+        tables["calendar_dates.txt"] = "service_id;date;exception_type\nWK;20261008;1\n"
         report = validate_gtfs_archive(self.make_archive(tables))
         self.assertTrue(report["structure_valid"], report["issues"])
         self.assertIn("NONSTANDARD_CALENDAR_DATES_DELIMITER", self.issue_codes(report))
@@ -139,11 +139,11 @@ class GTFSValidatorTests(unittest.TestCase):
 
     def test_fare_rules_are_preserved_and_route_references_checked(self) -> None:
         tables = dict(VALID_TABLES)
-        tables["fare_rules.txt"] = "fare_id,route_id,origin_id,destination_id,contains_id\\nF1,R1,Z1,Z2,\\n"
+        tables["fare_rules.txt"] = "fare_id,route_id,origin_id,destination_id,contains_id\nF1,R1,Z1,Z2,\n"
         valid = validate_gtfs_archive(self.make_archive(tables))
         self.assertTrue(valid["structure_valid"], valid["issues"])
         self.assertEqual(valid["tables"]["fare_rules.txt"], 1)  # type: ignore[index]
-        tables["fare_rules.txt"] = "fare_id,route_id\\nF1,MISSING\\n"
+        tables["fare_rules.txt"] = "fare_id,route_id\nF1,MISSING\n"
         invalid = validate_gtfs_archive(self.make_archive(tables))
         self.assertFalse(invalid["structure_valid"])
         self.assertIn("UNKNOWN_FARE_RULE_ROUTE", self.issue_codes(invalid))
@@ -151,7 +151,7 @@ class GTFSValidatorTests(unittest.TestCase):
     def test_empty_calendar_file_is_allowed_when_calendar_dates_has_services(self) -> None:
         tables = dict(VALID_TABLES)
         tables["calendar.txt"] = ""
-        tables["calendar_dates.txt"] = "service_id,date,exception_type\\nWK,20261008,1\\n"
+        tables["calendar_dates.txt"] = "service_id,date,exception_type\nWK,20261008,1\n"
         report = validate_gtfs_archive(self.make_archive(tables))
         self.assertTrue(report["structure_valid"], report["issues"])
         self.assertIn("EMPTY_CALENDAR_WITH_EXCEPTIONS", self.issue_codes(report))
