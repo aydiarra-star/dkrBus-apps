@@ -1,54 +1,77 @@
-# PassBi — résultats de validation réelle des quatre archives
+# PassBi — constats réels des quatre archives et éligibilité des panneaux
 
-Date du contrôle : 2026-12-01  
-Dépôt source : `impactsolutionsas/passbi_core`  
-Commit source épinglé : `7a2b99824699cb10daf69852c8fbecb746200d77`
+Date de contrôle : 2026-12-01  
+Source épinglée : `impactsolutionsas/passbi_core@7a2b99824699cb10daf69852c8fbecb746200d77`  
+Mode produit : `ACTIVE` + `ROLLING`  
+Sémantique : horaires programmés uniquement (`SCHEDULED_ONLY`).
 
-## Vérification de provenance et intégrité des téléchargements
+## Résultat de l'import contrôlé
 
-Les quatre téléchargements ont réussi et leurs tailles/SHA-256 correspondent aux empreintes épinglées dans l'importeur. Les archives originales ont été conservées dans l'artefact CI `passbi-source-archives` pour audit. Aucune archive n'a été réécrite.
+Les quatre ZIP ont été téléchargés dans la CI, leur taille et leur SHA-256 ont été vérifiés. Les originaux ont été conservés comme artefacts de contrôle CI. Le staging standard a refusé les quatre archives, car la validation a relevé des anomalies de structure ou de contenu. Aucun snapshot n'a été publié et aucun panneau de production n'a été alimenté par ces nouveaux feeds.
 
-| Réseau | Routes | Arrêts | Trips | Stop times | Taille source | SHA-256 |
-|---|---:|---:|---:|---:|---:|---|
-| DDD | 53 | 1 277 | 9 529 | 314 029 | 2 635 299 | `578323c9fa4375313d57c4120071da3d0da499eb9216e5a4a22a28ffae707159` |
-| AFTU | 73 | 2 401 | 11 077 | 677 918 | 10 693 791 | `7fae6b438de6177ff1d777546684e83c8882927b67efa4645dbecca3d77af428` |
-| BRT | 2 | 79 | 4 036 | 58 674 | 520 189 | `f5e27b7ee446d52a6c32961db3684637cb0ebb319bb80883c82bcc47104e46c4` |
-| TER | 6 | 26 | 572 | 7 332 | 109 650 | `09cb31f4291b28aae072b9b053dc31d06154a7eeb8c212b4bc08825823197408` |
+| Feed | Routes | Arrêts | Trips | Stop times | Résultat |
+|---|---:|---:|---:|---:|---|
+| DDD | 53 | 1 277 | 9 529 | 314 029 | Quarantaine de validation |
+| AFTU | 73 | 2 401 | 11 077 | 677 918 | Quarantaine de validation |
+| BRT | 2 | 79 | 4 036 | 58 674 | Quarantaine de validation |
+| TER | 6 | 26 | 572 | 7 332 | Quarantaine de validation |
 
-Les compteurs ci-dessus sont ceux des archives sources, pas des horaires publiés dans l'application.
+Les chiffres décrivent les archives source, pas le nombre de départs actuellement disponibles.
 
-## Résultat du validateur strict
-
-| Réseau | Erreurs | Avertissements | Résultat |
-|---|---:|---:|---|
-| DDD | 342 | 92 | staging bloqué |
-| AFTU | 1 723 | 166 | staging bloqué |
-| BRT | 12 | 36 | staging bloqué |
-| TER | 1 | 13 | staging bloqué |
-
-La correction de lecture du fichier `calendar_dates.txt` est désormais appliquée en mémoire : DDD et AFTU ont un en-tête séparé par `;` alors que les lignes de données sont séparées par des virgules. Les ZIP originaux restent inchangés.
-
-## Anomalies à traiter avant publication
+## Anomalies constatées directement dans les ZIP
 
 ### DDD
-- 333 trips de la source ne possèdent aucune ligne `stop_times` : ils ne peuvent pas alimenter un compte à rebours. Ils doivent rester identifiés comme trips sans horaire, et non recevoir des heures inventées.
-- 8 séquences présentent un recul d'heure au passage de minuit (ex. départ/arrivée après 23 h suivi d'une heure 00 h). Le flux n'encode pas ces heures sous la forme GTFS supérieure à 24 h. Ces trips doivent être normalisés dans une vue dérivée auditée ou exclus des panneaux jusqu'à correction.
+
+- 333 trips n'ont aucune ligne dans `stop_times.txt` : 288 sur `DDD_323`, 41 sur `DDD_311`, 4 sur `DDD_217`.
+- Huit reculs horaires ont été signalés dans des séquences de passage.
+- `calendar_dates.txt` a un en-tête séparé par `;` alors que les lignes de données sont séparées par des virgules. Le lecteur de validation normalise uniquement l'en-tête en mémoire ; le ZIP reste inchangé.
+
+Conséquence panneau : un trip sans stop_times ne peut jamais fournir un compte à rebours. Les trips présentant un ordre horaire incohérent restent exclus d'une projection de départ jusqu'à vérification.
 
 ### AFTU
-- Des séquences d'arrêt sont dupliquées dans plusieurs trips. Exemple vérifié sur `AFTU_43_Comico_1` : les séquences 49 sont toutes deux présentes, mais les heures et `shape_dist_traveled` progressent dans l'ordre source (06:07:48 puis 06:09:25 ; 16.97898 puis 17.4132). Cela fournit une piste d'ordre, pas une autorisation de réécrire `stop_sequence`.
-- 6 géométries ont aussi des `shape_pt_sequence` dupliqués. Les distances progressent dans l'ordre source, mais ces formes ne doivent pas être publiées sans une règle stable d'ordre et un test dédié.
-- La table tarifaire `fare_rules.txt` est volumineuse ; ses références doivent rester contrôlées indépendamment des horaires.
+
+- 738 trips n'ont aucune ligne dans `stop_times.txt`, répartis sur les routes `AFTU_31`, `38`, `41`, `46`, `52`, `53`, `57` et `69`.
+- 289 trips comportent des `stop_sequence` dupliqués ; les anomalies sont notamment répétées sur les trips de `AFTU_43_Comico` et `AFTU_59_Diamalaye`.
+- Six shapes ont des `shape_pt_sequence` dupliqués.
+- Le séparateur de l'en-tête de `calendar_dates.txt` diffère de celui des lignes de données, comme pour DDD.
+
+Conséquence panneau : aucun sens ne doit être fabriqué depuis ces séquences. Les trips ambigus ne peuvent pas devenir des itinéraires ordonnés. Les autres départs ne seront utilisables qu'après admission d'un modèle de panneau fondé sur les stop_times réellement valides.
 
 ### BRT
-- `agency_url` est vide.
-- `stops.txt` contient une colonne fournisseur `vehicle_type` non encore prise en charge.
-- 10 géométries présentent une distance `shape_dist_traveled` non croissante. Les horaires et les formes doivent être distingués : ne pas utiliser cette distance comme ordre de forme si elle n'est pas monotone.
+
+- `agency_url` est vide alors que ce champ est obligatoire pour le feed.
+- `stops.txt` contient une colonne d'extension `vehicle_type` qui n'est pas encore interprétée par le validateur.
+- Dix séquences de shape présentent une distance non croissante.
+- `calendar.txt` est vide ; le feed porte ses jours dans `calendar_dates.txt`. La dérivation d'un motif hebdomadaire roulant doit rester documentée et testée, sans remplacer les exceptions source.
+
+Conséquence panneau : les heures de stop_times peuvent être auditées indépendamment des géométries, mais aucune géométrie BRT ne doit être publiée à partir de ces shapes non revues.
 
 ### TER
-- Une ligne terminale présente `departure_time` antérieur à `arrival_time` (trip `2025-34-2:54:00 PM-8b77441c-ffee-517b-d612-ca0065bf559c`, séquence 13). La ligne indique `pickup_type=1` et `drop_off_type=1`, donc elle n'est pas embarquable ; elle reste néanmoins une anomalie source à documenter.
 
-## Décision de sécurité
+- Un trip contient une incohérence au rang d'arrêt 13 : arrivée `15:45:12`, départ `15:39:33`.
+- Les 13 gares du référentiel restent un patrimoine distinct ; les 26 arrêts GTFS ne sont pas substitués automatiquement au référentiel.
 
-Les quatre archives ont été téléchargées et authentifiées, mais **aucun des quatre feeds n'a été accepté dans le staging** à ce contrôle. Le validateur bloque volontairement les anomalies non résolues. Aucun snapshot, aucune publication, aucune donnée Supabase et aucun affichage PassBi de production n'ont été modifiés.
+Conséquence panneau : le trip comportant l'incohérence doit être mis en quarantaine ; les autres horaires peuvent être étudiés, mais la validation globale du feed reste bloquée.
 
-Le mode `ACTIVE/ROLLING` est bien pris en charge par le pipeline, mais il ne dispense pas de contrôler l'intégrité des horaires, des directions et des géométries. La prochaine étape est un lot de normalisation dérivée et testée, en conservant les ZIP sources intacts et en traçant chaque exclusion/correction.
+## Règles d'éligibilité des comptes à rebours
+
+1. Un départ doit provenir d'un trip avec service applicable et stop_times valides à l'arrêt demandé.
+2. Un trip sans stop_times ne produit aucun départ.
+3. Une séquence de stops dupliquée ou des horaires qui reculent ne produisent pas de sens directionnel fiable tant qu'ils ne sont pas résolus.
+4. `direction_id=0/1` est conservé comme valeur GTFS ; il ne devient pas automatiquement « Aller » ou « Retour ».
+5. Les arrêts PassBi restent dans leur espace d'identifiants natifs. Aucun rapprochement avec un arrêt local n'est fait sur le seul nom ou la proximité.
+6. Une heure statique PassBi peut être affichée comme « horaire programmé » après validation. Elle ne devient jamais une arrivée temps réel.
+7. Le moteur actuel `datedBusBoards` exige des motifs publiés avec géométrie `REVIEWED_GTFS_SHAPE`. Les ZIP PassBi ne satisfont pas encore cette porte de publication ; le fait de les télécharger ou de les analyser ne les rend pas visibles en production.
+
+## Patrimoine ancien réutilisable
+
+L'ancien dépôt `aydiarra-star/dakar-bus` possède déjà un générateur déterministe `scripts/build-passbi-processed.mjs`, un lecteur générique `gtfs_source.dart`, le moteur `passbi_source.dart` et les tests associés. Ils constituent le modèle de portage fonctionnel à réutiliser. Le présent dépôt React utilise une autre chaîne de publication et un modèle `Pattern` qui exige des géométries directionnelles revues ; il ne suffit donc pas de copier les anciens JSON et de les présenter comme des lignes validées.
+
+## État final de ce lot
+
+- Archives source : récupérées et empreintes vérifiées.
+- Calendrier applicatif ACTIVE/ROLLING : reconnu, dates d'origine conservées.
+- Validation source : quatre feeds bloqués par des anomalies explicites.
+- Staging et snapshots : aucun dataset PassBi publié.
+- Panneaux de compte à rebours : le moteur existant reste opérationnel pour les données déjà publiées ; les nouveaux départs PassBi ne sont pas encore branchés en production.
+- Prochaine étape : porter le lecteur PassBi comme source de départs par arrêt, avec quarantaine par trip, identifiants natifs, service ROLLING et affichage « programmé », puis faire valider les directions et les géométries avant publication.
