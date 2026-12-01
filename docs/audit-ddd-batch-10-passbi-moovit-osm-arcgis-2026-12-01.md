@@ -28,7 +28,7 @@ Les compteurs ci-dessous proviennent du rapport d'audit PassBi du 28 septembre 2
 | DDD 10 | `DDD_10` | D10LP | 185 | 62 | 5 894 | 06:00–22:26 | calculable |
 | DDD 11 | `DDD_11` | D11KL | 186 | 95 | 9 031 | 05:30–23:25 | calculable |
 
-**Bilan de ce lot :** 10 lignes, 2 033 trips et 83 583 stop_times PassBi. Les 10 routes possèdent des courses et des horaires d'arrêts calculables dans le feed. Le total est un comptage de données, pas une mesure de fréquence réelle en 2026.
+**Bilan de ce lot :** 10 lignes, 2 023 trips et 83 583 stop_times PassBi. Les 10 routes possèdent des courses et des horaires d'arrêts calculables dans le feed. Le total est un comptage de données, pas une mesure de fréquence réelle en 2026.
 
 Dans le GTFS, `direction_id=0/1` est présent, mais `trip_headsign` est vide. Ces deux valeurs ne doivent donc pas être renommées automatiquement « aller » et « retour ». Le sens commercial doit être établi par la séquence ordonnée des arrêts, les extrémités, la géométrie et les sources croisées.
 
