@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.stage_gtfs import IngestMetadata, stage_gtfs_archive  # noqa: E402
 from scripts.normalize_passbi_gtfs import normalize_passbi_archive  # noqa: E402
+from scripts.catalog_gtfs import inspect_staged_dataset  # noqa: E402
 
 SOURCE_COMMIT = "7a2b99824699cb10daf69852c8fbecb746200d77"
 SOURCE_BASE = f"https://raw.githubusercontent.com/impactsolutionsas/passbi_core/{SOURCE_COMMIT}/gtfs_folder"
@@ -137,6 +138,9 @@ def import_feed(network: str, feed: dict[str, object], output_dir: Path, temp_di
         }
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         (staged_directory / "normalization.json").write_text(json.dumps(normalization, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        catalog_check = inspect_staged_dataset(staged_directory)
+        if catalog_check.get("integrity") != "OK":
+            raise RuntimeError(f"Le candidat stagé {network} a échoué au contrôle catalogue : {catalog_check.get('integrity_issue')}")
     return {
         "network": network,
         "source": source,
