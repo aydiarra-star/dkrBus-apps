@@ -67,6 +67,19 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Build PassBi native-stop countdown assets from verified source ZIPs
+        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/ddd-passbi-gtfs-batch-01-2026-12-01' }}
+        run: python tools/build_passbi_countdown_data.py --input-dir "$RUNNER_TEMP/passbi-source" --output-dir "$RUNNER_TEMP/passbi-board-data"
+
+      - name: Upload PassBi countdown assets for audit
+        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/ddd-passbi-gtfs-batch-01-2026-12-01' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: passbi-countdown-assets
+          path: ${{ runner.temp }}/passbi-board-data/**
+          if-no-files-found: error
+          retention-days: 14
+
       # The stop-sheet parser is tested above with fixtures. Do not poll six
       # third-party passenger pages on every PR in lieu of reuse permission.
       - name: Install dependencies
