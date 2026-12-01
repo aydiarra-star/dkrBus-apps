@@ -39,7 +39,7 @@ Conséquence panneau : un trip sans stop_times ne peut jamais fournir un compte 
 
 - 738 trips sans `stop_times`, 289 trips avec `stop_sequence` dupliqués et 109 trips avec ordre horaire invalide sont exclus du dérivé (1 136 trips uniques).
 - Six shapes ambigus sont retirés du dérivé ; deux mesures `shape_dist_traveled` non monotones sont vidées sans toucher aux coordonnées.
-- Trois routes sans trip valide (`AFTU_47`, `AFTU_52`, `AFTU_84`) sont retirées du dérivé.
+- Trois routes (`AFTU_47`, `AFTU_52`, `AFTU_84`) n'ont plus de trip horaire valide après quarantaine. Leurs lignes de route et leurs règles tarifaires restent conservées telles quelles ; aucun départ ne sera affiché pour elles.
 - Le séparateur de l'en-tête de `calendar_dates.txt` diffère de celui des lignes de données ; l'en-tête est normalisé uniquement dans le dérivé.
 
 Conséquence panneau : aucun sens ne doit être fabriqué depuis ces séquences. Les trips ambigus ne peuvent pas devenir des itinéraires ordonnés. Les autres départs ne seront utilisables qu'après admission d'un modèle de panneau fondé sur les stop_times réellement valides.
