@@ -63,8 +63,11 @@ async function verify(page, touch) {
 
   await activate(touch ? page.locator('.mobile-nav').getByRole('button', {name:/trajet/i}) : page.getByRole('tab', {name:/trajet/i}))
   await count(137)
-  const owners = await readLists(), map = page.locator('.leaflet-map')
+  const map = page.locator('.leaflet-map')
   for (const [i,s] of stops.entries()) {
+    // Re-read marker ownership after each selection: choosing a point recentres
+    // the map, so the previous zoom-cluster title may no longer exist.
+    const owners = await readLists()
     // Alternate roles; clear the field after each choice. Don't start a fictitious trip.
     const origin = i % 2 === 0, field = page.locator(origin ? '.route-origin-group' : '.route-destination-group')
     const id = refKey(s), owner = owners.get(id)
