@@ -815,7 +815,7 @@ class GTFSValidator:
         self._check_stop_time_chronology()
         self._check_frequency_ranges()
         self._check_shape_distances()
-        if "calendar.txt" in self.table_infos:
+        if self.calendar_ids:
             for service_id in sorted(self.calendar_date_ids.difference(self.calendar_ids)):
                 self.report.add(
                     "ERROR",
