@@ -112,7 +112,7 @@ class ValidationLimits:
     max_member_bytes: int = 200 * 1024 * 1024
     max_total_uncompressed_bytes: int = 500 * 1024 * 1024
     max_rows_per_table: int = 2_000_000
-    max_issue_details: int = 200
+    max_issue_details: int = 3_000
 
 
 class Report:
