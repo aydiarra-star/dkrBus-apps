@@ -156,6 +156,25 @@ class GTFSValidatorTests(unittest.TestCase):
         self.assertTrue(report["structure_valid"], report["issues"])
         self.assertIn("EMPTY_CALENDAR_WITH_EXCEPTIONS", self.issue_codes(report))
 
+    def test_fare_attributes_and_rules_are_checked_together(self) -> None:
+        tables = dict(VALID_TABLES)
+        tables["fare_attributes.txt"] = "fare_id,price,currency_type,payment_method,transfers,transfer_duration\nF1,100,XOF,0,0,\n"
+        tables["fare_rules.txt"] = "fare_id,route_id,origin_id,destination_id,contains_id\nF1,R1,,,\n"
+        report = validate_gtfs_archive(self.make_archive(tables))
+        self.assertTrue(report["structure_valid"], report["issues"])
+        tables["fare_rules.txt"] = "fare_id,route_id\nMISSING,R1\n"
+        invalid = validate_gtfs_archive(self.make_archive(tables))
+        self.assertIn("UNKNOWN_FARE_RULE_FARE", self.issue_codes(invalid))
+
+    def test_missing_agency_url_and_vehicle_type_extension_are_preserved_as_warnings(self) -> None:
+        tables = dict(VALID_TABLES)
+        tables["agency.txt"] = "agency_id,agency_name,agency_url,agency_timezone\nA,Operator,,Africa/Dakar\n"
+        tables["stops.txt"] = "stop_id,stop_name,stop_lat,stop_lon,vehicle_type\nS1,Stop 1,14.7,-17.4,bus\n"
+        report = validate_gtfs_archive(self.make_archive(tables))
+        self.assertTrue(report["structure_valid"], report["issues"])
+        self.assertIn("MISSING_AGENCY_URL", self.issue_codes(report))
+        self.assertIn("UNSTANDARD_VEHICLE_TYPE_EXTENSION", self.issue_codes(report))
+
     def test_calendar_dates_can_be_the_only_service_calendar(self) -> None:
         tables = {name: value for name, value in VALID_TABLES.items() if name != "calendar.txt"}
         tables["calendar_dates.txt"] = "service_id,date,exception_type\nWK,20261008,1\n"
