@@ -7,11 +7,11 @@ Périmètre : audit documentaire et qualification des sources ; aucune donnée p
 
 ## 1. Décision principale
 
-Les données GTFS PassBi de l'ancien dépôt `aydiarra-star/dakar-bus` ont bien été retrouvées. Elles constituent une source utile pour **retracer la structure historique des lignes DDD, les directions GTFS, les séquences d'arrêts, les courses et les temps de passage d'origine**.
+Les données GTFS PassBi de l'ancien dépôt `aydiarra-star/dakar-bus` ont bien été retrouvées. Elles constituent une source pour **exploiter le motif horaire historique des lignes DDD, les directions GTFS, les séquences d'arrêts, les courses et les temps de passage d'origine**, selon la décision produit ACTIVE/ROLLING.
 
-Elles ne doivent toutefois **pas être publiées comme horaires actuels** : le manifeste original `data/transit/passbi/MANIFEST.json` donne des calendriers DDD du 2022-01-01 au 2023-12-31, explicitement expirés. Le dépôt PassBi public contient toujours les mêmes quatre archives (mêmes Git blob SHAs que les copies archivées dans l'ancien dépôt) ; aucune nouvelle version des ZIP n'a été identifiée dans l'arbre consulté.
+Les calendriers DDD du manifeste source couvrent le 2022-01-01 au 2023-12-31 et sont donc expirés au sens de leur validité d'origine. Cette date reste inchangée et visible dans la provenance. Conformément à la décision explicite de l'utilisateur, le mode applicatif `ACTIVE` + `ROLLING` réapplique le motif hebdomadaire aux jours courants pour les panneaux PassBi dédiés. Cela autorise l'affichage d'horaires **programmés selon le calendrier roulant**, sans les qualifier de grille officiellement actualisée, de passages observés ou de temps réel. Le dépôt PassBi public contient toujours les mêmes quatre archives (mêmes Git blob SHAs que les copies archivées dans l'ancien dépôt) ; aucune nouvelle version des ZIP n'a été identifiée dans l'arbre consulté.
 
-La couche `processed_manifest.json` de l'ancien projet affiche `operational_status: ACTIVE` et `calendar_mode: ROLLING`, mais cette étiquette contredit les dates et les règles d'usage du manifeste source. **La décision produit ACTIVE/ROLLING prévaut pour l'exploitation applicative du feed**, avec conservation stricte des dates source. Le nouveau projet doit reprendre ce contrat PassBi plutôt que neutraliser les horaires ; il doit toutefois présenter clairement leur provenance et ne pas les confondre avec des passages observés ou du temps réel.
+La couche `processed_manifest.json` de l'ancien projet affiche `operational_status: ACTIVE` et `calendar_mode: ROLLING`. **Cette décision produit prévaut pour l'exploitation applicative du feed** : les dates source sont conservées et le calendrier roulant est une règle de calcul distincte. Les panneaux natifs doivent exposer la provenance et la sémantique `SCHEDULED_ONLY`, sans les confondre avec des passages observés ou du temps réel.
 
 ## 2. Inventaire PassBi retrouvé
 
@@ -51,7 +51,7 @@ Ce premier lot cible trois lignes pour lesquelles les audits du nouveau dépôt 
 - OSM : deux relations distinctes ; la relation 7500475 est la plus cohérente spatialement (31/34 points à 100 m ou moins dans l'audit existant), le retour OSM est un candidat de confiance plus faible.
 - ArcGIS : corridor de la relation principale corroboré, sans validation automatique de chaque arrêt ni du sens retour.
 - PassBi : `DDD_07` a des courses dans les deux directions GTFS, mais les headsigns sont vides ; les directions doivent être comparées par leurs séquences d'arrêts, pas par le seul `direction_id`.
-- Décision : conserver les deux sens secondaires séparés. Ne pas assimiler Gare Palais à Palais 2 sans correspondance documentée. Ne pas publier les horaires PassBi historiques.
+- Décision : conserver les deux sens secondaires séparés. Ne pas assimiler Gare Palais à Palais 2 sans correspondance documentée. Les horaires PassBi peuvent alimenter le panneau dédié en identifiants d'arrêts natifs sous ACTIVE/ROLLING ; ils ne remplacent pas la grille locale publiée et restent `SCHEDULED_ONLY`.
 
 ### Ligne 9
 
@@ -60,7 +60,7 @@ Ce premier lot cible trois lignes pour lesquelles les audits du nouveau dépôt 
 - OSM : relation 7487218 (29 membres, 27 à 25 m ou moins dans l'audit) et relation opposée 6996431, plus dispersée.
 - ArcGIS : apporte une corroboration de corridor, mais ne résout pas toutes les divergences d'arrêts et de terminus.
 - PassBi : `DDD_09` possède 237 trips et 7 818 stop_times historiques ; le contrôle doit vérifier si les deux séquences GTFS rejoignent les deux séquences OSM/Moovit et la séquence DDD publiée.
-- Décision : garder la séquence DDD de référence et les deux candidats OSM/Moovit. Pas de remplacement ni d'horaire 2026 depuis PassBi.
+- Décision : garder la séquence DDD de référence et les deux candidats OSM/Moovit. Le panneau PassBi natif peut calculer les départs sous ACTIVE/ROLLING sans remplacement de séquence ni fusion d'arrêts.
 
 ### Ligne 10
 
@@ -69,7 +69,7 @@ Ce premier lot cible trois lignes pour lesquelles les audits du nouveau dépôt 
 - OSM : relation 7488283 (25 membres, 18 à 25 m ou moins) et relation opposée 6990845, dont la cohérence spatiale est plus faible.
 - ArcGIS : route et points du corridor présents ; la couche ne suffit pas à valider tous les arrêts du retour.
 - PassBi : `DDD_10` possède 185 trips et 5 894 stop_times historiques ; les deux directions GTFS doivent être rapprochées par arrêts et géométrie.
-- Décision : ne pas assimiler Gare Palais et Palais 2. Conserver les deux sens comme sources distinctes et ne pas importer les horaires historiques en production.
+- Décision : ne pas assimiler Gare Palais et Palais 2. Conserver les deux sens comme sources distinctes ; le panneau PassBi natif peut afficher les départs programmés ACTIVE/ROLLING, sans importer ces horaires dans le calculateur d'itinéraires.
 
 ## 4. Un second GTFS ancien ne constitue pas un horaire DDD
 
