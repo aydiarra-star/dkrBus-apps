@@ -6,10 +6,11 @@ calendar source dates and stop_times. Ambiguous trips are quarantined from
 countdown calculations, not silently repaired or rewritten.
 """
 from __future__ import annotations
-import argparse, csv, gzip, hashlib, io, json, urllib.request, zipfile
+import argparse, csv, gzip, hashlib, io, json, tempfile, urllib.request, zipfile
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
+from scripts.normalize_passbi_gtfs import normalize_passbi_archive
 
 COMMIT = "7a2b99824699cb10daf69852c8fbecb746200d77"
 BASE = f"https://raw.githubusercontent.com/impactsolutionsas/passbi_core/{COMMIT}/gtfs_folder"
@@ -47,10 +48,11 @@ def read_table(archive: zipfile.ZipFile, name: str) -> list[dict[str, str]]:
         lines[0] = lines[0].replace(";", ",")
     return list(csv.DictReader(io.StringIO("\n".join(lines))))
 
-def parse_feed(network: str, zip_bytes: bytes) -> dict:
+def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = None, normalization: dict | None = None) -> dict:
     filename, expected, size, operator, valid_from, valid_to = FEEDS[network]
-    actual = sha256(zip_bytes)
-    if len(zip_bytes) != size or actual != expected:
+    original = source_bytes if source_bytes is not None else zip_bytes
+    actual = sha256(original)
+    if len(original) != size or actual != expected:
         raise ValueError(f"{network}: source size/SHA-256 mismatch")
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:
         routes_raw = read_table(archive, "routes.txt")
@@ -177,13 +179,17 @@ def parse_feed(network: str, zip_bytes: bytes) -> dict:
       "meta": {
         "network": network, "source": "PassBi (impactsolutionsas/passbi_core)",
         "source_commit": COMMIT, "source_date": DATE_SOURCE, "source_sha256": actual,
-        "source_bytes": len(zip_bytes), "source_valid_from": valid_from, "source_valid_to": valid_to,
+        "source_bytes": len(original), "derived_archive_bytes": len(zip_bytes), "derived_archive_sha256": sha256(zip_bytes), "source_valid_from": valid_from, "source_valid_to": valid_to,
         "operational_status": "ACTIVE", "calendar_mode": "ROLLING",
         "time_semantics": "SCHEDULED_ONLY", "calendar_basis": "WEEKLY_CALENDAR" if calendar_raw else ("WEEKDAYS_DERIVED_FROM_DATED_EXCEPTIONS" if exceptions else "NONE"), "operator": operator,
-        "trip_count": len(trips), "stop_time_count": len(stop_times),
-        "trip_without_stop_times": len(no_times), "trip_quarantined": len(quarantined),
-        "quarantined_trip_reasons": {key: sum(1 for value in quarantined.values() if value == key)
-                                     for key in sorted(set(quarantined.values()))},
+        "trip_count": len(trips),
+        "source_trip_count": len(trips) + (normalization["excluded_trip_counts"]["total_unique"] if normalization else len(no_times) + len(quarantined)),
+        "stop_time_count": len(stop_times),
+        "trip_without_stop_times": normalization["excluded_trip_counts"]["without_stop_times"] if normalization else len(no_times),
+        "trip_quarantined": (normalization["excluded_trip_counts"]["duplicate_stop_sequence"] + normalization["excluded_trip_counts"]["invalid_time_order"]) if normalization else len(quarantined),
+        "quarantined_trip_reasons": ({"DUPLICATE_STOP_SEQUENCE": normalization["excluded_trip_counts"]["duplicate_stop_sequence"], "INVALID_TIME_ORDER": normalization["excluded_trip_counts"]["invalid_time_order"]} if normalization else {key: sum(1 for value in quarantined.values() if value == key) for key in sorted(set(quarantined.values()))}),
+        "normalized_midnight_trip_count": len(normalization["normalized_midnight_trip_ids"]) if normalization else 0,
+        "calendar_basis": "WEEKLY_CALENDAR" if calendar_raw else ("WEEKDAYS_DERIVED_FROM_DATED_EXCEPTIONS" if exceptions else "NONE"),
       },
       "routes": routes, "stops": stops, "services": services, "exceptions": exceptions,
       "trips": trips, "stop_times": stop_times,
@@ -220,7 +226,13 @@ def main() -> None:
     report = []
     for network in ("TER", "BRT", "DDD", "AFTU"):
         source = fetch_feed(network, args.cache_dir)
-        payload = parse_feed(network, source)
+        with tempfile.TemporaryDirectory(prefix=f"passbi-{network.lower()}-") as directory:
+            source_path = Path(directory) / FEEDS[network][0]
+            derived_path = Path(directory) / f"{network.lower()}-schedule-safe.zip"
+            source_path.write_bytes(source)
+            normalization = normalize_passbi_archive(source_path, derived_path, network)
+            derived = derived_path.read_bytes()
+            payload = parse_feed(network, derived, source_bytes=source, normalization=normalization)
         raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
         target = args.output_dir / f"{network.lower()}.json.gz"
         with target.open("wb") as handle:
