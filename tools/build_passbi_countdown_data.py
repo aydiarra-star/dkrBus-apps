@@ -200,6 +200,9 @@ def fetch_feed(network: str, cache_dir: Path) -> bytes:
         request = urllib.request.Request(f"{BASE}/{filename}", headers={"User-Agent": "dkrBus-apps-passbi-countdown/1.0"})
         with urllib.request.urlopen(request, timeout=60) as response:
             data = response.read(size + 1)
+        if len(data) == size and sha256(data) == expected:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            cached.write_bytes(data)
     if len(data) != size or sha256(data) != expected:
         raise ValueError(f"{network}: source size/SHA-256 mismatch")
     return data
@@ -208,8 +211,11 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", type=Path, default=Path("public/data/passbi"))
     parser.add_argument("--cache-dir", type=Path, default=Path(".cache/passbi"))
+    parser.add_argument("--input-dir", type=Path, help="Use already downloaded source ZIPs (offline reproducibility)")
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    if args.input_dir:
+        args.cache_dir = args.input_dir
     args.cache_dir.mkdir(parents=True, exist_ok=True)
     report = []
     for network in ("TER", "BRT", "DDD", "AFTU"):
