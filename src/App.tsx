@@ -169,6 +169,8 @@ import './App.css'
 
 const TerDakarDiamniadioBoard = lazy(() => import('./components/TerDakarDiamniadioBoard')
   .then(({ TerDakarDiamniadioBoard: Board }) => ({ default: Board })))
+const PassBiCountdownBoard = lazy(() => import('./components/PassBiCountdownBoard')
+  .then(({ PassBiCountdownBoard: Board }) => ({ default: Board })))
 
 /** Quatre piliers fonctionnels, un rôle exclusif par onglet. */
 type TabId = 'explore' | 'route' | 'alerts' | 'settings'
@@ -2346,6 +2348,9 @@ function ExploreMobilityCountdowns({
                   {referenceNetwork
                     ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
                     : <BusLineScheduleBoard now={now} network={id} published={busEdition} />}
+                  {id !== 'other' && <Suspense fallback={<p className="passbi-countdown-state">Chargement du panneau PassBi…</p>}>
+                    <PassBiCountdownBoard network={id === 'ter' ? 'TER' : id === 'brt' ? 'BRT' : id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />
+                  </Suspense>}
                 </div>
               )}
             </li>
