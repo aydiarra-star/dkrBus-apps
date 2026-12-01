@@ -87,7 +87,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
           : <ul>{departures.map(item => {
             const minutes = Math.max(0, Math.ceil((item.at - now) / 60_000))
             const direction = item.headsign ? item.headsign : item.directionId ? `Direction GTFS ${item.directionId}` : 'Sens non renseigné dans le feed'
-            return <li key={`${item.route.id}:${item.directionId}`}>
+            return <li key={`${item.route.id}:${item.directionKey}`}>
               <span className="passbi-countdown-route"><strong>{item.route.short}</strong><small>{item.route.long} · {direction}</small></span>
               <span className="passbi-countdown-time" role="timer"><strong>Dans {formatPassageCountdown(minutes)}</strong><PassageClock atMs={item.at} now={now} /></span>
             </li>
