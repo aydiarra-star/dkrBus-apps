@@ -249,7 +249,7 @@ class GTFSValidatorTests(unittest.TestCase):
 
     def test_unchecked_optional_tables_are_rejected_until_supported(self) -> None:
         tables = dict(VALID_TABLES)
-        tables["pathways.txt"] = "pathway_id,from_stop_id,to_stop_id,pathway_mode,is_bidirectional\nP1,S1,S2,1,1\n"
+        tables["levels.txt"] = "level_id,level_index,level_name\nL1,0,Ground\n"
         report = validate_gtfs_archive(self.make_archive(tables))
         self.assertFalse(report["structure_valid"])
         self.assertGreater(report["counts"]["errors"], 0)  # type: ignore[index]
