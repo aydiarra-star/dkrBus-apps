@@ -179,7 +179,7 @@ def parse_feed(network: str, zip_bytes: bytes) -> dict:
         "source_commit": COMMIT, "source_date": DATE_SOURCE, "source_sha256": actual,
         "source_bytes": len(zip_bytes), "source_valid_from": valid_from, "source_valid_to": valid_to,
         "operational_status": "ACTIVE", "calendar_mode": "ROLLING",
-        "time_semantics": "SCHEDULED_ONLY", "operator": operator,
+        "time_semantics": "SCHEDULED_ONLY", "calendar_basis": "WEEKLY_CALENDAR" if calendar_raw else ("WEEKDAYS_DERIVED_FROM_DATED_EXCEPTIONS" if exceptions else "NONE"), "operator": operator,
         "trip_count": len(trips), "stop_time_count": len(stop_times),
         "trip_without_stop_times": len(no_times), "trip_quarantined": len(quarantined),
         "quarantined_trip_reasons": {key: sum(1 for value in quarantined.values() if value == key)
