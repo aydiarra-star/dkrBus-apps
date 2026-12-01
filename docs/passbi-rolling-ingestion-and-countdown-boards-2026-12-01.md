@@ -42,14 +42,18 @@ Les identifiants, dates d'origine et empreintes attendues sont déclarés dans l
 
 ## Affichages et compte à rebours
 
-Le nouveau dépôt possède déjà un moteur de compte à rebours et des panneaux d'affichage horaires. Ils doivent continuer à distinguer :
+Le nouveau dépôt possède déjà un moteur de compte à rebours et des panneaux horaires. Le flux d'affichage est prévu dans `src/domain/busPassageBoard.ts` : `datedBusBoards` transforme les motifs GTFS publiés en panneaux directionnels, puis `busPassage` calcule le prochain appel à partir des départs et offsets du motif. Le composant `EstimatedLineScheduleBoard` affiche le compte à rebours.
 
-- un départ GTFS réel calculé depuis `trips`, `stop_times` et le calendrier applicable ;
-- une fréquence ou projection estimée ;
-- une observation usager ;
-- une arrivée temps réel confirmée, qui exige une source temps réel indépendante.
+Les règles d'affichage à conserver sont :
 
-Le raccordement des quatre nouveaux feeds PassBi au fournisseur utilisé par les panneaux par arrêt reste une étape d'intégration runtime distincte. Le script d'import et la règle ROLLING ne suffisent pas, à eux seuls, à prétendre que les départs PassBi sont déjà affichés dans l'application.
+- un départ GTFS calculé depuis `trips`, `stop_times` et le calendrier roulant applicable est affiché comme horaire programmé ;
+- une fréquence ou projection reste une estimation et ne devient jamais un départ GTFS ;
+- une observation usager reste distincte ;
+- une arrivée temps réel confirmée exige une source temps réel indépendante.
+
+Le raccordement fonctionnel passe par le snapshot GTFS publié et ses `Pattern` validés. `datedBusBoards` n'admet que les motifs `timetable` portant une géométrie `REVIEWED_GTFS_SHAPE` : les feeds DDD/AFTU/BRT disposent de tables `shapes` à examiner et peuvent alimenter ces panneaux après revue/publication. Le feed TER PassBi ne contient pas de `shapes.txt` ; ses affichages restent liés au référentiel des treize gares et aux horaires TER dédiés, sans fabriquer une géométrie.
+
+Le script d'import ne publie rien. Tant que les snapshots ne sont pas revus et publiés, les quatre réseaux ne sont pas encore activés dans les panneaux de production.
 
 ## Portes de validation conservées
 
