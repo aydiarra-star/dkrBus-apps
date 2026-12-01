@@ -69,8 +69,12 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
     with zipfile.ZipFile(source_path, "r") as source_zip:
         tables: dict[str, tuple[list[str], list[dict[str, str]]]] = {}
         normalized_calendar_header = False
+        # Parse only tables needed for schedule normalization. In particular,
+        # keep large fare_rules.txt byte-for-byte instead of materializing
+        # hundreds of thousands of fare rows in memory.
+        required_for_normalization = {"calendar_dates.txt", "trips.txt", "stop_times.txt", "routes.txt", "shapes.txt"}
         for info in source_zip.infolist():
-            if info.filename.endswith(".txt"):
+            if info.filename in required_for_normalization:
                 fields, rows, changed_header = _read_csv(source_zip.read(info), info.filename)
                 tables[info.filename] = (fields, rows)
                 normalized_calendar_header = normalized_calendar_header or changed_header
@@ -109,7 +113,7 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
             valid = True
             crossed_midnight = False
             for original in ordered:
-                row = dict(original)
+                row = original
                 arrival = _seconds(row.get("arrival_time", ""))
                 departure = _seconds(row.get("departure_time", ""))
                 current = arrival if arrival is not None else departure
@@ -205,25 +209,18 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
             if row.get("shape_id", "") in distance_blanked_shapes:
                 row["shape_dist_traveled"] = ""
 
-        # Remove route shells with no remaining trips. No placeholder trips
-        # or service times are created.
+        # Keep route shells and fare rules exactly as sourced. A route with no
+        # remaining trips is a warning, not a reason to fabricate or delete it.
         used_routes = {row.get("route_id", "") for row in kept_trips}
-        removed_routes = {row.get("route_id", "") for row in routes} - used_routes
-        kept_routes = [row for row in routes if row.get("route_id", "") in used_routes]
+        routes_without_trips = {row.get("route_id", "") for row in routes} - used_routes
 
         tables["trips.txt"] = (trips_fields, kept_trips)
         tables["stop_times.txt"] = (stop_fields, kept_stop_times)
-        tables["routes.txt"] = (routes_fields, kept_routes)
         if "shapes.txt" in tables:
             tables["shapes.txt"] = (shapes_fields, shapes)
 
-        if "fare_rules.txt" in tables and removed_routes:
-            fields, rows = tables["fare_rules.txt"]
-            tables["fare_rules.txt"] = (fields, [row for row in rows if not row.get("route_id") or row["route_id"] not in removed_routes])
-
         transformed_tables = {
-            "calendar_dates.txt", "trips.txt", "stop_times.txt", "routes.txt",
-            "shapes.txt", "fare_rules.txt",
+            "calendar_dates.txt", "trips.txt", "stop_times.txt", "shapes.txt",
         }
         output_path.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_DEFLATED) as target_zip:
@@ -256,10 +253,10 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
         "blanked_missing_shape_ids": sorted(trip_shape_blanked - duplicate_shape_ids),
         "removed_ambiguous_shape_ids": sorted(duplicate_shape_ids),
         "blanked_non_monotonic_shape_distance_ids": sorted(distance_blanked_shapes),
-        "removed_route_ids_without_trips": sorted(removed_routes),
+        "routes_without_trips": sorted(routes_without_trips),
         "calendar_dates_header_normalized": normalized_calendar_header,
         "retained_counts": {
-            "routes": len(kept_routes),
+            "routes": len(routes),
             "trips": len(kept_trips),
             "stop_times": len(kept_stop_times),
             "shapes": len(shapes),
