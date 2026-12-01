@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { indexPassBiFeed, nextPassBiDeparturesAtStop, passBiServiceActive, type PassBiFeed } from './passbiCountdown'
+import { indexPassBiFeed, nextPassBiDeparturesAtStop, passBiServiceActive, passBiFeedUrl, type PassBiFeed } from './passbiCountdown'
 
 const monday = Date.UTC(2026, 10, 30)
 const feed = (overrides: Partial<PassBiFeed> = {}): PassBiFeed => ({
@@ -32,6 +32,11 @@ const feed = (overrides: Partial<PassBiFeed> = {}): PassBiFeed => ({
 })
 
 describe('PassBi rolling scheduled countdown', () => {
+  it('resolves compressed feed assets under the GitHub Pages base path', () => {
+    expect(passBiFeedUrl('DDD', '/dkrBus-apps/')).toBe('/dkrBus-apps/data/passbi/ddd.json.gz')
+    expect(passBiFeedUrl('TER', '/')).toBe('/data/passbi/ter.json.gz')
+  })
+
   it('uses the weekly mask after the original source end date', () => {
     const data = feed()
     expect(passBiServiceActive(data, indexPassBiFeed(data), 0, monday)).toBe(true)
