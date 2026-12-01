@@ -109,5 +109,5 @@ export function nextPassBiDeparturesAtStop(feed: PassBiFeed, index: PassBiIndex,
 }
 
 export function passBiFeedUrl(network: PassBiNetwork, baseUrl: string): string {
-  return `${baseUrl.replace(/\/$/, '')}data/passbi/${network.toLowerCase()}.json.gz`
+  return `${baseUrl.replace(/\/?$/, '/')}data/passbi/${network.toLowerCase()}.json.gz`
 }
