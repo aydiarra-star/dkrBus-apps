@@ -151,6 +151,10 @@ def import_feed(network: str, feed: dict[str, object], output_dir: Path, temp_di
             "removed_ambiguous_shape_count": len(normalization["removed_ambiguous_shape_ids"]),
             "blanked_non_monotonic_shape_distance_count": len(normalization["blanked_non_monotonic_shape_distance_ids"]),
             "routes_without_trips_count": len(normalization["routes_without_trips"]),
+            # Preserve the route-level quarantine audit in the CI JSON artifact;
+            # normalization.json in each staged candidate remains the full record.
+            "routes_without_trips": normalization["routes_without_trips"],
+            "excluded_trip_breakdown_by_route": normalization["excluded_trip_breakdown_by_route"],
         },
         "staged": staged.get("staged", False),
         "dataset_id": staged.get("dataset_id"),
