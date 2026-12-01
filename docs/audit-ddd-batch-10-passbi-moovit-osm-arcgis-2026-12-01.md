@@ -90,3 +90,31 @@ Le nouveau dépôt doit reprendre cette règle au niveau de la couche PassBi, pl
 - Import des assets PassBi dans le nouveau dépôt : pas encore effectué dans ce lot.
 - Données déjà présentes dans le nouveau dépôt : préservées.
 - CETUD : aucune sollicitation, aucun accès requis.
+
+
+## Vérification externe complémentaire — DDD 7, 9 et 10 (1 décembre 2026)
+
+Consultation des fiches publiques Dakar Dem Dikk et Moovit le 1 décembre 2026. Cette vérification complète les audits OSM/ArcGIS antérieurs ; elle ne remplace pas encore le rapprochement géospatial arrêt-à-arrêt.
+
+| Ligne | Référentiel DDD publié | Fiches Moovit consultées | Écart à conserver |
+|---|---|---|---|
+| 7 | Ouakam ↔ Palais 2 ; séquence officielle passant notamment par Cité Assemblée, Cité Comico, Sortie Ouakam, Hôpital IHO, Mermoz, ENEA, UCAD, Médina, Sandaga, Place de l'Indépendance et Institut Pasteur | Ouakam → Gare Palais : 29 arrêts ; Gare Palais → Ouakam : 27 arrêts | Le terminus Gare Palais de Moovit n'est pas renommé Palais 2. Les deux listes Moovit restent distinctes et ne sont pas substituées à la séquence DDD publiée. |
+| 9 | Liberté 6 ↔ Palais 2 ; la liste DDD cite notamment JVC, Sacré Cœur, IPG, Dieuppeul, Jet d'Eau, Niary Tally, Sainte-Thérèse, Blaise Diagne, Kennedy, Obélisque, Centenaire, RTS, Médina, Sandaga et Institut Pasteur | Ciudad de Los Deporte → Gare Palais : 38 arrêts ; fiche opposée déjà inventoriée dans l'audit antérieur | Les origines/terminus diffèrent des libellés DDD ; les arrêts détaillés Moovit ne doivent pas être forcés dans la séquence DDD. |
+| 10 | Liberté 5 (Dieuppeul) ↔ Palais 2 ; la liste DDD passe notamment par Cité Derklé, Khar Yalla, Cité Marine, Sacré Cœur, Demba Diop, Bourguiba, Fann, Corniche Ouest, IFAN, Soumbédioune, Rebeuss, Sorano et Institut Pasteur | Gare Palais → Terminus Liberté 5 : 36 arrêts ; sens inverse déjà inventorié à 35 arrêts dans l'audit antérieur | Le sens Moovit Gare Palais → Liberté 5 ne prouve pas l'équivalence de Gare Palais et Palais 2. Conserver les 36/35 arrêts Moovit comme deux séquences distinctes. |
+
+### Interprétation et décision technique
+
+- Les pages DDD sont le référentiel de desserte commerciale publié par l'opérateur ; Moovit fournit des séquences directionnelles détaillées, avec davantage de points intermédiaires et parfois des terminus différents.
+- Les différences de nombre d'arrêts ne sont pas, à elles seules, des erreurs : Moovit peut détailler des arrêts intermédiaires que la liste publique DDD agrège sous un point de desserte. Aucune correspondance rang-à-rang ne doit être inférée du seul rang ou du nom partiel.
+- Les libellés « Gare Palais », « Palais 1 » et « Palais 2 » restent trois valeurs distinctes tant qu'une preuve d'identité physique et fonctionnelle n'est pas établie.
+- Les horaires et fréquences affichés par Moovit sont consignés comme données publiées par cette source, mais ne remplacent pas les stop_times PassBi ni une observation terrain. Aucun temps réel n'est déduit.
+- Aucun changement de géométrie, d'identifiant d'arrêt, de direction GTFS, d'horaire, de crosswalk ou de données Supabase n'est effectué par cette vérification.
+
+Sources consultées :
+- DDD, réseau urbain : https://demdikk.sn/reseau-urbain-dakar/
+- Moovit, ligne 7 — direction Palais : https://moovitapp.com/index/fr/transport_en_commun-line-7-Dakar-5996-1618037-18051422-1
+- Moovit, ligne 7 — plan et arrêts : https://moovitapp.com/index/fr/transport_en_commun-map-7-Dakar-5996-1618037-18051422-1
+- Moovit, ligne 9 — direction Palais : https://moovitapp.com/index/fr/transport_en_commun-line-9-Dakar-5996-1618037-18051504-1
+- Moovit, ligne 10 — direction Liberté 5 : https://moovitapp.com/index/fr/transport_en_commun-line-10-Dakar-5996-1618037-18051525-0
+
+**Résultat du complément :** les variantes et terminus sont désormais documentés pour le contrôle externe des lignes 7, 9 et 10. Le crosswalk arrêt-à-arrêt reste ouvert ; aucune de ces lignes n'est déclarée fusionnée ou intégralement validée.
