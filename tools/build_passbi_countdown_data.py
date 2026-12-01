@@ -6,10 +6,11 @@ calendar source dates and stop_times. Ambiguous trips are quarantined from
 countdown calculations, not silently repaired or rewritten.
 """
 from __future__ import annotations
-import argparse, csv, gzip, hashlib, io, json, tempfile, urllib.request, zipfile
+import argparse, csv, gzip, hashlib, io, json, sys, tempfile, urllib.request, zipfile
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.normalize_passbi_gtfs import normalize_passbi_archive
 
 COMMIT = "7a2b99824699cb10daf69852c8fbecb746200d77"
