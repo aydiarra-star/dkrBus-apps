@@ -57,10 +57,11 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
     {feed && <>
       <p className="passbi-countdown-provenance">
         Base roulante ACTIVE · source PassBi du {feed.meta.source_date} · validité d’origine {feed.meta.source_valid_from} au {feed.meta.source_valid_to}.
-        Horaires programmés, pas de suivi temps réel.
+        {feed.meta.calendar_basis === 'WEEKDAYS_DERIVED_FROM_DATED_EXCEPTIONS' ? 'Motif hebdomadaire dérivé des exceptions BRT datées. ' : ''}
+        Horaires programmés uniquement, pas de GPS bus ni de suivi temps réel ; ce panneau ne crée pas de correspondance avec les arrêts locaux.
       </p>
       <p className="passbi-countdown-coverage">
-        {feed.meta.trip_count.toLocaleString('fr-FR')} trajets source · {feed.meta.stop_time_count.toLocaleString('fr-FR')} appels horaires · {feed.meta.trip_quarantined} trajets écartés du compte à rebours pour ordre horaire ambigu.
+        {feed.meta.trip_count.toLocaleString('fr-FR')} trajets source · {feed.meta.stop_time_count.toLocaleString('fr-FR')} appels horaires · {feed.meta.trip_without_stop_times} trajets sans horaires · {feed.meta.trip_quarantined} trajets écartés pour ordre horaire ambigu.
       </p>
       <label className="passbi-countdown-search">
         <span>Rechercher un arrêt PassBi</span>
