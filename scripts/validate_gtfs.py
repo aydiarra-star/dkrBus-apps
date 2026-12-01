@@ -57,13 +57,13 @@ SUPPORTED_TABLES = set(REQUIRED_TABLES) | CALENDAR_TABLES | {"frequencies.txt", 
 # Standard GTFS columns that are not implemented yet fail closed instead of
 # being silently ignored and allowing a false structural-validity result.
 VALIDATED_COLUMNS = {
-    "agency.txt": {"agency_id", "agency_name", "agency_url", "agency_timezone"},
-    "stops.txt": {"stop_id", "stop_name", "stop_lat", "stop_lon", "location_type", "parent_station", "wheelchair_boarding"},
-    "routes.txt": {"route_id", "agency_id", "route_short_name", "route_long_name", "route_type"},
-    "trips.txt": {"route_id", "service_id", "trip_id", "direction_id", "shape_id", "wheelchair_accessible"},
+    "agency.txt": {"agency_id", "agency_name", "agency_url", "agency_timezone", "agency_lang", "agency_phone", "agency_email"},
+    "stops.txt": {"stop_id", "stop_name", "stop_lat", "stop_lon", "location_type", "parent_station", "wheelchair_boarding", "stop_desc", "stop_url", "zone_id", "stop_code", "platform_code", "stop_timezone"},
+    "routes.txt": {"route_id", "agency_id", "route_short_name", "route_long_name", "route_type", "route_color", "route_text_color", "route_desc", "route_url", "route_sort_order"},
+    "trips.txt": {"route_id", "service_id", "trip_id", "direction_id", "shape_id", "wheelchair_accessible", "block_id", "trip_headsign", "trip_short_name"},
     "stop_times.txt": {
         "trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence",
-        "timepoint", "pickup_type", "drop_off_type",
+        "timepoint", "pickup_type", "drop_off_type", "shape_dist_traveled", "stop_headsign",
     },
     "calendar.txt": OPTIONAL_HEADERS["calendar.txt"],
     "calendar_dates.txt": OPTIONAL_HEADERS["calendar_dates.txt"],
@@ -548,6 +548,12 @@ class GTFSValidator:
                 self.report.add("ERROR", "INVALID_TIMEZONE", f"agency_timezone « {value} » n’est pas un fuseau IANA reconnu.", "agency.txt", line)
             elif column == "agency_timezone" and not self.timezone_names:
                 self.report.add("ERROR", "TIMEZONE_DATABASE_UNAVAILABLE", "La base IANA des fuseaux n’est pas disponible ; le flux ne peut pas être validé.", "agency.txt", line)
+        language = self._value(row, "agency_lang")
+        if language and not re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", language):
+            self.report.add("ERROR", "INVALID_AGENCY_LANGUAGE", "agency_lang doit être une étiquette de langue valide.", "agency.txt", line)
+        email = self._value(row, "agency_email")
+        if email and not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", email):
+            self.report.add("ERROR", "INVALID_AGENCY_EMAIL", "agency_email n’a pas un format d’adresse valide.", "agency.txt", line)
 
     def _stop_row(self, row: dict[str, str | None], line: int) -> None:
         stop_id = self._value(row, "stop_id")
@@ -571,6 +577,14 @@ class GTFSValidator:
         coordinates_required = location_type != 3
         self._coordinate(row, "stop_lat", -90, 90, "stops.txt", line, required=coordinates_required)
         self._coordinate(row, "stop_lon", -180, 180, "stops.txt", line, required=coordinates_required)
+        stop_url = self._value(row, "stop_url")
+        if stop_url and not _valid_http_url(stop_url):
+            self.report.add("ERROR", "INVALID_URL", "stop_url doit être une URL HTTP(S) absolue valide.", "stops.txt", line)
+        stop_timezone = self._value(row, "stop_timezone")
+        if stop_timezone and self.timezone_names and stop_timezone not in self.timezone_names:
+            self.report.add("ERROR", "INVALID_TIMEZONE", f"stop_timezone « {stop_timezone} » n’est pas un fuseau IANA reconnu.", "stops.txt", line)
+        if stop_timezone and not self.timezone_names:
+            self.report.add("ERROR", "TIMEZONE_DATABASE_UNAVAILABLE", "La base IANA des fuseaux n’est pas disponible ; le flux ne peut pas être validé.", "stops.txt", line)
         if stop_id:
             self.stop_types[stop_id] = location_type
             parent = self._value(row, "parent_station")
@@ -595,6 +609,18 @@ class GTFSValidator:
         route_type = self._integer(self._value(row, "route_type"), "route_type", "routes.txt", line, required=True)
         if route_type is not None and not (route_type in range(0, 8) or route_type in {11, 12} or 100 <= route_type <= 1700):
             self.report.add("ERROR", "INVALID_ROUTE_TYPE", "route_type n’est pas une valeur GTFS reconnue.", "routes.txt", line)
+        for column in ("route_color", "route_text_color"):
+            color = self._value(row, column)
+            if color and not re.fullmatch(r"[0-9A-Fa-f]{6}", color):
+                self.report.add("ERROR", "INVALID_ROUTE_COLOR", f"{column} doit contenir six chiffres hexadécimaux.", "routes.txt", line)
+        route_url = self._value(row, "route_url")
+        if route_url and not _valid_http_url(route_url):
+            self.report.add("ERROR", "INVALID_URL", "route_url doit être une URL HTTP(S) absolue valide.", "routes.txt", line)
+        sort_order = self._value(row, "route_sort_order")
+        if sort_order:
+            parsed_order = self._integer(sort_order, "route_sort_order", "routes.txt", line, required=False)
+            if parsed_order is not None and parsed_order < 0:
+                self.report.add("ERROR", "INVALID_ROUTE_SORT_ORDER", "route_sort_order ne peut pas être négatif.", "routes.txt", line)
         if route_id:
             self.route_agencies[route_id] = self._value(row, "agency_id")
 
@@ -697,6 +723,14 @@ class GTFSValidator:
             self.report.add("ERROR", "DEPARTURE_BEFORE_ARRIVAL", "departure_time précède arrival_time au même arrêt.", "stop_times.txt", line)
         if arrival is None and departure is None and timepoint != "0" and timepoint != "1":
             self.report.add("ERROR", "MISSING_STOP_TIME", "Lorsque arrival_time et departure_time sont tous deux vides, timepoint doit valoir 0.", "stop_times.txt", line)
+        shape_distance_raw = self._value(row, "shape_dist_traveled")
+        if shape_distance_raw:
+            try:
+                shape_distance = float(shape_distance_raw)
+            except ValueError:
+                shape_distance = math.nan
+            if not math.isfinite(shape_distance) or shape_distance < 0:
+                self.report.add("ERROR", "INVALID_STOP_SHAPE_DISTANCE", "shape_dist_traveled doit être un nombre fini non négatif.", "stop_times.txt", line)
 
         if sequence is not None and trip_id:
             previous_sequence = self.trip_last_sequence.get(trip_id)
