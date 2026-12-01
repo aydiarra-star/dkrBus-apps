@@ -145,6 +145,8 @@ export function buildAftuTataOsmCrosswalk({ aftuRecords, aftuOfficialRecords = [
       waypoint: item.label,
       normalizedName: item.key,
       status,
+      routingAdmission: 'REVIEW_ONLY',
+      admissionReason: 'OSM name/tag candidates are cartographic evidence only; quay, direction, service and operator attribution require independent validation.',
       candidateLocation,
       osmCandidateCount: raw.length,
       locationClusterCount: clusters.length,
