@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest'
+import { indexPassBiFeed, nextPassBiDeparturesAtStop, passBiServiceActive, type PassBiFeed } from './passbiCountdown'
+
+const monday = Date.UTC(2026, 10, 30)
+const feed = (overrides: Partial<PassBiFeed> = {}): PassBiFeed => ({
+  meta: {
+    network: 'DDD', source: 'PassBi', source_commit: 'a'.repeat(40), source_date: '2026-02-10',
+    source_sha256: 'b'.repeat(64), source_bytes: 10, source_valid_from: '2022-01-01',
+    source_valid_to: '2023-12-31', operational_status: 'ACTIVE', calendar_mode: 'ROLLING',
+    time_semantics: 'SCHEDULED_ONLY', operator: 'DDD', trip_count: 3, stop_time_count: 6,
+    trip_without_stop_times: 0, trip_quarantined: 1, quarantined_trip_reasons: { DUPLICATE_STOP_SEQUENCE: 1 },
+  },
+  routes: [['DDD_07', '7', 'Gare Palais - Parcelles', 3]],
+  stops: [['PETERSEN', 'Petersen', 14.67, -17.43, 1], ['LIBERTE', 'Liberté 6', 14.72, -17.45, 1]],
+  services: [['WEEKDAY', 1, '20220101', '20231231']],
+  exceptions: [],
+  trips: [
+    ['trip-a', 0, 0, '0', ''],
+    ['trip-b', 0, 0, '1', ''],
+    ['trip-invalid', 0, 0, '0', ''],
+  ],
+  stop_times: [
+    [0, 0, 1, 8 * 3600, 8 * 3600],
+    [0, 1, 2, 8 * 3600 + 600, 8 * 3600 + 600],
+    [1, 0, 1, 8 * 3600 + 1800, 8 * 3600 + 1800],
+    [1, 1, 2, 8 * 3600 + 2400, 8 * 3600 + 2400],
+    [2, 0, 1, 9 * 3600, 9 * 3600],
+    [2, 0, 1, 9 * 3600 + 60, 9 * 3600 + 60],
+  ],
+  quarantined_trip_indexes: [2],
+  ...overrides,
+})
+
+describe('PassBi rolling scheduled countdown', () => {
+  it('uses the weekly mask after the original source end date', () => {
+    const data = feed()
+    expect(passBiServiceActive(data, indexPassBiFeed(data), 0, monday)).toBe(true)
+  })
+
+  it('lets a dated exception override the rolling weekly pattern', () => {
+    const data = feed({ exceptions: [['WEEKDAY', '20261130', 2]] })
+    expect(passBiServiceActive(data, indexPassBiFeed(data), 0, monday)).toBe(false)
+    const added = feed({ exceptions: [['WEEKDAY', '20261201', 1]] })
+    expect(passBiServiceActive(added, indexPassBiFeed(added), 0, monday + 86_400_000)).toBe(true)
+  })
+
+  it('returns one next departure per exact GTFS direction and never invents Aller/Retour', () => {
+    const data = feed()
+    const result = nextPassBiDeparturesAtStop(data, indexPassBiFeed(data), 0, monday + 7 * 3600_000)
+    expect(result).toHaveLength(2)
+    expect(result.map(item => item.directionId).sort()).toEqual(['0', '1'])
+    expect(result.every(item => item.headsign === '')).toBe(true)
+  })
+
+  it('does not show a terminus arrival as a boardable departure', () => {
+    const data = feed()
+    expect(nextPassBiDeparturesAtStop(data, indexPassBiFeed(data), 1, monday + 7 * 3600_000)).toEqual([])
+  })
+
+  it('excludes trips whose stop order is quarantined', () => {
+    const data = feed({
+      trips: [['trip-invalid', 0, 0, '0', '']],
+      stop_times: [[0, 0, 1, 9 * 3600, 9 * 3600], [0, 0, 1, 9 * 3600 + 60, 9 * 3600 + 60]],
+      quarantined_trip_indexes: [0],
+    })
+    expect(nextPassBiDeparturesAtStop(data, indexPassBiFeed(data), 0, monday + 7 * 3600_000)).toEqual([])
+  })
+
+  it('looks ahead through the rolling seven-day window without using old exception dates as current service', () => {
+    const data = feed({
+      services: [['MONDAY', 1, '20220101', '20231231']],
+      trips: [['next-monday', 0, 0, '', '']],
+      stop_times: [[0, 0, 1, 6 * 3600, 6 * 3600], [0, 1, 2, 6 * 3600 + 600, 6 * 3600 + 600]],
+      quarantined_trip_indexes: [],
+    })
+    const tuesday = monday + 86_400_000 + 12 * 3600_000
+    const result = nextPassBiDeparturesAtStop(data, indexPassBiFeed(data), 0, tuesday)
+    expect(result).toHaveLength(1)
+    expect(result[0].at).toBe(monday + 7 * 86_400_000 + 6 * 3600_000)
+  })
+})
