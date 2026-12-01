@@ -51,14 +51,14 @@ OPTIONAL_HEADERS = {
     "feed_info.txt": {"feed_publisher_name", "feed_publisher_url", "feed_lang"},
 }
 KNOWN_TABLES = set(REQUIRED_TABLES) | CALENDAR_TABLES | set(OPTIONAL_HEADERS) | EXTENDED_TABLES
-SUPPORTED_TABLES = set(REQUIRED_TABLES) | CALENDAR_TABLES | {"frequencies.txt", "shapes.txt", "transfers.txt", "feed_info.txt", "fare_rules.txt"}
+SUPPORTED_TABLES = set(REQUIRED_TABLES) | CALENDAR_TABLES | {"frequencies.txt", "shapes.txt", "transfers.txt", "feed_info.txt", "fare_rules.txt", "fare_attributes.txt"}
 
 # A file is accepted only when every declared column is actually checked below.
 # Standard GTFS columns that are not implemented yet fail closed instead of
 # being silently ignored and allowing a false structural-validity result.
 VALIDATED_COLUMNS = {
     "agency.txt": {"agency_id", "agency_name", "agency_url", "agency_timezone", "agency_lang", "agency_phone", "agency_email"},
-    "stops.txt": {"stop_id", "stop_name", "stop_lat", "stop_lon", "location_type", "parent_station", "wheelchair_boarding", "stop_desc", "stop_url", "zone_id", "stop_code", "platform_code", "stop_timezone"},
+    "stops.txt": {"stop_id", "stop_name", "stop_lat", "stop_lon", "location_type", "parent_station", "wheelchair_boarding", "stop_desc", "stop_url", "zone_id", "stop_code", "platform_code", "stop_timezone", "vehicle_type"},
     "routes.txt": {"route_id", "agency_id", "route_short_name", "route_long_name", "route_type", "route_color", "route_text_color", "route_desc", "route_url", "route_sort_order"},
     "trips.txt": {"route_id", "service_id", "trip_id", "direction_id", "shape_id", "wheelchair_accessible", "block_id", "trip_headsign", "trip_short_name"},
     "stop_times.txt": {
@@ -74,6 +74,7 @@ VALIDATED_COLUMNS = {
     },
     "feed_info.txt": OPTIONAL_HEADERS["feed_info.txt"] | {"feed_start_date", "feed_end_date"},
     "fare_rules.txt": {"fare_id", "route_id", "origin_id", "destination_id", "contains_id"},
+    "fare_attributes.txt": {"fare_id", "price", "currency_type", "payment_method", "transfers", "transfer_duration"},
 }
 
 TIME_RE = re.compile(r"^(\d{1,3}):(\d{2}):(\d{2})$")
@@ -188,6 +189,7 @@ class GTFSValidator:
         self.stop_types: dict[str, int] = {}
         self.parent_stations: list[tuple[int, str, str]] = []
         self.route_ids: set[str] = set()
+        self.fare_ids: set[str] = set()
         self.route_agencies: dict[str, str] = {}
         self.route_trip_counts: dict[str, int] = {}
         self.trip_rows: dict[str, tuple[str, str, str]] = {}
@@ -434,6 +436,8 @@ class GTFSValidator:
             self._scan("transfers.txt", OPTIONAL_HEADERS["transfers.txt"], self._transfer_row)
         if "feed_info.txt" in self.table_infos:
             self._scan("feed_info.txt", OPTIONAL_HEADERS["feed_info.txt"], self._feed_info_row)
+        if "fare_attributes.txt" in self.table_infos:
+            self._scan("fare_attributes.txt", {"fare_id", "price", "currency_type", "payment_method"}, self._fare_attribute_row)
         if "fare_rules.txt" in self.table_infos:
             self._scan("fare_rules.txt", {"fare_id"}, self._fare_rule_row)
 
@@ -540,7 +544,9 @@ class GTFSValidator:
             self.agency_missing_id_rows.append(line)
         for column in ("agency_name", "agency_url", "agency_timezone"):
             value = self._value(row, column)
-            if not value:
+            if not value and column == "agency_url":
+                self.report.add("WARNING", "MISSING_AGENCY_URL", "agency_url est absent ; le champ source reste vide et n’est pas utilisé pour les horaires.", "agency.txt", line)
+            elif not value:
                 self.report.add("ERROR", "EMPTY_REQUIRED_VALUE", f"La valeur « {column} » est vide.", "agency.txt", line)
             elif column == "agency_url" and not _valid_http_url(value):
                 self.report.add("ERROR", "INVALID_URL", "agency_url doit être une URL HTTP(S) absolue valide.", "agency.txt", line)
@@ -564,6 +570,9 @@ class GTFSValidator:
         else:
             self.stop_ids.add(stop_id)
 
+        vehicle_type = self._value(row, "vehicle_type")
+        if vehicle_type:
+            self.report.add("WARNING", "UNSTANDARD_VEHICLE_TYPE_EXTENSION", "vehicle_type est une extension fournisseur conservée mais non utilisée pour les horaires.", "stops.txt", line)
         if self._value(row, "wheelchair_boarding") not in {"", "0", "1", "2"}:
             self.report.add("ERROR", "INVALID_WHEELCHAIR_BOARDING", "wheelchair_boarding doit être vide ou valoir 0, 1 ou 2.", "stops.txt", line)
         location_type_raw = self._value(row, "location_type")
@@ -803,6 +812,35 @@ class GTFSValidator:
             if shape_distance is not None:
                 self.shape_distances.setdefault(shape_id, []).append((sequence, shape_distance, line))
 
+    def _fare_attribute_row(self, row: dict[str, str | None], line: int) -> None:
+        fare_id = self._value(row, "fare_id")
+        if not fare_id:
+            self.report.add("ERROR", "EMPTY_FARE_ID", "fare_id est vide.", "fare_attributes.txt", line)
+        elif fare_id in self.fare_ids:
+            self.report.add("ERROR", "DUPLICATE_FARE_ID", f"fare_id « {fare_id} » dupliqué.", "fare_attributes.txt", line)
+        else:
+            self.fare_ids.add(fare_id)
+        try:
+            price = float(self._value(row, "price"))
+        except ValueError:
+            price = math.nan
+        if not math.isfinite(price) or price < 0:
+            self.report.add("ERROR", "INVALID_FARE_PRICE", "price doit être un nombre fini non négatif.", "fare_attributes.txt", line)
+        currency = self._value(row, "currency_type")
+        if currency and not re.fullmatch(r"[A-Z]{3}", currency):
+            self.report.add("ERROR", "INVALID_FARE_CURRENCY", "currency_type doit être un code de devise ISO à trois lettres majuscules.", "fare_attributes.txt", line)
+        payment = self._value(row, "payment_method")
+        if payment not in {"0", "1"}:
+            self.report.add("ERROR", "INVALID_FARE_PAYMENT_METHOD", "payment_method doit valoir 0 ou 1.", "fare_attributes.txt", line)
+        transfers = self._value(row, "transfers")
+        if transfers and transfers not in {"0", "1", "2"}:
+            self.report.add("ERROR", "INVALID_FARE_TRANSFERS", "transfers doit être vide, 0, 1 ou 2.", "fare_attributes.txt", line)
+        duration = self._value(row, "transfer_duration")
+        if duration:
+            parsed = self._integer(duration, "transfer_duration", "fare_attributes.txt", line, required=False)
+            if parsed is not None and parsed <= 0:
+                self.report.add("ERROR", "INVALID_TRANSFER_DURATION", "transfer_duration doit être positif.", "fare_attributes.txt", line)
+
     def _fare_rule_row(self, row: dict[str, str | None], line: int) -> None:
         # Fare products do not affect departure times, but the large AFTU
         # fare_rules table is retained and its route references are checked.
@@ -810,6 +848,8 @@ class GTFSValidator:
         route_id = self._value(row, "route_id")
         if not fare_id:
             self.report.add("ERROR", "EMPTY_FARE_REFERENCE", "fare_id est vide.", "fare_rules.txt", line)
+        elif self.fare_ids and fare_id not in self.fare_ids:
+            self.report.add("ERROR", "UNKNOWN_FARE_RULE_FARE", f"fare_rules.txt référence un tarif absent : « {fare_id} ».", "fare_rules.txt", line)
         if route_id and route_id not in self.route_ids:
             self.report.add(
                 "ERROR", "UNKNOWN_FARE_RULE_ROUTE",
