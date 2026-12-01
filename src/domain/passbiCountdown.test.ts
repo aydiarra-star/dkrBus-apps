@@ -115,7 +115,7 @@ describe('PassBi rolling scheduled countdown', () => {
   it('excludes trips whose stop order is quarantined', () => {
     const data = feed({
       trips: [['trip-invalid', 0, 0, '0', '']],
-      stop_times: [[0, 0, 1, 9 * 3600, 9 * 3600, 0], [0, 0, 1, 9 * 3600 + 60, 9 * 3600 + 60]],
+      stop_times: [[0, 0, 1, 9 * 3600, 9 * 3600, 0], [0, 0, 1, 9 * 3600 + 60, 9 * 3600 + 60, 0]],
       quarantined_trip_indexes: [0],
     })
     expect(nextPassBiDeparturesAtStop(data, indexPassBiFeed(data), 0, monday + 7 * 3600_000)).toEqual([])
@@ -125,7 +125,7 @@ describe('PassBi rolling scheduled countdown', () => {
     const data = feed({
       services: [['MONDAY', 1, '20220101', '20231231']],
       trips: [['next-monday', 0, 0, '', '']],
-      stop_times: [[0, 0, 1, 6 * 3600, 6 * 3600, 0], [0, 1, 2, 6 * 3600 + 600, 6 * 3600 + 600]],
+      stop_times: [[0, 0, 1, 6 * 3600, 6 * 3600, 0], [0, 1, 2, 6 * 3600 + 600, 6 * 3600 + 600, 0]],
       quarantined_trip_indexes: [],
     })
     const tuesday = monday + 86_400_000 + 12 * 3600_000
