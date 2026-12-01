@@ -69,6 +69,50 @@ class NormalizePassBiTests(unittest.TestCase):
                     },
                 }],
             )
+            self.assertEqual(report["routes_without_trips"], ["R0"])
+            self.assertEqual(
+                report["route_trip_audit"],
+                [
+                    {
+                        "route_id": "R0",
+                        "route_short_name": "0",
+                        "route_long_name": "Empty line",
+                        "source_trip_count": 0,
+                        "retained_trip_count": 0,
+                        "excluded_trip_count": 0,
+                        "excluded_trip_counts": {
+                            "without_stop_times": 0,
+                            "duplicate_stop_sequence": 0,
+                            "invalid_time_order": 0,
+                        },
+                        "excluded_trip_ids": {
+                            "without_stop_times": [],
+                            "duplicate_stop_sequence": [],
+                            "invalid_time_order": [],
+                        },
+                        "no_retained_trips": True,
+                    },
+                    {
+                        "route_id": "R1",
+                        "route_short_name": "1",
+                        "route_long_name": "Line 1",
+                        "source_trip_count": 4,
+                        "retained_trip_count": 1,
+                        "excluded_trip_count": 3,
+                        "excluded_trip_counts": {
+                            "without_stop_times": 1,
+                            "duplicate_stop_sequence": 1,
+                            "invalid_time_order": 1,
+                        },
+                        "excluded_trip_ids": {
+                            "without_stop_times": ["no_times"],
+                            "duplicate_stop_sequence": ["duplicate"],
+                            "invalid_time_order": ["bad_order"],
+                        },
+                        "no_retained_trips": False,
+                    },
+                ],
+            )
             self.assertEqual(report["normalized_midnight_trip_ids"], ["midnight"])
             with zipfile.ZipFile(output) as archive:
                 trips = list(csv.DictReader(io.StringIO(archive.read("trips.txt").decode("utf-8"))))
