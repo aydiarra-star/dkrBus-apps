@@ -69,6 +69,7 @@ class GTFSReviewTests(unittest.TestCase):
         directory: str,
         *,
         version: str = "review-v1",
+        valid_from: str | None = None,
         valid_until: str | None = None,
         **overrides: Any,
     ) -> tuple[Path, dict[str, Any]]:
@@ -76,14 +77,14 @@ class GTFSReviewTests(unittest.TestCase):
         with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
             for name, content in VALID_TABLES.items():
                 archive.writestr(name, content)
-        metadata = IngestMetadata(
-            **{
-                **VALID_METADATA.__dict__,
-                "dataset_version": version,
-                "valid_until": valid_until or VALID_METADATA.valid_until,
-                **overrides,
-            }
-        )
+        metadata_values = dict(VALID_METADATA.__dict__)
+        metadata_values.update(overrides)
+        metadata_values["dataset_version"] = version
+        if valid_from is not None:
+            metadata_values["valid_from"] = valid_from
+        if valid_until is not None:
+            metadata_values["valid_until"] = valid_until
+        metadata = IngestMetadata(**metadata_values)
         output = Path(directory) / "staging"
         result = stage_gtfs_archive(archive_path, output, metadata, now=NOW)
         self.assertTrue(result["staged"], result)
@@ -163,6 +164,8 @@ class GTFSReviewTests(unittest.TestCase):
             self.assertTrue(result["recorded"])
             self.assertEqual(result["review_status"], "APPROVED")
             manifest = json.loads((root / dataset_id / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["valid_from"], "2022-01-01T00:00:00+00:00")
+            self.assertEqual(manifest["valid_until"], "2023-12-31T23:59:59+00:00")
             self.assertEqual(manifest["validity_status"], "STALE")
             self.assertEqual(manifest["effective_validity_status"], "CURRENT")
             self.assertEqual(manifest["calendar_mode"], "ROLLING")
