@@ -205,7 +205,7 @@ def list_staged_datasets(root: str | Path, *, now: datetime | None = None) -> li
             # ledger and the staging policy, never copied from the frozen manifest.
             for key in (
                 "dataset_version", "operator", "source", "source_type", "confidence",
-                "service_status", "record_count", "ingested_at",
+                "service_status", "calendar_mode", "record_count", "ingested_at",
             ):
                 summary[key] = manifest.get(key)
         entries.append(summary)
