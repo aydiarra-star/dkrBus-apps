@@ -126,7 +126,7 @@ class NormalizePassBiTests(unittest.TestCase):
                     target.writestr(name, raw)
             output = root / "derived.zip"
 
-            report = normalize_passbi_archive(rewritten, output, "AFTU")
+            report = normalize_passbi_archive(rewritten, output, "DDD")
 
             self.assertEqual(
                 report["route_direction_audit"],
