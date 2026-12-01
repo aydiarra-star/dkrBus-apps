@@ -149,6 +149,7 @@ class GTFSReviewTests(unittest.TestCase):
             root, dataset_id = self.stage_active_feed(
                 directory,
                 version="review-passbi-rolling",
+                valid_from="2022-01-01T00:00:00Z",
                 valid_until="2023-12-31T23:59:59Z",
                 calendar_mode="ROLLING",
             )
