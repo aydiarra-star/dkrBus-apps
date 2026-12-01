@@ -11,17 +11,17 @@ Les quatre ZIP ont été téléchargés depuis le commit épinglé, leurs taille
 
 | Feed | Routes source → retenues | Trips source → retenus | Stop times source → retenus | Erreurs | Avertissements |
 |---|---:|---:|---:|---:|---:|
-| DDD | 53 → 52 | 9 529 → 9 196 | 314 029 → 314 029 | 0 | 91 |
-| AFTU | 73 → 70 | 11 077 → 9 941 | 677 918 → 643 602 | 0 | 186 |
+| DDD | 53 → 53 | 9 529 → 9 196 | 314 029 → 314 029 | 0 | 92 |
+| AFTU | 73 → 73 | 11 077 → 9 941 | 677 918 → 643 602 | 0 | 189 |
 | BRT | 2 → 2 | 4 036 → 4 036 | 58 674 → 58 674 | 0 | 88 |
 | TER | 6 → 6 | 572 → 571 | 7 332 → 7 319 | 0 | 13 |
 
 Identifiants des datasets en staging :
 
-- DDD : `dakar-dem-dikk-passbi-7a2b998-ddd-c3f2487a8bc7`
-- AFTU : `association-de-financement-des-professio-passbi-7a2b998-aftu-ec050d8e21f9`
+- DDD : `dakar-dem-dikk-passbi-7a2b998-ddd-8f8d370c7505`
+- AFTU : `association-de-financement-des-professio-passbi-7a2b998-aftu-d98ec5bc9235`
 - BRT : `brt-dakar-mobilit-passbi-7a2b998-brt-37218f13506e`
-- TER : `seter-passbi-7a2b998-ter-95386381a92d`
+- TER : `seter-passbi-7a2b998-ter-4fbf348fa20e`
 
 Le staging n'est pas une publication. Aucun snapshot public ni graphe d'itinéraires PassBi n'a été déclaré publié.
 
@@ -29,7 +29,7 @@ Le staging n'est pas une publication. Aucun snapshot public ni graphe d'itinéra
 
 ### DDD
 
-- 333 trips n'ont aucune ligne dans `stop_times.txt` ; ils sont retirés du dérivé horaire. La route `DDD_323`, devenue vide, est retirée du dérivé, les deux autres routes conservent leurs trips valides.
+- 333 trips n'ont aucune ligne dans `stop_times.txt` ; ils sont retirés du dérivé horaire. Le shell de route `DDD_323` reste conservé avec ses identifiants et métadonnées, mais sans départ horaire ; aucune route source n'est supprimée.
 - Huit trips DDD traversent minuit ; leurs heures sont normalisées à 24 h+ (sans changer l'instant du passage). Aucun trip supplémentaire ne reste en anomalie d'ordre horaire.
 - `calendar_dates.txt` a un en-tête séparé par `;` alors que les lignes de données sont séparées par des virgules. Le lecteur de validation normalise uniquement l'en-tête en mémoire ; le ZIP reste inchangé.
 
