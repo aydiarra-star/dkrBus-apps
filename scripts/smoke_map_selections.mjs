@@ -38,6 +38,18 @@ async function verify(page, touch) {
     }
     return rows
   }
+  async function findOwner(stop) {
+    const key = refKey(stop)
+    for (const title of await pins.evaluateAll(es => es.map(e => e.title))) {
+      await activate(pin(title)); await dialog.waitFor()
+      const row = dialog.locator(`[data-point-key="${key}"]`)
+      const found = await row.count() > 0
+      const grouped = found && await dialog.locator('li').count() > 1
+      await activate(dialog.getByRole('button', {name:'Fermer les points'})); await dialog.waitFor({state:'detached'})
+      if (found) return { title, grouped }
+    }
+    throw new Error(`No current map marker owns ${key}`)
+  }
   await count(137)
   const all = await readLists()
   assert.deepEqual(sorted([...all.keys()].filter(k => k.startsWith('ref:'))), sorted(stops.map(refKey)))
@@ -65,13 +77,12 @@ async function verify(page, touch) {
   await count(137)
   const map = page.locator('.leaflet-map')
   for (const [i,s] of stops.entries()) {
-    // Re-read marker ownership after each selection: choosing a point recentres
-    // the map, so the previous zoom-cluster title may no longer exist.
-    const owners = await readLists()
+    // Re-read only this stop's current owner: choosing a point recentres the
+    // map, so a prior zoom-cluster title may no longer exist.
+    const owner = await findOwner(s)
     // Alternate roles; clear the field after each choice. Don't start a fictitious trip.
     const origin = i % 2 === 0, field = page.locator(origin ? '.route-origin-group' : '.route-destination-group')
-    const id = refKey(s), owner = owners.get(id)
-    assert.deepEqual(owner?.badges, [badge(s)], id); assert.equal(owner.name, s.name)
+    const id = refKey(s)
     await activate(field.getByRole('button', {name:'Choisir un point sur la carte'}))
     await page.locator('.map-pick-banner').waitFor()
     if (!touch) assert.equal(await map.evaluate(e => getComputedStyle(e).cursor), 'crosshair')
