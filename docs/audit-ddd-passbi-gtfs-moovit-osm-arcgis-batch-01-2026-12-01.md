@@ -24,7 +24,7 @@ Archives sous `data/transit/passbi/` dans l'ancien dépôt :
 | `gtfs_BRT.zip` | BRT B1/B2 | 2 | 79 | 4 036 | 58 674 | 2024-10-24 → 2024-12-31, expiré |
 | `gtfs_TER.zip` | TER | 6 | 26 | 572 | 7 332 | 2025-08-18 → 2025-08-31, expiré |
 
-Provenance déclarée dans le manifeste : dépôt public `impactsolutionsas/passbi_core`, dossier `gtfs_folder/`, commit source `7a2b99824699cb10daf69852c8fbecb746200d77` du 10 février 2026. Les ZIP présents dans l'arbre public actuellement consulté ont les mêmes Git blob SHAs que ceux déjà archivés dans Dakar Bus. L'archive est donc retrouvée, mais aucun renouvellement de calendrier n'est démontré.
+Provenance déclarée dans le manifeste : dépôt public `impactsolutionsas/passbi_core`, dossier `gtfs_folder/`, commit source `7a2b99824699cb10daf69852c8fbecb746200d77` du 10 février 2026. Les ZIP présents dans l'arbre public actuellement consulté ont les mêmes Git blob SHAs que ceux déjà archivés dans Dakar Bus. L'archive est donc retrouvée, mais aucun renouvellement de calendrier n'est démontré. Point juridique à clarifier avant toute republication : le manifeste de l'ancien Dakar Bus signalait l'absence de fichier LICENSE au 27 septembre 2026 ; le README actuel de PassBi mentionne MIT, mais l'arbre public consulté ne contient toujours pas de LICENSE à la racine. Cette incohérence ne permet pas de considérer automatiquement la redistribution des ZIP comme autorisée. En attendant une licence explicite ou une autorisation claire, conserver les archives dans l'ancien dépôt et ne transférer vers le nouveau que les constats et métadonnées non substitutifs.
 
 ### Qualité et limites connues du feed DDD
 
@@ -135,7 +135,7 @@ Pour les lignes sans retour, la recherche suit cet ordre : séquence DDD conserv
 
 - Audit documentaire et inventaire : effectué.
 - DDD 7/9/10 : preuves existantes consolidées ; correspondance arrêt-à-arrêt GTFS ↔ Moovit ↔ OSM ↔ ArcGIS encore à effectuer.
-- Import des ZIP ou JSON PassBi dans le nouveau dépôt : **non effectué**.
+- Import des ZIP ou JSON PassBi dans le nouveau dépôt : **non effectué**, à la fois parce que les calendriers sont expirés et parce que la licence de redistribution des archives n'est pas établie.
 - Modification des horaires, des directions, des données passagers, de Supabase ou du déploiement : **aucune**.
 - Horaires 2026 dérivés du PassBi historique : **interdits**.
 
