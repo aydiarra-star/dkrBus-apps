@@ -230,7 +230,7 @@ class GTFSValidatorTests(unittest.TestCase):
 
     def test_unchecked_optional_tables_are_rejected_until_supported(self) -> None:
         tables = dict(VALID_TABLES)
-        tables["fare_rules.txt"] = "route_id\nR1\n"
+        tables["fare_attributes.txt"] = "fare_id,price,currency_type,payment_method,transfers\nF1,100,XOF,0,0\n"
         report = validate_gtfs_archive(self.make_archive(tables))
         self.assertFalse(report["structure_valid"])
         self.assertGreater(report["counts"]["errors"], 0)  # type: ignore[index]
