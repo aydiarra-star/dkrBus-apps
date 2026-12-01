@@ -26,6 +26,7 @@ SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 DATASET_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,100}$")
 SOURCE_TYPES = {"OFFICIAL", "GTFS", "VERIFIED", "COMMUNITY", "UNKNOWN"}
 SERVICE_STATUSES = {"ACTIVE", "PLANNED", "SUSPENDED", "UNKNOWN"}
+CALENDAR_MODES = {"FIXED", "ROLLING"}
 
 
 def _parse_utc(value: object) -> datetime | None:
@@ -97,6 +98,9 @@ def inspect_staged_dataset(directory: str | Path, *, now: datetime | None = None
     if not isinstance(source_type, str) or source_type not in SOURCE_TYPES:
         return _invalid_entry(dataset_id, "MANIFEST_METADATA_INVALID", "source_type est absent ou non reconnu.")
     service_status = manifest.get("service_status")
+    calendar_mode = manifest.get("calendar_mode", "FIXED")
+    if not isinstance(calendar_mode, str) or calendar_mode not in CALENDAR_MODES:
+        return _invalid_entry(dataset_id, "MANIFEST_CALENDAR_MODE_INVALID", "calendar_mode est absent ou non reconnu.")
     if not isinstance(service_status, str) or service_status not in SERVICE_STATUSES:
         return _invalid_entry(dataset_id, "MANIFEST_METADATA_INVALID", "service_status est absent ou non reconnu.")
     confidence = manifest.get("confidence")
@@ -149,12 +153,18 @@ def inspect_staged_dataset(directory: str | Path, *, now: datetime | None = None
         validity_status = "STALE"
     else:
         validity_status = "CURRENT"
+    # ROLLING is a product rule for applying the preserved weekly pattern;
+    # it never rewrites valid_from/valid_until or the source validity status.
+    effective_validity_status = (
+        "CURRENT" if calendar_mode == "ROLLING" and service_status == "ACTIVE" and current_time >= valid_from
+        else validity_status
+    )
 
     return {
         "dataset_id": dataset_id,
         "integrity": "OK",
         "integrity_issue": None,
-        "effective_validity_status": validity_status,
+        "effective_validity_status": effective_validity_status,
         "review": current_review_state(dataset_dir),
         "manifest": manifest,
     }
