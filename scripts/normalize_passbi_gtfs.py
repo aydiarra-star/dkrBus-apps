@@ -289,6 +289,38 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
                 "no_retained_trips": route_id in routes_without_trips,
             })
 
+        # Preserve GTFS direction_id as an opaque source value. This audit is
+        # diagnostic only: it does not label directions as outbound/return or
+        # admit any trip to routing.
+        trips_by_route_direction: dict[tuple[str, str], list[dict[str, str]]] = defaultdict(list)
+        for row in trips:
+            trips_by_route_direction[(row.get("route_id", ""), row.get("direction_id", ""))].append(row)
+        route_direction_audit = []
+        for (route_id, direction_id), direction_trips in sorted(trips_by_route_direction.items()):
+            route = route_by_id.get(route_id, {})
+            excluded_direction = [row for row in direction_trips if row.get("trip_id", "") in removed_trips]
+            retained_direction = [row for row in direction_trips if row.get("trip_id", "") not in removed_trips]
+            excluded_counts = {
+                reason: sum(row.get("trip_id", "") in ids for row in direction_trips)
+                for reason, ids in exclusion_groups.items()
+            }
+            excluded_ids = {
+                reason: sorted(row.get("trip_id", "") for row in direction_trips if row.get("trip_id", "") in ids)
+                for reason, ids in exclusion_groups.items()
+            }
+            route_direction_audit.append({
+                "route_id": route_id,
+                "route_short_name": route.get("route_short_name", ""),
+                "route_long_name": route.get("route_long_name", ""),
+                "direction_id": direction_id,
+                "source_trip_count": len(direction_trips),
+                "retained_trip_count": len(retained_direction),
+                "excluded_trip_count": len(excluded_direction),
+                "excluded_trip_counts": excluded_counts,
+                "excluded_trip_ids": excluded_ids,
+                "no_retained_trips": not retained_direction,
+            })
+
         tables["trips.txt"] = (trips_fields, kept_trips)
         tables["stop_times.txt"] = (stop_fields, kept_stop_times)
         if "shapes.txt" in tables:
@@ -326,6 +358,7 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
         },
         "excluded_trip_breakdown_by_route": excluded_trip_breakdown,
         "route_trip_audit": route_trip_audit,
+        "route_direction_audit": route_direction_audit,
         "normalized_midnight_trip_ids": sorted(normalized_midnight),
         "blanked_missing_shape_ids": sorted(trip_shape_blanked - duplicate_shape_ids),
         "removed_ambiguous_shape_ids": sorted(duplicate_shape_ids),
