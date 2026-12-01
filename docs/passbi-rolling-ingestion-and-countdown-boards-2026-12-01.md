@@ -42,18 +42,21 @@ Les identifiants, dates d'origine et empreintes attendues sont déclarés dans l
 
 ## Affichages et compte à rebours
 
-Le nouveau dépôt possède déjà un moteur de compte à rebours et des panneaux horaires. Le flux d'affichage est prévu dans `src/domain/busPassageBoard.ts` : `datedBusBoards` transforme les motifs GTFS publiés en panneaux directionnels, puis `busPassage` calcule le prochain appel à partir des départs et offsets du motif. Le composant `EstimatedLineScheduleBoard` affiche le compte à rebours.
+Le panneau PassBi natif est maintenant raccordé à l'explorateur :
 
-Les règles d'affichage à conserver sont :
+- `src/components/PassBiCountdownBoard.tsx` est monté lorsqu'un réseau est ouvert dans Explorer (TER, BRT, DDD ou AFTU).
+- L'utilisateur recherche un arrêt PassBi natif et obtient le prochain départ programmé par route et par `direction_id`, avec compte à rebours et heure de passage.
+- Aucun rapprochement automatique avec les arrêts locaux : les identifiants PassBi restent distincts.
+- Les sens restent étiquetés selon le headsign réel ou « Direction GTFS 0/1 » ; aucun `direction_id` n'est converti arbitrairement en Aller/Retour.
+- Le calcul porte sur sept jours glissants, applique les exceptions datées puis le motif hebdomadaire ROLLING, et n'affiche que les départs embarquables (le trip continue après l'arrêt).
+- Les trajets sans `stop_times`, à séquence dupliquée ou à ordre horaire invalide sont écartés du panneau. Les passages DDD traversant minuit sont normalisés en heures GTFS supérieures à 24 h dans un dérivé traçable ; le ZIP original est conservé.
+- Le panneau affiche le nombre de trajets source, conservés, sans horaires et mis en quarantaine, ainsi que les dates de validité originales. Il ne présente jamais ces données comme du GPS bus ou du temps réel.
 
-- un départ GTFS calculé depuis `trips`, `stop_times` et le calendrier roulant applicable est affiché comme horaire programmé ;
-- une fréquence ou projection reste une estimation et ne devient jamais un départ GTFS ;
-- une observation usager reste distincte ;
-- une arrivée temps réel confirmée exige une source temps réel indépendante.
+Le générateur `tools/build_passbi_countdown_data.py` produit quatre assets gzip compacts dans `public/data/passbi/` à partir des ZIP épinglés et de `scripts/normalize_passbi_gtfs.py`. Les workflows Pages exécutent `npm run build:passbi-boards` avant le build React. Les ZIP originaux restent inchangés ; les anomalies sont listées dans le manifeste et les trajets exclus sont tracés par le normaliseur.
 
-Le raccordement fonctionnel passe par le snapshot GTFS publié et ses `Pattern` validés. `datedBusBoards` n'admet que les motifs `timetable` portant une géométrie `REVIEWED_GTFS_SHAPE` : les feeds DDD/AFTU/BRT disposent de tables `shapes` à examiner et peuvent alimenter ces panneaux après revue/publication. Le feed TER PassBi ne contient pas de `shapes.txt` ; ses affichages restent liés au référentiel des treize gares et aux horaires TER dédiés, sans fabriquer une géométrie.
+**Limite importante :** ce panneau est une source horaire par arrêt, en identifiants PassBi natifs. Il n'ajoute pas encore de géométrie, de correspondance avec les arrêts Dakar Bus ni de tronçon au calculateur d'itinéraires. Les `Pattern` de routage restent soumis à la revue directionnelle et à la géométrie `REVIEWED_GTFS_SHAPE`. Le feed TER conserve son référentiel des treize gares et n'obtient pas une géométrie inventée.
 
-Le script d'import ne publie rien. Tant que les snapshots ne sont pas revus et publiés, les quatre réseaux ne sont pas encore activés dans les panneaux de production.
+La génération des assets est intégrée aux workflows de déploiement, mais cette PR n'est pas fusionnée : le site public n'a donc pas encore reçu ces nouveaux panneaux.
 
 ## Portes de validation conservées
 
