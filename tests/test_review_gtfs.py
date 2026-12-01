@@ -144,6 +144,28 @@ class GTFSReviewTests(unittest.TestCase):
             self.assertFalse((root / dataset_id / "review" / "journal.jsonl").exists())
             self.assertEqual(read_journal(root / dataset_id)["integrity"], "EMPTY")
 
+    def test_active_rolling_feed_with_expired_source_dates_can_be_reviewed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root, dataset_id = self.stage_active_feed(
+                directory,
+                version="review-passbi-rolling",
+                valid_until="2023-12-31T23:59:59Z",
+                calendar_mode="ROLLING",
+            )
+            result = approve_dataset(
+                root,
+                dataset_id,
+                proof=proof(REVIEWER, "reviewer"),
+                attestations=FULL_ATTESTATIONS,
+                now=NOW,
+            )
+            self.assertTrue(result["recorded"])
+            self.assertEqual(result["review_status"], "APPROVED")
+            manifest = json.loads((root / dataset_id / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["validity_status"], "STALE")
+            self.assertEqual(manifest["effective_validity_status"], "CURRENT")
+            self.assertEqual(manifest["calendar_mode"], "ROLLING")
+
     def test_unconfirmed_provenance_cannot_be_approved_even_with_attestations(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root, dataset_id = self.stage_active_feed(directory, source_type="UNKNOWN", operator="UNKNOWN")
