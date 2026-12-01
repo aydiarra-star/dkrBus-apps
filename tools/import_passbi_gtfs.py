@@ -21,6 +21,7 @@ from urllib.request import Request, urlopen
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.stage_gtfs import IngestMetadata, stage_gtfs_archive  # noqa: E402
+from scripts.normalize_passbi_gtfs import normalize_passbi_archive  # noqa: E402
 
 SOURCE_COMMIT = "7a2b99824699cb10daf69852c8fbecb746200d77"
 SOURCE_BASE = f"https://raw.githubusercontent.com/impactsolutionsas/passbi_core/{SOURCE_COMMIT}/gtfs_folder"
@@ -94,6 +95,8 @@ def import_feed(network: str, feed: dict[str, object], output_dir: Path, temp_di
     if source_archive_dir is not None:
         source_archive_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(archive_path, source_archive_dir / str(feed["filename"]))
+    normalized_path = temp_dir / f"{network.lower()}-schedule-safe.zip"
+    normalization = normalize_passbi_archive(archive_path, normalized_path, network)
     metadata = IngestMetadata(
         source="PassBi (impactsolutionsas/passbi_core)",
         source_type="GTFS",
@@ -108,10 +111,43 @@ def import_feed(network: str, feed: dict[str, object], output_dir: Path, temp_di
         service_status="ACTIVE",
         calendar_mode="ROLLING",
     )
-    staged = stage_gtfs_archive(archive_path, output_dir, metadata)
+    staged = stage_gtfs_archive(normalized_path, output_dir, metadata)
+    if staged.get("staged"):
+        staged_directory = Path(staged["staged_directory"])
+        shutil.copy2(archive_path, staged_directory / "source.zip")
+        manifest_path = staged_directory / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["source_archive"] = {
+            "filename": str(feed["filename"]),
+            "bytes": source["bytes"],
+            "sha256": source["sha256"],
+            "url": source["url"],
+            "preserved_as": "source.zip",
+        }
+        manifest["normalization"] = {
+            "report_file": "normalization.json",
+            "normalizer": normalization["normalizer"],
+            "excluded_trip_counts": normalization["excluded_trip_counts"],
+            "normalized_midnight_trip_count": len(normalization["normalized_midnight_trip_ids"]),
+            "blanked_missing_shape_count": len(normalization["blanked_missing_shape_ids"]),
+            "removed_ambiguous_shape_count": len(normalization["removed_ambiguous_shape_ids"]),
+            "blanked_non_monotonic_shape_distance_count": len(normalization["blanked_non_monotonic_shape_distance_ids"]),
+            "removed_route_count": len(normalization["removed_route_ids_without_trips"]),
+            "derived_archive_sha256": normalization["derived_archive_sha256"],
+        }
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (staged_directory / "normalization.json").write_text(json.dumps(normalization, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return {
         "network": network,
         "source": source,
+        "normalization": {
+            "excluded_trip_counts": normalization["excluded_trip_counts"],
+            "normalized_midnight_trip_count": len(normalization["normalized_midnight_trip_ids"]),
+            "blanked_missing_shape_count": len(normalization["blanked_missing_shape_ids"]),
+            "removed_ambiguous_shape_count": len(normalization["removed_ambiguous_shape_ids"]),
+            "blanked_non_monotonic_shape_distance_count": len(normalization["blanked_non_monotonic_shape_distance_ids"]),
+            "removed_route_count": len(normalization["removed_route_ids_without_trips"]),
+        },
         "staged": staged.get("staged", False),
         "dataset_id": staged.get("dataset_id"),
         "stage_error": staged.get("stage_error"),
