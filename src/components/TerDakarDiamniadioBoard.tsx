@@ -49,8 +49,8 @@ export function TerDakarDiamniadioBoard({ now }: TerDakarDiamniadioBoardProps) {
       <div className="ter-dd-summary" aria-label="Informations du tronçon Dakar - Diamniadio">
         <article className="ter-dd-summary-card">
           <span>FRÉQUENCE</span>
-          <strong>8 / 20 min</strong>
-          <small>Lun.–sam. / dim. et jours fériés</small>
+          <strong>{libelleFrequenceTerDakarDiamniadio()}</strong>
+          <small>Selon le calendrier de service déclaré</small>
         </article>
         <article className="ter-dd-summary-card">
           <span>LONGUEUR</span>
@@ -108,7 +108,6 @@ export function TerDakarDiamniadioBoard({ now }: TerDakarDiamniadioBoardProps) {
       ) : (
         <p className="ter-dd-unavailable">Aucun prochain départ disponible dans la grille de service déclarée.</p>
       )}
-      <p className="ter-dd-frequency-note">{libelleFrequenceTerDakarDiamniadio()}</p>
     </section>
   )
 }
