@@ -298,7 +298,6 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
         route_direction_audit = []
         for (route_id, direction_id), direction_trips in sorted(trips_by_route_direction.items()):
             route = route_by_id.get(route_id, {})
-            excluded_direction = [row for row in direction_trips if row.get("trip_id", "") in removed_trips]
             retained_direction = [row for row in direction_trips if row.get("trip_id", "") not in removed_trips]
             excluded_counts = {
                 reason: sum(row.get("trip_id", "") in ids for row in direction_trips)
