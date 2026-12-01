@@ -17,6 +17,7 @@ test('keeps a single explicitly AFTU-tagged OSM feature as a coordinate candidat
   });
   const match = report.matches.find((x) => x.waypoint === 'Centre Social');
   assert.equal(match.status, 'EXACT_AFTU_TATA_OSM_FEATURE_CANDIDATE');
+  assert.equal(match.routingAdmission, 'REVIEW_ONLY');
   assert.equal(match.candidateLocation.osmElementId, 12);
   assert.equal(report.summary.genericLabels, 1);
 });
