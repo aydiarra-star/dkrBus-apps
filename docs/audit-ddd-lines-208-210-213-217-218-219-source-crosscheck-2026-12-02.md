@@ -83,3 +83,21 @@ Les traces géométriques éventuelles sans référence explicite ne sont pas at
 Le GTFS apporte deux directions et des séquences d'arrêts pour les six lignes, sous réserve de la provenance historique du feed et des quatre trips DDD 217 sans horaires. Les pages publiques n'apportent qu'un ordre chacune ; la ligne 210 est absente, 213 présente un terminus divergent et 217/218 partagent un ordre publié identique malgré des identités GTFS différentes. L'OSM extrait ne fournit aucune relation explicitement référencée pour ces six lignes.
 
 **Statut final : `GTFS_SCHEDULE_SOURCE_PRESENT / PUBLISHED_SEQUENCE_PARTIAL_OR_CONFLICTING / OSM_UNMATCHED / REVIEW_ONLY`.**
+
+
+## Complément quantitatif — correspondances exactes de noms
+
+Un second contrôle a comparé chaque nom d'arrêt du trip témoin à chaque étape publiée après normalisation Unicode (NFKD), retrait des diacritiques, passage en minuscules et suppression de la ponctuation. Ce contrôle est strictement lexical : une correspondance de nom ne prouve pas l'identité physique d'un arrêt.
+
+| Ligne | direction_id=0 : occurrences / noms uniques | direction_id=1 : occurrences / noms uniques |
+|---|---:|---:|
+| 208 | 0 / 0 | 0 / 0 |
+| 210 | Sans séquence publiée | Sans séquence publiée |
+| 213 | 3 / 3 | 4 / 4 |
+| 217 | 0 / 0 | 0 / 0 |
+| 218 | 1 / 1 | 1 / 1 |
+| 219 | 3 / 2 | 4 / 4 |
+
+Ces chiffres confirment que les rapprochements des lignes 213 et 219 restent partiels. Pour la ligne 208, l'orientation générale Bayakh → Rufisque est cohérente au niveau des terminus avec la page publiée, mais aucun nom d'arrêt du trip témoin ne correspond exactement aux sept libellés publiés après normalisation. La ligne 218 ne possède qu'une seule correspondance lexicale par sens ; cela ne suffit pas à valider sa séquence.
+
+Les noms complets observés dans les trips témoins et les nombres de stops par direction sont conservés dans le tableau de terminus et le tableau GTFS ci-dessus. Aucun seuil lexical n'est utilisé pour créer une correspondance ou certifier un sens.
