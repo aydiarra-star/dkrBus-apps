@@ -8,7 +8,7 @@ Statut : audit en lecture seule — `REVIEW_ONLY`
 
 - PassBi source épinglée : `impactsolutionsas/passbi_core@7a2b99824699cb10daf69852c8fbecb746200d77`.
 - GTFS DDD `gtfs_Dem_Dikk.zip` SHA-256 : `578323c9fa4375313d57c4120071da3d0da499eb9216e5a4a22a28ffae707159`.
-- OSM, artefact `dakar-osm-route-candidates` ID `15575400194`, run `46818946068` : archive SHA-256 `f5a2c4ef2823ebd2a1b37cbab82ed421a38d2c839613c0148dcb027ee8a2c448`; `dakar-osm-route-candidates.json` SHA-256 `ab149c5a4c9350092b73ce47dcf0036fbc96f4b868f0709247ddb5b664ed7699`.
+- OSM, artefact `dakar-osm-route-candidates` ID `15575400194`, run `46818946068` : archive SHA-256 `f5a2c4ef2823ebd2a1b37cbab82ed421a38d2c839613c0148dcb027ee8a2c448`; `dakar-osm-route-candidates.json` SHA-256 `680f9927859dc1f4ca203d53c4d7b235647b2efbde93ac95de977b4ffef97379`.
 - Séquences publiées DDD, artefact `ddd-official-published-route-candidates` ID `15572221720` : JSON SHA-256 `075f3873ea3f88628131720b3b6a1629d69b78332d749e4dedb02c460d01c198`, page récupérée le 13 novembre 2026.
 
 Le GTFS source est historique (2022–2023) ; il ne certifie pas l'exploitation actuelle. Les heures sont des horaires programmés.
