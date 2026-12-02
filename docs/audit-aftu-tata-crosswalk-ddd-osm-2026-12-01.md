@@ -55,7 +55,7 @@ Le dernier artefact CI « aftu-tata-ddd-stop-name-crosswalk » (généré le 1er
 Priorité de revue : Gare De Keur Massar (48 occurrences), Case-Ba (19), Allées Papa Guèye Fall (9), Golf (7), Rocade Fann–Bel Air (5), Cambérène et Police des Parcelles Assainies (4 chacune). Cette priorité reflète seulement la fréquence des références dans le catalogue, pas une certitude de correspondance. Les candidats soutenus par plusieurs entités DDD (Hôtel de Ville, Stade, Terminus Gare des Parcelles Assainies, etc.) exigent une désambiguïsation par identifiant et quai avant tout usage.
 ## Croisement nominal avec OpenStreetMap
 
-L'audit OSM du 1er décembre couvre 454 objets d'arrêt nommés dans l'emprise géographique définie par le workflow. Résultat du croisement strict :
+L'audit OSM du 1er décembre couvre 458 objets d'arrêt nommés dans l'emprise géographique définie par le workflow. Résultat du croisement strict :
 
 | Statut | Noms uniques |
 |---|---:|
@@ -88,6 +88,6 @@ Les 15 références OSM inter-réseaux sont principalement des objets DDD ou BRT
 
 ## Provenance et limites
 
-Couverture et crosswalk DDD : artefacts CI du commit ee92ee26b3b7a062ead4e8f8f7ddeb7f338937f8, générés le 2026-12-01 à 16:53 UTC. SHA-256 ddd-stop-name-crosswalk.json : b0b2c7f057db9679a59577489bb5bc68fd2391445200ea8931be0b0dcd3df35b ; SHA-256 source-coverage.json : b4a5b9ab01856c894a59a969eb0b79b3654c2e1572b4be41e8510dcc6827bf63. Crosswalk OSM : artefact « aftu-tata-osm-stop-crosswalk » de la CI sur le commit ee92ee26b3b7a062ead4e8f8f7ddeb7f338937f8 (généré le 2026-12-01 à 16:51 UTC). Le dernier artefact compte 454 objets OSM nommés dans l'emprise (contre 458 dans l'extraction précédente) ; les statuts du crosswalk restent 0 candidat explicitement AFTU/TATA, 15 références inter-réseaux, 11 groupes multi-objets dans une même zone, 13 groupes multi-localisations, 1 362 sans correspondance exacte et 3 libellés génériques.
+Couverture et crosswalk DDD : artefacts CI du commit ee92ee26b3b7a062ead4e8f8f7ddeb7f338937f8, générés le 2026-12-01 à 16:53 UTC. SHA-256 ddd-stop-name-crosswalk.json : b0b2c7f057db9679a59577489bb5bc68fd2391445200ea8931be0b0dcd3df35b ; SHA-256 source-coverage.json : b4a5b9ab01856c894a59a969eb0b79b3654c2e1572b4be41e8510dcc6827bf63. Crosswalk OSM : artefact « aftu-tata-osm-stop-crosswalk » de la CI sur le commit ee92ee26b3b7a062ead4e8f8f7ddeb7f338937f8 (généré le 2026-12-01 à 16:51 UTC). Le dernier artefact compte 454 objets OSM nommés dans l'emprise (contre 454 dans le rapport intermédiaire précédent) ; les statuts du crosswalk restent 0 candidat explicitement AFTU/TATA, 15 références inter-réseaux, 11 groupes multi-objets dans une même zone, 13 groupes multi-localisations, 1 362 sans correspondance exacte et 3 libellés génériques.
 
 Le crosswalk OSM de la dernière CI a pour SHA-256 ea42862154b28c39bb323715a2a97b41bbfacdb62f6df368b139e62fc07e4a88. Les deux croisements utilisent des noms normalisés exacts ; aucun géocodage flou ni rapprochement par proximité n'est utilisé pour attribuer les arrêts AFTU/TATA. Les décomptes de ces artefacts sont des mesures de recherche, pas une certification du réseau. Aucun ZIP source n'a été modifié, aucune donnée n'a été activée et aucune écriture en base ou publication n'a été effectuée.
