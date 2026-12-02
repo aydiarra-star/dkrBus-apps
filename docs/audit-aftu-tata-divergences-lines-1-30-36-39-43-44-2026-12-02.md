@@ -94,3 +94,7 @@ Conséquences pour l'audit :
 - À la prochaine mise à jour des données, conserver les deux étapes dans cet ordre uniquement dans une couche d'évidence annotée comme « observation utilisateur / terrain à corroborer », sans l'injecter dans le graphe actif ni dans le planner avant vérification indépendante.
 
 Cette précision lève l'ambiguïté d'interprétation du projet, mais la séquence reste REVIEW_ONLY jusqu'à corroboration par une fiche opérateur, une trace de parcours vérifiée ou un contrôle terrain documenté.
+
+### Corroboration documentaire disponible
+
+La fiche cartographique officielle AFTU de la ligne 39, publiée le 29 juin 2026, énumère « Pont de l’Émergence » puis « Police Parcelles », sans mentionner « Pont Sénégal 92 » dans sa séquence publiée. La fiche TATA secondaire, elle, nomme « Pont Sénégal 92 » sans l'étape Pont de l’Émergence. La précision terrain du responsable du projet complète donc ces deux transcriptions, mais le passage successif par les deux ponts n'est pas encore corroboré par la source AFTU publiée. Référence : https://aftu-senegal.org/map/dakar-urbain-ligne-39/ (consultation du 2 décembre 2026).
