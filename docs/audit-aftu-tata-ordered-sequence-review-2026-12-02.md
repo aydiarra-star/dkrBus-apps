@@ -85,21 +85,21 @@ Les codes 45 et 66 ont les meilleurs recouvrements (31/34 et 21/23). Même dans 
 - Les libellés génériques ou de type rue/axe ne doivent pas être convertis en coordonnées ni assimilés à un quai sans identifiant ou preuve de terrain.
 - La normalisation neutralise accents et ponctuation, mais ne fusionne pas automatiquement les noms sémantiquement proches (« Liberté VI » et « Liberté 6 », par exemple). Les rapprochements sémantiques nécessitent une revue séparée.
 
-## Cinq codes à terminus inversés — contrôle séparé
+## Cinq codes historiquement signalés — contrôle séparé
 
-Ces cinq codes ne font pas partie des 26 paires concordantes. Les métadonnées AFTU/TATA ont des terminus inversés, mais les listes ne se comportent pas comme de simples inversions :
+Ces cinq codes ne font pas partie des 26 paires concordantes de la revue historique. Le contrôle direct des champs actifs révèle toutefois que le code 60 n'a plus de terminus inversés dans les deux fichiers comparés : il affiche Colobane → Bargny des deux côtés. Les quatre autres codes (35, 61, 73 et 84) restent inversés dans les métadonnées. Le code 60 doit donc être traité comme une divergence entre l'ancien rapport et les fichiers actifs, sans présumer si l'ancien rapport ou la fiche actuelle est correcte. Les listes ne se comportent pas comme de simples inversions :
 
 | Code | Origine / destination AFTU | Origine / destination TATA | Repères TATA / AFTU | LCS même ordre | LCS après inversion AFTU |
 |---:|---|---|---:|---:|---:|
 | 35 | Ngor → Pikine Texaco | Pikine Texaco → Ngor | 8 / 10 | 8 | 1 |
-| 60 | Colobane → Bargny | Colobane → Bargny | 6 / 11 | 4 | 1 |
+| 60 | Colobane → Bargny | Colobane → Bargny | 6 / 11 | 4 | 1 (comparaison historique) |
 | 61 | Almadies → Keur Massar | Keur Massar → Almadies | 9 / 10 | 8 | 1 |
 | 73 | Lac Rose → Poste Thiaroye | Poste Thiaroye → Lac Rose | 8 / 10 | 8 | 1 |
 | 84 | UCAD → Jaxaay | Jaxaay → UCAD | 8 / 0 | 0 | 0 |
 
-Pour 35, 60, 61 et 73, les repères communs sont davantage alignés dans le même ordre que dans l'ordre inversé. Le code 60 a en outre une incohérence entre ses métadonnées d'origine/destination : AFTU et TATA affichent tous deux Colobane → Bargny dans les champs, alors que le code est classé parmi les cinq conflits historiques d'inversion. Ce cas doit rester signalé comme anomalie de source et ne doit pas être « corrigé » par hypothèse. Pour le code 84, aucune liste de points AFTU n'est disponible dans le catalogue comparé.
+Pour 35, 61 et 73, les repères communs sont davantage alignés dans le même ordre que dans l'ordre inversé. Le code 60 est classé parmi les cinq conflits historiques, mais les deux fichiers actifs affichent maintenant les mêmes terminus Colobane → Bargny ; cette divergence de version doit être résolue à la source. Pour le code 84, aucune liste de points AFTU n'est disponible dans le catalogue comparé.
 
-**Décision :** conserver ces cinq cas comme conflits de terminus à résoudre, sans retourner les listes ni créer de retour.
+**Décision :** conserver ces cinq cas dans la file de revue historique ; confirmer l'écart de version du code 60 et résoudre les quatre inversions restantes. Ne retourner aucune liste et ne créer aucun retour.
 
 ## Correction d'une conclusion du rapport antérieur
 
