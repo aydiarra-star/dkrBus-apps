@@ -110,7 +110,7 @@ Le document `docs/tata-aftu-network-scope-review-2026-11-14.md` indiquait que 17
 1. Maintenir les 26 liens de terminus comme rapprochements de revue, pas comme identité de ligne validée.
 2. Examiner manuellement les onze divergences, en priorité les codes 1, 30, 36, 39, 43 et 44.
 3. Pour les quinze inclusions ordonnées, demander confirmation de la date, de la variante et de la complétude de la fiche TATA.
-4. Traiter séparément les cinq conflits de terminus inversés, avec une preuve opérateur.
+4. Traiter séparément les quatre inversions encore visibles dans les champs actifs (35, 61, 73 et 84) et l'écart historique du code 60, avec une preuve opérateur.
 5. Obtenir les séquences TATA retour indépendantes, avec provenance et date, avant toute activation bidirectionnelle.
 6. Ne pas injecter de coordonnées DDD/OSM issues d'une égalité de nom ; les 18 candidats DDD et les objets OSM restent `REVIEW_ONLY`.
 7. Ne modifier ni les séquences AFTU, ni les horaires, ni les données de calculateur sur la base de cette comparaison.
