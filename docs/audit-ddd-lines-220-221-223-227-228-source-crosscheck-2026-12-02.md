@@ -72,3 +72,18 @@ Aucune relation de l'extraction OSM épinglée n'a de référence explicite éga
 Les cinq lignes disposent de trips GTFS dans les deux directions et d'arrêts horaires pour tous les trips examinés. Les séquences publiées corroborent certains pôles à gros grain (notamment 220 et 227), mais ne permettent pas de certifier l'identité des arrêts. La ligne 223 est absente de la séquence publique extraite. L'extraction OSM n'apporte aucune relation explicitement référencée pour ces lignes.
 
 **Statut final : `GTFS_SCHEDULE_SOURCE_PRESENT / PUBLISHED_SEQUENCE_PARTIAL / OSM_UNMATCHED / REVIEW_ONLY`.**
+
+
+## Complément quantitatif — contrôle lexical des noms publiés
+
+Chaque nom d'arrêt du trip témoin a été comparé aux étapes publiées après normalisation Unicode NFKD, suppression des diacritiques, passage en minuscules et suppression de la ponctuation. Une égalité lexicale ne prouve pas l'identité physique d'un arrêt.
+
+| Ligne | direction_id=0 : occurrences / noms uniques | direction_id=1 : occurrences / noms uniques |
+|---|---:|---:|
+| 220 | 2 / 2 | 3 / 3 |
+| 221 | 1 / 1 | 1 / 1 |
+| 223 | Sans séquence publiée | Sans séquence publiée |
+| 227 | 4 / 3 | 3 / 3 |
+| 228 | 0 / 0 | 0 / 0 |
+
+Ce contrôle confirme que les correspondances restent rares, même lorsque les terminus généraux paraissent cohérents. Pour DDD 220, le sens dir 0 est seulement un candidat au regard de l'ordre publié Rufisque → Guédiawaye ; l'arrêt témoin « Superette » n'est pas assimilé à Rufisque. Pour DDD 221, dir 1 est seulement un candidat Gadaye → pôle Ngor/Almadies, sans équivalence démontrée du terminus. Pour DDD 227, dir 1 correspond à l'ordre global Keur Massar → Parcelles, mais les trois noms uniques communs ne suffisent pas à certifier les arrêts. Aucun sens n'est certifié par le seul comptage lexical.
