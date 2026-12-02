@@ -64,3 +64,17 @@ Aucune relation de l'extraction OSM épinglée n'a de référence explicite éga
 Les quatre lignes disposent de trips dans les deux directions et d'arrêts horaires pour tous les trips examinés. La ligne 232 est compatible à gros grain avec sa séquence publique. La ligne 233 présente une contradiction entre le titre de sa page et le dernier waypoint publié. Les lignes 231 et 234 ont des divergences de couverture ou de terminus qui empêchent la certification. L'extraction OSM n'apporte aucune relation explicitement référencée pour ces quatre lignes.
 
 **Statut final : `GTFS_SCHEDULE_SOURCE_PRESENT / PUBLISHED_SEQUENCE_PARTIAL_OR_CONFLICTING / OSM_UNMATCHED / REVIEW_ONLY`.**
+
+
+## Complément quantitatif — contrôle lexical des noms publiés
+
+Les noms du trip témoin de chaque direction ont été comparés aux étapes publiées après normalisation Unicode NFKD, suppression des diacritiques, passage en minuscules et suppression de la ponctuation. Une égalité de texte n'établit pas l'identité d'un arrêt.
+
+| Ligne | direction_id=0 : occurrences / noms uniques | direction_id=1 : occurrences / noms uniques |
+|---|---:|---:|
+| 231 | Sans séquence publiée | Sans séquence publiée |
+| 232 | 2 / 2 | 0 / 0 |
+| 233 | 0 / 0 | 0 / 0 |
+| 234 | 0 / 0 | 0 / 0 |
+
+Pour DDD 232, l'orientation Baux Maraîchers → Aéroport LSS reste une compatibilité de terminus et d'intitulé, non une correspondance lexicale des arrêts. Pour DDD 233, la liste publiée de la ligne 233 est identique à la liste de la ligne 232 dans l'extraction consultée, y compris les derniers libellés « Foire », « Yoff », « Terminus Aéroport LSS », alors que son titre annonce Palais 1 et que le GTFS termine à « Terminus Palais 1 ». Il s'agit d'un signal supplémentaire de réutilisation ou d'erreur éditoriale ; aucune étape n'est attribuée à la ligne 233. DDD 234 ne présente aucune égalité exacte de noms dans le trip témoin malgré la cohérence générale des pôles annoncés par son titre.
