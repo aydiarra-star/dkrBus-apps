@@ -92,3 +92,16 @@ Le nombre de 458 est celui du résumé JSON de cet artefact précis. Il ne faut 
 - Workflow CI : run `46699743981` ; workflow OSM : run `46699743961` ; tous deux terminés avec succès sur le SHA `adb998cfc5e1dcbd7478767fe16628e72624c198`.
 - Crosswalk AFTU/TATA–OSM : artefact `15517025825`, fichier `osm-stop-crosswalk.json` SHA-256 `db8a6496b34a762a7676a4226af10236372699f791f2d78dcf7e2132afde51ba`.
 - Source : © OpenStreetMap contributors, ODbL 1.0.
+
+## Contrôle de stabilité des objets OSM épinglés dans l'inventaire
+
+L'artefact `dakar-bus-occurrence-review` du même workflow (ID `15516803551`) a également été inspecté. Son fichier `occurrences.json` porte le statut `REVIEW_ONLY`, utilise le même extrait PBF Geofabrik (`e03f469bf69e09cc5649df66e7d8b11b98f558cd46cae4b704f1969107a19807`) et présente :
+
+- 35 sections de comparaison documentées (AFTU, TATA et DDD) ;
+- 35/35 sections avec le contrôle `pinned-objects-match` ;
+- aucune anomalie de membres épinglés dans les catégories nodes, ways et relations (`memberDrift` vide) ;
+- 12 autres identifiants de relations conservés séparément de l'inventaire principal.
+
+Ce contrôle confirme la stabilité des identifiants OSM épinglés dans ces sections par rapport au PBF utilisé pour l'audit. Il ne valide ni le tracé complet, ni l'identité des arrêts, ni l'exploitation actuelle, ni la direction commerciale. Les résultats restent `REVIEW_ONLY`.
+
+SHA-256 de `occurrences.json` : `46213221df8bd9bbe530b28344d3d297bd99d4bf8d8ae873ce23ca9f1f59a620` ; SHA-256 de l'archive `dakar-bus-occurrence-review` : `c66f1f05a05f006c15bf63c804e4b09bdc4670fe4554a8ac4667b614dce9301e`.
