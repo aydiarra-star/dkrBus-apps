@@ -76,3 +76,18 @@ Les routes et leurs métadonnées sont conservées. Les trajets sans passages re
 ## Reproductibilité
 
 L'analyse a été effectuée sur les `source.zip` inclus dans l'artefact GitHub Actions `passbi-staged-candidates` et recoupée avec les rapports `normalization.json`. Les empreintes source sont présentes dans ces rapports. Ce document est une pièce d'audit, pas une autorisation de publication ou d'activation.
+
+
+## Complément de contrôle global AFTU — archive source brute
+
+Contrôle indépendant effectué le 2026-12-02 directement sur `gtfs_AFTU.zip` dans l'archive PassBi, avant normalisation.
+
+- SHA-256 de `gtfs_AFTU.zip` : `7fae6b438de6177ff1d777546684e83c8882927b67efa4645dbecca3d77af428`.
+- 73 lignes dans `routes.txt` ; 72 identifiants de route disposent de trips, chacun avec `direction_id=0` et `direction_id=1`. `AFTU_47` est présent dans `routes.txt` mais n'a aucun trip dans `trips.txt`.
+- 11 077 trips source et 677 918 lignes `stop_times`.
+- 738 trips sans aucun `stop_times`.
+- 289 trips avec des valeurs `stop_sequence` dupliquées, tous concentrés dans les quatre groupes AFTU_43 dir 1, AFTU_59 dir 0, AFTU_80 dir 0 et AFTU_84 dir 0.
+- 109 trips avec une régression horaire, tous dans AFTU_84 dir 1.
+- Après exclusion séparée de ces trois catégories non chevauchantes (738 + 289 + 109), 9 941 trips restent dans le dérivé horaire.
+
+Le comptage confirme les exclusions déjà consignées dans le rapport de normalisation. Il ne justifie aucune correction de la source : les 289 trips à rangs dupliqués contiennent des arrêts distincts, et les 109 trips AFTU_84 dir 1 présentent une régression conjointe de l'heure et de la distance à la séquence 72/73.
