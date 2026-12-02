@@ -80,3 +80,17 @@ Les fiches AFTU sont la source cartographique officielle référencée dans les 
 ## Suite recommandée
 
 Chercher une preuve primaire supplémentaire pour les lignes 30, 36, 39 et 43, en priorité les séquences complètes et les différences de direction. Les lignes 1 et 44 nécessitent notamment la vérification des terminus détaillés et du libellé de pont. À défaut de preuve, conserver les écarts comme non résolus.
+
+
+## Complément de terrain — ligne 39 (2 décembre 2026)
+
+Le responsable du projet précise le parcours de la ligne 39 vers la ville : **Pont de l’Émergence, puis Pont Sénégal 92**. Cette indication est enregistrée comme observation de terrain communiquée directement par le responsable du projet ; elle complète la transcription existante, mais ne constitue pas une source opérateur publiée ni une validation géographique indépendante.
+
+Conséquences pour l'audit :
+- La fiche AFTU transcrite dans le dépôt nomme « Pont de l’Émergence ».
+- La fiche TATA secondaire transcrite dans le dépôt nomme « Pont Sénégal 92 ».
+- La précision de terrain indique que les deux repères sont successifs sur le parcours concerné, et non deux libellés interchangeables pour un même point.
+- Il ne faut donc ni fusionner les deux noms, ni remplacer l'un par l'autre, ni réécrire silencieusement les waypoints source.
+- À la prochaine mise à jour des données, conserver les deux étapes dans cet ordre uniquement dans une couche d'évidence annotée comme « observation utilisateur / terrain à corroborer », sans l'injecter dans le graphe actif ni dans le planner avant vérification indépendante.
+
+Cette précision lève l'ambiguïté d'interprétation du projet, mais la séquence reste REVIEW_ONLY jusqu'à corroboration par une fiche opérateur, une trace de parcours vérifiée ou un contrôle terrain documenté.
