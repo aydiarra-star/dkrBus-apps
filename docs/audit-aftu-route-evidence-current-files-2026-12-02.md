@@ -105,3 +105,14 @@ Le test n'ajoute aucun arrêt ni horaire. Il protège l'adaptateur de lecture se
 - Aucun géocodage, fusion de quai, horaire synthétique, activation planner, écriture base de données ou publication LIVE n'a été effectué.
 
 Statut global : `DOCUMENTED / PARTIAL / REVIEW_ONLY`.
+
+
+## Écarts avec l'inventaire structurel du 13 novembre
+
+L'ancien tableau de `aftu-directional-dataset-structural-audit-2026-11-13.md` indiquait 14/14 points pour la ligne 70, 14/14 pour la ligne 74 et 17/17 pour la ligne 80. Les fichiers actuellement présents ne doivent pas être comparés comme s'il s'agissait nécessairement des mêmes pièces sources :
+
+- **Ligne 70 :** le fichier actuel annonce explicitement `secondary-numbered-directional-sheets` et contient 58/57 occurrences. La provenance et le format ne sont pas identiques à un simple corridor de 14 points ; aucune fusion ni continuité de version n'est présumée.
+- **Ligne 74 :** le fichier courant conserve 14 points publiés et 14 points inversés sous `unconfirmedReturn`. Le nombre 14/14 de l'ancien tableau ne rend pas le retour indépendant ni confirmé.
+- **Ligne 80 :** le fichier courant conserve 17 points publiés et 17 points inversés sous `unconfirmedReturn`. Même réserve : le second tableau n'est pas une preuve d'observation du retour.
+
+Ces écarts sont signalés pour traçabilité, pas corrigés automatiquement. Une comparaison de versions nécessite de retrouver les archives exactes utilisées pour le rapport du 13 novembre et de confirmer la provenance de chaque feuille.
