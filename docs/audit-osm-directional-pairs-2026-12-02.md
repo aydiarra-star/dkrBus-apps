@@ -105,3 +105,45 @@ L'artefact `dakar-bus-occurrence-review` du même workflow (ID `15516803551`) a 
 Ce contrôle confirme la stabilité des identifiants OSM épinglés dans ces sections par rapport au PBF utilisé pour l'audit. Il ne valide ni le tracé complet, ni l'identité des arrêts, ni l'exploitation actuelle, ni la direction commerciale. Les résultats restent `REVIEW_ONLY`.
 
 SHA-256 de `occurrences.json` : `46213221df8bd9bbe530b28344d3d297bd99d4bf8d8ae873ce23ca9f1f59a620` ; SHA-256 de l'archive `dakar-bus-occurrence-review` : `c66f1f05a05f006c15bf63c804e4b09bdc4670fe4554a8ac4667b614dce9301e`.
+
+
+## Recontrôle de stabilité sur le commit `391eb307052b3d91c411525122bb307c663987da` — 2 décembre 2026
+
+Le workflow OSM en lecture seule a été relancé sur le dernier SHA de la PR #286 (run `46812260078`, terminé avec succès). Les nouveaux artefacts ont été téléchargés et leurs empreintes recalculées localement :
+
+- `dakar-osm-route-candidates`, artefact ID `15571157529`, archive SHA-256 `e788846ea489fa15049277c1f94304e86dacbd9e5999f1c9cd19595edc6755dd`.
+- `dakar-osm-route-candidates.json`, SHA-256 `985639ad3359a28aadfadc59c8e8c29381de194dfc4c860ae7bc862d28a6afe2`.
+- `dakar-osm-directional-pairs.json`, SHA-256 `5b80f4b1f227e15265e36a14889d2f15959ec4dc62cc1fcf39c18e0083b0da19`.
+- Crosswalk `aftu-tata-osm-stop-crosswalk`, artefact ID `15570309378`, archive SHA-256 `3ef27235dc133bc7c5925c878ded9631dd5965a3bec91c6ce36237aff68af2f2`.
+- `osm-stop-crosswalk.json`, SHA-256 `958a8f7d17aa5a5076fd6e760aa28c4883a988812bcc277c75f2767f1a38c8ac`.
+
+### Résultat de la comparaison avec l'extraction précédente
+
+La comparaison du nouvel artefact directionnel avec celui de l'artefact ID `15517275498` confirme que les cinq paires candidates conservent exactement les mêmes identifiants de relations :
+
+- Ligne 4 : `6990830 ↔ 7203970`.
+- Ligne 9 : `6996431 ↔ 7487218`.
+- Ligne 10 : `6990845 ↔ 7488283`.
+- B1 : `19961937 ↔ 19961993`.
+- Ligne 7 : `6990669 ↔ 7500475`.
+
+Les compteurs restent identiques : 23 relations candidates dans le périmètre, 5 paires candidates, 4 paires aux extrémités inversées, 1 paire liée par route_master, 50 candidats stop/platform sur les deux sens et 13 relations non appariées. Les avertissements de l'extracteur restent explicites : une paire est un candidat, le recouvrement des noms n'est pas une preuve d'identité physique, et aucune direction, fréquence ou desserte n'est inventée.
+
+La nouvelle extraction confirme également les opérateurs explicitement renseignés dans les relations : les paires 4, 9, 10 et 7 portent toutes `Dakar Dem Dikk` des deux côtés (`sameOperator=true`). Pour B1, les deux relations conservent `operator=null` et `network=SunuBRT`, donc `sameOperator=false`. Cette précision améliore la qualification des candidats DDD, mais ne certifie toujours ni leur exploitation actuelle, ni leur séquence complète, ni leur horaire.
+
+### Crosswalk AFTU/TATA actualisé
+
+Le résumé du nouveau fichier `osm-stop-crosswalk.json` confirme sans évolution :
+- 1 404 noms uniques et 5 311 occurrences ;
+- 72 lignes sources AFTU officielles détaillées et 62 lignes TATA ;
+- 458 objets d'arrêt OSM nommés dans l'emprise ;
+- 0 candidat OSM explicitement attribuable à AFTU/TATA ;
+- 15 références inter-réseaux, 11 groupes multi-objets dans une zone, 13 groupes multi-localisations, 1 362 sans correspondance exacte et 3 libellés génériques.
+
+Le contrôle confirme donc la stabilité de l'inventaire et des diagnostics entre les deux extractions. Il ne fait apparaître aucune nouvelle correspondance AFTU/TATA exploitable. Les relations OSM DDD/BRT ne sont pas réaffectées à AFTU/TATA sur la seule base d'un nom ou d'une proximité.
+
+### Décision après recontrôle
+
+Aucune paire ne passe automatiquement au statut opérationnel. Les lignes DDD 4, 9, 10 et 7 peuvent être priorisées pour une validation indépendante de séquence et de date ; B1 reste à valider avec une source opérateur distincte. Le crosswalk AFTU/TATA reste sans attribution OSM explicite. Tous les candidats demeurent `REVIEW_ONLY`.
+
+La CI Dakar Bus sur ce SHA est terminée avec succès (run PR `46812260239` et run push `46812255568`). L'audit OSM en lecture seule est également réussi. Aucun ZIP source n'a été modifié, aucune donnée activée, aucune écriture en base active, aucune fusion de PR et aucun déploiement.
