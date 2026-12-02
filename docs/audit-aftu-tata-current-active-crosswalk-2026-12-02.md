@@ -80,3 +80,19 @@ Pour 35, 61 et 73, les étapes TATA s'alignent mieux dans le même ordre que dan
 7. Les points cartographiques schématiques restent distincts des séquences opérateur et des arrêts certifiés.
 
 Aucune base active, aucun secret, déploiement, publication ou archive source n'a été touché.
+
+
+## Addendum du 2 décembre 2026 — requalification des quatre inversions apparentes
+
+Une vérification directe des fiches AFTU publiées corrige l'interprétation du tableau précédent. Pour les lignes 35, 61 et 73, les champs généraux `origin` / `destination` du catalogue AFTU sont inversés par rapport à l'ordre explicite de la fiche détaillée :
+- 35 : la fiche AFTU décrit Pikine Texaco → Ngor ;
+- 61 : la fiche AFTU décrit Keur Massar → Almadies ;
+- 73 : la fiche AFTU décrit Poste Thiaroye → Lac Rose.
+
+Les séquences TATA disponibles suivent également ces directions. Il faut donc requalifier ces trois cas en **incohérences de métadonnées AFTU**, et non en preuves d'une séquence TATA dans le sens opposé. Ne pas inverser les waypoints.
+
+Pour la ligne 84, le catalogue AFTU ne contient aucun waypoint. Le document historique TATA consulté présente des sections tarifaires UCAD ↔ Jaxaay, et non une séquence complète d'arrêts. Le cas est donc **sans preuve de séquence directionnelle**, et non une inversion démontrée.
+
+Rapport détaillé et sources consultées : `docs/audit-aftu-tata-apparent-inversions-35-61-73-84-2026-12-02.md`.
+
+Le tableau historique ci-dessus conserve les valeurs brutes du croisement terminus, mais sa section « Terminus inversés — 4 codes » doit être lue à la lumière de cette requalification.
