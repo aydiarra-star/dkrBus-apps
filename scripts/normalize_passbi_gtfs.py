@@ -203,55 +203,12 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
         kept_trips = trips
         kept_stop_times = stop_times
 
-        # A missing or ambiguous shape is not a schedule failure. Blank the
-        # invalid reference in the derivative; the source trip and its times
-        # remain, but no route geometry is claimed for it.
-        shape_ids = {row.get("shape_id", "") for row in shapes if row.get("shape_id")}
+        # Shape rows and trip references are preserved exactly. Geometry
+        # ambiguity is diagnostic evidence, not permission to delete or rewrite
+        # source records.
         trip_shape_blanked: set[str] = set()
-        for row in kept_trips:
-            shape_id = row.get("shape_id", "")
-            if shape_id and shape_id not in shape_ids:
-                row["shape_id"] = ""
-                trip_shape_blanked.add(shape_id)
-
         duplicate_shape_ids: set[str] = set()
-        shape_rows_by_id: dict[str, list[dict[str, str]]] = defaultdict(list)
-        for row in shapes:
-            shape_rows_by_id[row.get("shape_id", "")].append(row)
-        for shape_id, rows in shape_rows_by_id.items():
-            seqs = [row.get("shape_pt_sequence", "") for row in rows]
-            if len(seqs) != len(set(seqs)):
-                duplicate_shape_ids.add(shape_id)
-
-        # Ambiguous shape order is removed only from the derived map geometry;
-        # timetable trips remain available with an empty shape_id.
-        if duplicate_shape_ids:
-            shapes = [row for row in shapes if row.get("shape_id", "") not in duplicate_shape_ids]
-            for row in kept_trips:
-                if row.get("shape_id", "") in duplicate_shape_ids:
-                    trip_shape_blanked.add(row["shape_id"])
-                    row["shape_id"] = ""
-
-        # shape_dist_traveled is optional. When it is not monotonic, remove
-        # only that optional measure; keep coordinates and source sequence.
         distance_blanked_shapes: set[str] = set()
-        for shape_id, rows in shape_rows_by_id.items():
-            if shape_id in duplicate_shape_ids:
-                continue
-            ordered = sorted(rows, key=lambda row: int(row.get("shape_pt_sequence") or "0"))
-            distances = []
-            for row in ordered:
-                raw = row.get("shape_dist_traveled", "")
-                if raw:
-                    try:
-                        distances.append(float(raw))
-                    except ValueError:
-                        distances.append(float("nan"))
-            if any(not (b > a) for a, b in zip(distances, distances[1:])):
-                distance_blanked_shapes.add(shape_id)
-        for row in shapes:
-            if row.get("shape_id", "") in distance_blanked_shapes:
-                row["shape_dist_traveled"] = ""
 
         # Keep route shells and fare rules exactly as sourced. A route with no
         # remaining trips is a warning, not a reason to fabricate or delete it.
