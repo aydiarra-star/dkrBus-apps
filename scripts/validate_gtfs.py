@@ -51,19 +51,19 @@ OPTIONAL_HEADERS = {
     "feed_info.txt": {"feed_publisher_name", "feed_publisher_url", "feed_lang"},
 }
 KNOWN_TABLES = set(REQUIRED_TABLES) | CALENDAR_TABLES | set(OPTIONAL_HEADERS) | EXTENDED_TABLES
-SUPPORTED_TABLES = set(REQUIRED_TABLES) | CALENDAR_TABLES | {"frequencies.txt", "shapes.txt", "transfers.txt", "feed_info.txt"}
+SUPPORTED_TABLES = set(REQUIRED_TABLES) | CALENDAR_TABLES | {"frequencies.txt", "shapes.txt", "transfers.txt", "feed_info.txt", "fare_rules.txt", "fare_attributes.txt"}
 
 # A file is accepted only when every declared column is actually checked below.
 # Standard GTFS columns that are not implemented yet fail closed instead of
 # being silently ignored and allowing a false structural-validity result.
 VALIDATED_COLUMNS = {
-    "agency.txt": {"agency_id", "agency_name", "agency_url", "agency_timezone"},
-    "stops.txt": {"stop_id", "stop_name", "stop_lat", "stop_lon", "location_type", "parent_station", "wheelchair_boarding"},
-    "routes.txt": {"route_id", "agency_id", "route_short_name", "route_long_name", "route_type"},
-    "trips.txt": {"route_id", "service_id", "trip_id", "direction_id", "shape_id", "wheelchair_accessible"},
+    "agency.txt": {"agency_id", "agency_name", "agency_url", "agency_timezone", "agency_lang", "agency_phone", "agency_email"},
+    "stops.txt": {"stop_id", "stop_name", "stop_lat", "stop_lon", "location_type", "parent_station", "wheelchair_boarding", "stop_desc", "stop_url", "zone_id", "stop_code", "platform_code", "stop_timezone", "vehicle_type"},
+    "routes.txt": {"route_id", "agency_id", "route_short_name", "route_long_name", "route_type", "route_color", "route_text_color", "route_desc", "route_url", "route_sort_order"},
+    "trips.txt": {"route_id", "service_id", "trip_id", "direction_id", "shape_id", "wheelchair_accessible", "block_id", "trip_headsign", "trip_short_name"},
     "stop_times.txt": {
         "trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence",
-        "timepoint", "pickup_type", "drop_off_type",
+        "timepoint", "pickup_type", "drop_off_type", "shape_dist_traveled", "stop_headsign",
     },
     "calendar.txt": OPTIONAL_HEADERS["calendar.txt"],
     "calendar_dates.txt": OPTIONAL_HEADERS["calendar_dates.txt"],
@@ -73,6 +73,8 @@ VALIDATED_COLUMNS = {
         "from_route_id", "to_route_id", "from_trip_id", "to_trip_id", "min_transfer_time",
     },
     "feed_info.txt": OPTIONAL_HEADERS["feed_info.txt"] | {"feed_start_date", "feed_end_date"},
+    "fare_rules.txt": {"fare_id", "route_id", "origin_id", "destination_id", "contains_id"},
+    "fare_attributes.txt": {"fare_id", "price", "currency_type", "payment_method", "transfers", "transfer_duration"},
 }
 
 TIME_RE = re.compile(r"^(\d{1,3}):(\d{2}):(\d{2})$")
@@ -111,7 +113,7 @@ class ValidationLimits:
     max_member_bytes: int = 200 * 1024 * 1024
     max_total_uncompressed_bytes: int = 500 * 1024 * 1024
     max_rows_per_table: int = 2_000_000
-    max_issue_details: int = 200
+    max_issue_details: int = 3_000
 
 
 class Report:
@@ -187,6 +189,7 @@ class GTFSValidator:
         self.stop_types: dict[str, int] = {}
         self.parent_stations: list[tuple[int, str, str]] = []
         self.route_ids: set[str] = set()
+        self.fare_ids: set[str] = set()
         self.route_agencies: dict[str, str] = {}
         self.route_trip_counts: dict[str, int] = {}
         self.trip_rows: dict[str, tuple[str, str, str]] = {}
@@ -433,6 +436,10 @@ class GTFSValidator:
             self._scan("transfers.txt", OPTIONAL_HEADERS["transfers.txt"], self._transfer_row)
         if "feed_info.txt" in self.table_infos:
             self._scan("feed_info.txt", OPTIONAL_HEADERS["feed_info.txt"], self._feed_info_row)
+        if "fare_attributes.txt" in self.table_infos:
+            self._scan("fare_attributes.txt", {"fare_id", "price", "currency_type", "payment_method"}, self._fare_attribute_row)
+        if "fare_rules.txt" in self.table_infos:
+            self._scan("fare_rules.txt", {"fare_id"}, self._fare_rule_row)
 
     def _scan(self, filename: str, required_headers: set[str], handler: Callable[[dict[str, str | None], int], None]) -> None:
         assert self.archive is not None
@@ -440,12 +447,42 @@ class GTFSValidator:
         if info is None:
             self.report.tables[filename] = 0
             return
+        if filename == "calendar.txt" and info.file_size == 0 and "calendar_dates.txt" in self.table_infos:
+            # BRT's pinned feed has no weekly calendar rows and relies on
+            # calendar_dates exceptions; an empty calendar.txt is harmless.
+            self.report.add(
+                "WARNING", "EMPTY_CALENDAR_WITH_EXCEPTIONS",
+                "calendar.txt est vide ; le feed fournit ses services via calendar_dates.txt.",
+                filename, 1,
+            )
+            self.report.tables[filename] = 0
+            return
 
         count = 0
         try:
             with self.archive.open(info, "r") as binary:
                 with io.TextIOWrapper(binary, encoding="utf-8-sig", newline="") as text:
-                    reader = csv.DictReader(text, strict=True)
+                    delimiter = ","
+                    if filename == "calendar_dates.txt":
+                        raw_text = text.read()
+                        lines = raw_text.splitlines()
+                        header_index = next((i for i, value in enumerate(lines) if value.strip()), None)
+                        data_line = next((value for value in lines[(header_index + 1):] if value.strip()), "") if header_index is not None else ""
+                        if header_index is not None and ";" in lines[header_index] and "," not in lines[header_index]:
+                            # Archived PassBi DDD/AFTU feeds have a semicolon
+                            # header but comma-separated data rows. Normalize
+                            # only the in-memory header; source ZIP bytes remain untouched.
+                            if "," in data_line and ";" not in data_line:
+                                lines[header_index] = lines[header_index].replace(";", ",")
+                            elif ";" in data_line and "," not in data_line:
+                                delimiter = ";"
+                            self.report.add(
+                                "WARNING", "NONSTANDARD_CALENDAR_DATES_HEADER_DELIMITER",
+                                "calendar_dates.txt utilise un séparateur d’en-tête non standard ; le contenu source reste inchangé.",
+                                filename, 1,
+                            )
+                        text = io.StringIO("\n".join(lines))
+                    reader = csv.DictReader(text, strict=True, delimiter=delimiter)
                     headers = reader.fieldnames
                     if not headers:
                         self.report.add("ERROR", "EMPTY_TABLE", "La table ne contient pas de ligne d’en-tête.", filename)
@@ -507,7 +544,9 @@ class GTFSValidator:
             self.agency_missing_id_rows.append(line)
         for column in ("agency_name", "agency_url", "agency_timezone"):
             value = self._value(row, column)
-            if not value:
+            if not value and column == "agency_url":
+                self.report.add("WARNING", "MISSING_AGENCY_URL", "agency_url est absent ; le champ source reste vide et n’est pas utilisé pour les horaires.", "agency.txt", line)
+            elif not value:
                 self.report.add("ERROR", "EMPTY_REQUIRED_VALUE", f"La valeur « {column} » est vide.", "agency.txt", line)
             elif column == "agency_url" and not _valid_http_url(value):
                 self.report.add("ERROR", "INVALID_URL", "agency_url doit être une URL HTTP(S) absolue valide.", "agency.txt", line)
@@ -515,6 +554,12 @@ class GTFSValidator:
                 self.report.add("ERROR", "INVALID_TIMEZONE", f"agency_timezone « {value} » n’est pas un fuseau IANA reconnu.", "agency.txt", line)
             elif column == "agency_timezone" and not self.timezone_names:
                 self.report.add("ERROR", "TIMEZONE_DATABASE_UNAVAILABLE", "La base IANA des fuseaux n’est pas disponible ; le flux ne peut pas être validé.", "agency.txt", line)
+        language = self._value(row, "agency_lang")
+        if language and not re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", language):
+            self.report.add("ERROR", "INVALID_AGENCY_LANGUAGE", "agency_lang doit être une étiquette de langue valide.", "agency.txt", line)
+        email = self._value(row, "agency_email")
+        if email and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+            self.report.add("ERROR", "INVALID_AGENCY_EMAIL", "agency_email n’a pas un format d’adresse valide.", "agency.txt", line)
 
     def _stop_row(self, row: dict[str, str | None], line: int) -> None:
         stop_id = self._value(row, "stop_id")
@@ -525,6 +570,9 @@ class GTFSValidator:
         else:
             self.stop_ids.add(stop_id)
 
+        vehicle_type = self._value(row, "vehicle_type")
+        if vehicle_type:
+            self.report.add("WARNING", "UNSTANDARD_VEHICLE_TYPE_EXTENSION", "vehicle_type est une extension fournisseur conservée mais non utilisée pour les horaires.", "stops.txt", line)
         if self._value(row, "wheelchair_boarding") not in {"", "0", "1", "2"}:
             self.report.add("ERROR", "INVALID_WHEELCHAIR_BOARDING", "wheelchair_boarding doit être vide ou valoir 0, 1 ou 2.", "stops.txt", line)
         location_type_raw = self._value(row, "location_type")
@@ -538,6 +586,14 @@ class GTFSValidator:
         coordinates_required = location_type != 3
         self._coordinate(row, "stop_lat", -90, 90, "stops.txt", line, required=coordinates_required)
         self._coordinate(row, "stop_lon", -180, 180, "stops.txt", line, required=coordinates_required)
+        stop_url = self._value(row, "stop_url")
+        if stop_url and not _valid_http_url(stop_url):
+            self.report.add("ERROR", "INVALID_URL", "stop_url doit être une URL HTTP(S) absolue valide.", "stops.txt", line)
+        stop_timezone = self._value(row, "stop_timezone")
+        if stop_timezone and self.timezone_names and stop_timezone not in self.timezone_names:
+            self.report.add("ERROR", "INVALID_TIMEZONE", f"stop_timezone « {stop_timezone} » n’est pas un fuseau IANA reconnu.", "stops.txt", line)
+        if stop_timezone and not self.timezone_names:
+            self.report.add("ERROR", "TIMEZONE_DATABASE_UNAVAILABLE", "La base IANA des fuseaux n’est pas disponible ; le flux ne peut pas être validé.", "stops.txt", line)
         if stop_id:
             self.stop_types[stop_id] = location_type
             parent = self._value(row, "parent_station")
@@ -562,6 +618,18 @@ class GTFSValidator:
         route_type = self._integer(self._value(row, "route_type"), "route_type", "routes.txt", line, required=True)
         if route_type is not None and not (route_type in range(0, 8) or route_type in {11, 12} or 100 <= route_type <= 1700):
             self.report.add("ERROR", "INVALID_ROUTE_TYPE", "route_type n’est pas une valeur GTFS reconnue.", "routes.txt", line)
+        for column in ("route_color", "route_text_color"):
+            color = self._value(row, column)
+            if color and not re.fullmatch(r"[0-9A-Fa-f]{6}", color):
+                self.report.add("ERROR", "INVALID_ROUTE_COLOR", f"{column} doit contenir six chiffres hexadécimaux.", "routes.txt", line)
+        route_url = self._value(row, "route_url")
+        if route_url and not _valid_http_url(route_url):
+            self.report.add("ERROR", "INVALID_URL", "route_url doit être une URL HTTP(S) absolue valide.", "routes.txt", line)
+        sort_order = self._value(row, "route_sort_order")
+        if sort_order:
+            parsed_order = self._integer(sort_order, "route_sort_order", "routes.txt", line, required=False)
+            if parsed_order is not None and parsed_order < 0:
+                self.report.add("ERROR", "INVALID_ROUTE_SORT_ORDER", "route_sort_order ne peut pas être négatif.", "routes.txt", line)
         if route_id:
             self.route_agencies[route_id] = self._value(row, "agency_id")
 
@@ -664,6 +732,14 @@ class GTFSValidator:
             self.report.add("ERROR", "DEPARTURE_BEFORE_ARRIVAL", "departure_time précède arrival_time au même arrêt.", "stop_times.txt", line)
         if arrival is None and departure is None and timepoint != "0" and timepoint != "1":
             self.report.add("ERROR", "MISSING_STOP_TIME", "Lorsque arrival_time et departure_time sont tous deux vides, timepoint doit valoir 0.", "stop_times.txt", line)
+        shape_distance_raw = self._value(row, "shape_dist_traveled")
+        if shape_distance_raw:
+            try:
+                shape_distance = float(shape_distance_raw)
+            except ValueError:
+                shape_distance = math.nan
+            if not math.isfinite(shape_distance) or shape_distance < 0:
+                self.report.add("ERROR", "INVALID_STOP_SHAPE_DISTANCE", "shape_dist_traveled doit être un nombre fini non négatif.", "stop_times.txt", line)
 
         if sequence is not None and trip_id:
             previous_sequence = self.trip_last_sequence.get(trip_id)
@@ -736,6 +812,51 @@ class GTFSValidator:
             if shape_distance is not None:
                 self.shape_distances.setdefault(shape_id, []).append((sequence, shape_distance, line))
 
+    def _fare_attribute_row(self, row: dict[str, str | None], line: int) -> None:
+        fare_id = self._value(row, "fare_id")
+        if not fare_id:
+            self.report.add("ERROR", "EMPTY_FARE_ID", "fare_id est vide.", "fare_attributes.txt", line)
+        elif fare_id in self.fare_ids:
+            self.report.add("ERROR", "DUPLICATE_FARE_ID", f"fare_id « {fare_id} » dupliqué.", "fare_attributes.txt", line)
+        else:
+            self.fare_ids.add(fare_id)
+        try:
+            price = float(self._value(row, "price"))
+        except ValueError:
+            price = math.nan
+        if not math.isfinite(price) or price < 0:
+            self.report.add("ERROR", "INVALID_FARE_PRICE", "price doit être un nombre fini non négatif.", "fare_attributes.txt", line)
+        currency = self._value(row, "currency_type")
+        if currency and not re.fullmatch(r"[A-Z]{3}", currency):
+            self.report.add("ERROR", "INVALID_FARE_CURRENCY", "currency_type doit être un code de devise ISO à trois lettres majuscules.", "fare_attributes.txt", line)
+        payment = self._value(row, "payment_method")
+        if payment not in {"0", "1"}:
+            self.report.add("ERROR", "INVALID_FARE_PAYMENT_METHOD", "payment_method doit valoir 0 ou 1.", "fare_attributes.txt", line)
+        transfers = self._value(row, "transfers")
+        if transfers and transfers not in {"0", "1", "2"}:
+            self.report.add("ERROR", "INVALID_FARE_TRANSFERS", "transfers doit être vide, 0, 1 ou 2.", "fare_attributes.txt", line)
+        duration = self._value(row, "transfer_duration")
+        if duration:
+            parsed = self._integer(duration, "transfer_duration", "fare_attributes.txt", line, required=False)
+            if parsed is not None and parsed <= 0:
+                self.report.add("ERROR", "INVALID_TRANSFER_DURATION", "transfer_duration doit être positif.", "fare_attributes.txt", line)
+
+    def _fare_rule_row(self, row: dict[str, str | None], line: int) -> None:
+        # Fare products do not affect departure times, but the large AFTU
+        # fare_rules table is retained and its route references are checked.
+        fare_id = self._value(row, "fare_id")
+        route_id = self._value(row, "route_id")
+        if not fare_id:
+            self.report.add("ERROR", "EMPTY_FARE_REFERENCE", "fare_id est vide.", "fare_rules.txt", line)
+        elif self.fare_ids and fare_id not in self.fare_ids:
+            self.report.add("ERROR", "UNKNOWN_FARE_RULE_FARE", f"fare_rules.txt référence un tarif absent : « {fare_id} ».", "fare_rules.txt", line)
+        if route_id and route_id not in self.route_ids:
+            self.report.add(
+                "ERROR", "UNKNOWN_FARE_RULE_ROUTE",
+                f"fare_rules.txt référence une route absente : « {route_id} ».",
+                "fare_rules.txt", line,
+            )
+
     def _transfer_row(self, row: dict[str, str | None], line: int) -> None:
         from_stop = self._value(row, "from_stop_id")
         to_stop = self._value(row, "to_stop_id")
@@ -775,7 +896,7 @@ class GTFSValidator:
         self._check_stop_time_chronology()
         self._check_frequency_ranges()
         self._check_shape_distances()
-        if "calendar.txt" in self.table_infos:
+        if self.calendar_ids:
             for service_id in sorted(self.calendar_date_ids.difference(self.calendar_ids)):
                 self.report.add(
                     "ERROR",

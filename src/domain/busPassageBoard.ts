@@ -22,6 +22,8 @@ export interface BusBoardDirection {
   label: string; from: string; to: string; points: readonly string[]; pointKind: PointKind
   /** Reviewed page for this ordered direction (not a line index or a data feed). */
   directionPage?: string
+  /** Source caveat retained beside a published direction without suppressing its evidence. */
+  sourceDirectionNote?: string
   indexSource?: string
   partialList?: boolean; sourceHours?: SourceHours; clock: ModelClock | ScheduledClock | null; source: string; reason?: string
 }

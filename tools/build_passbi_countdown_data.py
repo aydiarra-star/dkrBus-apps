@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""Build a display-only PassBi stop-board projection from pinned GTFS feeds.
+
+Original ZIP bytes are never modified. The projection preserves native IDs,
+calendar source dates and stop_times. Ambiguous trips are quarantined from
+countdown calculations, not silently repaired or rewritten.
+"""
+from __future__ import annotations
+import argparse, csv, gzip, hashlib, io, json, sys, tempfile, urllib.request, zipfile
+from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.normalize_passbi_gtfs import normalize_passbi_archive
+
+COMMIT = "7a2b99824699cb10daf69852c8fbecb746200d77"
+BASE = f"https://raw.githubusercontent.com/impactsolutionsas/passbi_core/{COMMIT}/gtfs_folder"
+FEEDS = {
+ "TER": ("gtfs_TER.zip", "09cb31f4291b28aae072b9b053dc31d06154a7eeb8c212b4bc08825823197408", 109650, "SETER", "2025-08-18", "2025-08-31"),
+ "BRT": ("gtfs_BRT.zip", "f5e27b7ee446d52a6c32961db3684637cb0ebb319bb80883c82bcc47104e46c4", 520189, "BRT / Dakar Mobilité", "2024-10-24", "2024-12-31"),
+ "DDD": ("gtfs_Dem_Dikk.zip", "578323c9fa4375313d57c4120071da3d0da499eb9216e5a4a22a28ffae707159", 2635299, "Dakar Dem Dikk", "2022-01-01", "2023-12-31"),
+ "AFTU": ("gtfs_AFTU.zip", "7fae6b438de6177ff1d777546684e83c8882927b67efa4645dbecca3d77af428", 10693791, "AFTU", "2022-01-01", "2023-12-31"),
+}
+DATE_SOURCE = "2026-02-10"
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+def time_sec(value: str | None) -> int | None:
+    if not value:
+        return None
+    try:
+        h, m, s = (int(part) for part in value.split(":"))
+        if h < 0 or m < 0 or m > 59 or s < 0 or s > 59:
+            return None
+        return h * 3600 + m * 60 + s
+    except (ValueError, AttributeError):
+        return None
+
+def read_table(archive: zipfile.ZipFile, name: str) -> list[dict[str, str]]:
+    member = next((item for item in archive.namelist() if item.endswith(name)), None)
+    if member is None:
+        return []
+    lines = archive.read(member).decode("utf-8-sig").splitlines()
+    if not lines:
+        return []
+    # Historical DDD/AFTU exception files have a semicolon header but comma rows.
+    if name == "calendar_dates.txt" and ";" in lines[0] and "," not in lines[0] and len(lines) > 1 and "," in lines[1] and ";" not in lines[1]:
+        lines[0] = lines[0].replace(";", ",")
+    return list(csv.DictReader(io.StringIO("\n".join(lines))))
+
+def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = None, normalization: dict | None = None) -> dict:
+    filename, expected, size, operator, valid_from, valid_to = FEEDS[network]
+    original = source_bytes if source_bytes is not None else zip_bytes
+    actual = sha256(original)
+    if len(original) != size or actual != expected:
+        raise ValueError(f"{network}: source size/SHA-256 mismatch")
+    with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:
+        routes_raw = read_table(archive, "routes.txt")
+        stops_raw = read_table(archive, "stops.txt")
+        trips_raw = read_table(archive, "trips.txt")
+        stop_times_raw = read_table(archive, "stop_times.txt")
+        calendar_raw = read_table(archive, "calendar.txt")
+        exceptions_raw = read_table(archive, "calendar_dates.txt")
+
+    routes, route_index = [], {}
+    for route in routes_raw:
+        route_id = route.get("route_id")
+        if not route_id:
+            continue
+        route_index[route_id] = len(routes)
+        routes.append([route_id, route.get("route_short_name") or route_id,
+                       route.get("route_long_name") or route.get("route_short_name") or route_id,
+                       int(route.get("route_type") or 3)])
+
+    stops, stop_index = [], {}
+    for stop in stops_raw:
+        stop_id = stop.get("stop_id")
+        if not stop_id:
+            continue
+        try:
+            lat, lon = float(stop.get("stop_lat") or "nan"), float(stop.get("stop_lon") or "nan")
+        except ValueError:
+            lat = lon = float("nan")
+        stop_index[stop_id] = len(stops)
+        stops.append([stop_id, stop.get("stop_name") or stop_id, lat, lon, 0])
+
+    services, service_index = [], {}
+    day_keys = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+    for calendar in calendar_raw:
+        service_id = calendar.get("service_id")
+        if not service_id:
+            continue
+        mask = sum(1 << index for index, key in enumerate(day_keys) if calendar.get(key) == "1")
+        service_index[service_id] = len(services)
+        services.append([service_id, mask, calendar.get("start_date") or "", calendar.get("end_date") or ""])
+
+    exceptions = []
+    for exception in exceptions_raw:
+        try:
+            kind = int(exception.get("exception_type") or "0")
+        except ValueError:
+            kind = 0
+        if exception.get("service_id") and exception.get("date"):
+            exceptions.append([exception["service_id"], exception["date"], kind])
+
+    # BRT has an empty calendar.txt. Derive weekday masks from its own dated
+    # additions, while preserving every original calendar_dates exception.
+    if not services and exceptions:
+        masks: dict[str, int] = {}
+        for service_id, date, kind in exceptions:
+            if kind != 1 or len(date) != 8:
+                continue
+            try:
+                weekday = datetime.strptime(date, "%Y%m%d").weekday()
+            except ValueError:
+                continue
+            masks[service_id] = masks.get(service_id, 0) | (1 << weekday)
+        for service_id, mask in masks.items():
+            dates = [item[1] for item in exceptions if item[0] == service_id and item[2] == 1]
+            service_index[service_id] = len(services)
+            services.append([service_id, mask, min(dates), max(dates)])
+
+    trips, trip_index = [], {}
+    for trip in trips_raw:
+        trip_id = trip.get("trip_id")
+        if not trip_id:
+            continue
+        trip_index[trip_id] = len(trips)
+        trips.append([trip_id, route_index.get(trip.get("route_id"), -1),
+                      service_index.get(trip.get("service_id"), -1),
+                      trip.get("direction_id") or "", trip.get("trip_headsign") or ""])
+
+    stop_times, used_stops = [], set()
+    for stop_time in stop_times_raw:
+        trip_idx = trip_index.get(stop_time.get("trip_id"))
+        stop_idx = stop_index.get(stop_time.get("stop_id"))
+        if trip_idx is None or stop_idx is None:
+            continue
+        try:
+            sequence = int(stop_time.get("stop_sequence") or 0)
+        except ValueError:
+            sequence = 0
+        try:
+            pickup_type = int(stop_time.get("pickup_type") or 0)
+        except ValueError:
+            pickup_type = -1
+        stop_times.append([trip_idx, stop_idx, sequence,
+                           time_sec(stop_time.get("arrival_time")),
+                           time_sec(stop_time.get("departure_time")), pickup_type])
+        used_stops.add(stop_idx)
+    for index, stop in enumerate(stops):
+        stop[4] = 1 if index in used_stops else 0
+    stop_times.sort(key=lambda row: (row[0], row[2], row[1]))
+
+    by_trip: dict[int, list[list[int | None]]] = defaultdict(list)
+    for row in stop_times:
+        by_trip[row[0]].append(row)
+    quarantined, no_times = {}, []
+    for trip_idx in range(len(trips)):
+        rows = by_trip.get(trip_idx, [])
+        if not rows:
+            no_times.append(trip_idx)
+            continue
+        sequences = [row[2] for row in rows]
+        if len(sequences) != len(set(sequences)):
+            quarantined[trip_idx] = "DUPLICATE_STOP_SEQUENCE"
+            continue
+        ordered = sorted(rows, key=lambda row: row[2])
+        previous = -1
+        for row in ordered:
+            arrival, departure = row[3], row[4]
+            if arrival is not None and departure is not None and departure < arrival:
+                quarantined[trip_idx] = "DEPARTURE_BEFORE_ARRIVAL"
+                break
+            instant = departure if departure is not None else arrival
+            if instant is not None and previous > instant:
+                quarantined[trip_idx] = "TIME_BEFORE_PREVIOUS_STOP"
+                break
+            if instant is not None:
+                previous = instant
+
+    payload = {
+      "meta": {
+        "network": network, "source": "PassBi (impactsolutionsas/passbi_core)",
+        "source_commit": COMMIT, "source_date": DATE_SOURCE, "source_sha256": actual,
+        "source_bytes": len(original), "derived_archive_bytes": len(zip_bytes), "derived_archive_sha256": sha256(zip_bytes), "source_valid_from": valid_from, "source_valid_to": valid_to,
+        "operational_status": "ACTIVE", "calendar_mode": "ROLLING",
+        "time_semantics": "SCHEDULED_ONLY", "calendar_basis": "WEEKLY_CALENDAR" if calendar_raw else ("WEEKDAYS_DERIVED_FROM_DATED_EXCEPTIONS" if exceptions else "NONE"), "operator": operator,
+        "trip_count": len(trips) - len(no_times) - len(quarantined),
+        "source_trip_count": len(trips) + (normalization["excluded_trip_counts"]["total_unique"] if normalization else 0),
+        "stop_time_count": len(stop_times),
+        "trip_without_stop_times": normalization["excluded_trip_counts"]["without_stop_times"] if normalization else len(no_times),
+        "trip_quarantined": (normalization["excluded_trip_counts"]["duplicate_stop_sequence"] + normalization["excluded_trip_counts"]["invalid_time_order"]) if normalization else len(quarantined),
+        "quarantined_trip_reasons": ({"DUPLICATE_STOP_SEQUENCE": normalization["excluded_trip_counts"]["duplicate_stop_sequence"], "INVALID_TIME_ORDER": normalization["excluded_trip_counts"]["invalid_time_order"]} if normalization else {key: sum(1 for value in quarantined.values() if value == key) for key in sorted(set(quarantined.values()))}),
+        "normalized_midnight_trip_count": len(normalization["normalized_midnight_trip_ids"]) if normalization else 0,
+      },
+      "routes": routes, "stops": stops, "services": services, "exceptions": exceptions,
+      "trips": trips, "stop_times": stop_times,
+      "quarantined_trip_indexes": sorted(quarantined),
+    }
+    return payload
+
+def fetch_feed(network: str, cache_dir: Path) -> bytes:
+    filename, expected, size, *_ = FEEDS[network]
+    cached = cache_dir / filename
+    if cached.exists():
+        data = cached.read_bytes()
+    else:
+        request = urllib.request.Request(f"{BASE}/{filename}", headers={"User-Agent": "dkrBus-apps-passbi-countdown/1.0"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            data = response.read(size + 1)
+        if len(data) == size and sha256(data) == expected:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            cached.write_bytes(data)
+    if len(data) != size or sha256(data) != expected:
+        raise ValueError(f"{network}: source size/SHA-256 mismatch")
+    return data
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output-dir", type=Path, default=Path("public/data/passbi"))
+    parser.add_argument("--cache-dir", type=Path, default=Path(".cache/passbi"))
+    parser.add_argument("--input-dir", type=Path, help="Use already downloaded source ZIPs (offline reproducibility)")
+    args = parser.parse_args()
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    if args.input_dir:
+        args.cache_dir = args.input_dir
+    args.cache_dir.mkdir(parents=True, exist_ok=True)
+    report = []
+    for network in ("TER", "BRT", "DDD", "AFTU"):
+        source = fetch_feed(network, args.cache_dir)
+        with tempfile.TemporaryDirectory(prefix=f"passbi-{network.lower()}-") as directory:
+            source_path = Path(directory) / FEEDS[network][0]
+            derived_path = Path(directory) / f"{network.lower()}-schedule-safe.zip"
+            source_path.write_bytes(source)
+            normalization = normalize_passbi_archive(source_path, derived_path, network)
+            derived = derived_path.read_bytes()
+            payload = parse_feed(network, derived, source_bytes=source, normalization=normalization)
+        raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
+        target = args.output_dir / f"{network.lower()}.json.gz"
+        with target.open("wb") as handle:
+            with gzip.GzipFile(fileobj=handle, mode="wb", mtime=0, compresslevel=9) as compressed:
+                compressed.write(raw)
+        report.append({"network": network, "file": target.name, "gzip_bytes": target.stat().st_size,
+                       "json_bytes": len(raw), **payload["meta"]})
+    manifest = {"source_commit": COMMIT, "calendar_mode": "ROLLING",
+                "operational_status": "ACTIVE", "time_semantics": "SCHEDULED_ONLY", "feeds": report}
+    (args.output_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+if __name__ == "__main__":
+    main()

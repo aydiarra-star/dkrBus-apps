@@ -181,7 +181,7 @@ function dddDirections(r: PublicBusLineReference): BusBoardDirection[] {
   if (bothOrigins) for (const [i,d] of pair.entries()) pair[i] = { ...direction('ddd', c, sides[i], [d.from], 'départ seul', r.sourceUrl), from: d.from, to: d.to }
   const conflict = !pub || pub.sourceConflict || ['6','23','208','311'].includes(c)
   if (pub && !conflict) {
-    pair[0] = direction('ddd', c, 'outbound', pub.stops, 'repères', pub.sourceUrl, { dddPublished: true })
+    pair[0] = { ...direction('ddd', c, 'outbound', pub.stops, 'repères', pub.sourceUrl, { dddPublished: true }), sourceDirectionNote: pub.sourceDirectionNote }
     if (pub.kind === 'published_circuit') return [{ ...pair[0], label: 'Circuit' }]
   }
   if (c === '311') return [missing('outbound','Lac Rose / Croisement Niague','Croisement Keur Massar',r.sourceUrl,'Circuit incomplet'),

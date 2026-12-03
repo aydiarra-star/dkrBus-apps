@@ -29,6 +29,7 @@ except ImportError:  # pragma: no cover - exercised by the direct CLI entry poin
 
 SOURCE_TYPES = {"OFFICIAL", "GTFS", "VERIFIED", "COMMUNITY", "UNKNOWN"}
 SERVICE_STATUSES = {"ACTIVE", "PLANNED", "SUSPENDED", "UNKNOWN"}
+CALENDAR_MODES = {"FIXED", "ROLLING"}
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,7 @@ class IngestMetadata:
     dataset_version: str
     service_status: str = "UNKNOWN"
     source_url: str | None = None
+    calendar_mode: str = "FIXED"
 
 
 def _parse_instant(value: str, field_name: str) -> datetime:
@@ -62,6 +64,7 @@ def _validate_metadata(metadata: IngestMetadata, now: datetime) -> dict[str, obj
     version = metadata.dataset_version.strip()
     source_type = metadata.source_type.strip().upper()
     service_status = metadata.service_status.strip().upper()
+    calendar_mode = metadata.calendar_mode.strip().upper()
 
     if not source:
         raise ValueError("source est obligatoire.")
@@ -73,6 +76,8 @@ def _validate_metadata(metadata: IngestMetadata, now: datetime) -> dict[str, obj
         raise ValueError(f"source_type doit être l’une de : {', '.join(sorted(SOURCE_TYPES))}.")
     if service_status not in SERVICE_STATUSES:
         raise ValueError(f"service_status doit être l’une de : {', '.join(sorted(SERVICE_STATUSES))}.")
+    if calendar_mode not in CALENDAR_MODES:
+        raise ValueError(f"calendar_mode doit être l’un de : {', '.join(sorted(CALENDAR_MODES))}.")
     if not math.isfinite(metadata.confidence) or not 0 <= metadata.confidence <= 1:
         raise ValueError("confidence doit être un nombre fini compris entre 0 et 1.")
 
@@ -114,6 +119,7 @@ def _validate_metadata(metadata: IngestMetadata, now: datetime) -> dict[str, obj
         "dataset_version": version,
         "service_status": service_status,
         "source_url": source_url,
+        "calendar_mode": calendar_mode,
     }
 
 
@@ -196,13 +202,18 @@ def stage_gtfs_archive(
         validity_status = "STALE"
     else:
         validity_status = "CURRENT"
+    effective_validity_status = (
+        "CURRENT" if normalized["calendar_mode"] == "ROLLING"
+        and normalized["service_status"] == "ACTIVE" and now_utc >= valid_from
+        else validity_status
+    )
 
     review_reasons = ["Revue humaine et vérification indépendante de la source requises avant toute publication."]
     if normalized["source_type"] == "UNKNOWN":
         review_reasons.append("Le type de source n’est pas confirmé.")
     if normalized["service_status"] != "ACTIVE":
         review_reasons.append("Le statut du service n’est pas déclaré ACTIVE.")
-    if validity_status != "CURRENT":
+    if effective_validity_status != "CURRENT":
         review_reasons.append("La période de validité déclarée n’est pas en cours.")
     if normalized["source_type"] == "COMMUNITY":
         review_reasons.append("Une donnée communautaire doit rester explicitement identifiée comme telle.")
@@ -222,6 +233,8 @@ def stage_gtfs_archive(
         "valid_from": normalized["valid_from"],
         "valid_until": normalized["valid_until"],
         "validity_status": validity_status,
+        "effective_validity_status": effective_validity_status,
+        "calendar_mode": normalized["calendar_mode"],
         "confidence": normalized["confidence"],
         "confidence_basis": "Déclarée par l’importateur ; non recalculée ni vérifiée indépendamment.",
         "service_status": normalized["service_status"],
@@ -306,6 +319,7 @@ def main() -> int:
     parser.add_argument("--valid-until", required=True, help="Fin de validité ISO 8601 avec fuseau")
     parser.add_argument("--confidence", type=float, required=True, help="Confiance déclarée entre 0 et 1")
     parser.add_argument("--service-status", default="UNKNOWN", choices=sorted(SERVICE_STATUSES), help="Statut déclaré ; UNKNOWN par défaut")
+    parser.add_argument("--calendar-mode", default="FIXED", choices=sorted(CALENDAR_MODES), help="FIXED conserve la période source ; ROLLING applique le motif hebdomadaire sans falsifier les dates source")
     args = parser.parse_args()
 
     metadata = IngestMetadata(
@@ -320,6 +334,7 @@ def main() -> int:
         valid_until=args.valid_until,
         confidence=args.confidence,
         service_status=args.service_status,
+        calendar_mode=args.calendar_mode,
     )
     try:
         result = stage_gtfs_archive(args.archive, args.output_dir, metadata)

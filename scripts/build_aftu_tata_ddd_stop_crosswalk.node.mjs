@@ -85,7 +85,7 @@ export function buildAftuTataDddCrosswalk({ aftuRecords, aftuOfficialRecords = [
       dddLines: [...new Set(clusters[0].map((x) => x.line))],
       sourceObjectIds: [...new Set(clusters[0].map((x) => x.sourceObjectId))],
     } : null;
-    return { waypoint: item.label, normalizedName: item.key, status, candidateLocation: location, dddCandidates: raw.length, occurrences: item.occurrences };
+    return { waypoint: item.label, normalizedName: item.key, status, routingAdmission: 'REVIEW_ONLY', admissionReason: 'Name/coordinate crosswalk candidates are not verified passenger stops and must never enter routing automatically.', candidateLocation: location, dddCandidates: raw.length, occurrences: item.occurrences };
   }).sort((a, b) => a.status.localeCompare(b.status) || a.waypoint.localeCompare(b.waypoint, 'fr'));
 
   const summary = {

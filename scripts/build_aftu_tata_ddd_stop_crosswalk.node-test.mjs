@@ -15,6 +15,7 @@ test('suggests a coordinate only for one exact-name location cluster', () => {
   });
   const match = report.matches.find((x) => x.waypoint === 'UCAD');
   assert.equal(match.status, 'EXACT_NAME_SINGLE_LOCATION_CANDIDATE');
+  assert.equal(match.routingAdmission, 'REVIEW_ONLY');
   assert.equal(match.candidateLocation.lat, 14.69);
   assert.equal(report.summary.genericLabels, 1);
 });

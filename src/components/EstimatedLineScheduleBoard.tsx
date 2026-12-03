@@ -57,6 +57,7 @@ export function BusDirectionPanel({ d, sign, estimates, now, name, open, toggle,
         {hours && sign.reading && <BusGridExtent hours={hours} day={midnight(now)} ranks={d.points.length} />}
         {hours?.friday && <small>Grilles distinctes : lundi à jeudi, vendredi, samedi et dimanche. Les derniers passages peuvent tomber après minuit.</small>}
         {!scheduled && !readingUrl && <small className="station-board-itinerary-pending">Pas de fiche horaire externe vérifiée pour ce sens.</small>}
+        {d.sourceDirectionNote && <details className="bus-survey-note"><summary>Réserve sur la séquence publiée</summary><p>{d.sourceDirectionNote}</p></details>}
         <BusSurveyNote name={name} d={d} />
         <AftuReferenceNote name={name} d={d} />
         <ol className="station-board-itinerary-list bus-occurrences-list">{d.points.map((point, index) => {

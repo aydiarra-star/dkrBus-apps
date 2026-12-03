@@ -5,7 +5,7 @@ on:
   pull_request:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
@@ -34,12 +34,60 @@ jobs:
           python-version: '3.11'
 
       - name: Run GTFS validator and worker unit tests
-        run: python -m unittest tests.test_compare_weekly_73 tests.test_hub_access tests.test_bus_board_profiles tests.test_validate_gtfs tests.test_process_gtfs_staging tests.test_audit_bus_continuity tests.test_audit_interchange_sites tests.test_audit_maristes_pins tests.test_physical_bus_review tests.test_terminus_quays tests.test_terminal_calls tests.test_reference_archives tests.test_thiaroye_site tests.test_freeze_bus_checks tests.test_audit_aftu_road_fit tests.test_audit_aftu_map_calls tests.test_gtfs_worker_workflow tests.test_extract_dakar_bus_route_relations_from_pbf tests.test_compare_dakar_pbf_ddd_arcgis_routes
+        run: python -m unittest tests.test_import_passbi_gtfs tests.test_build_passbi_countdown_data tests.test_compare_weekly_73 tests.test_hub_access tests.test_bus_board_profiles tests.test_validate_gtfs tests.test_normalize_passbi_gtfs tests.test_process_gtfs_staging tests.test_audit_bus_continuity tests.test_audit_interchange_sites tests.test_audit_maristes_pins tests.test_physical_bus_review tests.test_terminus_quays tests.test_terminal_calls tests.test_reference_archives tests.test_thiaroye_site tests.test_freeze_bus_checks tests.test_audit_aftu_road_fit tests.test_audit_aftu_map_calls tests.test_gtfs_worker_workflow tests.test_extract_dakar_bus_route_relations_from_pbf tests.test_compare_dakar_pbf_ddd_arcgis_routes
+
+      - name: Attempt strict PassBi GTFS staging (source anomalies remain quarantined)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/ddd-passbi-gtfs-batch-01-2026-12-01' }}
+        continue-on-error: true
+        run: python tools/import_passbi_gtfs.py --output-dir "$RUNNER_TEMP/passbi-staging" --source-archive-dir "$RUNNER_TEMP/passbi-source" > "$RUNNER_TEMP/passbi-import-report.json"
+
+      - name: Build PassBi stop countdown assets from verified source ZIPs
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/ddd-passbi-gtfs-batch-01-2026-12-01' }}
+        run: python tools/build_passbi_countdown_data.py --input-dir "$RUNNER_TEMP/passbi-source" --output-dir "$RUNNER_TEMP/passbi-countdown"
+
+      - name: Upload PassBi source validation report
+        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/ddd-passbi-gtfs-batch-01-2026-12-01' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: passbi-four-feed-validation
+          path: ${{ runner.temp }}/passbi-import-report.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload checksum-verified PassBi source ZIPs for audit
+        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/ddd-passbi-gtfs-batch-01-2026-12-01' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: passbi-source-archives
+          path: ${{ runner.temp }}/passbi-source/*.zip
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload staged PassBi schedule-safe candidates
+        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/ddd-passbi-gtfs-batch-01-2026-12-01' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: passbi-staged-candidates
+          path: ${{ runner.temp }}/passbi-staging/**
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload PassBi countdown assets for review
+        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/ddd-passbi-gtfs-batch-01-2026-12-01' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: passbi-countdown-assets
+          path: ${{ runner.temp }}/passbi-countdown/**
+          if-no-files-found: warn
+          retention-days: 14
 
       # The stop-sheet parser is tested above with fixtures. Do not poll six
       # third-party passenger pages on every PR in lieu of reuse permission.
       - name: Install dependencies
         run: npm ci
+
+      - name: Run frontend unit tests
+        run: npm test
 
       - name: Verify offline bus inventory and versioned coverage table
         run: |

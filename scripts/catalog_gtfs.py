@@ -26,6 +26,7 @@ SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 DATASET_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,100}$")
 SOURCE_TYPES = {"OFFICIAL", "GTFS", "VERIFIED", "COMMUNITY", "UNKNOWN"}
 SERVICE_STATUSES = {"ACTIVE", "PLANNED", "SUSPENDED", "UNKNOWN"}
+CALENDAR_MODES = {"FIXED", "ROLLING"}
 
 
 def _parse_utc(value: object) -> datetime | None:
@@ -97,6 +98,9 @@ def inspect_staged_dataset(directory: str | Path, *, now: datetime | None = None
     if not isinstance(source_type, str) or source_type not in SOURCE_TYPES:
         return _invalid_entry(dataset_id, "MANIFEST_METADATA_INVALID", "source_type est absent ou non reconnu.")
     service_status = manifest.get("service_status")
+    calendar_mode = manifest.get("calendar_mode", "FIXED")
+    if not isinstance(calendar_mode, str) or calendar_mode not in CALENDAR_MODES:
+        return _invalid_entry(dataset_id, "MANIFEST_CALENDAR_MODE_INVALID", "calendar_mode est absent ou non reconnu.")
     if not isinstance(service_status, str) or service_status not in SERVICE_STATUSES:
         return _invalid_entry(dataset_id, "MANIFEST_METADATA_INVALID", "service_status est absent ou non reconnu.")
     confidence = manifest.get("confidence")
@@ -132,6 +136,34 @@ def inspect_staged_dataset(directory: str | Path, *, now: datetime | None = None
     if actual_hash != expected_hash:
         return _invalid_entry(dataset_id, "ARCHIVE_CHECKSUM_MISMATCH", "Le SHA-256 de l’archive ne correspond pas au manifeste.")
 
+    source_metadata = manifest.get("source_archive")
+    if source_metadata is not None:
+        if not isinstance(source_metadata, dict) or source_metadata.get("preserved_as") != "source.zip":
+            return _invalid_entry(dataset_id, "SOURCE_ARCHIVE_REFERENCE_INVALID", "L’archive source doit être référencée comme source.zip.")
+        source_path = dataset_dir / "source.zip"
+        source_hash = source_metadata.get("sha256")
+        source_size = source_metadata.get("bytes")
+        if source_path.is_symlink() or not source_path.is_file():
+            return _invalid_entry(dataset_id, "SOURCE_ARCHIVE_MISSING", "L’archive source.zip est absente ou symbolique.")
+        if not isinstance(source_hash, str) or not SHA256_RE.fullmatch(source_hash):
+            return _invalid_entry(dataset_id, "SOURCE_ARCHIVE_CHECKSUM_INVALID", "Le SHA-256 de l’archive source est absent ou invalide.")
+        if isinstance(source_size, bool) or not isinstance(source_size, int) or source_size < 0:
+            return _invalid_entry(dataset_id, "SOURCE_ARCHIVE_SIZE_INVALID", "La taille de l’archive source est absente ou invalide.")
+        if source_path.stat().st_size != source_size or _sha256(source_path) != source_hash:
+            return _invalid_entry(dataset_id, "SOURCE_ARCHIVE_INTEGRITY_FAILED", "L’archive source ne correspond pas à son empreinte ou à sa taille déclarée.")
+        normalization = manifest.get("normalization")
+        if not isinstance(normalization, dict) or normalization.get("report_file") != "normalization.json":
+            return _invalid_entry(dataset_id, "NORMALIZATION_REPORT_REFERENCE_INVALID", "Le rapport de normalisation doit être référencé comme normalization.json.")
+        report_path = dataset_dir / "normalization.json"
+        if report_path.is_symlink() or not report_path.is_file():
+            return _invalid_entry(dataset_id, "NORMALIZATION_REPORT_MISSING", "Le rapport normalization.json est absent ou symbolique.")
+        try:
+            normalization_report = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            return _invalid_entry(dataset_id, "NORMALIZATION_REPORT_INVALID", f"Le rapport de normalisation est illisible : {error}.")
+        if normalization_report.get("source_archive_sha256") != source_hash or normalization_report.get("derived_archive_sha256") != expected_hash:
+            return _invalid_entry(dataset_id, "NORMALIZATION_PROVENANCE_MISMATCH", "Les empreintes du rapport de normalisation ne correspondent pas aux deux archives.")
+
     valid_from = _parse_utc(manifest.get("valid_from"))
     valid_until = _parse_utc(manifest.get("valid_until"))
     if valid_from is None or valid_until is None or valid_until <= valid_from:
@@ -149,12 +181,18 @@ def inspect_staged_dataset(directory: str | Path, *, now: datetime | None = None
         validity_status = "STALE"
     else:
         validity_status = "CURRENT"
+    # ROLLING is a product rule for applying the preserved weekly pattern;
+    # it never rewrites valid_from/valid_until or the source validity status.
+    effective_validity_status = (
+        "CURRENT" if calendar_mode == "ROLLING" and service_status == "ACTIVE" and current_time >= valid_from
+        else validity_status
+    )
 
     return {
         "dataset_id": dataset_id,
         "integrity": "OK",
         "integrity_issue": None,
-        "effective_validity_status": validity_status,
+        "effective_validity_status": effective_validity_status,
         "review": current_review_state(dataset_dir),
         "manifest": manifest,
     }
@@ -195,7 +233,7 @@ def list_staged_datasets(root: str | Path, *, now: datetime | None = None) -> li
             # ledger and the staging policy, never copied from the frozen manifest.
             for key in (
                 "dataset_version", "operator", "source", "source_type", "confidence",
-                "service_status", "record_count", "ingested_at",
+                "service_status", "calendar_mode", "record_count", "ingested_at",
             ):
                 summary[key] = manifest.get(key)
         entries.append(summary)

@@ -129,6 +129,52 @@ class GTFSValidatorTests(unittest.TestCase):
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertTrue(json.loads(completed.stdout)["structure_valid"])
 
+    def test_legacy_passbi_semicolon_calendar_dates_is_read_with_warning(self) -> None:
+        tables = {name: value for name, value in VALID_TABLES.items() if name != "calendar.txt"}
+        tables["calendar_dates.txt"] = "service_id;date;exception_type\nWK,20261008,1\n"
+        report = validate_gtfs_archive(self.make_archive(tables))
+        self.assertTrue(report["structure_valid"], report["issues"])
+        self.assertIn("NONSTANDARD_CALENDAR_DATES_HEADER_DELIMITER", self.issue_codes(report))
+        self.assertEqual(report["tables"]["calendar_dates.txt"], 1)  # type: ignore[index]
+
+    def test_fare_rules_are_preserved_and_route_references_checked(self) -> None:
+        tables = dict(VALID_TABLES)
+        tables["fare_rules.txt"] = "fare_id,route_id,origin_id,destination_id,contains_id\nF1,R1,Z1,Z2,\n"
+        valid = validate_gtfs_archive(self.make_archive(tables))
+        self.assertTrue(valid["structure_valid"], valid["issues"])
+        self.assertEqual(valid["tables"]["fare_rules.txt"], 1)  # type: ignore[index]
+        tables["fare_rules.txt"] = "fare_id,route_id\nF1,MISSING\n"
+        invalid = validate_gtfs_archive(self.make_archive(tables))
+        self.assertFalse(invalid["structure_valid"])
+        self.assertIn("UNKNOWN_FARE_RULE_ROUTE", self.issue_codes(invalid))
+
+    def test_empty_calendar_file_is_allowed_when_calendar_dates_has_services(self) -> None:
+        tables = dict(VALID_TABLES)
+        tables["calendar.txt"] = ""
+        tables["calendar_dates.txt"] = "service_id,date,exception_type\nWK,20261008,1\n"
+        report = validate_gtfs_archive(self.make_archive(tables))
+        self.assertTrue(report["structure_valid"], report["issues"])
+        self.assertIn("EMPTY_CALENDAR_WITH_EXCEPTIONS", self.issue_codes(report))
+
+    def test_fare_attributes_and_rules_are_checked_together(self) -> None:
+        tables = dict(VALID_TABLES)
+        tables["fare_attributes.txt"] = "fare_id,price,currency_type,payment_method,transfers,transfer_duration\nF1,100,XOF,0,0,\n"
+        tables["fare_rules.txt"] = "fare_id,route_id,origin_id,destination_id,contains_id\nF1,R1,,,\n"
+        report = validate_gtfs_archive(self.make_archive(tables))
+        self.assertTrue(report["structure_valid"], report["issues"])
+        tables["fare_rules.txt"] = "fare_id,route_id\nMISSING,R1\n"
+        invalid = validate_gtfs_archive(self.make_archive(tables))
+        self.assertIn("UNKNOWN_FARE_RULE_FARE", self.issue_codes(invalid))
+
+    def test_missing_agency_url_and_vehicle_type_extension_are_preserved_as_warnings(self) -> None:
+        tables = dict(VALID_TABLES)
+        tables["agency.txt"] = "agency_id,agency_name,agency_url,agency_timezone\nA,Operator,,Africa/Dakar\n"
+        tables["stops.txt"] = "stop_id,stop_name,stop_lat,stop_lon,vehicle_type\nS1,Stop 1,14.7,-17.4,bus\nS2,Stop 2,14.8,-17.5,bus\n"
+        report = validate_gtfs_archive(self.make_archive(tables))
+        self.assertTrue(report["structure_valid"], report["issues"])
+        self.assertIn("MISSING_AGENCY_URL", self.issue_codes(report))
+        self.assertIn("UNSTANDARD_VEHICLE_TYPE_EXTENSION", self.issue_codes(report))
+
     def test_calendar_dates_can_be_the_only_service_calendar(self) -> None:
         tables = {name: value for name, value in VALID_TABLES.items() if name != "calendar.txt"}
         tables["calendar_dates.txt"] = "service_id,date,exception_type\nWK,20261008,1\n"
@@ -203,7 +249,7 @@ class GTFSValidatorTests(unittest.TestCase):
 
     def test_unchecked_optional_tables_are_rejected_until_supported(self) -> None:
         tables = dict(VALID_TABLES)
-        tables["fare_rules.txt"] = "route_id\nR1\n"
+        tables["levels.txt"] = "level_id,level_index,level_name\nL1,0,Ground\n"
         report = validate_gtfs_archive(self.make_archive(tables))
         self.assertFalse(report["structure_valid"])
         self.assertGreater(report["counts"]["errors"], 0)  # type: ignore[index]

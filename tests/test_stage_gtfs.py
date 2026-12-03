@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from scripts.stage_gtfs import IngestMetadata, stage_gtfs_archive
+from scripts.catalog_gtfs import inspect_staged_dataset
 
 
 NOW = datetime(2026, 10, 8, 12, 0, tzinfo=timezone.utc)
@@ -132,6 +133,29 @@ class GTFSStagingTests(unittest.TestCase):
             manifest = result["manifest"]
             self.assertEqual(manifest["validity_status"], "STALE")  # type: ignore[index]
             self.assertIn("La période de validité déclarée n’est pas en cours.", manifest["publication_blockers"])  # type: ignore[index]
+
+    def test_rolling_calendar_uses_weekly_pattern_without_rewriting_expired_source_dates(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            archive = self.create_archive(directory)
+            output = Path(directory) / "staging"
+            rolling = IngestMetadata(
+                **{
+                    **VALID_METADATA.__dict__,
+                    "valid_until": "2026-10-07T23:59:59Z",
+                    "service_status": "ACTIVE",
+                    "calendar_mode": "ROLLING",
+                }
+            )
+            result = stage_gtfs_archive(archive, output, rolling, now=NOW)
+            self.assertTrue(result["staged"])
+            manifest = result["manifest"]
+            self.assertEqual(manifest["validity_status"], "STALE")  # type: ignore[index]
+            self.assertEqual(manifest["effective_validity_status"], "CURRENT")  # type: ignore[index]
+            self.assertEqual(manifest["calendar_mode"], "ROLLING")  # type: ignore[index]
+            self.assertEqual(manifest["valid_until"], "2026-10-07T23:59:59+00:00")  # type: ignore[index]
+            self.assertNotIn("La période de validité déclarée n’est pas en cours.", manifest["publication_blockers"])  # type: ignore[index]
+            inspected = inspect_staged_dataset(result["staged_directory"], now=NOW)
+            self.assertEqual(inspected["effective_validity_status"], "CURRENT")
 
     def test_metadata_requires_timezone_and_confidence_in_range(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

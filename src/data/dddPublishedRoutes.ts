@@ -22,6 +22,7 @@ export interface DddPublishedRoute {
   sourceLabel: string
   retrievedOn: '2026-11-09' | '2026-11-10' | '2026-11-13'
   sourceConflict?: string
+  sourceDirectionNote?: string
   directionVerified: false
   coordinatesVerified: false
 }
@@ -38,11 +39,12 @@ const route = (
   retrievedOn: '2026-11-09' | '2026-11-10' | '2026-11-13' = '2026-11-09',
   sourceConflict?: string,
   sourceUrlOverride?: string,
+  sourceDirectionNote?: string,
 ): DddPublishedRoute => ({
   line, origin, destination, kind, stops,
   sourceUrl: sourceUrlOverride ?? sourceUrl,
   sourceLabel: sourceUrlOverride ? 'Dakar Dem Dikk · Info voyageurs' : sourceLabel,
-  retrievedOn, sourceConflict,
+  retrievedOn, sourceConflict, sourceDirectionNote,
   directionVerified: false,
   coordinatesVerified: false,
 })
@@ -255,7 +257,7 @@ export const DDD_PUBLISHED_ROUTES: readonly DddPublishedRoute[] = [
     'VDN', 'Sipres', 'Ancienne piste', 'Ouakam', 'Marché Ouakam',
     'Terminus Ouakam', 'Route des Mamelles', 'Route des Almadies', 'Ngor',
     'Terminus Aéroport LSS',
-  ]),
+  ], '2026-11-13', undefined, undefined, 'CONFLIT SOURCE : la même séquence de quinze repères est aussi publiée pour la ligne 217, dont le titre annonce Ouakam. Le service ArcGIS historique expose des emprises distinctes pour 217 et 218, mais ses données datent de 2017 et ne résolvent pas le parcours actuel. Ne pas fusionner les lignes ni attribuer les arrêts sans confirmation.'),
   route('219', 'Daroukhane', 'Ouakam', 'published_order', [
     'Daroukhane', 'Marché Ndiarème', 'Deux voies Notaire',
     'Sapeur pompier Guédiawaye', 'Marché Jeudi Corniche',
@@ -320,8 +322,8 @@ export const DDD_PUBLISHED_ROUTES: readonly DddPublishedRoute[] = [
   route('311', 'Lac Rose', 'Croisement Keur Massar', 'published_circuit', [
     'Lac Rose / Croisement Niague', 'Croisement Tivaouane Peulh',
     'Terminus Keur Massar', 'Station Keur Massar',
-    'Croisement Keur Massar', 'Retour vers Lac Rose',
-  ], '2026-11-13'),
+    'Croisement Keur Massar',
+  ], '2026-11-13', undefined, undefined, 'Retour vers Lac Rose'),
   route('327', 'Keur Massar', 'Terminus Parcelles', 'published_order', [
     'Terminus Keur Massar', 'Tolou Abdoulaye Wade',
     'Croisement Tivaouane Peulh', 'APIX', 'Malika Plage', 'Malibu',
