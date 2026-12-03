@@ -307,17 +307,22 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
         "source_archive_bytes": source_path.stat().st_size,
         "derived_archive_bytes": output_path.stat().st_size,
         "excluded_trip_counts": {
+            "without_stop_times": 0, "duplicate_stop_sequence": 0,
+            "invalid_time_order": 0, "total_unique": 0,
+        },
+        "excluded_trip_ids": {"without_stop_times": [], "duplicate_stop_sequence": [], "invalid_time_order": []},
+        "flagged_trip_counts": {
             "without_stop_times": len(removed_no_times),
             "duplicate_stop_sequence": len(removed_duplicate_sequence),
             "invalid_time_order": len(removed_time_order),
             "total_unique": len(removed_trips),
         },
-        "excluded_trip_ids": {
+        "flagged_trip_ids": {
             "without_stop_times": sorted(removed_no_times),
             "duplicate_stop_sequence": sorted(removed_duplicate_sequence),
             "invalid_time_order": sorted(removed_time_order),
         },
-        "excluded_trip_breakdown_by_route": excluded_trip_breakdown,
+        "flagged_trip_breakdown_by_route": excluded_trip_breakdown,
         "route_trip_audit": route_trip_audit,
         "route_direction_audit": route_direction_audit,
         "normalized_midnight_trip_ids": sorted(normalized_midnight),
