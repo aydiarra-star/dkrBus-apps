@@ -1760,8 +1760,8 @@ function App() {
               <button
                 type="button"
                 className="profile-button"
-                aria-label="À propos de Dakar Bus : mode d’emploi et sources"
-                onClick={() => { triggerHaptic(8); setActiveTab('settings'); setConsoleOpen(false); announce('Mode d’emploi, sources et CGU dans Paramètres.') }}
+                aria-label="À propos de Dakar Bus : mode d’emploi"
+                onClick={() => { triggerHaptic(8); setActiveTab('settings'); setConsoleOpen(false); announce('Mode d’emploi et CGU dans Paramètres.') }}
               >
                 <span>DB</span>
               </button>
@@ -1963,7 +1963,7 @@ function App() {
 
         <footer className="sidebar-footer">
           <div className="footer-truth-mark"><ShieldCheck size={15} /><span>Pas de donnée, pas d’affirmation.</span></div>
-          <button type="button" className="footer-link" onClick={() => { setActiveTab('settings'); setConsoleOpen(false) }}>Aide, CGU & sources <ArrowRight size={13} /></button>
+          <button type="button" className="footer-link" onClick={() => { setActiveTab('settings'); setConsoleOpen(false) }}>Aide et CGU <ArrowRight size={13} /></button>
         </footer>
       </aside>
 
@@ -2348,7 +2348,7 @@ function ExploreMobilityCountdowns({
                   {referenceNetwork
                     ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
                     : <BusLineScheduleBoard now={now} network={id} published={busEdition} />}
-                  <Suspense fallback={<p className="passbi-countdown-state">Chargement du panneau PassBi…</p>}>
+                  <Suspense fallback={<p className="passbi-countdown-state">Chargement des horaires…</p>}>
                     <PassBiCountdownBoard network={id === 'ter' ? 'TER' : id === 'brt' ? 'BRT' : id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />
                   </Suspense>
                 </div>
@@ -2378,7 +2378,7 @@ function ReferencePassage({ passage, now, summaryStatus, terminus }: {
   const missing = terminus ? 'Terminus' : 'Projection non confirmée'
   const caption = !passage ? (terminus ? 'Terminus' : 'Aucun passage confirmé') : `Fréquence ${passage.headwayMinutes} min · créneau théorique`
   return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off">
-    <strong>{passage ? <>{active && <PassageArcs />}Dans {formatPassageCountdown(passage.minutes)}</> : missing}</strong>
+    <strong>{passage ? <>{active && <PassageArcs />}{formatPassageCountdown(passage.minutes)}</> : missing}</strong>
     {active && passage && <PassageClock atMs={Date.parse(passage.nextDepartureAt)} now={now} />}
     <small>{caption}</small>
   </span>
@@ -2834,7 +2834,7 @@ function RouteOutcome({ journey, dataAvailable }: {
       {/* Les détails de provenance restent accessibles sans alourdir l’écran :
           ils sont repliés, jamais supprimés. */}
       <details className="journey-sources">
-        <summary>Détails et sources</summary>
+        <summary>Détails du départ</summary>
         <p className="journey-footnote">
           {search.limitations ?? 'Courses directes déclarées uniquement : aucune correspondance n’est proposée.'}
         </p>
@@ -2865,7 +2865,7 @@ function JourneyCard({ journey, localDay, now }: { journey: Journey; localDay: s
         {countdownMinutes !== null && journey.nextDepartureAt && (
           <span className="journey-countdown" role="timer" aria-live="off">
             <PassageArcs />
-            Départ programmé dans {formatPassageCountdown(countdownMinutes)} · <PassageClock atMs={Date.parse(journey.nextDepartureAt)} now={now} />
+            Départ programmé · {formatPassageCountdown(countdownMinutes)} · <PassageClock atMs={Date.parse(journey.nextDepartureAt)} now={now} />
           </span>
         )}
         {scheduledDepartureExpired && (
@@ -3391,7 +3391,7 @@ function AlertsPanel({
                     <p className="alert-card-reco"><strong>Conseil :</strong> {alert.recommendationFr}</p>
                   )}
                   <div className="alert-card-meta">
-                    <span className="alert-source-tag">{sourceLabel(alert.source)}{alert.corroboratingSources?.length ? ` · Croisé avec ${alert.corroboratingSources.map((source) => source.label).join(', ')}` : ''}</span>
+                    <span className="alert-source-tag"></span>
                     {alert.delayMinutes !== null && (
                       <span className="alert-delay-tag">~{alert.delayMinutes} min de retard</span>
                     )}
@@ -3420,7 +3420,7 @@ function AlertsPanel({
             aria-expanded={infoOpen}
             onClick={onToggleInfo}
           >
-            {infoOpen ? 'Masquer les canaux officiels' : 'Voir les canaux officiels et sources'}
+            {infoOpen ? 'Masquer les informations de circulation' : 'Voir les informations de circulation'}
             <ChevronDown size={16} className={infoOpen ? 'rotate-icon' : ''} />
           </button>
           {infoOpen && (
@@ -3708,7 +3708,7 @@ function ChangelogSection() {
         'Alertes : nouvelle vue « Direct rue » — les usagers signalent embouteillages, incidents, travaux et routes coupées. Signalements partagés si le serveur est disponible, sinon locaux, non vérifiés et retirés après 60 minutes.',
         'Trajet : titre « Planifier un trajet », couverture TER · BRT · DDD · TATA · AFTU, deux encadrés Départ/Destination avec inversion, et bouton « Rechercher mon itinéraire ».',
         'Trajet : la barre de recherche couvre les cinq mobilités et tous les arrêts déclarés (gares TER/SETER, stations BRT/SunuBRT, arrêts du snapshot). Un réseau sans arrêt déclaré l’explique au lieu d’être inventé.',
-        'Résultats : durée, correspondances, ligne empruntée et prochain départ avec son point vert. Les détails de provenance sont repliés dans « Détails et sources ».',
+        'Résultats : durée, correspondances, ligne empruntée et prochain départ avec son point vert. Les détails de provenance sont repliés dans « Détails du départ ».',
         'Charte : vert signature renforcé sur les bordures, puces actives et boutons principaux ; les textes longs sont relégués dans Paramètres → État des données.',
       ],
     },
