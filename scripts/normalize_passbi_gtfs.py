@@ -275,9 +275,10 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
                 "direction_id": direction_id,
                 "source_trip_count": len(direction_trips),
                 "retained_trip_count": len(retained_direction),
-                "excluded_trip_count": len(excluded_direction),
-                "excluded_trip_counts": excluded_counts,
-                "excluded_trip_ids": excluded_ids,
+                "excluded_trip_count": 0,
+                "flagged_trip_count": len(excluded_direction),
+                "flagged_trip_counts": excluded_counts,
+                "flagged_trip_ids": excluded_ids,
                 "no_retained_trips": not retained_direction,
             })
 
