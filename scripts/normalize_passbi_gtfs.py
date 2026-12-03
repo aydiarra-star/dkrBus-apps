@@ -197,9 +197,11 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
             for route_id in sorted(excluded_trip_breakdown_by_route)
         ]
 
-        kept_trips = [row for row in trips if row.get("trip_id", "") not in removed_trips]
-        kept_trip_ids = {row.get("trip_id", "") for row in kept_trips}
-        kept_stop_times = [row for row in repaired_stop_times if row.get("trip_id", "") in kept_trip_ids]
+        # No source trip or stop_time is removed. Structural problems are
+        # recorded as flags for downstream consumers; only the journey/departure
+        # calculation may decline to calculate an ambiguous record.
+        kept_trips = trips
+        kept_stop_times = stop_times
 
         # A missing or ambiguous shape is not a schedule failure. Blank the
         # invalid reference in the derivative; the source trip and its times
