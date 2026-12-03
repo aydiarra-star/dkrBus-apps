@@ -146,14 +146,14 @@ class NormalizePassBiTests(unittest.TestCase):
             self.assertEqual(by_direction["1"]["flagged_trip_count"], 1)
 
             self.assertEqual(report["normalized_midnight_trip_ids"], [])
-            self.assertEqual(report["flagged_trip_ids"]["without_stop_times"], ["no_times"])
+            self.assertEqual(report["flagged_trip_ids"]["without_stop_times"], ["no_times", "return_no_times"])
             with zipfile.ZipFile(output) as archive:
                 trips = list(csv.DictReader(io.StringIO(archive.read("trips.txt").decode("utf-8"))))
                 stop_times = list(csv.DictReader(io.StringIO(archive.read("stop_times.txt").decode("utf-8"))))
-            self.assertEqual([row["trip_id"] for row in trips], ["midnight", "no_times", "duplicate", "bad_order"])
+            self.assertEqual([row["trip_id"] for row in trips], ["midnight", "no_times", "duplicate", "bad_order", "return_no_times"])
             self.assertEqual(len(stop_times), 6)
             self.assertEqual([row["arrival_time"] for row in stop_times[:2]], ["23:50:00", "00:10:00"])
-            self.assertEqual(report["retained_counts"]["trips"], 4)
+            self.assertEqual(report["retained_counts"]["trips"], 5)
             self.assertEqual(report["retained_counts"]["stop_times"], 6)
 
     def test_non_midnight_regression_is_not_rewritten(self) -> None:
