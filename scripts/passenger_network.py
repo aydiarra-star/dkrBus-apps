@@ -145,10 +145,35 @@ def _same_platform_changes(sid, review, active):
     return result
 
 
-def _validated_service_day(conn: sqlite3.Connection, day: date) -> tuple[set, dict]:
+def _validated_service_day(conn: sqlite3.Connection, day: date, calendar_mode: str = "FIXED") -> tuple[set, dict]:
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     calendars, exceptions = _load_calendars(conn)
-    dated = {svc for svc in calendars.keys() | {s for s, _ in exceptions} if _service_active(svc, day, calendars, exceptions)}
+    service_ids = calendars.keys() | {service_id for service_id, _ in exceptions}
+    if calendar_mode == "ROLLING":
+        date_key = int(day.strftime("%Y%m%d"))
+        weekday_key = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")[day.weekday()]
+        dated = set()
+        for service_id in service_ids:
+            exception = exceptions.get((service_id, date_key))
+            if exception == 1:
+                dated.add(service_id)
+                continue
+            if exception == 2:
+                continue
+            service = calendars.get(service_id)
+            if not service or service.get(weekday_key, 0) != 1:
+                continue
+            start = service.get("start_date")
+            if isinstance(start, str):
+                try:
+                    if day < datetime.strptime(start, "%Y%m%d").date():
+                        continue
+                except ValueError:
+                    continue
+            # ROLLING deliberately preserves and ignores only the source end_date.
+            dated.add(service_id)
+    else:
+        dated = {svc for svc in service_ids if _service_active(svc, day, calendars, exceptions)}
     # Never override prohibitions, route/trip-specific rules or mandatory
     # transfer times with the rider's general transfer buffer.
     if "transfers" in tables:
@@ -206,15 +231,20 @@ def compile_day(root: Path, snap: dict, day: date, *, review_file: Path | None =
     sid = snap["snapshot_id"]
     path = review_file if review_file is not None else sidecar(root, sid)
     require(path and path.is_file() and not path.is_symlink() and path.stat().st_size <= MAX_BYTES, "Revue absente ou trop volumineuse.")
-    require(snap["validity_status"] == "CURRENT", "Snapshot non courant.")
+    calendar_mode = snap.get("calendar_mode", "FIXED")
+    effective_validity = snap.get("effective_validity_status", snap.get("validity_status"))
+    require(effective_validity == "CURRENT", "Snapshot non admissible selon sa politique de calendrier.")
     midnight = int(datetime.combine(day, time(), timezone.utc).timestamp())
-    require(datetime.fromisoformat(snap["valid_from"]).timestamp() <= midnight and
-            midnight + 86399 < datetime.fromisoformat(snap["valid_until"]).timestamp(), "Jour hors de la validité du snapshot.")
-    return _compiled(root, sid, snap["database_sha256"], day, midnight, path.read_bytes())
+    valid_from = datetime.fromisoformat(snap["valid_from"]).timestamp()
+    valid_until = datetime.fromisoformat(snap["valid_until"]).timestamp()
+    require(valid_from <= midnight and (
+        calendar_mode == "ROLLING" or midnight + 86399 < valid_until
+    ), "Jour hors de la validité du snapshot.")
+    return _compiled(root, sid, snap["database_sha256"], day, midnight, path.read_bytes(), calendar_mode)
 
 
 @lru_cache(maxsize=3)
-def _compiled(root: Path, sid: str, digest: str, day: date, midnight: int, raw: bytes) -> dict:
+def _compiled(root: Path, sid: str, digest: str, day: date, midnight: int, raw: bytes, calendar_mode: str = "FIXED") -> dict:
     review = json.loads(raw)
     require(review["version"] == 1 and review["snapshot_id"] == sid and review["database_sha256"] == digest, "Revue ne correspondant pas au snapshot actif.")
     require(review["public"] is True and isinstance(review["attribution"], str) and review["attribution"].strip(), "Autorisation de diffusion et attribution requises.")
@@ -226,7 +256,7 @@ def _compiled(root: Path, sid: str, digest: str, day: date, midnight: int, raw: 
     active = defaultdict(list)
     projection_work = 0
     with closing(connect_read_only(root / sid)) as conn:
-        dated, frequency = _validated_service_day(conn, day)
+        dated, frequency = _validated_service_day(conn, day, calendar_mode)
         for d in directions:
             proof, mode, agency = _proof(d["evidence"]), d["mode"], d["agency_id"]
             route, shape, direction = d["route_id"], d["shape_id"], d["direction_id"]

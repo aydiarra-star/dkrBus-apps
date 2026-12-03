@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import copy
 import json
+import sqlite3
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from passenger_edition_fixture import DAY, NOW, make_publication, same_position_publication
+from scripts.passenger_network import _validated_service_day
 from scripts.serve_read_api import ApiError, journeys_payload, network_payload, passenger_network_payload
 from scripts.snapshot_gtfs import list_snapshots
 
@@ -19,6 +21,36 @@ class PassengerEditionTests(unittest.TestCase):
 
     def get(self, day=DAY, sid=None, **params):
         return passenger_network_payload(self.pub, {"date": [day], "snapshot": [sid or self.sid], **params}, now=NOW)
+
+    def test_rolling_calendar_uses_weekly_mask_after_source_end_and_keeps_exceptions(self):
+        connection = sqlite3.connect(":memory:")
+        connection.row_factory = sqlite3.Row
+        self.addCleanup(connection.close)
+        connection.execute(
+            "CREATE TABLE calendar (service_id TEXT, monday TEXT, tuesday TEXT, wednesday TEXT, "
+            "thursday TEXT, friday TEXT, saturday TEXT, sunday TEXT, start_date TEXT, end_date TEXT)"
+        )
+        connection.execute(
+            "CREATE TABLE calendar_dates (service_id TEXT, date TEXT, exception_type TEXT)"
+        )
+        connection.execute(
+            "INSERT INTO calendar VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            ("WEEKLY", "0", "0", "0", "1", "0", "0", "0", "20220101", "20231231"),
+        )
+        connection.execute("INSERT INTO calendar_dates VALUES (?, ?, ?)", ("WEEKLY", "20261203", "2"))
+        connection.execute("INSERT INTO calendar_dates VALUES (?, ?, ?)", ("SPECIAL", "20261203", "1"))
+
+        rolling, _ = _validated_service_day(connection, date(2026, 12, 3), "ROLLING")
+        fixed, _ = _validated_service_day(connection, date(2026, 12, 3), "FIXED")
+
+        self.assertEqual(rolling, {"SPECIAL"})
+        self.assertEqual(fixed, {"SPECIAL"})
+
+        connection.execute("DELETE FROM calendar_dates")
+        rolling, _ = _validated_service_day(connection, date(2026, 12, 3), "ROLLING")
+        fixed, _ = _validated_service_day(connection, date(2026, 12, 3), "FIXED")
+        self.assertEqual(rolling, {"WEEKLY"})
+        self.assertEqual(fixed, set())
 
     def test_exact_service_day_calls_and_roles_for_each_mode(self):
         pack = self.get()

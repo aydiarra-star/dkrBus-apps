@@ -219,6 +219,24 @@ class GTFSPublicationTests(PublishFixtures):
                     publish_dataset(staging, published, dataset_id, proof=proof(PUBLISHER, "publisher"), note=NOTE, now=NOW)
             self.assertIn("SOURCE_TYPE_UNKNOWN", caught.exception.blockers)
 
+    def test_active_rolling_snapshot_remains_available_after_source_dates_expire(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            _, published, _, snapshot_id = self.published_feed(
+                directory,
+                version="passbi-rolling-expired-source",
+                valid_from="2022-01-01T00:00:00Z",
+                valid_until="2023-12-31T23:59:59Z",
+                calendar_mode="ROLLING",
+            )
+            later = NOW + timedelta(days=120)
+            state = resolve_active_snapshot(published, now=later)
+            self.assertTrue(state["available"], state)
+            self.assertEqual(state["snapshot"]["snapshot_id"], snapshot_id)
+            self.assertEqual(state["snapshot"]["validity_status"], "STALE")
+            self.assertEqual(state["snapshot"]["effective_validity_status"], "CURRENT")
+            self.assertEqual(state["snapshot"]["calendar_mode"], "ROLLING")
+            self.assertEqual(state["dataset"]["service_status"], "ACTIVE")
+
     def test_generic_accounts_cannot_publish_and_a_forged_proof_writes_nothing(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             staging, published, dataset_id = self.stage_feed(directory)
