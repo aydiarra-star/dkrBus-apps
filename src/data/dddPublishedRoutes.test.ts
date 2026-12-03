@@ -51,11 +51,23 @@ describe('DDD published route references', () => {
     expect(line233?.sourceConflict).toContain('titre officiel annonce Palais 1')
   })
 
+  it('keeps DDD 217 and 218 separate while flagging their duplicated published sequence', () => {
+    const line217 = getDddPublishedRoute('217')
+    const line218 = getDddPublishedRoute('218')
+    expect(line217?.stops).toEqual(line218?.stops)
+    expect(line217?.sourceConflict).toContain('également publiée pour la ligne 218')
+    expect(line218?.sourceConflict).toContain('aussi publiée pour la ligne 217')
+    expect(line217?.line).not.toBe(line218?.line)
+  })
+
   it('preserves the newly transcribed DDD 311 and 327 sequences', () => {
     const line311 = getDddPublishedRoute('311')
     expect(line311?.kind).toBe('published_circuit')
     expect(line311?.origin).toBe('Lac Rose')
-    expect(line311?.stops.at(-1)).toBe('Retour vers Lac Rose')
+    expect(line311?.stops).toHaveLength(5)
+    expect(line311?.stops.at(-1)).toBe('Croisement Keur Massar')
+    expect(line311?.sourceDirectionNote).toBe('Retour vers Lac Rose')
+    expect(line311?.directionVerified).toBe(false)
 
     const line327 = getDddPublishedRoute('327')
     expect(line327?.kind).toBe('published_order')
