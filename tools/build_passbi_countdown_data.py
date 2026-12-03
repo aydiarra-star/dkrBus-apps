@@ -202,6 +202,7 @@ def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = N
       },
       "routes": routes, "stops": stops, "services": services, "exceptions": exceptions,
       "trips": trips, "stop_times": stop_times,
+      "unmapped_stop_times": unmapped_stop_times,
       "quarantined_trip_indexes": sorted(
           set(quarantined) |
           {index for index, trip in enumerate(trips)
