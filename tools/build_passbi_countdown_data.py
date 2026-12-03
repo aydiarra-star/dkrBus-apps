@@ -204,7 +204,7 @@ def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = N
       "trips": trips, "stop_times": stop_times,
       "unmapped_stop_times": unmapped_stop_times,
       "quarantined_trip_indexes": sorted(
-          set(quarantined) |
+          set(quarantined) | set(no_times) |
           {index for index, trip in enumerate(trips)
            if normalization and trip[0] in set(
                normalization["flagged_trip_ids"]["without_stop_times"] +
