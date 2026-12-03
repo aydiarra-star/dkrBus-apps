@@ -132,11 +132,12 @@ def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = N
                       service_index.get(trip.get("service_id"), -1),
                       trip.get("direction_id") or "", trip.get("trip_headsign") or ""])
 
-    stop_times, used_stops = [], set()
+    stop_times, used_stops, unmapped_stop_times = [], set(), []
     for stop_time in stop_times_raw:
         trip_idx = trip_index.get(stop_time.get("trip_id"))
         stop_idx = stop_index.get(stop_time.get("stop_id"))
         if trip_idx is None or stop_idx is None:
+            unmapped_stop_times.append(stop_time)
             continue
         try:
             sequence = int(stop_time.get("stop_sequence") or 0)
