@@ -244,7 +244,7 @@ def compile_day(root: Path, snap: dict, day: date, *, review_file: Path | None =
 
 
 @lru_cache(maxsize=3)
-def _compiled(root: Path, sid: str, digest: str, day: date, midnight: int, raw: bytes) -> dict:
+def _compiled(root: Path, sid: str, digest: str, day: date, midnight: int, raw: bytes, calendar_mode: str = "FIXED") -> dict:
     review = json.loads(raw)
     require(review["version"] == 1 and review["snapshot_id"] == sid and review["database_sha256"] == digest, "Revue ne correspondant pas au snapshot actif.")
     require(review["public"] is True and isinstance(review["attribution"], str) and review["attribution"].strip(), "Autorisation de diffusion et attribution requises.")
