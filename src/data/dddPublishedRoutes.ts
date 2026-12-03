@@ -257,7 +257,7 @@ export const DDD_PUBLISHED_ROUTES: readonly DddPublishedRoute[] = [
     'VDN', 'Sipres', 'Ancienne piste', 'Ouakam', 'Marché Ouakam',
     'Terminus Ouakam', 'Route des Mamelles', 'Route des Almadies', 'Ngor',
     'Terminus Aéroport LSS',
-  ], '2026-11-13', 'CONFLIT SOURCE : la même séquence de quinze repères est aussi publiée pour la ligne 217, dont le titre annonce Ouakam. Le service ArcGIS historique expose des emprises distinctes pour 217 et 218, mais ses données datent de 2017 et ne résolvent pas le parcours actuel. Ne pas fusionner les lignes ni attribuer les arrêts sans confirmation.'),
+  ], '2026-11-13', undefined, undefined, 'CONFLIT SOURCE : la même séquence de quinze repères est aussi publiée pour la ligne 217, dont le titre annonce Ouakam. Le service ArcGIS historique expose des emprises distinctes pour 217 et 218, mais ses données datent de 2017 et ne résolvent pas le parcours actuel. Ne pas fusionner les lignes ni attribuer les arrêts sans confirmation.'),
   route('219', 'Daroukhane', 'Ouakam', 'published_order', [
     'Daroukhane', 'Marché Ndiarème', 'Deux voies Notaire',
     'Sapeur pompier Guédiawaye', 'Marché Jeudi Corniche',
