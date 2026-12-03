@@ -113,7 +113,7 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
             valid = True
             crossed_midnight = False
             for original in ordered:
-                row = original
+                row = dict(original)
                 arrival = _seconds(row.get("arrival_time", ""))
                 departure = _seconds(row.get("departure_time", ""))
                 current = arrival if arrival is not None else departure
