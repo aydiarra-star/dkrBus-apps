@@ -256,7 +256,7 @@ def _compiled(root: Path, sid: str, digest: str, day: date, midnight: int, raw: 
     active = defaultdict(list)
     projection_work = 0
     with closing(connect_read_only(root / sid)) as conn:
-        dated, frequency = _validated_service_day(conn, day)
+        dated, frequency = _validated_service_day(conn, day, calendar_mode)
         for d in directions:
             proof, mode, agency = _proof(d["evidence"]), d["mode"], d["agency_id"]
             route, shape, direction = d["route_id"], d["shape_id"], d["direction_id"]
