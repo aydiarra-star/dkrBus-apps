@@ -2524,10 +2524,6 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
                   ))}
                 </ul>
               )}
-              <p className="network-reference-source">
-                Source : {sourceHref ? <a href={sourceHref} target="_blank" rel="noreferrer">{sourceLabel}</a> : sourceLabel}
-                {' · '}{formatSourceVerification(network.source)}
-              </p>
               <p className="network-reference-validity">Validité calendaire : dates non précisées dans la référence locale.</p>
             </article>
           )
@@ -3423,7 +3419,7 @@ function AlertsPanel({
           </button>
           {infoOpen && (
             <div className="alert-channels-card">
-              <p className="alert-channels-intro">L’IA croise les sources officielles (CETUD, SENTER/SETER, SunuBRT, Dakar Dem Dikk) et le trafic routier géolocalisé via les flux autorisés configurés sur le serveur. Seuls les incidents actifs et confirmés depuis moins d’une heure sont affichés. Les bulletins publics sont extraits seulement s’ils sont datés et annoncent un incident actuel. Direct rue enrichit la synthèse et la proximité, mais reste un témoignage non vérifié : l’IA contrôle la forme, pas la véracité. Les sites ci-dessous ne garantissent pas une couverture temps réel complète.</p>
+              <p className="alert-channels-intro">Les informations affichées sont limitées aux incidents datés et confirmés. La couverture peut être incomplète et ne constitue pas un suivi exhaustif en temps réel.</p>
               <ul className="alert-channels-list">
                 {OFFICIAL_ALERT_CHANNELS.map((channel) => (
                   <li key={channel.label}>
