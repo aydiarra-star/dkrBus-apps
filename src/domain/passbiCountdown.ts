@@ -8,7 +8,7 @@ export interface PassBiFeed {
     source_valid_from: string; source_valid_to: string
     operational_status: 'ACTIVE'; calendar_mode: 'ROLLING'; time_semantics: 'SCHEDULED_ONLY'; calendar_basis: string
     operator: string; trip_count: number; source_trip_count: number; stop_time_count: number; trip_without_stop_times: number
-    trip_quarantined: number; normalized_midnight_trip_count: number; quarantined_trip_reasons: Record<string, number>
+    trip_quarantined: number; trip_flagged: number; normalized_midnight_trip_count: number; quarantined_trip_reasons: Record<string, number>
   }
   routes: [string, string, string, number][]
   stops: [string, string, number, number, number][]
