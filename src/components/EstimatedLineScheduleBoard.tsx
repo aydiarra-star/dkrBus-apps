@@ -28,7 +28,7 @@ function Passage({ passage, now, caption, model = false }: { passage: BusPassage
   }
   const at = 'at' in p ? p.at : null
   const minutes = p.state === 'active' ? p.minutes : p.state === 'upcoming' ? Math.max(1, Math.ceil((p.at - now) / 60_000)) : null
-  const value = minutes !== null ? `Dans ${formatPassageCountdown(minutes)}`
+  const value = minutes !== null ? `${formatPassageCountdown(minutes)}`
     : p.state === 'finished' ? 'Fin de service' : p.state === 'closed' ? 'Pas de créneau' : p.state === 'calendar' ? 'Non confirmé' : '—'
   return <span className={`network-summary-passage station-board-passage${p.state === 'active' ? '' : p.state === 'upcoming' ? ' is-upcoming' : p.state === 'finished' ? ' is-finished' : ' is-undeclared'}`} role={minutes !== null ? 'timer' : undefined} aria-live="off">
     <strong>{p.state === 'active' && <PassageArcs />}{value}</strong>{at !== null && minutes !== null && <PassageClock atMs={at} now={now} />}{caption && <small>{caption}</small>}
@@ -75,9 +75,9 @@ export function BusDirectionPanel({ d, sign, estimates, now, name, open, toggle,
           </li>
         })}</ol>
       </> : <span className="station-board-itinerary-pending">{d.reason}. Pas de fiche horaire externe vérifiée pour ce sens.</span>}
-      {d.indexSource && <a className="station-board-itinerary-source" href={d.indexSource} target="_blank" rel="noreferrer">Index de la ligne</a>}
-      {hours?.source.startsWith('https://') && hours.source !== d.source && <a className="station-board-itinerary-source" href={hours.source} target="_blank" rel="noreferrer">{hours.weekday ? 'Tableau horaire du sens' : 'Source des heures de référence'}</a>}
-      {/^https:\/\//.test(d.source) && <a className="station-board-itinerary-source" href={d.source} target="_blank" rel="noreferrer">Fiche du parcours</a>}
+      
+      
+      
     </div>}
   </div>
 }

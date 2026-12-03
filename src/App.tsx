@@ -2341,14 +2341,14 @@ function ExploreMobilityCountdowns({
                 </span>
                 {referenceNetwork
                   ? <ReferencePassage passage={passage} now={now} summaryStatus={status} />
-                  : <span className={`network-summary-passage is-undeclared${inactivePassageClass(status)}`}><strong>Par arrêt</strong><small>Voir les lignes</small></span>}
+                  : <span className={`network-summary-passage is-undeclared${inactivePassageClass(status)}`}><strong>Par arrêt</strong><small>Consulter les départs</small></span>}
               </button>
               {isSelected && (
                 <div className="network-summary-detail">
                   {referenceNetwork
                     ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
                     : <BusLineScheduleBoard now={now} network={id} published={busEdition} />}
-                  <Suspense fallback={<p className="passbi-countdown-state">Chargement du panneau PassBi…</p>}>
+                  <Suspense fallback={<p className="passbi-countdown-state">Chargement des horaires…</p>}>
                     <PassBiCountdownBoard network={id === 'ter' ? 'TER' : id === 'brt' ? 'BRT' : id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />
                   </Suspense>
                 </div>
@@ -2378,7 +2378,7 @@ function ReferencePassage({ passage, now, summaryStatus, terminus }: {
   const missing = terminus ? 'Terminus' : 'Projection non confirmée'
   const caption = !passage ? (terminus ? 'Terminus' : 'Aucun passage confirmé') : `Fréquence ${passage.headwayMinutes} min · créneau théorique`
   return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off">
-    <strong>{passage ? <>{active && <PassageArcs />}Dans {formatPassageCountdown(passage.minutes)}</> : missing}</strong>
+    <strong>{passage ? <>{active && <PassageArcs />}{formatPassageCountdown(passage.minutes)}</> : missing}</strong>
     {active && passage && <PassageClock atMs={Date.parse(passage.nextDepartureAt)} now={now} />}
     <small>{caption}</small>
   </span>
