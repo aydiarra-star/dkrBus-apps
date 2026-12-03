@@ -234,13 +234,14 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
                 "route_long_name": route.get("route_long_name", ""),
                 "source_trip_count": source_trip_counts[route_id],
                 "retained_trip_count": retained_trip_counts[route_id],
-                "excluded_trip_count": source_trip_counts[route_id] - retained_trip_counts[route_id],
-                "excluded_trip_counts": {
+                "excluded_trip_count": 0,
+                "flagged_trip_count": excluded.get("total_unique", 0),
+                "flagged_trip_counts": {
                     "without_stop_times": excluded.get("without_stop_times", 0),
                     "duplicate_stop_sequence": excluded.get("duplicate_stop_sequence", 0),
                     "invalid_time_order": excluded.get("invalid_time_order", 0),
                 },
-                "excluded_trip_ids": excluded.get("trip_ids", {
+                "flagged_trip_ids": excluded.get("trip_ids", {
                     "without_stop_times": [],
                     "duplicate_stop_sequence": [],
                     "invalid_time_order": [],
