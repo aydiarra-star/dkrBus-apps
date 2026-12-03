@@ -98,7 +98,7 @@ export function TerDakarDiamniadioBoard({ now }: TerDakarDiamniadioBoardProps) {
                   </small>
                 </span>
                 <span className="ter-dd-passage" role="timer" aria-live="off">
-                  <strong>Dans {formatPassageCountdown(row.dansMinutes)}</strong>
+                  <strong>{formatPassageCountdown(row.dansMinutes)}</strong>
                   <PassageClock atMs={Date.parse(row.passageAt)} now={now} />
                 </span>
               </li>
