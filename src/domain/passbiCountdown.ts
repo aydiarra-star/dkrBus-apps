@@ -16,6 +16,7 @@ export interface PassBiFeed {
   exceptions: [string, string, number][]
   trips: [string, number, number, string, string][]
   stop_times: [number, number, number, number | null, number | null, number][]
+  unmapped_stop_times: Record<string, string>[]
   quarantined_trip_indexes: number[]
 }
 export interface PassBiDeparture {
