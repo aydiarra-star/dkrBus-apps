@@ -198,7 +198,15 @@ def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = N
       },
       "routes": routes, "stops": stops, "services": services, "exceptions": exceptions,
       "trips": trips, "stop_times": stop_times,
-      "quarantined_trip_indexes": sorted(quarantined),
+      "quarantined_trip_indexes": sorted(
+          set(quarantined) |
+          {index for index, trip in enumerate(trips)
+           if normalization and trip[0] in set(
+               normalization["flagged_trip_ids"]["without_stop_times"] +
+               normalization["flagged_trip_ids"]["duplicate_stop_sequence"] +
+               normalization["flagged_trip_ids"]["invalid_time_order"]
+           )}
+      ),
     }
     return payload
 
