@@ -40,6 +40,7 @@ class PassBiProjectionTests(unittest.TestCase):
         self.assertEqual(result["exceptions"], [["WK", "20220404", 2]])
         self.assertEqual(result["meta"]["trip_without_stop_times"], 1)
         self.assertEqual(result["meta"]["trip_quarantined"], 1)
+        self.assertEqual(result["meta"]["trip_flagged"], 2)
         self.assertEqual(result["meta"]["trip_count"], 5)
         self.assertEqual(result["meta"]["source_trip_count"], 5)
         self.assertEqual(result["quarantined_trip_indexes"], [2, 4])
