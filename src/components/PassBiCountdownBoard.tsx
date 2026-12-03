@@ -8,12 +8,12 @@ const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u0
 
 async function loadFeed(network: PassBiNetwork, signal: AbortSignal): Promise<PassBiFeed> {
   const response = await fetch(passBiFeedUrl(network, import.meta.env.BASE_URL), { signal })
-  if (!response.ok || !response.body) throw new Error('Données PassBi indisponibles')
+  if (!response.ok || !response.body) throw new Error('Données horaires indisponibles')
   if (typeof DecompressionStream === 'undefined') throw new Error('Décompression gzip non prise en charge par ce navigateur')
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   const value = await new Response(stream).json() as PassBiFeed
   if (value?.meta?.network !== network || value.meta.calendar_mode !== 'ROLLING' || value.meta.time_semantics !== 'SCHEDULED_ONLY') {
-    throw new Error('Le manifeste PassBi ne correspond pas au réseau demandé')
+    throw new Error('Le jeu de données ne correspond pas au réseau demandé')
   }
   return value
 }
@@ -31,7 +31,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
     loadFeed(network, controller.signal).then(value => {
       if (!controller.signal.aborted) { setFeed(value); setLoading(false) }
     }).catch(reason => {
-      if (!controller.signal.aborted) { setError(reason instanceof Error ? reason.message : 'Erreur de lecture PassBi'); setLoading(false) }
+      if (!controller.signal.aborted) { setError(reason instanceof Error ? reason.message : 'Erreur de lecture des horaires'); setLoading(false) }
     })
     return () => controller.abort()
   }, [network])
@@ -47,7 +47,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
     ? nextPassBiDeparturesAtStop(feed, index, selectedStopIndex, now).slice(0, 12) : []
   const selectedStop = selectedStopIndex >= 0 ? feed?.stops[selectedStopIndex] : null
 
-  return <section className="passbi-countdown-board" aria-label={`Horaires PassBi ${NETWORK_LABEL[network]}`}>
+  return <section className="passbi-countdown-board" aria-label={`Horaires programmés ${NETWORK_LABEL[network]}`}>
     <header className="passbi-countdown-head">
       <strong>Horaires PassBi · {NETWORK_LABEL[network]}</strong>
       <span>Compte à rebours programmé</span>
@@ -56,12 +56,12 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
     {error && <p className="passbi-countdown-error" role="status">{error}</p>}
     {feed && <>
       <p className="passbi-countdown-provenance">
-        Base roulante ACTIVE · source PassBi du {feed.meta.source_date} · validité d’origine {feed.meta.source_valid_from} au {feed.meta.source_valid_to}.
-        {feed.meta.calendar_basis === 'WEEKDAYS_DERIVED_FROM_DATED_EXCEPTIONS' ? 'Motif hebdomadaire dérivé des exceptions BRT datées. ' : ''}
-        Horaires programmés uniquement, pas de GPS bus ni de suivi temps réel ; ce panneau ne crée pas de correspondance avec les arrêts locaux.
+        Calendrier roulant appliqué · dates sources conservées du {feed.meta.source_valid_from} au {feed.meta.source_valid_to}.
+        {feed.meta.calendar_basis === 'WEEKDAYS_DERIVED_FROM_DATED_EXCEPTIONS' ? 'Motif hebdomadaire établi à partir des exceptions datées. ' : ''}
+        Horaires programmés uniquement : aucune position GPS ni donnée temps réel. Les arrêts restent identifiés par leurs identifiants d’origine et ne créent pas automatiquement de correspondance locale.
       </p>
       <p className="passbi-countdown-coverage">
-        {feed.meta.trip_count.toLocaleString('fr-FR')} trajets retenus sur {feed.meta.source_trip_count.toLocaleString('fr-FR')} sources · {feed.meta.stop_time_count.toLocaleString('fr-FR')} appels horaires · {feed.meta.trip_without_stop_times} trajets sans horaires · {feed.meta.trip_quarantined} trajets mis en quarantaine · {feed.meta.normalized_midnight_trip_count} passages de nuit normalisés.
+        {feed.meta.trip_count.toLocaleString('fr-FR')} courses conservées sur {feed.meta.source_trip_count.toLocaleString('fr-FR')} courses source · {feed.meta.stop_time_count.toLocaleString('fr-FR')} appels horaires conservés · {feed.meta.trip_flagged} courses signalées à vérifier, dont {feed.meta.trip_without_stop_times} sans horaires et {feed.meta.trip_quarantined} avec séquence ou heures ambiguës.
       </p>
       <label className="passbi-countdown-search">
         <span>Rechercher un arrêt PassBi</span>
