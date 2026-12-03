@@ -127,7 +127,6 @@ import {
   rankAlerts,
   relevantAlerts,
   trafficCheckedAtLabel,
-  sourceLabel,
   OFFICIAL_ALERT_CHANNELS,
   ALERT_PROXIMITY_RADIUS_M,
   type RankedAlert,
@@ -3391,7 +3390,6 @@ function AlertsPanel({
                     <p className="alert-card-reco"><strong>Conseil :</strong> {alert.recommendationFr}</p>
                   )}
                   <div className="alert-card-meta">
-                    <span className="alert-source-tag"></span>
                     {alert.delayMinutes !== null && (
                       <span className="alert-delay-tag">~{alert.delayMinutes} min de retard</span>
                     )}
