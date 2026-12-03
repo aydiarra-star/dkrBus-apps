@@ -240,7 +240,7 @@ def compile_day(root: Path, snap: dict, day: date, *, review_file: Path | None =
     require(valid_from <= midnight and (
         calendar_mode == "ROLLING" or midnight + 86399 < valid_until
     ), "Jour hors de la validité du snapshot.")
-    return _compiled(root, sid, snap["database_sha256"], day, midnight, path.read_bytes())
+    return _compiled(root, sid, snap["database_sha256"], day, midnight, path.read_bytes(), calendar_mode)
 
 
 @lru_cache(maxsize=3)
