@@ -49,7 +49,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
 
   return <section className="passbi-countdown-board" aria-label={`Horaires programmés ${NETWORK_LABEL[network]}`}>
     <header className="passbi-countdown-head">
-      <strong>Horaires PassBi · {NETWORK_LABEL[network]}</strong>
+      <strong>Horaires programmés · {NETWORK_LABEL[network]}</strong>
       <span>Compte à rebours programmé</span>
     </header>
     {loading && <p className="passbi-countdown-state">Chargement des horaires source…</p>}
@@ -64,9 +64,9 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
         {feed.meta.trip_count.toLocaleString('fr-FR')} courses conservées sur {feed.meta.source_trip_count.toLocaleString('fr-FR')} courses source · {feed.meta.stop_time_count.toLocaleString('fr-FR')} appels horaires conservés · {feed.meta.trip_flagged} courses signalées à vérifier, dont {feed.meta.trip_without_stop_times} sans horaires et {feed.meta.trip_quarantined} avec séquence ou heures ambiguës.
       </p>
       <label className="passbi-countdown-search">
-        <span>Rechercher un arrêt PassBi</span>
+        <span>Rechercher un arrêt du réseau</span>
         <input type="search" value={query} onChange={event => { setQuery(event.target.value); setSelectedStopId('') }}
-          placeholder="Nom exact ou partie du nom" aria-label={`Rechercher un arrêt PassBi ${NETWORK_LABEL[network]}`} />
+          placeholder="Nom exact ou partie du nom" aria-label={`Rechercher un arrêt du réseau ${NETWORK_LABEL[network]}`} />
       </label>
       {suggestions.length > 0 && <ul className="passbi-countdown-suggestions">
         {suggestions.map(stop => <li key={stop[0]}>
@@ -75,8 +75,8 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
           </button>
         </li>)}
       </ul>}
-      {!selectedStop && query.trim() && suggestions.length === 0 && <p className="passbi-countdown-state">Aucun arrêt PassBi correspondant dans ce feed.</p>}
-      {!selectedStop && !query.trim() && <p className="passbi-countdown-state">Saisissez un arrêt pour consulter les prochains départs programmés. Les arrêts restent identifiés par leurs identifiants PassBi natifs.</p>}
+      {!selectedStop && query.trim() && suggestions.length === 0 && <p className="passbi-countdown-state">Aucun arrêt du réseau correspondant dans ce jeu de données.</p>}
+      {!selectedStop && !query.trim() && <p className="passbi-countdown-state">Saisissez un arrêt pour consulter les prochains départs programmés. Les arrêts restent identifiés par leurs identifiants natifs du jeu de données.</p>}
       {selectedStop && <div className="passbi-countdown-results">
         <div className="passbi-countdown-selected">
           <strong>{selectedStop[1]}</strong><small>{selectedStop[0]}</small>
