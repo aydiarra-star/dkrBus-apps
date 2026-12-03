@@ -8,7 +8,7 @@ const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u0
 
 async function loadFeed(network: PassBiNetwork, signal: AbortSignal): Promise<PassBiFeed> {
   const response = await fetch(passBiFeedUrl(network, import.meta.env.BASE_URL), { signal })
-  if (!response.ok || !response.body) throw new Error('Données PassBi indisponibles')
+  if (!response.ok || !response.body) throw new Error('Horaires indisponibles')
   if (typeof DecompressionStream === 'undefined') throw new Error('Décompression gzip non prise en charge par ce navigateur')
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   const value = await new Response(stream).json() as PassBiFeed
@@ -31,7 +31,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
     loadFeed(network, controller.signal).then(value => {
       if (!controller.signal.aborted) { setFeed(value); setLoading(false) }
     }).catch(reason => {
-      if (!controller.signal.aborted) { setError(reason instanceof Error ? reason.message : 'Erreur de lecture PassBi'); setLoading(false) }
+      if (!controller.signal.aborted) { setError(reason instanceof Error ? reason.message : 'Erreur de lecture des horaires'); setLoading(false) }
     })
     return () => controller.abort()
   }, [network])
@@ -47,26 +47,19 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
     ? nextPassBiDeparturesAtStop(feed, index, selectedStopIndex, now).slice(0, 12) : []
   const selectedStop = selectedStopIndex >= 0 ? feed?.stops[selectedStopIndex] : null
 
-  return <section className="passbi-countdown-board" aria-label={`Horaires PassBi ${NETWORK_LABEL[network]}`}>
+  return <section className="passbi-countdown-board" aria-label={`Horaires ${NETWORK_LABEL[network]}`}>
     <header className="passbi-countdown-head">
-      <strong>Horaires PassBi · {NETWORK_LABEL[network]}</strong>
+      <strong>Horaires · {NETWORK_LABEL[network]}</strong>
       <span>Compte à rebours programmé</span>
     </header>
-    {loading && <p className="passbi-countdown-state">Chargement des horaires source…</p>}
+    {loading && <p className="passbi-countdown-state">Chargement des horaires…</p>}
     {error && <p className="passbi-countdown-error" role="status">{error}</p>}
     {feed && <>
-      <p className="passbi-countdown-provenance">
-        Base roulante ACTIVE · source PassBi du {feed.meta.source_date} · validité d’origine {feed.meta.source_valid_from} au {feed.meta.source_valid_to}.
-        {feed.meta.calendar_basis === 'WEEKDAYS_DERIVED_FROM_DATED_EXCEPTIONS' ? 'Motif hebdomadaire dérivé des exceptions BRT datées. ' : ''}
-        Horaires programmés uniquement, pas de GPS bus ni de suivi temps réel ; ce panneau ne crée pas de correspondance avec les arrêts locaux.
-      </p>
-      <p className="passbi-countdown-coverage">
-        {feed.meta.trip_count.toLocaleString('fr-FR')} trajets retenus sur {feed.meta.source_trip_count.toLocaleString('fr-FR')} sources · {feed.meta.stop_time_count.toLocaleString('fr-FR')} appels horaires · {feed.meta.trip_without_stop_times} trajets sans horaires · {feed.meta.trip_quarantined} trajets mis en quarantaine · {feed.meta.normalized_midnight_trip_count} passages de nuit normalisés.
-      </p>
+      <p className="passbi-countdown-provenance">Horaires programmés uniquement. Aucun GPS bus ni suivi en temps réel.</p>
       <label className="passbi-countdown-search">
-        <span>Rechercher un arrêt PassBi</span>
+        <span>Rechercher un arrêt</span>
         <input type="search" value={query} onChange={event => { setQuery(event.target.value); setSelectedStopId('') }}
-          placeholder="Nom exact ou partie du nom" aria-label={`Rechercher un arrêt PassBi ${NETWORK_LABEL[network]}`} />
+          placeholder="Nom exact ou partie du nom" aria-label={`Rechercher un arrêt ${NETWORK_LABEL[network]}`} />
       </label>
       {suggestions.length > 0 && <ul className="passbi-countdown-suggestions">
         {suggestions.map(stop => <li key={stop[0]}>
@@ -75,8 +68,8 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
           </button>
         </li>)}
       </ul>}
-      {!selectedStop && query.trim() && suggestions.length === 0 && <p className="passbi-countdown-state">Aucun arrêt PassBi correspondant dans ce feed.</p>}
-      {!selectedStop && !query.trim() && <p className="passbi-countdown-state">Saisissez un arrêt pour consulter les prochains départs programmés. Les arrêts restent identifiés par leurs identifiants PassBi natifs.</p>}
+      {!selectedStop && query.trim() && suggestions.length === 0 && <p className="passbi-countdown-state">Aucun arrêt correspondant.</p>}
+      {!selectedStop && !query.trim() && <p className="passbi-countdown-state">Saisissez un arrêt pour consulter les prochains départs programmés. Les départs sont présentés séparément par destination.</p>}
       {selectedStop && <div className="passbi-countdown-results">
         <div className="passbi-countdown-selected">
           <strong>{selectedStop[1]}</strong><small>{selectedStop[0]}</small>
