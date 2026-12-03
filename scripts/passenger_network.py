@@ -145,10 +145,35 @@ def _same_platform_changes(sid, review, active):
     return result
 
 
-def _validated_service_day(conn: sqlite3.Connection, day: date) -> tuple[set, dict]:
+def _validated_service_day(conn: sqlite3.Connection, day: date, calendar_mode: str = "FIXED") -> tuple[set, dict]:
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     calendars, exceptions = _load_calendars(conn)
-    dated = {svc for svc in calendars.keys() | {s for s, _ in exceptions} if _service_active(svc, day, calendars, exceptions)}
+    service_ids = calendars.keys() | {service_id for service_id, _ in exceptions}
+    if calendar_mode == "ROLLING":
+        date_key = int(day.strftime("%Y%m%d"))
+        weekday_key = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")[day.weekday()]
+        dated = set()
+        for service_id in service_ids:
+            exception = exceptions.get((service_id, date_key))
+            if exception == 1:
+                dated.add(service_id)
+                continue
+            if exception == 2:
+                continue
+            service = calendars.get(service_id)
+            if not service or service.get(weekday_key, 0) != 1:
+                continue
+            start = service.get("start_date")
+            if isinstance(start, str):
+                try:
+                    if day < datetime.strptime(start, "%Y%m%d").date():
+                        continue
+                except ValueError:
+                    continue
+            # ROLLING deliberately preserves and ignores only the source end_date.
+            dated.add(service_id)
+    else:
+        dated = {svc for svc in service_ids if _service_active(svc, day, calendars, exceptions)}
     # Never override prohibitions, route/trip-specific rules or mandatory
     # transfer times with the rider's general transfer buffer.
     if "transfers" in tables:
