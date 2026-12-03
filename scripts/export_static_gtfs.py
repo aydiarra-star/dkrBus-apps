@@ -161,7 +161,7 @@ def build_static_export(
             if detail is None:
                 raise ExportError("Un arrêt a disparu pendant la génération de l’export.")
             stops.append(detail)
-        routes = routes_payload(Path(published_root), {}, now=current)["results"]
+        routes = routes_payload(Path(published_root), {"limit": ["500"]}, now=current)["results"]
         expected_routes = int((snapshot.get("record_count") or {}).get("routes", len(routes)))
         if expected_routes != len(routes):
             raise ExportError("La liste des lignes est tronquée ou ne correspond pas au snapshot.")
