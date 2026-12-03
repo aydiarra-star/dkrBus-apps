@@ -71,14 +71,14 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
       {!selectedStop && !query.trim() && <p className="passbi-countdown-state">Saisissez un arrêt pour consulter les prochains départs programmés. </p>}
       {selectedStop && <div className="passbi-countdown-results">
         <div className="passbi-countdown-selected">
-          <strong>{selectedStop[1]}</strong><small>{selectedStop[0]}</small>
+          <strong>{selectedStop[1]}</strong>
           <button type="button" onClick={() => { setSelectedStopId(''); setQuery('') }}>Changer d’arrêt</button>
         </div>
         {departures.length === 0
           ? <p className="passbi-countdown-state">Aucun départ embarquable calculable dans les sept prochains jours pour cet arrêt.</p>
           : <ul>{departures.map(item => {
             const minutes = Math.max(0, Math.ceil((item.at - now) / 60_000))
-            const direction = item.headsign ? item.headsign : item.directionId ? `Direction GTFS ${item.directionId}` : 'Sens non précisé'
+            const direction = item.headsign ? item.headsign : item.directionId ? `Sens ${item.directionId}` : 'Sens non précisé'
             return <li key={`${item.route.id}:${item.directionKey}`}>
               <span className="passbi-countdown-route"><strong>{item.route.short}</strong><small>{item.route.long} · {direction}</small></span>
               <span className="passbi-countdown-time" role="timer"><strong>{formatPassageCountdown(minutes)}</strong><PassageClock atMs={item.at} now={now} /></span>
