@@ -13,7 +13,7 @@ async function loadFeed(network: PassBiNetwork, signal: AbortSignal): Promise<Pa
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   const value = await new Response(stream).json() as PassBiFeed
   if (value?.meta?.network !== network || value.meta.calendar_mode !== 'ROLLING' || value.meta.time_semantics !== 'SCHEDULED_ONLY') {
-    throw new Error('Le manifeste PassBi ne correspond pas au réseau demandé')
+    throw new Error('Les horaires ne correspondent pas au réseau demandé')
   }
   return value
 }
@@ -79,10 +79,10 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
           ? <p className="passbi-countdown-state">Aucun départ embarquable calculable dans les sept prochains jours pour cet arrêt.</p>
           : <ul>{departures.map(item => {
             const minutes = Math.max(0, Math.ceil((item.at - now) / 60_000))
-            const direction = item.headsign ? item.headsign : item.directionId ? `Direction GTFS ${item.directionId}` : 'Sens non renseigné dans le feed'
+            const direction = item.headsign ? item.headsign : item.directionId ? `Sens ${item.directionId}` : 'Destination non renseignée'
             return <li key={`${item.route.id}:${item.directionKey}`}>
               <span className="passbi-countdown-route"><strong>{item.route.short}</strong><small>{item.route.long} · {direction}</small></span>
-              <span className="passbi-countdown-time" role="timer"><strong>Dans {formatPassageCountdown(minutes)}</strong><PassageClock atMs={item.at} now={now} /></span>
+              <span className="passbi-countdown-time" role="timer"><strong>{formatPassageCountdown(minutes)}</strong><PassageClock atMs={item.at} now={now} /></span>
             </li>
           })}</ul>}
       </div>}
