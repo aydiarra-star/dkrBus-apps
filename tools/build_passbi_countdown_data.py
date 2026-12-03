@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Build a display-only PassBi stop-board projection from pinned GTFS feeds.
+"""Build a display-only timetable projection from pinned GTFS feeds.
 
-Original ZIP bytes are never modified. The projection preserves native IDs,
-calendar source dates and stop_times. Ambiguous trips are quarantined from
-countdown calculations, not silently repaired or rewritten.
+Original ZIP bytes are never modified. The derived archive retains every source
+trip, stop_time and shape. Anomaly flags remain attached to their source trip;
+the countdown calculation skips only records whose departure cannot be
+computed unambiguously.
 """
 from __future__ import annotations
 import argparse, csv, gzip, hashlib, io, json, sys, tempfile, urllib.request, zipfile
