@@ -192,7 +192,7 @@ def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = N
         "trip_count": len(trips),
         "source_trip_count": len(trips),
         "stop_time_count": len(stop_times),
-        "source_stop_time_count": normalization["retained_counts"]["stop_times"] if normalization else len(stop_times),
+        "source_stop_time_count": normalization["retained_counts"]["stop_times"] if normalization else len(stop_times) + len(unmapped_stop_times),
         "unmapped_stop_time_count": len(unmapped_stop_times),
         "trip_without_stop_times": normalization["flagged_trip_counts"]["without_stop_times"] if normalization else len(no_times),
         "trip_quarantined": (normalization["flagged_trip_counts"]["duplicate_stop_sequence"] + normalization["flagged_trip_counts"]["invalid_time_order"]) if normalization else len(quarantined),
