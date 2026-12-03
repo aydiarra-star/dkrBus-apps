@@ -795,6 +795,16 @@ def resolve_active_snapshot(published_root: str | Path, *, now: datetime | None 
                 "built_at": manifest.get("built_at"),
                 "integrity": "OK",
                 "validity_status": _validity_status(valid_from, valid_until, current_time),
+                "effective_validity_status": (
+                    "CURRENT"
+                    if dataset.get("calendar_mode") == "ROLLING"
+                    and dataset.get("service_status") == "ACTIVE"
+                    and valid_from is not None
+                    and current_time >= valid_from
+                    else _validity_status(valid_from, valid_until, current_time)
+                ),
+                "calendar_mode": dataset.get("calendar_mode", "FIXED"),
+                "service_status": dataset.get("service_status"),
                 "valid_from": dataset.get("valid_from"),
                 "valid_until": dataset.get("valid_until"),
                 "timezone": manifest.get("timezone"),
