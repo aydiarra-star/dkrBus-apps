@@ -1,7 +1,9 @@
-"""Build a traceable, schedule-safe derivative of the pinned PassBi GTFS feeds.
+"""Build a complete, traceable derivative of the pinned PassBi GTFS feeds.
 
-The original ZIP is never changed. Exclusions and harmless field normalizations
-are written to a separate derivative archive and an audit report.
+The original ZIP is never changed. Every source trip, stop_time and shape row is
+preserved in the derivative. Structural anomalies are reported as flags; they
+are not deletion instructions. Only a separate departure calculation may
+decline to calculate an ambiguous record.
 """
 from __future__ import annotations
 
@@ -300,7 +302,7 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
                     target_zip.writestr(info, source_zip.read(info), compress_type=info.compress_type)
 
     return {
-        "normalizer": "passbi-schedule-safe/v1",
+        "normalizer": "passbi-complete-source/v2",
         "network": network,
         "source_archive_sha256": hashlib.sha256(source_path.read_bytes()).hexdigest(),
         "derived_archive_sha256": hashlib.sha256(output_path.read_bytes()).hexdigest(),
