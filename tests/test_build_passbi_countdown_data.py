@@ -44,6 +44,7 @@ class PassBiProjectionTests(unittest.TestCase):
         self.assertEqual(result["meta"]["trip_count"], 5)
         self.assertEqual(result["meta"]["source_trip_count"], 5)
         self.assertEqual(result["quarantined_trip_indexes"], [2, 4])
+        self.assertEqual(len(result["unmapped_stop_times"]), 0)
 
     def test_normalizes_historical_calendar_dates_header_without_mutating_source(self):
         data = make_zip({
