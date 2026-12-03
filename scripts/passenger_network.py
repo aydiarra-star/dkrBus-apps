@@ -206,10 +206,15 @@ def compile_day(root: Path, snap: dict, day: date, *, review_file: Path | None =
     sid = snap["snapshot_id"]
     path = review_file if review_file is not None else sidecar(root, sid)
     require(path and path.is_file() and not path.is_symlink() and path.stat().st_size <= MAX_BYTES, "Revue absente ou trop volumineuse.")
-    require(snap["validity_status"] == "CURRENT", "Snapshot non courant.")
+    calendar_mode = snap.get("calendar_mode", "FIXED")
+    effective_validity = snap.get("effective_validity_status", snap.get("validity_status"))
+    require(effective_validity == "CURRENT", "Snapshot non admissible selon sa politique de calendrier.")
     midnight = int(datetime.combine(day, time(), timezone.utc).timestamp())
-    require(datetime.fromisoformat(snap["valid_from"]).timestamp() <= midnight and
-            midnight + 86399 < datetime.fromisoformat(snap["valid_until"]).timestamp(), "Jour hors de la validité du snapshot.")
+    valid_from = datetime.fromisoformat(snap["valid_from"]).timestamp()
+    valid_until = datetime.fromisoformat(snap["valid_until"]).timestamp()
+    require(valid_from <= midnight and (
+        calendar_mode == "ROLLING" or midnight + 86399 < valid_until
+    ), "Jour hors de la validité du snapshot.")
     return _compiled(root, sid, snap["database_sha256"], day, midnight, path.read_bytes())
 
 
