@@ -125,8 +125,8 @@ def build_static_export(
         _write_bundle(Path(output_dir), {"manifest.json": _json_bytes(manifest)})
         return manifest
 
-    if snapshot.get("validity_status") != "CURRENT":
-        manifest = _unavailable("Le snapshot publié n’est pas dans sa période de validité actuelle.", current)
+    if snapshot.get("effective_validity_status", snapshot.get("validity_status")) != "CURRENT":
+        manifest = _unavailable("Le snapshot publié n’est pas admissible selon sa politique de calendrier.", current)
         _write_bundle(Path(output_dir), {"manifest.json": _json_bytes(manifest)})
         return manifest
     if service_date is None:
