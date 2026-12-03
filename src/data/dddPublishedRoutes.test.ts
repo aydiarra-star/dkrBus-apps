@@ -56,7 +56,8 @@ describe('DDD published route references', () => {
     const line218 = getDddPublishedRoute('218')
     expect(line217?.stops).toEqual(line218?.stops)
     expect(line217?.sourceConflict).toContain('également publiée pour la ligne 218')
-    expect(line218?.sourceConflict).toContain('aussi publiée pour la ligne 217')
+    expect(line218?.sourceConflict).toBeUndefined()
+    expect(line218?.sourceDirectionNote).toContain('aussi publiée pour la ligne 217')
     expect(line217?.line).not.toBe(line218?.line)
   })
 
