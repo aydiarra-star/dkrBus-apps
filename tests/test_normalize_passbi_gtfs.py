@@ -8,7 +8,6 @@ import zipfile
 from pathlib import Path
 
 from scripts.normalize_passbi_gtfs import normalize_passbi_archive
-from scripts.validate_gtfs import validate_gtfs_archive
 
 
 def csv_bytes(value: str) -> bytes:
@@ -191,11 +190,8 @@ class NormalizePassBiTests(unittest.TestCase):
             self.assertEqual([row["trip_id"] for row in trips], ["midnight", "no_times", "duplicate", "bad_order"])
             self.assertEqual(len(stop_times), 6)
             self.assertEqual([row["arrival_time"] for row in stop_times[:2]], ["23:50:00", "00:10:00"])
-            # The derivative is a complete source-preserving archive; the
-            # invalid records remain available for review rather than being
-            # deleted to make the validator green.
-            validation = validate_gtfs_archive(output)
-            self.assertTrue(validation["tables"].get("trips", 0) >= 0)
+            self.assertEqual(report["retained_counts"]["trips"], 4)
+            self.assertEqual(report["retained_counts"]["stop_times"], 6)
 
     def test_non_midnight_regression_is_not_rewritten(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
