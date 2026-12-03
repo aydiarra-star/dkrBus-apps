@@ -325,6 +325,7 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
             "invalid_time_order": sorted(removed_time_order),
         },
         "flagged_trip_breakdown_by_route": excluded_trip_breakdown,
+        "excluded_trip_breakdown_by_route": [],
         "route_trip_audit": route_trip_audit,
         "route_direction_audit": route_direction_audit,
         "normalized_midnight_trip_ids": [],
