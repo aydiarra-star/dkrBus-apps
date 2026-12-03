@@ -567,6 +567,15 @@ def inspect_snapshot(snapshot_dir: str | Path, *, now: datetime | None = None) -
     dataset = manifest.get("dataset") if isinstance(manifest.get("dataset"), dict) else {}
     valid_from = _parse_utc(dataset.get("valid_from"))
     valid_until = _parse_utc(dataset.get("valid_until"))
+    validity_status = _validity_status(valid_from, valid_until, current_time)
+    effective_validity_status = (
+        "CURRENT"
+        if dataset.get("calendar_mode") == "ROLLING"
+        and dataset.get("service_status") == "ACTIVE"
+        and valid_from is not None
+        and current_time >= valid_from
+        else validity_status
+    )
     return {
         "snapshot_id": snapshot_id,
         "integrity": "OK",
@@ -574,7 +583,10 @@ def inspect_snapshot(snapshot_dir: str | Path, *, now: datetime | None = None) -
         "manifest": manifest,
         "valid_from": dataset.get("valid_from"),
         "valid_until": dataset.get("valid_until"),
-        "validity_status": _validity_status(valid_from, valid_until, current_time),
+        "validity_status": validity_status,
+        "effective_validity_status": effective_validity_status,
+        "calendar_mode": dataset.get("calendar_mode", "FIXED"),
+        "service_status": dataset.get("service_status"),
     }
 
 
