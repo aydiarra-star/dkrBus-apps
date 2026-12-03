@@ -44,7 +44,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
   }, [feed, query])
   const selectedStopIndex = feed ? feed.stops.findIndex(stop => stop[0] === selectedStopId) : -1
   const departures = feed && index && selectedStopIndex >= 0
-    ? nextPassBiDeparturesAtStop(feed, index, selectedStopIndex, now).slice(0, 12) : []
+    ? nextPassBiDeparturesAtStop(feed, index, selectedStopIndex, now). : []
   const selectedStop = selectedStopIndex >= 0 ? feed?.stops[selectedStopIndex] : null
 
   return <section className="passbi-countdown-board" aria-label={`Horaires ${NETWORK_LABEL[network]}`}>
@@ -79,7 +79,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
           ? <p className="passbi-countdown-state">Aucun départ embarquable calculable dans les sept prochains jours pour cet arrêt.</p>
           : <ul>{departures.map(item => {
             const minutes = Math.max(0, Math.ceil((item.at - now) / 60_000))
-            const direction = item.headsign ? item.headsign : item.directionId ? `Sens ${item.directionId}` : 'Destination non renseignée'
+            const direction = item.headsign ? `Vers ${item.headsign}` : 'Destination non renseignée'
             return <li key={`${item.route.id}:${item.directionKey}`}>
               <span className="passbi-countdown-route"><strong>{item.route.short}</strong><small>{item.route.long} · {direction}</small></span>
               <span className="passbi-countdown-time" role="timer"><strong>{formatPassageCountdown(minutes)}</strong><PassageClock atMs={item.at} now={now} /></span>
