@@ -150,8 +150,8 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
             if not valid:
                 removed_time_order.add(trip_id)
                 continue
-            if crossed_midnight:
-                normalized_midnight.add(trip_id)
+            # Midnight rollover is reported as a candidate only; source times
+            # remain unchanged in the complete derivative archive.
             repaired_stop_times.extend(trip_rows)
 
         removed_trips = removed_no_times | removed_duplicate_sequence | removed_time_order
@@ -325,7 +325,8 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
         "flagged_trip_breakdown_by_route": excluded_trip_breakdown,
         "route_trip_audit": route_trip_audit,
         "route_direction_audit": route_direction_audit,
-        "normalized_midnight_trip_ids": sorted(normalized_midnight),
+        "normalized_midnight_trip_ids": [],
+        "midnight_rollover_candidate_trip_ids": sorted(normalized_midnight),
         "blanked_missing_shape_ids": sorted(trip_shape_blanked - duplicate_shape_ids),
         "removed_ambiguous_shape_ids": sorted(duplicate_shape_ids),
         "blanked_non_monotonic_shape_distance_ids": sorted(distance_blanked_shapes),
