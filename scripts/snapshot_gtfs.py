@@ -444,6 +444,7 @@ def build_snapshot(
                 "source_type": check.manifest.get("source_type"),
                 "source_url": check.manifest.get("source_url"),
                 "service_status": check.manifest.get("service_status"),
+                "calendar_mode": check.manifest.get("calendar_mode", "FIXED"),
                 "confidence": check.manifest.get("confidence"),
                 "date_source": check.manifest.get("date_source"),
                 "valid_from": check.manifest.get("valid_from"),
