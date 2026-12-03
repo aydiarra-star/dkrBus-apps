@@ -49,7 +49,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
 
   return <section className="passbi-countdown-board" aria-label={`Horaires ${NETWORK_LABEL[network]}`}>
     <header className="passbi-countdown-head">
-      <strong>Horaires PassBi · {NETWORK_LABEL[network]}</strong>
+      <strong>Horaires · {NETWORK_LABEL[network]}</strong>
       <span>Compte à rebours programmé</span>
     </header>
     {loading && <p className="passbi-countdown-state">Chargement des horaires…</p>}
