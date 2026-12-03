@@ -130,9 +130,14 @@ def build_static_export(
         _write_bundle(Path(output_dir), {"manifest.json": _json_bytes(manifest)})
         return manifest
     if service_date is None:
-        raise ExportError("Une date de service explicite est requise pour exporter le réseau passager.")
+        manifest = _unavailable("Une date de service explicite est requise pour exporter le réseau passager.", current)
+        _write_bundle(Path(output_dir), {"manifest.json": _json_bytes(manifest)})
+        return manifest
 
-    graph = graph_status(published_root, now=current)
+    try:
+        graph = graph_status(published_root, now=current)
+    except Exception:
+        graph = {"usable": False, "reason": "Le contrôle du graphe a échoué."}
     if not graph.get("usable") or graph.get("snapshot_id") != snapshot.get("snapshot_id"):
         manifest = _unavailable(str(graph.get("reason") or "Le graphe ne correspond pas au snapshot actif."), current)
         _write_bundle(Path(output_dir), {"manifest.json": _json_bytes(manifest)})
@@ -150,8 +155,9 @@ def build_static_export(
         _write_bundle(Path(output_dir), {"manifest.json": _json_bytes(manifest)})
         return manifest
 
-    connection = connect_read_only(Path(published_root) / str(snapshot["snapshot_id"]))
+    connection = None
     try:
+        connection = connect_read_only(Path(published_root) / str(snapshot["snapshot_id"]))
         stop_rows = connection.execute('SELECT stop_id FROM stops ORDER BY stop_id LIMIT ?', (MAX_STATIC_STOPS + 1,)).fetchall()
         if len(stop_rows) > MAX_STATIC_STOPS:
             raise ExportError(f"Le snapshot dépasse la limite statique de {MAX_STATIC_STOPS} arrêts.")
@@ -165,8 +171,13 @@ def build_static_export(
         expected_routes = int((snapshot.get("record_count") or {}).get("routes", len(routes)))
         if expected_routes != len(routes):
             raise ExportError("La liste des lignes est tronquée ou ne correspond pas au snapshot.")
+    except Exception as error:
+        manifest = _unavailable(f"Export statique interrompu ; aucune donnée partielle n’est servie : {error}", current)
+        _write_bundle(Path(output_dir), {"manifest.json": _json_bytes(manifest)})
+        return manifest
     finally:
-        connection.close()
+        if connection is not None:
+            connection.close()
 
     public_network = {
         "available": True,
@@ -191,7 +202,9 @@ def build_static_export(
     }
     total_bytes = sum(len(content) for content in contents.values())
     if total_bytes > MAX_STATIC_BYTES:
-        raise ExportError(f"L’export dépasse la limite de {MAX_STATIC_BYTES} octets.")
+        manifest = _unavailable(f"L’export dépasse la limite de {MAX_STATIC_BYTES} octets.", current)
+        _write_bundle(Path(output_dir), {"manifest.json": _json_bytes(manifest)})
+        return manifest
     manifest = {
         "schema_version": SCHEMA_VERSION,
         "status": "PUBLISHED",
