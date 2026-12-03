@@ -53,7 +53,7 @@ class NormalizePassBiTests(unittest.TestCase):
             self.assertEqual(report["flagged_trip_counts"]["duplicate_stop_sequence"], 1)
             self.assertEqual(report["flagged_trip_counts"]["invalid_time_order"], 1)
             self.assertEqual(
-                report["excluded_trip_breakdown_by_route"],
+                report["flagged_trip_breakdown_by_route"],
                 [{
                     "route_id": "R1",
                     "route_short_name": "1",
