@@ -61,7 +61,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
         Horaires programmés uniquement : aucune position GPS ni donnée temps réel. Les arrêts restent identifiés par leurs identifiants d’origine et ne créent pas automatiquement de correspondance locale.
       </p>
       <p className="passbi-countdown-coverage">
-        {feed.meta.trip_count.toLocaleString('fr-FR')} courses conservées sur {feed.meta.source_trip_count.toLocaleString('fr-FR')} courses source · {feed.meta.stop_time_count.toLocaleString('fr-FR')} appels horaires conservés · {feed.meta.trip_flagged} courses signalées à vérifier, dont {feed.meta.trip_without_stop_times} sans horaires et {feed.meta.trip_quarantined} avec séquence ou heures ambiguës.
+        {feed.meta.trip_count.toLocaleString('fr-FR')} courses conservées sur {feed.meta.source_trip_count.toLocaleString('fr-FR')} courses source · {feed.meta.source_stop_time_count.toLocaleString('fr-FR')} appels horaires source, dont {feed.meta.stop_time_count.toLocaleString('fr-FR')} rattachés aux arrêts connus · {feed.meta.unmapped_stop_time_count} appels à rattachement manquant · {feed.meta.trip_flagged} courses signalées à vérifier, dont {feed.meta.trip_without_stop_times} sans horaires et {feed.meta.trip_quarantined} avec séquence ou heures ambiguës.
       </p>
       <label className="passbi-countdown-search">
         <span>Rechercher un arrêt du réseau</span>
