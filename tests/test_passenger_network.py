@@ -24,6 +24,7 @@ class PassengerEditionTests(unittest.TestCase):
 
     def test_rolling_calendar_uses_weekly_mask_after_source_end_and_keeps_exceptions(self):
         connection = sqlite3.connect(":memory:")
+        connection.row_factory = sqlite3.Row
         self.addCleanup(connection.close)
         connection.execute(
             "CREATE TABLE calendar (service_id TEXT, monday TEXT, tuesday TEXT, wednesday TEXT, "
