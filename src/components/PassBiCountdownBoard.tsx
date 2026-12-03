@@ -44,7 +44,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
   }, [feed, query])
   const selectedStopIndex = feed ? feed.stops.findIndex(stop => stop[0] === selectedStopId) : -1
   const departures = feed && index && selectedStopIndex >= 0
-    ? nextPassBiDeparturesAtStop(feed, index, selectedStopIndex, now). : []
+    ? nextPassBiDeparturesAtStop(feed, index, selectedStopIndex, now) : []
   const selectedStop = selectedStopIndex >= 0 ? feed?.stops[selectedStopIndex] : null
 
   return <section className="passbi-countdown-board" aria-label={`Horaires ${NETWORK_LABEL[network]}`}>
