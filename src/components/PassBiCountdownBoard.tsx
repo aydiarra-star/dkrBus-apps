@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { formatPassageCountdown } from '../domain/headways'
-import { indexPassBiFeed, nextPassBiDeparturesAtStop, nextPassBiNetworkDeparture, passBiFeedUrl, type PassBiFeed, type PassBiNetwork } from '../domain/passbiCountdown'
+import { dakarDayStart, indexPassBiFeed, nextPassBiDeparturesAtStop, nextPassBiNetworkDeparture, passBiFeedUrl, type PassBiFeed, type PassBiNetwork } from '../domain/passbiCountdown'
 import { PassageClock } from './PassageClock'
 
 const NETWORK_LABEL: Record<PassBiNetwork, string> = { TER: 'TER', BRT: 'BRT', DDD: 'Dakar Dem Dikk', AFTU: 'AFTU' }
@@ -114,13 +114,18 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
     return () => controller.abort()
   }, [network])
   const index = useMemo(() => feed ? indexPassBiFeed(feed) : null, [feed])
-  // Re-evaluate once per minute, including when a previous search found no
-  // service in range. This prevents a null result from becoming permanent as
-  // the rolling horizon advances.
-  const next = useMemo(
-    () => feed && index ? nextPassBiNetworkDeparture(feed, index, now) : null,
-    [feed, index, Math.floor(now / 60_000)],
-  )
+  const [next, setNext] = useState<ReturnType<typeof nextPassBiNetworkDeparture>>(null)
+  const serviceDay = dakarDayStart(now)
+  // Recalculate on feed load and at each Dakar service-day boundary, even if
+  // the previous search found no service in range. This lets a rolling
+  // two-week horizon advance without rescanning the large feed every second.
+  useEffect(() => {
+    if (feed && index) setNext(nextPassBiNetworkDeparture(feed, index, now))
+  }, [feed, index, serviceDay])
+  // When the displayed departure passes, advance immediately to the next one.
+  useEffect(() => {
+    if (feed && index && next && next.at <= now) setNext(nextPassBiNetworkDeparture(feed, index, now))
+  }, [feed, index, next, now])
   if (error) return <span className="network-summary-passage is-undeclared"><strong>Indisponible</strong><small>Horaires non chargés</small></span>
   if (!feed) return <span className="network-summary-passage is-undeclared"><strong>Chargement…</strong><small>Horaires programmés</small></span>
   if (!next) return <span className="network-summary-passage is-undeclared"><strong>Aucun départ</strong><small>14 prochains jours</small></span>
