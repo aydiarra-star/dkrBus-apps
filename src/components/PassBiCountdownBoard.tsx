@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { formatPassageCountdown } from '../domain/headways'
-import { dakarDayStart, indexPassBiFeed, nextPassBiDeparturesAtStop, nextPassBiNetworkDeparture, passBiFeedUrl, type PassBiFeed, type PassBiNetwork } from '../domain/passbiCountdown'
+import { indexPassBiFeed, nextPassBiDeparturesAtStop, passBiFeedUrl, type PassBiFeed, type PassBiNetwork } from '../domain/passbiCountdown'
+import { nextPassBiSummaryDeparture, type PassBiNetworkSummary } from '../domain/passbiNetworkSummary'
 import { PassageClock } from './PassageClock'
 
 const NETWORK_LABEL: Record<PassBiNetwork, string> = { TER: 'TER', BRT: 'BRT', DDD: 'Dakar Dem Dikk', AFTU: 'AFTU' }
@@ -102,32 +103,30 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
  * It is explicitly a scheduled stop departure, not a live GPS prediction.
  */
 export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFTU'; now: number }) {
-  const [feed, setFeed] = useState<PassBiFeed | null>(null)
+  const [summary, setSummary] = useState<PassBiNetworkSummary | null>(null)
   const [error, setError] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
-    loadFeed(network, controller.signal).then(value => {
-      if (!controller.signal.aborted) setFeed(value)
-    }).catch(() => {
-      if (!controller.signal.aborted) setError(true)
-    })
+    setSummary(null)
+    setError(false)
+    const url = `${import.meta.env.BASE_URL.replace(/\/?$/, '/') }data/passbi/${network.toLowerCase()}-summary.json`
+    fetch(url, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Résumé horaire indisponible')
+        return response.json() as Promise<PassBiNetworkSummary>
+      })
+      .then(value => {
+        if (value.network !== network || value.calendar_mode !== 'ROLLING' || value.time_semantics !== 'SCHEDULED_ONLY' || !Array.isArray(value.weekdays) || value.weekdays.length !== 7) {
+          throw new Error('Résumé horaire invalide')
+        }
+        if (!controller.signal.aborted) setSummary(value)
+      })
+      .catch(() => { if (!controller.signal.aborted) setError(true) })
     return () => controller.abort()
   }, [network])
-  const index = useMemo(() => feed ? indexPassBiFeed(feed) : null, [feed])
-  const [next, setNext] = useState<ReturnType<typeof nextPassBiNetworkDeparture>>(null)
-  const serviceDay = dakarDayStart(now)
-  // Recalculate on feed load and at each Dakar service-day boundary, even if
-  // the previous search found no service in range. This lets a rolling
-  // two-week horizon advance without rescanning the large feed every second.
-  useEffect(() => {
-    if (feed && index) setNext(nextPassBiNetworkDeparture(feed, index, now))
-  }, [feed, index, serviceDay])
-  // When the displayed departure passes, advance immediately to the next one.
-  useEffect(() => {
-    if (feed && index && next && next.at <= now) setNext(nextPassBiNetworkDeparture(feed, index, now))
-  }, [feed, index, next, now])
+  const next = useMemo(() => summary ? nextPassBiSummaryDeparture(summary, now) : null, [summary, now])
   if (error) return <span className="network-summary-passage is-undeclared"><strong>Indisponible</strong><small>Horaires non chargés</small></span>
-  if (!feed) return <span className="network-summary-passage is-undeclared"><strong>Chargement…</strong><small>Horaires programmés</small></span>
+  if (!summary) return <span className="network-summary-passage is-undeclared"><strong>Chargement…</strong><small>Horaires programmés</small></span>
   if (!next) return <span className="network-summary-passage is-undeclared"><strong>Aucun départ</strong><small>14 prochains jours</small></span>
   const minutes = Math.max(1, Math.ceil((next.at - now) / 60_000))
   return <span className="network-summary-passage station-board-passage is-upcoming" role="timer" aria-live="off">
@@ -136,5 +135,4 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
     <small>{next.route.short} · {next.stopName}</small>
   </span>
 }
-
 export default PassBiCountdownBoard
