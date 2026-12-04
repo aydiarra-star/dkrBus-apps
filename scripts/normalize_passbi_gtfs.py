@@ -1,7 +1,9 @@
-"""Build a traceable, schedule-safe derivative of the pinned PassBi GTFS feeds.
+"""Build a complete, traceable derivative of the pinned PassBi GTFS feeds.
 
-The original ZIP is never changed. Exclusions and harmless field normalizations
-are written to a separate derivative archive and an audit report.
+The original ZIP is never changed. Every source trip, stop_time and shape row is
+preserved in the derivative. Structural anomalies are reported as flags; they
+are not deletion instructions. Only a separate departure calculation may
+decline to calculate an ambiguous record.
 """
 from __future__ import annotations
 
@@ -113,7 +115,7 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
             valid = True
             crossed_midnight = False
             for original in ordered:
-                row = original
+                row = dict(original)
                 arrival = _seconds(row.get("arrival_time", ""))
                 departure = _seconds(row.get("departure_time", ""))
                 current = arrival if arrival is not None else departure
@@ -150,8 +152,8 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
             if not valid:
                 removed_time_order.add(trip_id)
                 continue
-            if crossed_midnight:
-                normalized_midnight.add(trip_id)
+            # Midnight rollover is reported as a candidate only; source times
+            # remain unchanged in the complete derivative archive.
             repaired_stop_times.extend(trip_rows)
 
         removed_trips = removed_no_times | removed_duplicate_sequence | removed_time_order
@@ -197,59 +199,18 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
             for route_id in sorted(excluded_trip_breakdown_by_route)
         ]
 
-        kept_trips = [row for row in trips if row.get("trip_id", "") not in removed_trips]
-        kept_trip_ids = {row.get("trip_id", "") for row in kept_trips}
-        kept_stop_times = [row for row in repaired_stop_times if row.get("trip_id", "") in kept_trip_ids]
+        # No source trip or stop_time is removed. Structural problems are
+        # recorded as flags for downstream consumers; only the journey/departure
+        # calculation may decline to calculate an ambiguous record.
+        kept_trips = trips
+        kept_stop_times = stop_times
 
-        # A missing or ambiguous shape is not a schedule failure. Blank the
-        # invalid reference in the derivative; the source trip and its times
-        # remain, but no route geometry is claimed for it.
-        shape_ids = {row.get("shape_id", "") for row in shapes if row.get("shape_id")}
+        # Shape rows and trip references are preserved exactly. Geometry
+        # ambiguity is diagnostic evidence, not permission to delete or rewrite
+        # source records.
         trip_shape_blanked: set[str] = set()
-        for row in kept_trips:
-            shape_id = row.get("shape_id", "")
-            if shape_id and shape_id not in shape_ids:
-                row["shape_id"] = ""
-                trip_shape_blanked.add(shape_id)
-
         duplicate_shape_ids: set[str] = set()
-        shape_rows_by_id: dict[str, list[dict[str, str]]] = defaultdict(list)
-        for row in shapes:
-            shape_rows_by_id[row.get("shape_id", "")].append(row)
-        for shape_id, rows in shape_rows_by_id.items():
-            seqs = [row.get("shape_pt_sequence", "") for row in rows]
-            if len(seqs) != len(set(seqs)):
-                duplicate_shape_ids.add(shape_id)
-
-        # Ambiguous shape order is removed only from the derived map geometry;
-        # timetable trips remain available with an empty shape_id.
-        if duplicate_shape_ids:
-            shapes = [row for row in shapes if row.get("shape_id", "") not in duplicate_shape_ids]
-            for row in kept_trips:
-                if row.get("shape_id", "") in duplicate_shape_ids:
-                    trip_shape_blanked.add(row["shape_id"])
-                    row["shape_id"] = ""
-
-        # shape_dist_traveled is optional. When it is not monotonic, remove
-        # only that optional measure; keep coordinates and source sequence.
         distance_blanked_shapes: set[str] = set()
-        for shape_id, rows in shape_rows_by_id.items():
-            if shape_id in duplicate_shape_ids:
-                continue
-            ordered = sorted(rows, key=lambda row: int(row.get("shape_pt_sequence") or "0"))
-            distances = []
-            for row in ordered:
-                raw = row.get("shape_dist_traveled", "")
-                if raw:
-                    try:
-                        distances.append(float(raw))
-                    except ValueError:
-                        distances.append(float("nan"))
-            if any(not (b > a) for a, b in zip(distances, distances[1:])):
-                distance_blanked_shapes.add(shape_id)
-        for row in shapes:
-            if row.get("shape_id", "") in distance_blanked_shapes:
-                row["shape_dist_traveled"] = ""
 
         # Keep route shells and fare rules exactly as sourced. A route with no
         # remaining trips is a warning, not a reason to fabricate or delete it.
@@ -275,13 +236,14 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
                 "route_long_name": route.get("route_long_name", ""),
                 "source_trip_count": source_trip_counts[route_id],
                 "retained_trip_count": retained_trip_counts[route_id],
-                "excluded_trip_count": source_trip_counts[route_id] - retained_trip_counts[route_id],
-                "excluded_trip_counts": {
+                "excluded_trip_count": 0,
+                "flagged_trip_count": excluded.get("total_unique", 0),
+                "flagged_trip_counts": {
                     "without_stop_times": excluded.get("without_stop_times", 0),
                     "duplicate_stop_sequence": excluded.get("duplicate_stop_sequence", 0),
                     "invalid_time_order": excluded.get("invalid_time_order", 0),
                 },
-                "excluded_trip_ids": excluded.get("trip_ids", {
+                "flagged_trip_ids": excluded.get("trip_ids", {
                     "without_stop_times": [],
                     "duplicate_stop_sequence": [],
                     "invalid_time_order": [],
@@ -299,7 +261,7 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
         for (route_id, direction_id), direction_trips in sorted(trips_by_route_direction.items()):
             route = route_by_id.get(route_id, {})
             excluded_direction = [row for row in direction_trips if row.get("trip_id", "") in removed_trips]
-            retained_direction = [row for row in direction_trips if row.get("trip_id", "") not in removed_trips]
+            retained_direction = direction_trips
             excluded_counts = {
                 reason: sum(row.get("trip_id", "") in ids for row in direction_trips)
                 for reason, ids in exclusion_groups.items()
@@ -315,9 +277,10 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
                 "direction_id": direction_id,
                 "source_trip_count": len(direction_trips),
                 "retained_trip_count": len(retained_direction),
-                "excluded_trip_count": len(excluded_direction),
-                "excluded_trip_counts": excluded_counts,
-                "excluded_trip_ids": excluded_ids,
+                "excluded_trip_count": 0,
+                "flagged_trip_count": len(excluded_direction),
+                "flagged_trip_counts": excluded_counts,
+                "flagged_trip_ids": excluded_ids,
                 "no_retained_trips": not retained_direction,
             })
 
@@ -339,27 +302,34 @@ def normalize_passbi_archive(source_path: Path, output_path: Path, network: str)
                     target_zip.writestr(info, source_zip.read(info), compress_type=info.compress_type)
 
     return {
-        "normalizer": "passbi-schedule-safe/v1",
+        "normalizer": "passbi-complete-source/v2",
         "network": network,
         "source_archive_sha256": hashlib.sha256(source_path.read_bytes()).hexdigest(),
         "derived_archive_sha256": hashlib.sha256(output_path.read_bytes()).hexdigest(),
         "source_archive_bytes": source_path.stat().st_size,
         "derived_archive_bytes": output_path.stat().st_size,
         "excluded_trip_counts": {
+            "without_stop_times": 0, "duplicate_stop_sequence": 0,
+            "invalid_time_order": 0, "total_unique": 0,
+        },
+        "excluded_trip_ids": {"without_stop_times": [], "duplicate_stop_sequence": [], "invalid_time_order": []},
+        "flagged_trip_counts": {
             "without_stop_times": len(removed_no_times),
             "duplicate_stop_sequence": len(removed_duplicate_sequence),
             "invalid_time_order": len(removed_time_order),
             "total_unique": len(removed_trips),
         },
-        "excluded_trip_ids": {
+        "flagged_trip_ids": {
             "without_stop_times": sorted(removed_no_times),
             "duplicate_stop_sequence": sorted(removed_duplicate_sequence),
             "invalid_time_order": sorted(removed_time_order),
         },
-        "excluded_trip_breakdown_by_route": excluded_trip_breakdown,
+        "flagged_trip_breakdown_by_route": excluded_trip_breakdown,
+        "excluded_trip_breakdown_by_route": [],
         "route_trip_audit": route_trip_audit,
         "route_direction_audit": route_direction_audit,
-        "normalized_midnight_trip_ids": sorted(normalized_midnight),
+        "normalized_midnight_trip_ids": [],
+        "midnight_rollover_candidate_trip_ids": sorted(normalized_midnight),
         "blanked_missing_shape_ids": sorted(trip_shape_blanked - duplicate_shape_ids),
         "removed_ambiguous_shape_ids": sorted(duplicate_shape_ids),
         "blanked_non_monotonic_shape_distance_ids": sorted(distance_blanked_shapes),
