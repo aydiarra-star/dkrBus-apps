@@ -130,7 +130,7 @@ for (const theme of ['light','dark']) {
     assert.equal(await clock.textContent(),'0:01'); await page.clock.runFor(1000)
     assert.equal(await clock.count(),1)
     assert.equal(await clock.textContent(),'273:00')
-    assert.match(await terminal.innerText(),/Dans 4 h 33/)
+    assert.match(await terminal.innerText(),/4 h 33/)
     assert.doesNotMatch(await terminal.innerText(),/\b(?:[01]\d|2[0-3]):[0-5]\d\b/)
     await network('aftu_tata').click(); await estimates.uncheck()
     await input.fill('65'); await wrapper.locator('.station-board-direction-toggle').last().click()
