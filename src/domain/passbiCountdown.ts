@@ -7,8 +7,8 @@ export interface PassBiFeed {
     source_sha256: string; source_bytes: number; derived_archive_bytes: number; derived_archive_sha256: string
     source_valid_from: string; source_valid_to: string
     operational_status: 'ACTIVE'; calendar_mode: 'ROLLING'; time_semantics: 'SCHEDULED_ONLY'; calendar_basis: string
-    operator: string; trip_count: number; source_trip_count: number; stop_time_count: number; trip_without_stop_times: number
-    trip_quarantined: number; normalized_midnight_trip_count: number; quarantined_trip_reasons: Record<string, number>
+    operator: string; trip_count: number; source_trip_count: number; stop_time_count: number; source_stop_time_count: number; unmapped_stop_time_count: number; trip_without_stop_times: number
+    trip_quarantined: number; trip_flagged: number; normalized_midnight_trip_count: number; quarantined_trip_reasons: Record<string, number>
   }
   routes: [string, string, string, number][]
   stops: [string, string, number, number, number][]
@@ -16,6 +16,7 @@ export interface PassBiFeed {
   exceptions: [string, string, number][]
   trips: [string, number, number, string, string][]
   stop_times: [number, number, number, number | null, number | null, number][]
+  unmapped_stop_times: Record<string, string>[]
   quarantined_trip_indexes: number[]
 }
 export interface PassBiDeparture {
