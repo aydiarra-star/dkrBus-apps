@@ -60,6 +60,7 @@ try {
         }
       }
       const marker=title=>pins.and(page.getByTitle(title,{exact:true}))
+      // Group titles and member counts vary with viewport and map layout; target a point by its stable member key instead.\n      const markerForKey=key=>pins.filter({has:page.locator(`.map-point-face[data-point-keys~="${key}"]`)})
       const row=id=>sheet.locator(`[data-point-key="${id}"]`)
       const close=async()=>{await tap(sheet.getByRole('button',{name:'Fermer les points'})); await sheet.waitFor({state:'detached'})}
       async function count(n) {await page.waitForFunction(n=>[...document.querySelectorAll('.map-point-marker')].reduce((sum,e)=>sum+1+Number(e.querySelector('.map-point-count')?.textContent??0),0)===n,n)}
@@ -95,7 +96,7 @@ try {
       // Centre on a REAL member via its own action, not the group's coordinates.
       for (const [index,id] of ['brt-petersen','ter-colobane'].entries()) {
         if (index) {await page.reload(); await count(expected.length+4)}
-        await tap(marker(owners.get(`ref:${id}`))); await sheet.waitFor(); const search=sheet.getByRole('searchbox')
+        await tap(markerForKey(`ref:${id}`)); await sheet.waitFor(); const search=sheet.getByRole('searchbox')
         if (await search.count()) await search.fill(ref(id).name)
         await tap(row('ref:'+id).getByRole('button',{name:/^Centrer/})); await sheet.waitFor({state:'detached'})
         const own=pins.filter({hasText:id.startsWith('ter')?'TER':'BRT'}).and(page.getByTitle(new RegExp(`autour de ${ref(id).name}$`)))
