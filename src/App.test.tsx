@@ -542,7 +542,7 @@ describe('structure en quatre piliers', () => {
     expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(2)
     for (const network of ['ter', 'brt']) {
       const passage = document.querySelector(`.network-item-${network} .network-summary-passage`)
-      expect(passage?.querySelector('strong')?.textContent).toMatch(/^Dans \d+ min$/)
+      expect(passage?.querySelector('strong')?.textContent).toMatch(/^\d+ min$/)
       expect(passage?.querySelector('small')?.textContent).toMatch(/^Fréquence \d+ min · créneau théorique$/)
     }
     // DDD et le réseau unifié AFTU / TATA invitent à choisir un arrêt, sans phase réseau inventée.
@@ -867,14 +867,14 @@ describe('published snapshot in the app', () => {
       await Promise.resolve()
       await Promise.resolve()
     })
-    expect(screen.getByText(/Départ programmé dans 6 min/)).toBeTruthy()
+    expect(screen.getByText(/Départ programmé · 6 min/)).toBeTruthy()
     expect(view.container.querySelector('.journey-countdown time')?.textContent).toBe('5:01')
     act(() => vi.advanceTimersByTime(1000))
     expect(view.container.querySelector('.journey-countdown time')?.textContent).toBe('5:00')
     await act(async () => {
       await vi.advanceTimersByTimeAsync(31_000)
     })
-    expect(screen.getByText(/Départ programmé dans 5 min/)).toBeTruthy()
+    expect(screen.getByText(/Départ programmé · 5 min/)).toBeTruthy()
     expect(vi.getTimerCount()).toBeGreaterThan(0)
     view.unmount()
     expect(vi.getTimerCount()).toBe(0)
@@ -1163,8 +1163,8 @@ describe('décomptes dynamiques de l’Explorer', () => {
     expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(2)
     const readMinutes = (network: string) => {
       const value = document.querySelector(`.network-item-${network} .network-summary-passage strong`)?.textContent ?? ''
-      expect(value).toMatch(/^Dans \d+ min$/)
-      return Number(value.match(/^Dans (\d+) min$/)?.[1] ?? NaN)
+      expect(value).toMatch(/^\d+ min$/)
+      return Number(value.match(/^(\d+) min$/)?.[1] ?? NaN)
     }
     const brtBefore = readMinutes('brt')
     const terBefore = readMinutes('ter')
@@ -1207,9 +1207,9 @@ describe('décomptes dynamiques de l’Explorer', () => {
   })
 
   it.each([
-    ['2026-11-22T03:00:00Z', 'FINISHED', 'Dans 3 h 17'],
-    ['2026-11-22T06:05:00Z', 'UPCOMING', 'Dans 12 min'],
-    ['2026-12-25T06:05:00Z', 'UPCOMING', 'Dans 12 min'],
+    ['2026-11-22T03:00:00Z', 'FINISHED', '3 h 17'],
+    ['2026-11-22T06:05:00Z', 'UPCOMING', '12 min'],
+    ['2026-12-25T06:05:00Z', 'UPCOMING', '12 min'],
     ['2027-01-04T06:05:00Z', 'ACTIVE', 'Projection non confirmée'], // pas de calendrier férié confirmé
   ])('distingue l’amplitude de Dakar du prochain passage déclaré à %s', (at, state, text) => {
     vi.useFakeTimers()
@@ -1419,7 +1419,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     expect(board).toBeTruthy()
     const firstOutboundRow = board.querySelector('.station-direction-outbound .station-board-row') as HTMLElement
     const passage = firstOutboundRow.querySelector('.station-board-passage')!
-    expect(passage.textContent).toMatch(/Dans \d+ h(?: \d{2})?Fréquence 8 min · créneau théorique/)
+    expect(passage.textContent).toMatch(/\d+ h(?: \d{2})?Fréquence 8 min · créneau théorique/)
     expect(passage.classList.contains('is-finished')).toBe(true)
     expect(passage.querySelector('time, .passage-arcs')).toBeNull()
     vi.useRealTimers()
@@ -1460,8 +1460,8 @@ describe('décomptes dynamiques de l’Explorer', () => {
     const colobaneOut = outRows.find((row) => row.textContent!.includes('Colobane'))!
     const colobaneIn = inRows.find((row) => row.textContent!.includes('Colobane'))!
     expect(colobaneOut.querySelectorAll('.station-board-passage:not(.is-undeclared)')).toHaveLength(1)
-    expect(colobaneOut.textContent).toMatch(/Dans 2 min/)
-    expect(colobaneIn.textContent).toMatch(/Dans 1 min/)
+    expect(colobaneOut.textContent).toMatch(/2 min/)
+    expect(colobaneIn.textContent).toMatch(/1 min/)
 
     // Au terminus d'arrivée de chaque sens, aucun départ : c'est dit, pas inventé.
     expect(outRows[outRows.length - 1].textContent).toMatch(/Prochaine arrivée.*mission AIBD/)
@@ -1475,13 +1475,13 @@ describe('décomptes dynamiques de l’Explorer', () => {
     const colobaneTimes = () => [colobaneOut, colobaneIn].map((row) => row.querySelector('.station-board-passage > strong')!.textContent)
     // Les créneaux par station descendent au même rythme que les réseaux.
     // (Avancement par pas : chaque tic réarme le suivant après le rendu.)
-    expect(colobaneTimes()).toEqual(['Dans 2 min', 'Dans 1 min'])
+    expect(colobaneTimes()).toEqual(['2 min', '1 min'])
     for (let step = 0; step < 20; step += 1) {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(2_000)
       })
     }
-    expect(colobaneTimes()).toEqual(['Dans 2 min', 'Dans 8 min'])
+    expect(colobaneTimes()).toEqual(['2 min', '8 min'])
     vi.useRealTimers()
   })
 
@@ -1506,11 +1506,11 @@ describe('décomptes dynamiques de l’Explorer', () => {
       // 48 catalogue identities, one shared TO1 / TAF_TAF_TO1 sign.
       const codes = new Set(rows.map(r => r.closest('[data-line-code]')!.getAttribute('data-line-code')))
       expect(codes.size).toBe(47); expect(codes.has('TO1')).toBe(true); expect(codes.has('TAF_TAF_TO1')).toBe(false)
-      expect(rows.some(r => /^Dans [1-9]\d* min$/.test(r.querySelector('.station-board-passage strong')!.textContent!))).toBe(true)
+      expect(rows.some(r => /^[1-9]\d* min$/.test(r.querySelector('.station-board-passage strong')!.textContent!))).toBe(true)
     } else {
       expect(board.querySelectorAll('.station-board-line-toggle')).toHaveLength(0)
       expect(new Set([...board.querySelectorAll('.station-board-line-group')].map((group) => group.getAttribute('data-line-code'))).size).toBe(73)
-      expect(rows.every((row) => /^(Dans [1-9]\d* min|Projection non confirmée|—)$/.test(row.querySelector('.station-board-passage strong')!.textContent!.trim()))).toBe(true)
+      expect(rows.every((row) => /^([1-9]\d* min|Projection non confirmée|—)$/.test(row.querySelector('.station-board-passage strong')!.textContent!.trim()))).toBe(true)
       expect(board.querySelectorAll('[data-line-code="80"] .station-board-passage svg')).toHaveLength(0) // repères seuls, hors mode estimé
       fireEvent.click(rows[0])
       expect(rows[0].getAttribute('aria-expanded')).toBe('true')
@@ -1539,7 +1539,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     // Une station intermédiaire (près de Colobane) : deux créneaux au format du résumé.
     const placeNation = [...board.querySelectorAll('.station-direction-outbound .station-board-row')].find((row) => row.textContent!.includes('Place de la Nation'))!
     expect(placeNation.querySelectorAll('.station-board-passage:not(.is-undeclared)')).toHaveLength(1)
-    expect(placeNation.textContent).toMatch(/Dans 1 min/)
+    expect(placeNation.textContent).toMatch(/1 min/)
     expect(placeNation.textContent).toMatch(/Fréquence 6 min · créneau théorique/)
     vi.useRealTimers()
   })
@@ -1744,7 +1744,7 @@ describe('barre de recherche du Trajet', () => {
     // Le comparateur affiche le même constat sous son propre libellé : on
     // vérifie qu'il est dit, pas qu'il est dit une seule fois.
     expect(screen.getAllByText(/sans correspondance/i).length).toBeGreaterThan(0)
-    expect(screen.getByText(/départ programmé dans 6 min/i)).toBeTruthy()
+    expect(screen.getByText(/Départ programmé · 6 min/i)).toBeTruthy()
     expect(document.querySelectorAll('.journey-countdown .station-board-double-apostrophe')).toHaveLength(1)
   })
 })
