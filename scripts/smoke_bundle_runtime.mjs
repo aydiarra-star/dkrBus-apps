@@ -154,10 +154,10 @@ for (const network of ['DDD', 'AFTU']) {
     check(`panneau horaires ${network}`, pageText.includes(network === 'DDD' ? 'Horaires programmés · Dakar Dem Dikk' : 'Horaires programmés · AFTU'))
     const item = window.document.querySelector(network === 'DDD' ? '.network-item-ddd' : '.network-item-aftu_tata')
     const deadline = Date.now() + 10_000
-    while (item && !item.querySelector('.network-summary-passage[role="timer"]') && Date.now() < deadline) {
+    while (item && !item.querySelector('.network-summary-line [role="timer"]') && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
-    const timer = item?.querySelector('.network-summary-passage[role="timer"]')
+    const timer = item?.querySelector('.network-summary-line [role="timer"]')
     check(`compte à rebours visible sur la vignette ${network}`, Boolean(timer && /\d+\s*(?:min|h)/.test(timer.textContent || '')), timer?.textContent || 'aucun compteur')
   }
 }

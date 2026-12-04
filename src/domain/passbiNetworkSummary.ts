@@ -14,23 +14,34 @@ export interface PassBiSummaryDeparture {
   stopName: string
 }
 
-/** Resolve the next scheduled network-wide departure without loading the full GTFS feed. */
-export function nextPassBiSummaryDeparture(summary: PassBiNetworkSummary, now: number): PassBiSummaryDeparture | null {
-  if (!Number.isFinite(now) || summary.weekdays.length !== 7) return null
+/** Resolve the next scheduled departure for each line without loading the full GTFS feed.
+ * The compact home display can therefore show several lines at once, rather than
+ * switching between one network-wide departure and an empty/loading state.
+ */
+export function nextPassBiSummaryDepartures(summary: PassBiNetworkSummary, now: number, limit = 3): PassBiSummaryDeparture[] {
+  if (!Number.isFinite(now) || summary.weekdays.length !== 7 || !Number.isInteger(limit) || limit < 1) return []
   const day0 = dakarDayStart(now)
   const horizon = day0 + 14 * 86_400_000
-  let best: PassBiSummaryDeparture | null = null
+  const bestByRoute = new Map<string, PassBiSummaryDeparture>()
   for (let offset = -1; offset < 14; offset++) {
     const dayStart = day0 + offset * 86_400_000
     const weekday = (new Date(dayStart).getUTCDay() + 6) % 7
     const rows = summary.weekdays[weekday] ?? []
     for (const [seconds, routeShort, stopName, routeId] of rows) {
       const at = dayStart + seconds * 1000
-      if (at <= now) continue
-      if (at >= horizon || (best && at >= best.at)) break
-      best = { at, route: { id: routeId, short: routeShort }, stopName }
-      break
+      if (at <= now || at >= horizon) continue
+      const previous = bestByRoute.get(routeId)
+      if (!previous || at < previous.at) {
+        bestByRoute.set(routeId, { at, route: { id: routeId, short: routeShort }, stopName })
+      }
     }
   }
-  return best
+  return [...bestByRoute.values()]
+    .sort((a, b) => a.at - b.at || a.route.short.localeCompare(b.route.short, 'fr'))
+    .slice(0, limit)
+}
+
+/** Backwards-compatible singular helper for callers that need only the next line. */
+export function nextPassBiSummaryDeparture(summary: PassBiNetworkSummary, now: number): PassBiSummaryDeparture | null {
+  return nextPassBiSummaryDepartures(summary, now, 1)[0] ?? null
 }

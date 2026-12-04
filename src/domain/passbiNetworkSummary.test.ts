@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextPassBiSummaryDeparture, type PassBiNetworkSummary } from './passbiNetworkSummary'
+import { nextPassBiSummaryDeparture, nextPassBiSummaryDepartures, type PassBiNetworkSummary } from './passbiNetworkSummary'
 
 const summary: PassBiNetworkSummary = {
   network: 'DDD',
@@ -31,4 +31,30 @@ describe('nextPassBiSummaryDeparture', () => {
     const empty = { ...summary, weekdays: Array.from({ length: 7 }, () => []) as PassBiNetworkSummary['weekdays'] }
     expect(nextPassBiSummaryDeparture(empty, Date.parse('2026-12-04T12:00:00Z'))).toBeNull()
   })
+
+  it('shows the next countdown for each line, ordered by departure time', () => {
+    const multi = {
+      ...summary,
+      weekdays: Array.from({ length: 7 }, (_, weekday) => weekday === 4
+        ? [
+            [12 * 3600 + 25 * 60, '16B', 'Gare Palais', 'route-16b'],
+            [12 * 3600 + 40 * 60, '218', 'Poste Thiaroye', 'route-218'],
+            [12 * 3600 + 35 * 60, '73', 'Station Ciel Oil', 'route-73'],
+            [12 * 3600 + 50 * 60, '16B', 'Colobane', 'route-16b'],
+          ]
+        : []),
+    } as PassBiNetworkSummary
+    const result = nextPassBiSummaryDepartures(multi, Date.parse('2026-12-04T12:00:00Z'), 3)
+    expect(result.map(item => [item.route.short, item.at, item.stopName])).toEqual([
+      ['16B', Date.parse('2026-12-04T12:25:00Z'), 'Gare Palais'],
+      ['73', Date.parse('2026-12-04T12:35:00Z'), 'Station Ciel Oil'],
+      ['218', Date.parse('2026-12-04T12:40:00Z'), 'Poste Thiaroye'],
+    ])
+  })
+
+  it('returns a stable empty list when no line has a scheduled departure', () => {
+    const empty = { ...summary, weekdays: Array.from({ length: 7 }, () => []) as PassBiNetworkSummary['weekdays'] }
+    expect(nextPassBiSummaryDepartures(empty, Date.parse('2026-12-04T12:00:00Z'))).toEqual([])
+  })
+
 })

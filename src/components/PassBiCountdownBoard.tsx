@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { formatPassageCountdown } from '../domain/headways'
 import { indexPassBiFeed, nextPassBiDeparturesAtStop, passBiFeedUrl, type PassBiFeed, type PassBiNetwork } from '../domain/passbiCountdown'
-import { nextPassBiSummaryDeparture, type PassBiNetworkSummary } from '../domain/passbiNetworkSummary'
+import { nextPassBiSummaryDepartures, type PassBiNetworkSummary } from '../domain/passbiNetworkSummary'
 import { PassageClock } from './PassageClock'
 
 const NETWORK_LABEL: Record<PassBiNetwork, string> = { TER: 'TER', BRT: 'BRT', DDD: 'Dakar Dem Dikk', AFTU: 'AFTU' }
@@ -124,15 +124,22 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
       .catch(() => { if (!controller.signal.aborted) setError(true) })
     return () => controller.abort()
   }, [network])
-  const next = useMemo(() => summary ? nextPassBiSummaryDeparture(summary, now) : null, [summary, now])
+  const departures = useMemo(() => summary ? nextPassBiSummaryDepartures(summary, now, 3) : [], [summary, now])
   if (error) return <span className="network-summary-passage is-undeclared"><strong>Indisponible</strong><small>Horaires non chargés</small></span>
   if (!summary) return <span className="network-summary-passage is-undeclared"><strong>Chargement…</strong><small>Horaires programmés</small></span>
-  if (!next) return <span className="network-summary-passage is-undeclared"><strong>Aucun départ</strong><small>14 prochains jours</small></span>
-  const minutes = Math.max(1, Math.ceil((next.at - now) / 60_000))
-  return <span className="network-summary-passage station-board-passage is-upcoming" role="timer" aria-live="off">
-    <strong>{formatPassageCountdown(minutes)}</strong>
-    <PassageClock atMs={next.at} now={now} />
-    <small>{next.route.short} · {next.stopName}</small>
+  if (departures.length === 0) return <span className="network-summary-passage is-undeclared"><strong>Aucun départ</strong><small>14 prochains jours</small></span>
+  return <span className="network-summary-passage station-board-passage is-upcoming network-summary-multi-lines" aria-label={`Prochains départs ${network}, trois lignes au maximum`}>
+    <span className="network-summary-lines">
+      {departures.map(item => {
+        const minutes = Math.max(1, Math.ceil((item.at - now) / 60_000))
+        return <span className="network-summary-line" key={item.route.id}>
+          <strong role="timer" aria-label={`Ligne ${item.route.short}, ${formatPassageCountdown(minutes)}`}>{formatPassageCountdown(minutes)}</strong>
+          <PassageClock atMs={item.at} now={now} />
+          <small>{item.route.short} · {item.stopName}</small>
+        </span>
+      })}
+    </span>
+    <small className="network-summary-more">Touchez pour voir les autres lignes</small>
   </span>
 }
 export default PassBiCountdownBoard
