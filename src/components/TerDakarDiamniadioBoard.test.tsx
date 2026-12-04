@@ -28,7 +28,7 @@ describe('comptes à rebours TER Dakar ↔ Diamniadio', () => {
         clone.querySelector('.passage-remaining')?.remove()
         return clone.textContent?.trim() ?? ''
       })
-      expect(labels.every(label => /^Dans (?:\d+ min|\d+ h(?: \d{2})?)$/.test(label))).toBe(true)
+      expect(labels.every(label => /^(?:\d+ min|\d+ h(?: \d{2})?)$/.test(label))).toBe(true)
       expect(labels.every(label => !/\b\d{2}:\d{2}\b/.test(label))).toBe(true)
     }
   })
