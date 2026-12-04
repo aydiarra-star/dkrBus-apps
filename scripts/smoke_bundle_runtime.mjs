@@ -129,6 +129,22 @@ check(
   !text.includes('pas pu afficher'),
   runtimeErrors.length ? `${runtimeErrors.length} erreur(s) runtime` : '',
 )
+// Exercise the two bus-network selection paths in the built app. A lazy
+// chunk import failure used to replace the whole application with the fatal
+// screen only after the passenger selected DDD or AFTU.
+for (const network of ['DDD', 'AFTU']) {
+  const button = [...window.document.querySelectorAll('button')]
+    .find((candidate) => (candidate.getAttribute('aria-label') || '').toUpperCase().includes(network))
+  check(`bouton réseau ${network}`, Boolean(button))
+  if (button) {
+    button.click()
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    const pageText = window.document.body.textContent || ''
+    check(`sélection réseau ${network} sans écran fatal`, !pageText.includes('pas pu afficher'))
+    check(`panneau horaires ${network}`, pageText.includes(network === 'DDD' ? 'Horaires programmés · Dakar Dem Dikk' : 'Horaires programmés · AFTU'))
+  }
+}
+
 for (const error of runtimeErrors.slice(0, 3)) {
   console.error(error)
 }
