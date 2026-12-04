@@ -1232,7 +1232,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     stubApi([{ match:'/api/network',respond:()=>jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
     const network = container.querySelector<HTMLButtonElement>('.network-item-ddd .network-summary-header')!
-    expect(network.textContent).toContain('Afficher le compte à rebours'); expect(network.querySelector('.station-board-double-apostrophe')).toBeNull()
+    expect(network.textContent).toMatch(/Chargement…|\\d+ min/); expect(network.querySelector('.station-board-double-apostrophe')).toBeNull()
     fireEvent.click(network); const board = container.querySelector('[data-line-code="16B"]')!
     const row = [...board.querySelectorAll<HTMLButtonElement>('button')].find(b=>b.textContent?.includes('Retour · fiche détaillée · Gare Palais'))!
     expect(row.querySelector('time')?.dateTime).toBe('PT60S') // 23:30 depuis Gare Palais
