@@ -30,6 +30,7 @@ const feed = (overrides: Partial<PassBiFeed> = {}): PassBiFeed => ({
   unmapped_stop_times: [],
   quarantined_trip_indexes: [2],
   ...overrides,
+  unmapped_stop_times: overrides.unmapped_stop_times ?? [],
 })
 
 describe('PassBi rolling scheduled countdown', () => {
