@@ -141,12 +141,13 @@ export interface PassBiNetworkDeparture extends PassBiDeparture { stopName: stri
 export function nextPassBiNetworkDeparture(feed: PassBiFeed, index: PassBiIndex, now: number): PassBiNetworkDeparture | null {
   if (!Number.isFinite(now)) return null
   const day0 = dakarDayStart(now)
-  const horizon = day0 + 7 * DAY_MS
+  const horizon = day0 + 14 * DAY_MS
   let best: PassBiNetworkDeparture | null = null
-  // The index is sorted once by departure second. For each service day, stop
-  // at its first valid boardable call instead of rescanning every stop-time
-  // row for all eight calendar days.
-  for (let offset = -1; offset < 7; offset++) {
+  // Keep the compact tile useful when a network operates only on a weekly
+  // service day: a departure exactly one week away must remain discoverable.
+  // The index is sorted once by departure second; stop at the first valid
+  // boardable call for each service day.
+  for (let offset = -1; offset < 14; offset++) {
     const dayStart = day0 + offset * DAY_MS
     for (const row of index.rowsByDeparture) {
       const [tripIndex, stopIndex, sequence, , departureSec] = row
