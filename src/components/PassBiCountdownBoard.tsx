@@ -124,7 +124,7 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
   if (error) return <span className="network-summary-passage is-undeclared"><strong>Indisponible</strong><small>Horaires non chargés</small></span>
   if (!feed) return <span className="network-summary-passage is-undeclared"><strong>Chargement…</strong><small>Horaires programmés</small></span>
   if (!next) return <span className="network-summary-passage is-undeclared"><strong>Aucun départ</strong><small>7 prochains jours</small></span>
-  const minutes = Math.max(0, Math.ceil((next.at - now) / 60_000))
+  const minutes = Math.max(1, Math.ceil((next.at - now) / 60_000))
   return <span className="network-summary-passage station-board-passage is-upcoming" role="timer" aria-live="off">
     <strong>{formatPassageCountdown(minutes)}</strong>
     <PassageClock atMs={next.at} now={now} />
