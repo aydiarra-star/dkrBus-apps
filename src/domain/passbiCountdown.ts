@@ -151,7 +151,7 @@ export function nextPassBiNetworkDeparture(feed: PassBiFeed, index: PassBiIndex,
     for (const row of index.rowsByDeparture) {
       const [tripIndex, stopIndex, sequence, , departureSec] = row
       const at = dayStart + departureSec! * 1000
-      if (at < now) continue
+      if (at <= now) continue
       if (at >= horizon || (best && at >= best.at)) break
       if (index.quarantinedTrips.has(tripIndex) || (index.lastSequenceByTrip[tripIndex] ?? sequence) <= sequence) continue
       const trip = feed.trips[tripIndex]
