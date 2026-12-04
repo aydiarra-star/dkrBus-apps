@@ -19,7 +19,7 @@ async function loadFeed(network: PassBiNetwork, signal: AbortSignal): Promise<Pa
 }
 
 export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork; now: number }) {
-  const [feed, setFeed] = useState<Feed | null>(null)
+  const [feed, setFeed] = useState<PassBiFeed | null>(null)
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
   const [selectedStopId, setSelectedStopId] = useState('')
