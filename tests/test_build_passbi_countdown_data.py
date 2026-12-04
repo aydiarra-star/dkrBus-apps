@@ -48,6 +48,22 @@ class PassBiProjectionTests(unittest.TestCase):
         self.assertEqual(result["meta"]["unmapped_stop_time_count"], 1)
         self.assertEqual(result["meta"]["source_stop_time_count"], 8)
 
+    def test_compact_network_summary_keeps_weekly_boardable_departures_only(self):
+        data = make_zip({
+            "routes.txt": "route_id,route_short_name,route_long_name,route_type\nR1,7,Origin - Destination,3\n",
+            "stops.txt": "stop_id,stop_name,stop_lat,stop_lon\nS1,Stop One,14.7,-17.4\nS2,Stop Two,14.8,-17.5\n",
+            "calendar.txt": "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\nWK,1,1,1,1,1,0,0,20220101,20231231\n",
+            "trips.txt": "route_id,service_id,trip_id\nR1,WK,T1\n",
+            "stop_times.txt": "trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type\nT1,08:00:00,08:00:00,S1,1,0\nT1,08:10:00,08:10:00,S2,2,0\n",
+        })
+        feed = self.parse("DDD", data)
+        summary = builder.build_network_summary(feed)
+        self.assertEqual(summary["network"], "DDD")
+        self.assertEqual(summary["time_semantics"], "SCHEDULED_ONLY")
+        self.assertEqual(summary["weekdays"][0], [[8 * 3600, "7", "Stop One", "R1"]])
+        self.assertEqual(summary["weekdays"][4], [[8 * 3600, "7", "Stop One", "R1"]])
+        self.assertEqual(summary["weekdays"][5], [])
+
     def test_normalizes_historical_calendar_dates_header_without_mutating_source(self):
         data = make_zip({
             "routes.txt": "route_id,route_short_name,route_long_name,route_type\nR1,7,Origin - Destination,3\n",
