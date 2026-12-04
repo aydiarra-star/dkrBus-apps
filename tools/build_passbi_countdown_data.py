@@ -283,7 +283,10 @@ def main() -> None:
         with target.open("wb") as handle:
             with gzip.GzipFile(fileobj=handle, mode="wb", mtime=0, compresslevel=9) as compressed:
                 compressed.write(raw)
-        summary = build_network_summary(payload)\n        summary_target = args.output_dir / f"{network.lower()}-summary.json"\n        summary_target.write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")) + "\\n")\n        report.append({"network": network, "file": target.name, "gzip_bytes": target.stat().st_size,
+        summary = build_network_summary(payload)
+        summary_target = args.output_dir / f"{network.lower()}-summary.json"
+        summary_target.write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")) + "\n")
+        report.append({"network": network, "file": target.name, "gzip_bytes": target.stat().st_size,
                        "json_bytes": len(raw), **payload["meta"]})
     manifest = {"source_commit": COMMIT, "calendar_mode": "ROLLING",
                 "operational_status": "ACTIVE", "time_semantics": "SCHEDULED_ONLY", "feeds": report}
