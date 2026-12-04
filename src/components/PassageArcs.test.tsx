@@ -67,7 +67,7 @@ describe('PassageArcs', () => {
         expect(summaryPassage.textContent).toMatch(/[1-9]\d* min/)
         expect(summaryIcon?.outerHTML).toBe(expectedSvgHtml)
       } else {
-        expect(summaryPassage.textContent).toBe('Choisir un arrêt')
+        expect(summaryPassage.textContent).toBe('Chargement…')
         expect(header.querySelector('time, [role="timer"]')).toBeNull()
         expect(summaryIcon).toBeNull()
       }
