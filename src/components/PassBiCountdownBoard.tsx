@@ -114,16 +114,16 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
     return () => controller.abort()
   }, [network])
   const index = useMemo(() => feed ? indexPassBiFeed(feed) : null, [feed])
-  const [next, setNext] = useState<ReturnType<typeof nextPassBiNetworkDeparture>>(null)
-  useEffect(() => {
-    if (feed && index) setNext(nextPassBiNetworkDeparture(feed, index, now))
-  }, [feed, index])
-  useEffect(() => {
-    if (feed && index && next && next.at <= now) setNext(nextPassBiNetworkDeparture(feed, index, now))
-  }, [feed, index, next, now])
+  // Re-evaluate once per minute, including when a previous search found no
+  // service in range. This prevents a null result from becoming permanent as
+  // the rolling horizon advances.
+  const next = useMemo(
+    () => feed && index ? nextPassBiNetworkDeparture(feed, index, now) : null,
+    [feed, index, Math.floor(now / 60_000)],
+  )
   if (error) return <span className="network-summary-passage is-undeclared"><strong>Indisponible</strong><small>Horaires non chargés</small></span>
   if (!feed) return <span className="network-summary-passage is-undeclared"><strong>Chargement…</strong><small>Horaires programmés</small></span>
-  if (!next) return <span className="network-summary-passage is-undeclared"><strong>Aucun départ</strong><small>7 prochains jours</small></span>
+  if (!next) return <span className="network-summary-passage is-undeclared"><strong>Aucun départ</strong><small>14 prochains jours</small></span>
   const minutes = Math.max(1, Math.ceil((next.at - now) / 60_000))
   return <span className="network-summary-passage station-board-passage is-upcoming" role="timer" aria-live="off">
     <strong>{formatPassageCountdown(minutes)}</strong>
