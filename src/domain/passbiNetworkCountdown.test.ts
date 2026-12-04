@@ -34,6 +34,16 @@ describe('nextPassBiNetworkDeparture', () => {
     expect(result?.at).toBe(Date.parse('2026-12-04T12:25:00Z'))
   })
 
+  it('keeps a countdown for the next weekly service beyond seven days', () => {
+    const weekly = {
+      ...feed,
+      services: [['sunday', 64, '20260101', '20261231']],
+    } as unknown as PassBiFeed
+    const now = Date.parse('2026-11-22T13:00:00Z')
+    const result = nextPassBiNetworkDeparture(weekly, indexPassBiFeed(weekly), now)
+    expect(result?.at).toBe(Date.parse('2026-11-29T12:25:00Z'))
+  })
+
   it('returns null when the network has no boardable departures', () => {
     const empty = { ...feed, stop_times: [] } as PassBiFeed
     expect(nextPassBiNetworkDeparture(empty, indexPassBiFeed(empty), Date.parse('2026-12-04T12:00:00Z'))).toBeNull()
