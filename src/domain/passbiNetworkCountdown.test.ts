@@ -18,8 +18,8 @@ const feed = {
   exceptions: [],
   trips: [['t1', 0, 0, '0', 'Rufisque']],
   stop_times: [
-    [0, 0, 1, 1764851100, 1764851100, 0],
-    [0, 1, 2, 1764852900, 1764852900, 0],
+    [0, 0, 1, 44700, 44700, 0],
+    [0, 1, 2, 47700, 47700, 0],
   ],
   unmapped_stop_times: [],
   quarantined_trip_indexes: [],
@@ -31,7 +31,7 @@ describe('nextPassBiNetworkDeparture', () => {
     const result = nextPassBiNetworkDeparture(feed, indexPassBiFeed(feed), now)
     expect(result?.route.short).toBe('12')
     expect(result?.stopName).toBe('Petersen')
-    expect(result?.at).toBe(1764851100000)
+    expect(result?.at).toBe(Date.parse('2026-12-04T12:25:00Z'))
   })
 
   it('returns null when the network has no boardable departures', () => {
