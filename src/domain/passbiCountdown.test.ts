@@ -7,7 +7,7 @@ const feed = (overrides: Partial<PassBiFeed> = {}): PassBiFeed => ({
     network: 'DDD', source: 'PassBi', source_commit: 'a'.repeat(40), source_date: '2026-02-10',
     source_sha256: 'b'.repeat(64), source_bytes: 10, derived_archive_bytes: 9, derived_archive_sha256: 'c'.repeat(64), source_valid_from: '2022-01-01',
     source_valid_to: '2023-12-31', operational_status: 'ACTIVE', calendar_mode: 'ROLLING',
-    time_semantics: 'SCHEDULED_ONLY', operator: 'DDD', trip_count: 3, source_trip_count: 4, stop_time_count: 6, calendar_basis: 'WEEKLY_CALENDAR',
+    time_semantics: 'SCHEDULED_ONLY', operator: 'DDD', trip_count: 3, source_trip_count: 4, stop_time_count: 6, source_stop_time_count: 6, unmapped_stop_time_count: 0, trip_flagged: 2, calendar_basis: 'WEEKLY_CALENDAR',
     trip_without_stop_times: 1, trip_quarantined: 1, normalized_midnight_trip_count: 0, quarantined_trip_reasons: { DUPLICATE_STOP_SEQUENCE: 1 },
   },
   routes: [['DDD_07', '7', 'Gare Palais - Parcelles', 3]],
@@ -29,6 +29,7 @@ const feed = (overrides: Partial<PassBiFeed> = {}): PassBiFeed => ({
   ],
   quarantined_trip_indexes: [2],
   ...overrides,
+  unmapped_stop_times: overrides.unmapped_stop_times ?? [],
 })
 
 describe('PassBi rolling scheduled countdown', () => {

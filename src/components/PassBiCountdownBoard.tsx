@@ -8,12 +8,12 @@ const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u0
 
 async function loadFeed(network: PassBiNetwork, signal: AbortSignal): Promise<PassBiFeed> {
   const response = await fetch(passBiFeedUrl(network, import.meta.env.BASE_URL), { signal })
-  if (!response.ok || !response.body) throw new Error('Horaires programmés indisponibles')
+  if (!response.ok || !response.body) throw new Error('Données horaires indisponibles')
   if (typeof DecompressionStream === 'undefined') throw new Error('Décompression gzip non prise en charge par ce navigateur')
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   const value = await new Response(stream).json() as PassBiFeed
   if (value?.meta?.network !== network || value.meta.calendar_mode !== 'ROLLING' || value.meta.time_semantics !== 'SCHEDULED_ONLY') {
-    throw new Error('Les horaires chargés ne correspondent pas au réseau demandé')
+    throw new Error('Le jeu de données ne correspond pas au réseau demandé')
   }
   return value
 }
@@ -47,39 +47,46 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
     ? nextPassBiDeparturesAtStop(feed, index, selectedStopIndex, now).slice(0, 12) : []
   const selectedStop = selectedStopIndex >= 0 ? feed?.stops[selectedStopIndex] : null
 
-  return <section className="passbi-countdown-board" aria-label={`Horaires ${NETWORK_LABEL[network]}`}>
+  return <section className="passbi-countdown-board" aria-label={`Horaires programmés ${NETWORK_LABEL[network]}`}>
     <header className="passbi-countdown-head">
-      <strong>Horaires · {NETWORK_LABEL[network]}</strong>
+      <strong>Horaires programmés · {NETWORK_LABEL[network]}</strong>
       <span>Compte à rebours programmé</span>
     </header>
-    {loading && <p className="passbi-countdown-state">Chargement des horaires…</p>}
+    {loading && <p className="passbi-countdown-state">Chargement des horaires source…</p>}
     {error && <p className="passbi-countdown-error" role="status">{error}</p>}
     {feed && <>
-      <p className="passbi-countdown-provenance">Horaires programmés uniquement. Aucun suivi de véhicule en temps réel n’est disponible dans ce panneau.</p>
+      <p className="passbi-countdown-provenance">
+        Calendrier roulant appliqué · dates sources conservées du {feed.meta.source_valid_from} au {feed.meta.source_valid_to}.
+        {feed.meta.calendar_basis === 'WEEKDAYS_DERIVED_FROM_DATED_EXCEPTIONS' ? 'Motif hebdomadaire établi à partir des exceptions datées. ' : ''}
+        Horaires programmés uniquement : aucune position GPS ni donnée temps réel. Les arrêts restent identifiés par leurs identifiants d’origine et ne créent pas automatiquement de correspondance locale.
+      </p>
+      <p className="passbi-countdown-coverage">
+        {feed.meta.trip_count.toLocaleString('fr-FR')} courses conservées sur {feed.meta.source_trip_count.toLocaleString('fr-FR')} courses source · {feed.meta.source_stop_time_count.toLocaleString('fr-FR')} appels horaires source, dont {feed.meta.stop_time_count.toLocaleString('fr-FR')} rattachés aux arrêts connus · {feed.meta.unmapped_stop_time_count} appels à rattachement manquant · {feed.meta.trip_flagged} courses signalées à vérifier, dont {feed.meta.trip_without_stop_times} sans horaires et {feed.meta.trip_quarantined} avec séquence ou heures ambiguës.
+      </p>
       <label className="passbi-countdown-search">
-        <span>Rechercher un arrêt</span>
+        <span>Rechercher un arrêt du réseau</span>
         <input type="search" value={query} onChange={event => { setQuery(event.target.value); setSelectedStopId('') }}
-          placeholder="Nom exact ou partie du nom" aria-label={`Rechercher un arrêt ${NETWORK_LABEL[network]}`} />
+          placeholder="Nom exact ou partie du nom" aria-label={`Rechercher un arrêt du réseau ${NETWORK_LABEL[network]}`} />
       </label>
       {suggestions.length > 0 && <ul className="passbi-countdown-suggestions">
         {suggestions.map(stop => <li key={stop[0]}>
           <button type="button" onClick={() => { setSelectedStopId(stop[0]); setQuery(stop[1]) }}>
-            <strong>{stop[1]}</strong>
+            <strong>{stop[1]}</strong><small>{stop[0]}</small>
           </button>
         </li>)}
       </ul>}
-      {!selectedStop && query.trim() && suggestions.length === 0 && <p className="passbi-countdown-state">Aucun arrêt correspondant.</p>}
-      {!selectedStop && !query.trim() && <p className="passbi-countdown-state">Saisissez un arrêt pour consulter les prochains départs programmés.</p>}
+      {!selectedStop && query.trim() && suggestions.length === 0 && <p className="passbi-countdown-state">Aucun arrêt du réseau correspondant dans ce jeu de données.</p>}
+      {!selectedStop && !query.trim() && <p className="passbi-countdown-state">Saisissez un arrêt pour consulter les prochains départs programmés. Les arrêts restent identifiés par leurs identifiants natifs du jeu de données.</p>}
       {selectedStop && <div className="passbi-countdown-results">
         <div className="passbi-countdown-selected">
-          <strong>{selectedStop[1]}</strong>
+          <strong>{selectedStop[1]}</strong><small>{selectedStop[0]}</small>
           <button type="button" onClick={() => { setSelectedStopId(''); setQuery('') }}>Changer d’arrêt</button>
         </div>
         {departures.length === 0
           ? <p className="passbi-countdown-state">Aucun départ embarquable calculable dans les sept prochains jours pour cet arrêt.</p>
           : <ul>{departures.map(item => {
             const minutes = Math.max(0, Math.ceil((item.at - now) / 60_000))
-            const direction = item.headsign ? item.headsign : item.directionId ? `Direction non renseignée` : 'Sens non renseigné dans les horaires'
+            const direction = item.headsign ? item.headsign : item.directionId ? `Direction GTFS ${item.directionId}` : 'Sens non renseigné dans le feed'
             return <li key={`${item.route.id}:${item.directionKey}`}>
               <span className="passbi-countdown-route"><strong>{item.route.short}</strong><small>{item.route.long} · {direction}</small></span>
               <span className="passbi-countdown-time" role="timer"><strong>{formatPassageCountdown(minutes)}</strong><PassageClock atMs={item.at} now={now} /></span>

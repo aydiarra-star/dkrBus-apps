@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Build a display-only PassBi stop-board projection from pinned GTFS feeds.
+"""Build a display-only timetable projection from pinned GTFS feeds.
 
-Original ZIP bytes are never modified. The projection preserves native IDs,
-calendar source dates and stop_times. Ambiguous trips are quarantined from
-countdown calculations, not silently repaired or rewritten.
+Original ZIP bytes are never modified. The derived archive retains every source
+trip, stop_time and shape. Anomaly flags remain attached to their source trip;
+the countdown calculation skips only records whose departure cannot be
+computed unambiguously.
 """
 from __future__ import annotations
 import argparse, csv, gzip, hashlib, io, json, sys, tempfile, urllib.request, zipfile
@@ -131,11 +132,12 @@ def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = N
                       service_index.get(trip.get("service_id"), -1),
                       trip.get("direction_id") or "", trip.get("trip_headsign") or ""])
 
-    stop_times, used_stops = [], set()
+    stop_times, used_stops, unmapped_stop_times = [], set(), []
     for stop_time in stop_times_raw:
         trip_idx = trip_index.get(stop_time.get("trip_id"))
         stop_idx = stop_index.get(stop_time.get("stop_id"))
         if trip_idx is None or stop_idx is None:
+            unmapped_stop_times.append(stop_time)
             continue
         try:
             sequence = int(stop_time.get("stop_sequence") or 0)
@@ -187,17 +189,29 @@ def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = N
         "source_bytes": len(original), "derived_archive_bytes": len(zip_bytes), "derived_archive_sha256": sha256(zip_bytes), "source_valid_from": valid_from, "source_valid_to": valid_to,
         "operational_status": "ACTIVE", "calendar_mode": "ROLLING",
         "time_semantics": "SCHEDULED_ONLY", "calendar_basis": "WEEKLY_CALENDAR" if calendar_raw else ("WEEKDAYS_DERIVED_FROM_DATED_EXCEPTIONS" if exceptions else "NONE"), "operator": operator,
-        "trip_count": len(trips) - len(no_times) - len(quarantined),
-        "source_trip_count": len(trips) + (normalization["excluded_trip_counts"]["total_unique"] if normalization else 0),
+        "trip_count": len(trips),
+        "source_trip_count": len(trips),
         "stop_time_count": len(stop_times),
-        "trip_without_stop_times": normalization["excluded_trip_counts"]["without_stop_times"] if normalization else len(no_times),
-        "trip_quarantined": (normalization["excluded_trip_counts"]["duplicate_stop_sequence"] + normalization["excluded_trip_counts"]["invalid_time_order"]) if normalization else len(quarantined),
-        "quarantined_trip_reasons": ({"DUPLICATE_STOP_SEQUENCE": normalization["excluded_trip_counts"]["duplicate_stop_sequence"], "INVALID_TIME_ORDER": normalization["excluded_trip_counts"]["invalid_time_order"]} if normalization else {key: sum(1 for value in quarantined.values() if value == key) for key in sorted(set(quarantined.values()))}),
-        "normalized_midnight_trip_count": len(normalization["normalized_midnight_trip_ids"]) if normalization else 0,
+        "source_stop_time_count": normalization["retained_counts"]["stop_times"] if normalization else len(stop_times) + len(unmapped_stop_times),
+        "unmapped_stop_time_count": len(unmapped_stop_times),
+        "trip_without_stop_times": normalization["flagged_trip_counts"]["without_stop_times"] if normalization else len(no_times),
+        "trip_quarantined": (normalization["flagged_trip_counts"]["duplicate_stop_sequence"] + normalization["flagged_trip_counts"]["invalid_time_order"]) if normalization else len(quarantined),
+        "trip_flagged": normalization["flagged_trip_counts"]["total_unique"] if normalization else len(no_times) + len(quarantined),
+        "quarantined_trip_reasons": ({"DUPLICATE_STOP_SEQUENCE": normalization["flagged_trip_counts"]["duplicate_stop_sequence"], "INVALID_TIME_ORDER": normalization["flagged_trip_counts"]["invalid_time_order"]} if normalization else {key: sum(1 for value in quarantined.values() if value == key) for key in sorted(set(quarantined.values()))}),
+        "normalized_midnight_trip_count": 0,
       },
       "routes": routes, "stops": stops, "services": services, "exceptions": exceptions,
       "trips": trips, "stop_times": stop_times,
-      "quarantined_trip_indexes": sorted(quarantined),
+      "unmapped_stop_times": unmapped_stop_times,
+      "quarantined_trip_indexes": sorted(
+          set(quarantined) | set(no_times) |
+          {index for index, trip in enumerate(trips)
+           if normalization and trip[0] in set(
+               normalization["flagged_trip_ids"]["without_stop_times"] +
+               normalization["flagged_trip_ids"]["duplicate_stop_sequence"] +
+               normalization["flagged_trip_ids"]["invalid_time_order"]
+           )}
+      ),
     }
     return payload
 
