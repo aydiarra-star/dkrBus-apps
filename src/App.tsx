@@ -2348,7 +2348,7 @@ function ExploreMobilityCountdowns({
                   {referenceNetwork
                     ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
                     : <BusLineScheduleBoard now={now} network={id} published={busEdition} />}
-                  <Suspense fallback={<p className="passbi-countdown-state">Chargement du panneau PassBi…</p>}>
+                  <Suspense fallback={<p className="passbi-countdown-state">Chargement des horaires…</p>}>
                     <PassBiCountdownBoard network={id === 'ter' ? 'TER' : id === 'brt' ? 'BRT' : id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />
                   </Suspense>
                 </div>
