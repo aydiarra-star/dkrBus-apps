@@ -47,7 +47,7 @@ describe('panneaux voyageurs des bus', () => {
     }
     const variants = buttons(container,'58').slice(2); expect(variants).toHaveLength(2)
     for (const [i,b] of variants.entries()) {
-      expect(value(b)).toBe(i ? 'Dans 15 min' : 'Dans 2 min') // les prochaines origines imprimées à 07:40 sont 07:55 / 07:42
+      expect(value(b)).toBe(i ? '15 min' : '2 min') // les prochaines origines imprimées à 07:40 sont 07:55 / 07:42
       fireEvent.click(b); expect(opened(container)).toHaveLength(i ? 43 : 39)
       expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(i ? 43 : 39)
       expect(opened(container)[i ? 42 : 0].textContent).toContain('Libellé local')
@@ -106,7 +106,7 @@ describe('panneaux voyageurs des bus', () => {
     expect(container.querySelector('.bus-board-section-title')?.textContent).toBe('Horaires du jour'); expect(fetcher).not.toHaveBeenCalled()
     fireEvent.click(buttons(container,'Bus de recette')[0])
     const terminal = opened(container).at(-1)!
-    expect(terminal.textContent).toContain('Dans 6 min')
+    expect(terminal.textContent).toContain('6 min')
     expect(terminal.querySelector('time')?.textContent).toBe('5:20')
     expect(terminal.querySelector('time')?.dateTime).toBe('PT320S')
     vi.setSystemTime(new Date('2026-11-20T07:40Z')); act(() => document.dispatchEvent(new Event('visibilitychange')))
