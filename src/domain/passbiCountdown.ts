@@ -127,3 +127,39 @@ export function nextPassBiDeparturesAtStop(feed: PassBiFeed, index: PassBiIndex,
 export function passBiFeedUrl(network: PassBiNetwork, baseUrl: string): string {
   return `${baseUrl.replace(/\/?$/, '/')}data/passbi/${network.toLowerCase()}.json.gz`
 }
+
+export interface PassBiNetworkDeparture extends PassBiDeparture { stopName: string }
+
+/** Earliest boardable scheduled departure anywhere on a network, for the
+ * compact network tile. This is a network-wide indicator, not a live vehicle
+ * prediction; stop-specific departures remain available in the detailed board.
+ */
+export function nextPassBiNetworkDeparture(feed: PassBiFeed, index: PassBiIndex, now: number): PassBiNetworkDeparture | null {
+  if (!Number.isFinite(now)) return null
+  const day0 = dakarDayStart(now)
+  const horizon = day0 + 7 * DAY_MS
+  let best: PassBiNetworkDeparture | null = null
+  for (let offset = -1; offset < 7; offset++) {
+    const dayStart = day0 + offset * DAY_MS
+    for (const row of feed.stop_times) {
+      const [tripIndex, stopIndex, sequence, , departureSec, pickupType] = row
+      if (index.quarantinedTrips.has(tripIndex) || departureSec === null || departureSec < 0 || pickupType !== 0) continue
+      if ((index.lastSequenceByTrip[tripIndex] ?? sequence) <= sequence) continue
+      const trip = feed.trips[tripIndex]
+      if (!trip || trip[1] < 0 || !passBiServiceActive(feed, index, trip[2], dayStart)) continue
+      const at = dayStart + departureSec * 1000
+      if (at < now || at >= horizon || (best && at >= best.at)) continue
+      const route = feed.routes[trip[1]]
+      const stop = feed.stops[stopIndex]
+      if (!route || !stop) continue
+      const terminalIndex = index.lastStopByTrip[tripIndex] ?? -1
+      const terminal = terminalIndex >= 0 ? feed.stops[terminalIndex] : undefined
+      best = {
+        route: { id: route[0], short: route[1], long: route[2], type: route[3] },
+        directionId: trip[3], directionKey: JSON.stringify([trip[3] || '', terminal?.[0] || 'unknown']),
+        headsign: trip[4] || terminal?.[1] || '', at, tripId: trip[0], stopName: stop[1],
+      }
+    }
+  }
+  return best
+}
