@@ -1705,9 +1705,9 @@ function App() {
                   type="button"
                   className="map-legend-badge-button"
                   onClick={() => { triggerHaptic(10); handleSelectExploreNetwork(id) }}
-                  aria-label={`Voir le réseau ${id === 'aftu_tata' ? 'AFTU / TATA' : id.toUpperCase()}`}
+                  aria-label={`Voir le réseau ${id === 'aftu_tata' ? 'AFTU' : id.toUpperCase()}`}
                 >
-                  <MobilityBadge id={id}>{id === 'aftu_tata' ? 'AFTU / TATA' : undefined}</MobilityBadge>
+                  <MobilityBadge id={id}>{id === 'aftu_tata' ? 'AFTU' : undefined}</MobilityBadge>
                 </button>
               ))}
             </div>
@@ -3097,7 +3097,7 @@ function DataCatalogSection({
     { id: 'ter', label: 'TER' },
     { id: 'brt', label: 'BRT' },
     { id: 'ddd', label: 'DDD' },
-    { id: 'aftu_tata', label: 'AFTU / TATA' }
+    { id: 'aftu_tata', label: 'AFTU' }
   ]
   const referenceStops = filter === 'ter' ? TER_STOPS : filter === 'brt' ? BRT_STOPS : [...TER_STOPS, ...BRT_STOPS]
 
