@@ -551,8 +551,8 @@ describe('structure en quatre piliers', () => {
       const badge = document.querySelector(`.network-item-${network} .mobility-badge`)
       expect(passage).toBeTruthy()
       expect(badge).toBeTruthy()
-      expect(passage!.querySelector('strong')?.textContent).toBe('Par arrêt')
-      expect(passage!.querySelector('small')?.textContent).toBe('Voir les lignes')
+      expect(passage!.querySelector('strong')?.textContent).toBe('Choisir un arrêt')
+      expect(passage!.querySelector('small')?.textContent).toBe('Afficher le compte à rebours')
       expect(passage!.compareDocumentPosition(badge!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
     }
     expect(document.querySelectorAll('.network-item-aftu_tata')).toHaveLength(1)
@@ -1189,8 +1189,8 @@ describe('décomptes dynamiques de l’Explorer', () => {
 
     for (const network of ['ddd','aftu_tata']) {
       const passage = container.querySelector(`.network-item-${network} .network-summary-passage`)
-      expect(passage?.querySelector('strong')?.textContent).toBe('Par arrêt')
-      expect(passage?.querySelector('small')?.textContent).toBe('Voir les lignes')
+      expect(passage?.querySelector('strong')?.textContent).toBe('Choisir un arrêt')
+      expect(passage?.querySelector('small')?.textContent).toBe('Afficher le compte à rebours')
     }
     expect(container.querySelector('.network-summary-estimates')).toBeNull()
 
@@ -1222,7 +1222,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     expect(header.querySelector('time, .is-counting, .station-board-double-apostrophe')).toBeNull()
     for (const id of ['ddd', 'aftu_tata']) {
       const bus = container.querySelector(`.network-item-${id} .network-summary-header`)!
-      expect(bus.querySelector('.network-summary-passage strong')?.textContent).toBe('Par arrêt')
+      expect(bus.querySelector('.network-summary-passage strong')?.textContent).toBe('Choisir un arrêt')
       expect(bus.querySelector('time, .is-counting')).toBeNull()
     }
   })
@@ -1232,7 +1232,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     stubApi([{ match:'/api/network',respond:()=>jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
     const network = container.querySelector<HTMLButtonElement>('.network-item-ddd .network-summary-header')!
-    expect(network.textContent).toContain('Voir les lignes'); expect(network.querySelector('.station-board-double-apostrophe')).toBeNull()
+    expect(network.textContent).toContain('Afficher le compte à rebours'); expect(network.querySelector('.station-board-double-apostrophe')).toBeNull()
     fireEvent.click(network); const board = container.querySelector('[data-line-code="16B"]')!
     const row = [...board.querySelectorAll<HTMLButtonElement>('button')].find(b=>b.textContent?.includes('Retour · fiche détaillée · Gare Palais'))!
     expect(row.querySelector('time')?.dateTime).toBe('PT60S') // 23:30 depuis Gare Palais
