@@ -48,13 +48,13 @@ for (const theme of ['light','dark']) {
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
         return
       }
-      const before = await timers.allTextContents(); assert(before.every(v => /^(?:Dans )?(?:[1-9]\d* min|[1-9]\d* h(?: [0-5]\d)?)$/.test(v)))
+      const before = await timers.allTextContents(); assert(before.every(v => /^(?:[1-9]\d* min|[1-9]\d* h(?: [0-5]\d)?)$/.test(v)))
       assert.equal(await timers.locator('svg').count(),n)
       assert.equal(await timers.first().evaluate(el=>getComputedStyle(el).color),green)
       const seconds = items.locator('time.passage-remaining'); assert.equal(await seconds.count(), n)
       await tick(seconds.first(), green)
       await page.clock.fastForward(60_000)
-      const after = await timers.allTextContents(); assert(after.every(v => /^(?:Dans )?(?:[1-9]\d* min|[1-9]\d* h(?: [0-5]\d)?)$/.test(v))); assert.notDeepEqual(before,after)
+      const after = await timers.allTextContents(); assert(after.every(v => /^(?:[1-9]\d* min|[1-9]\d* h(?: [0-5]\d)?)$/.test(v))); assert.notDeepEqual(before,after)
       assert.equal(await items.evaluateAll(rows => rows.some(r=>r.scrollWidth>r.clientWidth+1)),false)
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
     }
@@ -130,7 +130,7 @@ for (const theme of ['light','dark']) {
     assert.equal(await clock.textContent(),'0:01'); await page.clock.runFor(1000)
     assert.equal(await clock.count(),1)
     assert.equal(await clock.textContent(),'273:00')
-    assert.match(await terminal.innerText(),/Dans 4 h 33/)
+    assert.match(await terminal.innerText(),/4 h 33/)
     assert.doesNotMatch(await terminal.innerText(),/\b(?:[01]\d|2[0-3]):[0-5]\d\b/)
     await network('aftu_tata').click(); await estimates.uncheck()
     await input.fill('65'); await wrapper.locator('.station-board-direction-toggle').last().click()
@@ -156,7 +156,7 @@ for (const theme of ['light','dark']) {
     for (const side of await sides.all()) {
       const passage = side.locator('[role="timer"]')
       assert.equal(await passage.count(),1)
-      assert.match(await passage.innerText(),/Dans \d+ min/)
+      assert.match(await passage.innerText(),/\d+ min/); assert.doesNotMatch(await passage.innerText(),/\bDans\b/)
       assert.match(await passage.locator('time').innerText(),/^\d+:\d{2}$/)
       // Exclude the live countdown's mm:ss text; only reject static clock labels.
       const labels = await side.evaluate(el => { const copy = el.cloneNode(true); copy.querySelectorAll('[role="timer"]').forEach(timer => timer.remove()); return copy.innerText })
@@ -210,12 +210,16 @@ for (const theme of ['light','dark']) {
     // badge must not recolour the service light. The bus header is never a clock.
     const header = network('ter'), dot = header.locator('.network-summary-dot')
     await header.click()
-    const dd = page.getByRole('region', {name:'Horaires TER Dakar - Diamniadio'})
-    await dd.waitFor()
-    assert.equal(await dd.getByRole('listitem').count(),13)
-    await dd.getByRole('button',{name:'Basculer vers le sens Retour'}).click()
-    assert.match(await dd.getByRole('listitem').first().innerText(),/Diamniadio/)
-    assert.equal(await page.locator('.station-direction-outbound .station-board-row').count(),14)
+    const dd = page.locator('.station-board[aria-label="Horaires TER par station"]')
+    await dd.waitFor({state:'visible'})
+    const outboundRows = dd.locator('.station-direction-outbound .station-board-row')
+    const inboundRows = dd.locator('.station-direction-inbound .station-board-row')
+    assert.equal(await outboundRows.count(),14)
+    assert.equal(await inboundRows.count(),14)
+    assert.match(await outboundRows.first().innerText(),/Dakar/)
+    assert.match(await inboundRows.first().innerText(),/AIBD/)
+    assert.match(await outboundRows.allInnerTexts().then(rows=>rows.join(' ')),/Diamniadio/)
+    assert.match(await outboundRows.allInnerTexts().then(rows=>rows.join(' ')),/AIBD/)
     for (const [clock, status, color] of [
       ['03:00', 'FINISHED', 'rgb(220, 38, 38)'],
       ['06:05', 'UPCOMING', 'rgb(217, 119, 6)'],

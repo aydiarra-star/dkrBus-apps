@@ -28,7 +28,7 @@ function Passage({ passage, now, caption, model = false }: { passage: BusPassage
   }
   const at = 'at' in p ? p.at : null
   const minutes = p.state === 'active' ? p.minutes : p.state === 'upcoming' ? Math.max(1, Math.ceil((p.at - now) / 60_000)) : null
-  const value = minutes !== null ? `Dans ${formatPassageCountdown(minutes)}`
+  const value = minutes !== null ? formatPassageCountdown(minutes)
     : p.state === 'finished' ? 'Fin de service' : p.state === 'closed' ? 'Pas de créneau' : p.state === 'calendar' ? 'Non confirmé' : '—'
   return <span className={`network-summary-passage station-board-passage${p.state === 'active' ? '' : p.state === 'upcoming' ? ' is-upcoming' : p.state === 'finished' ? ' is-finished' : ' is-undeclared'}`} role={minutes !== null ? 'timer' : undefined} aria-live="off">
     <strong>{p.state === 'active' && <PassageArcs />}{value}</strong>{at !== null && minutes !== null && <PassageClock atMs={at} now={now} />}{caption && <small>{caption}</small>}

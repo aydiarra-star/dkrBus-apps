@@ -167,8 +167,6 @@ import {
 } from './domain/review'
 import './App.css'
 
-const TerDakarDiamniadioBoard = lazy(() => import('./components/TerDakarDiamniadioBoard')
-  .then(({ TerDakarDiamniadioBoard: Board }) => ({ default: Board })))
 const PassBiCountdownBoard = lazy(() => import('./components/PassBiCountdownBoard')
   .then(({ PassBiCountdownBoard: Board }) => ({ default: Board })))
 
@@ -2348,7 +2346,7 @@ function ExploreMobilityCountdowns({
                   {referenceNetwork
                     ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
                     : <BusLineScheduleBoard now={now} network={id} published={busEdition} />}
-                  <Suspense fallback={<p className="passbi-countdown-state">Chargement du panneau PassBi…</p>}>
+                  <Suspense fallback={<p className="passbi-countdown-state">Chargement des horaires…</p>}>
                     <PassBiCountdownBoard network={id === 'ter' ? 'TER' : id === 'brt' ? 'BRT' : id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />
                   </Suspense>
                 </div>
@@ -2378,7 +2376,7 @@ function ReferencePassage({ passage, now, summaryStatus, terminus }: {
   const missing = terminus ? 'Terminus' : 'Projection non confirmée'
   const caption = !passage ? (terminus ? 'Terminus' : 'Aucun passage confirmé') : `Fréquence ${passage.headwayMinutes} min · créneau théorique`
   return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off">
-    <strong>{passage ? <>{active && <PassageArcs />}Dans {formatPassageCountdown(passage.minutes)}</> : missing}</strong>
+    <strong>{passage ? <>{active && <PassageArcs />}{formatPassageCountdown(passage.minutes)}</> : missing}</strong>
     {active && passage && <PassageClock atMs={Date.parse(passage.nextDepartureAt)} now={now} />}
     <small>{caption}</small>
   </span>
@@ -2392,7 +2390,6 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
   return (
     <div className="station-board" aria-label={`Horaires ${network.toUpperCase()} par station`}>
       <p className="station-board-context">{network === 'ter' ? 'Dakar ↔ AIBD · heure de Dakar (UTC+0)' : 'Petersen ↔ Guédiawaye'}</p>
-      {network === 'ter' && <Suspense fallback={null}><TerDakarDiamniadioBoard now={now} /></Suspense>}
       {boards.map((board) => (
         <div className="station-board-line" key={board.line.id}>
           <div className="station-direction station-direction-outbound">
@@ -2865,7 +2862,7 @@ function JourneyCard({ journey, localDay, now }: { journey: Journey; localDay: s
         {countdownMinutes !== null && journey.nextDepartureAt && (
           <span className="journey-countdown" role="timer" aria-live="off">
             <PassageArcs />
-            Départ programmé dans {formatPassageCountdown(countdownMinutes)} · <PassageClock atMs={Date.parse(journey.nextDepartureAt)} now={now} />
+            Départ programmé · {formatPassageCountdown(countdownMinutes)} · <PassageClock atMs={Date.parse(journey.nextDepartureAt)} now={now} />
           </span>
         )}
         {scheduledDepartureExpired && (
