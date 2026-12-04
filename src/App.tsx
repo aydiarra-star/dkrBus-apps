@@ -167,8 +167,6 @@ import {
 } from './domain/review'
 import './App.css'
 
-const TerDakarDiamniadioBoard = lazy(() => import('./components/TerDakarDiamniadioBoard')
-  .then(({ TerDakarDiamniadioBoard: Board }) => ({ default: Board })))
 const PassBiCountdownBoard = lazy(() => import('./components/PassBiCountdownBoard')
   .then(({ PassBiCountdownBoard: Board }) => ({ default: Board })))
 
@@ -2392,7 +2390,6 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
   return (
     <div className="station-board" aria-label={`Horaires ${network.toUpperCase()} par station`}>
       <p className="station-board-context">{network === 'ter' ? 'Dakar ↔ AIBD · heure de Dakar (UTC+0)' : 'Petersen ↔ Guédiawaye'}</p>
-      {network === 'ter' && <Suspense fallback={null}><TerDakarDiamniadioBoard now={now} /></Suspense>}
       {boards.map((board) => (
         <div className="station-board-line" key={board.line.id}>
           <div className="station-direction station-direction-outbound">
