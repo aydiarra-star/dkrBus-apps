@@ -31,6 +31,7 @@ export interface PassBiDeparture {
 const DAY_MS = 86_400_000
 export interface PassBiIndex {
   rowsByStop: ReadonlyMap<number, readonly PassBiFeed['stop_times'][number][]>
+  rowsByDeparture: readonly PassBiFeed['stop_times'][number][]
   lastSequenceByTrip: readonly number[]
   lastStopByTrip: readonly number[]
   quarantinedTrips: ReadonlySet<number>
@@ -39,18 +40,21 @@ export interface PassBiIndex {
 
 export function indexPassBiFeed(feed: PassBiFeed): PassBiIndex {
   const rowsByStop = new Map<number, PassBiFeed['stop_times'][number][]>()
+  const rowsByDeparture: PassBiFeed['stop_times'][number][] = []
   const lastSequenceByTrip = Array<number>(feed.trips.length).fill(-Infinity)
   const lastStopByTrip = Array<number>(feed.trips.length).fill(-1)
   for (const row of feed.stop_times) {
     const [tripIndex, stopIndex, sequence] = row
     const bucket = rowsByStop.get(stopIndex) ?? []
     bucket.push(row)
+    if (row[4] !== null && row[4] >= 0 && row[5] === 0) rowsByDeparture.push(row)
     rowsByStop.set(stopIndex, bucket)
     if (sequence >= (lastSequenceByTrip[tripIndex] ?? -Infinity)) {
       lastSequenceByTrip[tripIndex] = sequence
       lastStopByTrip[tripIndex] = stopIndex
     }
   }
+  rowsByDeparture.sort((a, b) => (a[4] ?? Infinity) - (b[4] ?? Infinity))
   const exceptionsByService = new Map<string, Map<string, number>>()
   for (const [serviceId, date, kind] of feed.exceptions) {
     const dates = exceptionsByService.get(serviceId) ?? new Map<string, number>()
@@ -58,7 +62,7 @@ export function indexPassBiFeed(feed: PassBiFeed): PassBiIndex {
     exceptionsByService.set(serviceId, dates)
   }
   return {
-    rowsByStop, lastSequenceByTrip, lastStopByTrip, quarantinedTrips: new Set(feed.quarantined_trip_indexes),
+    rowsByStop, rowsByDeparture, lastSequenceByTrip, lastStopByTrip, quarantinedTrips: new Set(feed.quarantined_trip_indexes),
     exceptionsByService,
   }
 }
@@ -126,4 +130,45 @@ export function nextPassBiDeparturesAtStop(feed: PassBiFeed, index: PassBiIndex,
 
 export function passBiFeedUrl(network: PassBiNetwork, baseUrl: string): string {
   return `${baseUrl.replace(/\/?$/, '/')}data/passbi/${network.toLowerCase()}.json.gz`
+}
+
+export interface PassBiNetworkDeparture extends PassBiDeparture { stopName: string }
+
+/** Earliest boardable scheduled departure anywhere on a network, for the
+ * compact network tile. This is a network-wide indicator, not a live vehicle
+ * prediction; stop-specific departures remain available in the detailed board.
+ */
+export function nextPassBiNetworkDeparture(feed: PassBiFeed, index: PassBiIndex, now: number): PassBiNetworkDeparture | null {
+  if (!Number.isFinite(now)) return null
+  const day0 = dakarDayStart(now)
+  const horizon = day0 + 14 * DAY_MS
+  let best: PassBiNetworkDeparture | null = null
+  // Keep the compact tile useful when a network operates only on a weekly
+  // service day: a departure exactly one week away must remain discoverable.
+  // The index is sorted once by departure second; stop at the first valid
+  // boardable call for each service day.
+  for (let offset = -1; offset < 14; offset++) {
+    const dayStart = day0 + offset * DAY_MS
+    for (const row of index.rowsByDeparture) {
+      const [tripIndex, stopIndex, sequence, , departureSec] = row
+      const at = dayStart + departureSec! * 1000
+      if (at <= now) continue
+      if (at >= horizon || (best && at >= best.at)) break
+      if (index.quarantinedTrips.has(tripIndex) || (index.lastSequenceByTrip[tripIndex] ?? sequence) <= sequence) continue
+      const trip = feed.trips[tripIndex]
+      if (!trip || trip[1] < 0 || !passBiServiceActive(feed, index, trip[2], dayStart)) continue
+      const route = feed.routes[trip[1]]
+      const stop = feed.stops[stopIndex]
+      if (!route || !stop) continue
+      const terminalIndex = index.lastStopByTrip[tripIndex] ?? -1
+      const terminal = terminalIndex >= 0 ? feed.stops[terminalIndex] : undefined
+      best = {
+        route: { id: route[0], short: route[1], long: route[2], type: route[3] },
+        directionId: trip[3], directionKey: JSON.stringify([trip[3] || '', terminal?.[0] || 'unknown']),
+        headsign: trip[4] || terminal?.[1] || '', at, tripId: trip[0], stopName: stop[1],
+      }
+      break
+    }
+  }
+  return best
 }

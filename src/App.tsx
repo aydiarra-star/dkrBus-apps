@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import {
   AlertTriangle,
   ArrowDownUp,
@@ -47,6 +47,7 @@ import { nextTrafficExpiry } from './domain/trafficFeed'
 import { AssistantChat } from './components/AssistantChat'
 import { MobilityBadge, MobilityText } from './components/MobilityBadge'
 import { PassageClock, usePassageClock } from './components/PassageClock'
+import { PassBiCountdownBoard, PassBiNetworkCountdown } from './components/PassBiCountdownBoard'
 import { PassageArcs } from './components/PassageArcs'
 import { BusLineScheduleBoard, type ExplorerBusEdition } from './components/EstimatedLineScheduleBoard'
 import { ExternalDirections } from './components/ExternalDirections'
@@ -166,9 +167,6 @@ import {
   type PipelineSummary,
 } from './domain/review'
 import './App.css'
-
-const PassBiCountdownBoard = lazy(() => import('./components/PassBiCountdownBoard')
-  .then(({ PassBiCountdownBoard: Board }) => ({ default: Board })))
 
 /** Quatre piliers fonctionnels, un rôle exclusif par onglet. */
 type TabId = 'explore' | 'route' | 'alerts' | 'settings'
@@ -2339,16 +2337,14 @@ function ExploreMobilityCountdowns({
                 </span>
                 {referenceNetwork
                   ? <ReferencePassage passage={passage} now={now} summaryStatus={status} />
-                  : <span className={`network-summary-passage is-undeclared${inactivePassageClass(status)}`}><strong>Choisir un arrêt</strong><small>Afficher le compte à rebours</small></span>}
+                  : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
               </button>
               {isSelected && (
                 <div className="network-summary-detail">
                   {referenceNetwork
                     ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
                     : <BusLineScheduleBoard now={now} network={id} published={busEdition} />}
-                  <Suspense fallback={<p className="passbi-countdown-state">Chargement des horaires…</p>}>
-                    <PassBiCountdownBoard network={id === 'ter' ? 'TER' : id === 'brt' ? 'BRT' : id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />
-                  </Suspense>
+                  <PassBiCountdownBoard network={id === 'ter' ? 'TER' : id === 'brt' ? 'BRT' : id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />
                 </div>
               )}
             </li>

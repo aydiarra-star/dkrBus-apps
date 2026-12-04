@@ -43,9 +43,8 @@ if (!entryMatch) {
 }
 const entryPath = join(dist, 'assets', entryMatch[1])
 
-// Même environnement que la suite vitest : jsdom, sans canvas réel (TransitMap
-// monte la carte avec preferCanvas) et sans réseau (les chemins hors ligne
-// sont éprouvés par la suite de tests ; ici les requêtes pendent simplement).
+// Même environnement jsdom, avec les véritables fichiers horaires gzip produits
+// dans dist afin de vérifier aussi leur décompression et le compte à rebours.
 const dom = new JSDOM(indexHtml, {
   url: 'https://yanks880.github.io/Dakar-Bus/',
   pretendToBeVisual: true,
@@ -73,8 +72,19 @@ const canvasContext = new Proxy({ canvas: null }, {
 })
 window.HTMLCanvasElement.prototype.getContext = function getContext() { return canvasContext }
 window.HTMLCanvasElement.prototype.toDataURL = function toDataURL() { return 'data:,' }
-// Les requêtes pendent : aucun crash, aucune rejet non géré, rendu hors ligne.
-window.fetch = function fetch() { return new Promise(() => {}) }
+// Les seules requêtes satisfaites sont les deux assets horaires construits.
+window.DecompressionStream = globalThis.DecompressionStream
+window.fetch = async function fetch(input) {
+  const pathname = new URL(String(input), window.location.href).pathname
+  const match = pathname.match(/data\/passbi\/(ddd|aftu)\.json\.gz$/)
+  if (!match) return new Response('Not found', { status: 404 })
+  const file = join(dist, 'data', 'passbi', `${match[1]}.json.gz`)
+  try {
+    return new Response(readFileSync(file), { status: 200 })
+  } catch {
+    return new Response('Missing countdown asset', { status: 404 })
+  }
+}
 
 for (const [key, value] of Object.entries({
   window,
@@ -129,6 +139,29 @@ check(
   !text.includes('pas pu afficher'),
   runtimeErrors.length ? `${runtimeErrors.length} erreur(s) runtime` : '',
 )
+// Exercise the two bus-network selection paths in the built app. A lazy
+// chunk import failure used to replace the whole application with the fatal
+// screen only after the passenger selected DDD or AFTU.
+for (const network of ['DDD', 'AFTU']) {
+  const button = [...window.document.querySelectorAll('button')]
+    .find((candidate) => { const label = (candidate.getAttribute('aria-label') || '').toUpperCase(); return network === 'DDD' ? label.includes('DDD') : label.includes('AFTU') })
+  check(`bouton réseau ${network}`, Boolean(button))
+  if (button) {
+    button.click()
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    const pageText = window.document.body.textContent || ''
+    check(`sélection réseau ${network} sans écran fatal`, !pageText.includes('pas pu afficher'))
+    check(`panneau horaires ${network}`, pageText.includes(network === 'DDD' ? 'Horaires programmés · Dakar Dem Dikk' : 'Horaires programmés · AFTU'))
+    const item = window.document.querySelector(network === 'DDD' ? '.network-item-ddd' : '.network-item-aftu_tata')
+    const deadline = Date.now() + 10_000
+    while (item && !item.querySelector('.network-summary-passage[role="timer"]') && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    const timer = item?.querySelector('.network-summary-passage[role="timer"]')
+    check(`compte à rebours visible sur la vignette ${network}`, Boolean(timer && /\d+\s*(?:min|h)/.test(timer.textContent || '')), timer?.textContent || 'aucun compteur')
+  }
+}
+
 for (const error of runtimeErrors.slice(0, 3)) {
   console.error(error)
 }
