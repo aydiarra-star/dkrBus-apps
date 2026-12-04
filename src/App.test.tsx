@@ -551,8 +551,8 @@ describe('structure en quatre piliers', () => {
       const badge = document.querySelector(`.network-item-${network} .mobility-badge`)
       expect(passage).toBeTruthy()
       expect(badge).toBeTruthy()
-      expect(passage!.querySelector('strong')?.textContent).toBe('Choisir un arrêt')
-      expect(passage!.querySelector('small')?.textContent).toBe('Afficher le compte à rebours')
+      expect(passage!.querySelector('strong')?.textContent).toBe('Chargement…')
+      expect(passage!.querySelector('small')?.textContent).toBe('Horaires programmés')
       expect(passage!.compareDocumentPosition(badge!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
     }
     expect(document.querySelectorAll('.network-item-aftu_tata')).toHaveLength(1)
@@ -1189,8 +1189,8 @@ describe('décomptes dynamiques de l’Explorer', () => {
 
     for (const network of ['ddd','aftu_tata']) {
       const passage = container.querySelector(`.network-item-${network} .network-summary-passage`)
-      expect(passage?.querySelector('strong')?.textContent).toBe('Choisir un arrêt')
-      expect(passage?.querySelector('small')?.textContent).toBe('Afficher le compte à rebours')
+      expect(passage?.querySelector('strong')?.textContent).toBe('Chargement…')
+      expect(passage?.querySelector('small')?.textContent).toBe('Horaires programmés')
     }
     expect(container.querySelector('.network-summary-estimates')).toBeNull()
 
@@ -1222,7 +1222,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     expect(header.querySelector('time, .is-counting, .station-board-double-apostrophe')).toBeNull()
     for (const id of ['ddd', 'aftu_tata']) {
       const bus = container.querySelector(`.network-item-${id} .network-summary-header`)!
-      expect(bus.querySelector('.network-summary-passage strong')?.textContent).toBe('Choisir un arrêt')
+      expect(bus.querySelector('.network-summary-passage strong')?.textContent).toBe('Chargement…')
       expect(bus.querySelector('time, .is-counting')).toBeNull()
     }
   })
