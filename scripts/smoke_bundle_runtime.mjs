@@ -144,7 +144,7 @@ check(
 // screen only after the passenger selected DDD or AFTU.
 for (const network of ['DDD', 'AFTU']) {
   const button = [...window.document.querySelectorAll('button')]
-    .find((candidate) => { const label = (candidate.getAttribute('aria-label') || '').toUpperCase(); return network === 'DDD' ? label.includes('DAKAR DEM DIKK') : label.includes('AFTU') })
+    .find((candidate) => { const label = (candidate.getAttribute('aria-label') || '').toUpperCase(); return network === 'DDD' ? label.includes('DDD') : label.includes('AFTU') })
   check(`bouton réseau ${network}`, Boolean(button))
   if (button) {
     button.click()
