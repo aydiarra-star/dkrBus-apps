@@ -27,6 +27,7 @@ const feed = (overrides: Partial<PassBiFeed> = {}): PassBiFeed => ({
     [2, 0, 1, 9 * 3600, 9 * 3600, 0],
     [2, 0, 1, 9 * 3600 + 60, 9 * 3600 + 60, 0],
   ],
+  unmapped_stop_times: [],
   quarantined_trip_indexes: [2],
   ...overrides,
 })
