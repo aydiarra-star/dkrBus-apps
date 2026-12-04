@@ -31,6 +31,7 @@ export interface PassBiDeparture {
 const DAY_MS = 86_400_000
 export interface PassBiIndex {
   rowsByStop: ReadonlyMap<number, readonly PassBiFeed['stop_times'][number][]>
+  rowsByDeparture: readonly PassBiFeed['stop_times'][number][]
   lastSequenceByTrip: readonly number[]
   lastStopByTrip: readonly number[]
   quarantinedTrips: ReadonlySet<number>
@@ -39,18 +40,21 @@ export interface PassBiIndex {
 
 export function indexPassBiFeed(feed: PassBiFeed): PassBiIndex {
   const rowsByStop = new Map<number, PassBiFeed['stop_times'][number][]>()
+  const rowsByDeparture: PassBiFeed['stop_times'][number][] = []
   const lastSequenceByTrip = Array<number>(feed.trips.length).fill(-Infinity)
   const lastStopByTrip = Array<number>(feed.trips.length).fill(-1)
   for (const row of feed.stop_times) {
     const [tripIndex, stopIndex, sequence] = row
     const bucket = rowsByStop.get(stopIndex) ?? []
     bucket.push(row)
+    if (row[4] !== null && row[4] >= 0 && row[5] === 0) rowsByDeparture.push(row)
     rowsByStop.set(stopIndex, bucket)
     if (sequence >= (lastSequenceByTrip[tripIndex] ?? -Infinity)) {
       lastSequenceByTrip[tripIndex] = sequence
       lastStopByTrip[tripIndex] = stopIndex
     }
   }
+  rowsByDeparture.sort((a, b) => (a[4] ?? Infinity) - (b[4] ?? Infinity))
   const exceptionsByService = new Map<string, Map<string, number>>()
   for (const [serviceId, date, kind] of feed.exceptions) {
     const dates = exceptionsByService.get(serviceId) ?? new Map<string, number>()
@@ -58,7 +62,7 @@ export function indexPassBiFeed(feed: PassBiFeed): PassBiIndex {
     exceptionsByService.set(serviceId, dates)
   }
   return {
-    rowsByStop, lastSequenceByTrip, lastStopByTrip, quarantinedTrips: new Set(feed.quarantined_trip_indexes),
+    rowsByStop, rowsByDeparture, lastSequenceByTrip, lastStopByTrip, quarantinedTrips: new Set(feed.quarantined_trip_indexes),
     exceptionsByService,
   }
 }
@@ -139,16 +143,19 @@ export function nextPassBiNetworkDeparture(feed: PassBiFeed, index: PassBiIndex,
   const day0 = dakarDayStart(now)
   const horizon = day0 + 7 * DAY_MS
   let best: PassBiNetworkDeparture | null = null
+  // The index is sorted once by departure second. For each service day, stop
+  // at its first valid boardable call instead of rescanning every stop-time
+  // row for all eight calendar days.
   for (let offset = -1; offset < 7; offset++) {
     const dayStart = day0 + offset * DAY_MS
-    for (const row of feed.stop_times) {
-      const [tripIndex, stopIndex, sequence, , departureSec, pickupType] = row
-      if (index.quarantinedTrips.has(tripIndex) || departureSec === null || departureSec < 0 || pickupType !== 0) continue
-      if ((index.lastSequenceByTrip[tripIndex] ?? sequence) <= sequence) continue
+    for (const row of index.rowsByDeparture) {
+      const [tripIndex, stopIndex, sequence, , departureSec] = row
+      const at = dayStart + departureSec! * 1000
+      if (at < now) continue
+      if (at >= horizon || (best && at >= best.at)) break
+      if (index.quarantinedTrips.has(tripIndex) || (index.lastSequenceByTrip[tripIndex] ?? sequence) <= sequence) continue
       const trip = feed.trips[tripIndex]
       if (!trip || trip[1] < 0 || !passBiServiceActive(feed, index, trip[2], dayStart)) continue
-      const at = dayStart + departureSec * 1000
-      if (at < now || at >= horizon || (best && at >= best.at)) continue
       const route = feed.routes[trip[1]]
       const stop = feed.stops[stopIndex]
       if (!route || !stop) continue
@@ -159,6 +166,7 @@ export function nextPassBiNetworkDeparture(feed: PassBiFeed, index: PassBiIndex,
         directionId: trip[3], directionKey: JSON.stringify([trip[3] || '', terminal?.[0] || 'unknown']),
         headsign: trip[4] || terminal?.[1] || '', at, tripId: trip[0], stopName: stop[1],
       }
+      break
     }
   }
   return best
