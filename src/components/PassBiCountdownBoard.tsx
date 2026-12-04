@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { formatPassageCountdown } from '../domain/headways'
-import { indexPassBiFeed, nextPassBiDeparturesAtStop, passBiFeedUrl, type PassBiFeed, type PassBiNetwork } from '../domain/passbiCountdown'
+import { indexPassBiFeed, nextPassBiDeparturesAtStop, nextPassBiNetworkDeparture, passBiFeedUrl, type PassBiFeed, type PassBiNetwork } from '../domain/passbiCountdown'
 import { PassageClock } from './PassageClock'
 
 const NETWORK_LABEL: Record<PassBiNetwork, string> = { TER: 'TER', BRT: 'BRT', DDD: 'Dakar Dem Dikk', AFTU: 'AFTU' }
@@ -95,6 +95,34 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
       </div>}
     </>}
   </section>
+}
+
+
+/** Compact network-wide countdown shown on the same tile as TER/BRT.
+ * It is explicitly a scheduled stop departure, not a live GPS prediction.
+ */
+export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFTU'; now: number }) {
+  const [feed, setFeed] = useState<PassBiFeed | null>(null)
+  const [error, setError] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    loadFeed(network, controller.signal).then(value => {
+      if (!controller.signal.aborted) setFeed(value)
+    }).catch(() => {
+      if (!controller.signal.aborted) setError(true)
+    })
+    return () => controller.abort()
+  }, [network])
+  const next = useMemo(() => feed ? nextPassBiNetworkDeparture(feed, indexPassBiFeed(feed), now) : null, [feed, now])
+  if (error) return <span className="network-summary-passage is-undeclared"><strong>Indisponible</strong><small>Horaires non chargés</small></span>
+  if (!feed) return <span className="network-summary-passage is-undeclared"><strong>Chargement…</strong><small>Horaires programmés</small></span>
+  if (!next) return <span className="network-summary-passage is-undeclared"><strong>Aucun départ</strong><small>7 prochains jours</small></span>
+  const minutes = Math.max(0, Math.ceil((next.at - now) / 60_000))
+  return <span className="network-summary-passage station-board-passage is-upcoming" role="timer" aria-live="off">
+    <strong>{formatPassageCountdown(minutes)}</strong>
+    <PassageClock atMs={next.at} now={now} />
+    <small>{next.route.short} · {next.stopName}</small>
+  </span>
 }
 
 export default PassBiCountdownBoard
