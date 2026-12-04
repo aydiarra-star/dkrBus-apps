@@ -113,13 +113,14 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
     })
     return () => controller.abort()
   }, [network])
+  const index = useMemo(() => feed ? indexPassBiFeed(feed) : null, [feed])
   const [next, setNext] = useState<ReturnType<typeof nextPassBiNetworkDeparture>>(null)
   useEffect(() => {
-    if (feed) setNext(nextPassBiNetworkDeparture(feed, indexPassBiFeed(feed), now))
-  }, [feed])
+    if (feed && index) setNext(nextPassBiNetworkDeparture(feed, index, now))
+  }, [feed, index])
   useEffect(() => {
-    if (feed && next && next.at <= now) setNext(nextPassBiNetworkDeparture(feed, indexPassBiFeed(feed), now))
-  }, [feed, next, now])
+    if (feed && index && next && next.at <= now) setNext(nextPassBiNetworkDeparture(feed, index, now))
+  }, [feed, index, next, now])
   if (error) return <span className="network-summary-passage is-undeclared"><strong>Indisponible</strong><small>Horaires non chargés</small></span>
   if (!feed) return <span className="network-summary-passage is-undeclared"><strong>Chargement…</strong><small>Horaires programmés</small></span>
   if (!next) return <span className="network-summary-passage is-undeclared"><strong>Aucun départ</strong><small>7 prochains jours</small></span>
