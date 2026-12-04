@@ -233,7 +233,7 @@ for (const theme of ['light','dark']) {
       const dddTile = network('ddd')
       const dddCountdown = dddTile.locator('.network-summary-passage[role="timer"]')
       // Sunday service gaps are valid: do not require a fictitious countdown
-      // when the next DDD departure is outside the one-hour activation window.
+      // when no DDD departure exists in the rolling 14-day search horizon.
       assert.equal(await dddTile.locator('.network-summary-passage').count(),1)
       if (await dddCountdown.count()) {
         assert.match(await dddCountdown.innerText(),/\d+\s*(?:min|h)/,`DDD countdown must show a numeric time at ${clock}`)
