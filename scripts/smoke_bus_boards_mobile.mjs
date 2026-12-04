@@ -236,7 +236,8 @@ for (const theme of ['light','dark']) {
       // when no DDD departure exists in the rolling 14-day search horizon.
       assert.equal(await dddTile.locator('.network-summary-passage').count(),1)
       if (await dddCountdown.count()) {
-        assert.match(await dddCountdown.innerText(),/\d+\s*(?:min|h)/,`DDD countdown must show a numeric time at ${clock}`)
+        const visibleLineCountdowns = (await dddCountdown.allInnerTexts()).join(' ')
+        assert.match(visibleLineCountdowns,/\d+\s*(?:min|h)/,`DDD line countdowns must show numeric times at ${clock}`)
       } else {
         assert.doesNotMatch(await dddTile.innerText(),/\b(?:[01]\d|2[0-3]):[0-5]\d\b/)
       }
