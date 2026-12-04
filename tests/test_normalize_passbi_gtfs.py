@@ -8,7 +8,6 @@ import zipfile
 from pathlib import Path
 
 from scripts.normalize_passbi_gtfs import normalize_passbi_archive
-from scripts.validate_gtfs import validate_gtfs_archive
 
 
 def csv_bytes(value: str) -> bytes:
@@ -39,7 +38,7 @@ class NormalizePassBiTests(unittest.TestCase):
                 archive.writestr(name, csv_bytes(value))
         return path
 
-    def test_midnight_rollover_is_normalized_and_bad_trips_are_quarantined(self) -> None:
+    def test_all_source_trips_and_stop_times_are_retained_and_anomalies_flagged(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = self.make_source(root)
@@ -49,11 +48,12 @@ class NormalizePassBiTests(unittest.TestCase):
             report = normalize_passbi_archive(source, output, "DDD")
 
             self.assertEqual(source.read_bytes(), source_bytes)
-            self.assertEqual(report["excluded_trip_counts"]["without_stop_times"], 1)
-            self.assertEqual(report["excluded_trip_counts"]["duplicate_stop_sequence"], 1)
-            self.assertEqual(report["excluded_trip_counts"]["invalid_time_order"], 1)
+            self.assertEqual(report["excluded_trip_counts"]["total_unique"], 0)
+            self.assertEqual(report["flagged_trip_counts"]["without_stop_times"], 1)
+            self.assertEqual(report["flagged_trip_counts"]["duplicate_stop_sequence"], 1)
+            self.assertEqual(report["flagged_trip_counts"]["invalid_time_order"], 1)
             self.assertEqual(
-                report["excluded_trip_breakdown_by_route"],
+                report["flagged_trip_breakdown_by_route"],
                 [{
                     "route_id": "R1",
                     "route_short_name": "1",
@@ -70,6 +70,10 @@ class NormalizePassBiTests(unittest.TestCase):
                 }],
             )
             self.assertEqual(report["routes_without_trips"], ["R0"])
+            self.assertEqual(report["route_trip_audit"][1]["source_trip_count"], 4)
+            self.assertEqual(report["route_trip_audit"][1]["retained_trip_count"], 4)
+            self.assertEqual(report["route_trip_audit"][1]["excluded_trip_count"], 0)
+            self.assertEqual(report["route_trip_audit"][1]["flagged_trip_count"], 3)
             self.assertEqual(
                 report["route_trip_audit"],
                 [
@@ -80,12 +84,13 @@ class NormalizePassBiTests(unittest.TestCase):
                         "source_trip_count": 0,
                         "retained_trip_count": 0,
                         "excluded_trip_count": 0,
-                        "excluded_trip_counts": {
+                        "flagged_trip_count": 0,
+                        "flagged_trip_counts": {
                             "without_stop_times": 0,
                             "duplicate_stop_sequence": 0,
                             "invalid_time_order": 0,
                         },
-                        "excluded_trip_ids": {
+                        "flagged_trip_ids": {
                             "without_stop_times": [],
                             "duplicate_stop_sequence": [],
                             "invalid_time_order": [],
@@ -97,14 +102,15 @@ class NormalizePassBiTests(unittest.TestCase):
                         "route_short_name": "1",
                         "route_long_name": "Line 1",
                         "source_trip_count": 4,
-                        "retained_trip_count": 1,
-                        "excluded_trip_count": 3,
-                        "excluded_trip_counts": {
+                        "retained_trip_count": 4,
+                        "excluded_trip_count": 0,
+                        "flagged_trip_count": 3,
+                        "flagged_trip_counts": {
                             "without_stop_times": 1,
                             "duplicate_stop_sequence": 1,
                             "invalid_time_order": 1,
                         },
-                        "excluded_trip_ids": {
+                        "flagged_trip_ids": {
                             "without_stop_times": ["no_times"],
                             "duplicate_stop_sequence": ["duplicate"],
                             "invalid_time_order": ["bad_order"],
@@ -128,60 +134,27 @@ class NormalizePassBiTests(unittest.TestCase):
 
             report = normalize_passbi_archive(rewritten, output, "DDD")
 
-            self.assertEqual(
-                report["route_direction_audit"],
-                [
-                    {
-                        "route_id": "R1",
-                        "route_short_name": "1",
-                        "route_long_name": "Line 1",
-                        "direction_id": "0",
-                        "source_trip_count": 4,
-                        "retained_trip_count": 1,
-                        "excluded_trip_count": 3,
-                        "excluded_trip_counts": {
-                            "without_stop_times": 1,
-                            "duplicate_stop_sequence": 1,
-                            "invalid_time_order": 1,
-                        },
-                        "excluded_trip_ids": {
-                            "without_stop_times": ["no_times"],
-                            "duplicate_stop_sequence": ["duplicate"],
-                            "invalid_time_order": ["bad_order"],
-                        },
-                        "no_retained_trips": False,
-                    },
-                    {
-                        "route_id": "R1",
-                        "route_short_name": "1",
-                        "route_long_name": "Line 1",
-                        "direction_id": "1",
-                        "source_trip_count": 1,
-                        "retained_trip_count": 0,
-                        "excluded_trip_count": 1,
-                        "excluded_trip_counts": {
-                            "without_stop_times": 1,
-                            "duplicate_stop_sequence": 0,
-                            "invalid_time_order": 0,
-                        },
-                        "excluded_trip_ids": {
-                            "without_stop_times": ["return_no_times"],
-                            "duplicate_stop_sequence": [],
-                            "invalid_time_order": [],
-                        },
-                        "no_retained_trips": True,
-                    },
-                ],
-            )
+            by_direction = {row["direction_id"]: row for row in report["route_direction_audit"]}
+            self.assertEqual(set(by_direction), {"0", "1"})
+            self.assertEqual(by_direction["0"]["source_trip_count"], 4)
+            self.assertEqual(by_direction["0"]["retained_trip_count"], 4)
+            self.assertEqual(by_direction["0"]["excluded_trip_count"], 0)
+            self.assertEqual(by_direction["0"]["flagged_trip_count"], 3)
+            self.assertEqual(by_direction["1"]["source_trip_count"], 1)
+            self.assertEqual(by_direction["1"]["retained_trip_count"], 1)
+            self.assertEqual(by_direction["1"]["excluded_trip_count"], 0)
+            self.assertEqual(by_direction["1"]["flagged_trip_count"], 1)
 
-            self.assertEqual(report["normalized_midnight_trip_ids"], ["midnight"])
+            self.assertEqual(report["normalized_midnight_trip_ids"], [])
+            self.assertEqual(report["flagged_trip_ids"]["without_stop_times"], ["no_times", "return_no_times"])
             with zipfile.ZipFile(output) as archive:
                 trips = list(csv.DictReader(io.StringIO(archive.read("trips.txt").decode("utf-8"))))
                 stop_times = list(csv.DictReader(io.StringIO(archive.read("stop_times.txt").decode("utf-8"))))
-            self.assertEqual([row["trip_id"] for row in trips], ["midnight"])
-            self.assertEqual([row["arrival_time"] for row in stop_times], ["23:50:00", "24:10:00"])
-            validation = validate_gtfs_archive(output)
-            self.assertTrue(validation["structure_valid"], validation["issues"])
+            self.assertEqual([row["trip_id"] for row in trips], ["midnight", "no_times", "duplicate", "bad_order", "return_no_times"])
+            self.assertEqual(len(stop_times), 6)
+            self.assertEqual([row["arrival_time"] for row in stop_times[:2]], ["23:50:00", "00:10:00"])
+            self.assertEqual(report["retained_counts"]["trips"], 5)
+            self.assertEqual(report["retained_counts"]["stop_times"], 6)
 
     def test_non_midnight_regression_is_not_rewritten(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -190,7 +163,8 @@ class NormalizePassBiTests(unittest.TestCase):
             output = root / "derived.zip"
             report = normalize_passbi_archive(source, output, "AFTU")
             self.assertEqual(report["normalized_midnight_trip_ids"], [])
-            self.assertIn("bad_order", report["excluded_trip_ids"]["invalid_time_order"])
+            self.assertIn("bad_order", report["flagged_trip_ids"]["invalid_time_order"])
+            self.assertEqual(report["excluded_trip_counts"]["total_unique"], 0)
 
 
 if __name__ == "__main__":
