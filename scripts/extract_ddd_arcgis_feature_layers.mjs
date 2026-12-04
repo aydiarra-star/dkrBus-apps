@@ -11,15 +11,39 @@ const LAYERS = [
 ];
 
 async function getJson(url, params = undefined) {
-  const requestUrl = params ? `${url}?${params.toString()}` : url;
-  const response = await fetch(requestUrl, {
-    headers: { 'User-Agent': 'DakarBus-read-only-ArcGIS-audit/1.0' },
-    signal: AbortSignal.timeout(45000),
-  });
-  if (!response.ok) throw new Error(`ArcGIS HTTP ${response.status}: ${requestUrl}`);
-  const body = await response.json();
-  if (body.error) throw new Error(`ArcGIS error ${body.error.code}: ${body.error.message}`);
-  return body;
+  const requestUrl = params ? url + '?' + params.toString() : url;
+  const maxAttempts = 4;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    let response;
+    try {
+      response = await fetch(requestUrl, {
+        headers: { 'User-Agent': 'DakarBus-read-only-ArcGIS-audit/1.0' },
+        signal: AbortSignal.timeout(45000),
+      });
+    } catch (error) {
+      if (attempt === maxAttempts) throw error;
+      const waitMs = 1_000 * (2 ** (attempt - 1));
+      console.warn('ArcGIS network attempt ' + attempt + '/' + maxAttempts + ' failed; retrying in ' + waitMs + ' ms: ' + error.message);
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      continue;
+    }
+
+    if (response.status === 429 || response.status >= 500) {
+      if (attempt === maxAttempts) {
+        throw new Error('ArcGIS HTTP ' + response.status + ' after ' + maxAttempts + ' attempts: ' + requestUrl);
+      }
+      const waitMs = 1_000 * (2 ** (attempt - 1));
+      console.warn('ArcGIS HTTP ' + response.status + '; retrying in ' + waitMs + ' ms');
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      continue;
+    }
+    if (!response.ok) throw new Error('ArcGIS HTTP ' + response.status + ': ' + requestUrl);
+
+    const body = await response.json();
+    if (body.error) throw new Error('ArcGIS error ' + body.error.code + ': ' + body.error.message);
+    return body;
+  }
+  throw new Error('ArcGIS request exhausted retries: ' + requestUrl);
 }
 
 async function fetchLayerMetadata(id) {
