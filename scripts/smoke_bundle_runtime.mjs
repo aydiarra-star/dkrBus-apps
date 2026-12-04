@@ -158,7 +158,7 @@ for (const network of ['DDD', 'AFTU']) {
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
     const timer = item?.querySelector('.network-summary-passage[role="timer"]')
-    check(`compte à rebours visible sur la vignette ${network}`, Boolean(timer && /\\d+ min/.test(timer.textContent || '')), timer?.textContent || 'aucun compteur')
+    check(`compte à rebours visible sur la vignette ${network}`, Boolean(timer && /\d+ min/.test(timer.textContent || '')), timer?.textContent || 'aucun compteur')
   }
 }
 
