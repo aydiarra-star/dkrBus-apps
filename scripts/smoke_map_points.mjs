@@ -60,7 +60,8 @@ try {
         }
       }
       const marker=title=>pins.and(page.getByTitle(title,{exact:true}))
-      // Group titles and member counts vary with viewport and map layout; target a point by its stable member key instead.\n      const markerForKey=key=>pins.filter({has:page.locator(`.map-point-face[data-point-keys~="${key}"]`)})
+      // Group titles and member counts vary with viewport and map layout; target a point by its stable member key instead.
+      const markerForKey=key=>pins.filter({has:page.locator(`.map-point-face[data-point-keys~="${key}"]`)})
       const row=id=>sheet.locator(`[data-point-key="${id}"]`)
       const close=async()=>{await tap(sheet.getByRole('button',{name:'Fermer les points'})); await sheet.waitFor({state:'detached'})}
       async function count(n) {await page.waitForFunction(n=>[...document.querySelectorAll('.map-point-marker')].reduce((sum,e)=>sum+1+Number(e.querySelector('.map-point-count')?.textContent??0),0)===n,n)}
