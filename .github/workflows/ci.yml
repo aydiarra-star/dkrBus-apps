@@ -270,7 +270,10 @@ jobs:
       - name: Test Geofabrik pedestrian PBF filter
         run: python scripts/test_extract_dakar_pedestrian_ways_from_pbf.py
 
+
+
       - name: Build candidate pedestrian graph from Geofabrik PBF (preferred source)
+        if: ${{ vars.RUN_OPTIONAL_OSM_PBF_AUDIT == 'true' }}
         id: pedestrian_geofabrik
         continue-on-error: true
         timeout-minutes: 15
@@ -334,7 +337,7 @@ jobs:
 
       - name: Extract candidate Dakar pedestrian graph from Overpass when Geofabrik is unavailable
         id: pedestrian_graph
-        if: steps.pedestrian_geofabrik.outcome == 'failure'
+        if: steps.pedestrian_geofabrik.outcome != 'success'
         continue-on-error: true
         timeout-minutes: 3
         run: node scripts/export_dakar_pedestrian_network.mjs
