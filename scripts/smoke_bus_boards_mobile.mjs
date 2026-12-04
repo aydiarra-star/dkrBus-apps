@@ -230,7 +230,7 @@ for (const theme of ['light','dark']) {
       assert.equal(await header.getAttribute('data-service-status'),status)
       assert.equal(await dot.evaluate(el => getComputedStyle(el).backgroundColor),color)
       assert.equal(await header.locator('time').count(),status === 'ACTIVE' ? 1 : 0)
-      assert.equal(await network('ddd').locator('.network-summary-passage strong').textContent(),'Par arrêt')
+      assert.equal(await network('ddd').locator('.network-summary-passage strong').textContent(),'Choisir un arrêt')
       assert.equal(await network('ddd').locator('time').count(),0)
     }
     const interchange = page.locator('.station-board-row').filter({hasText:'Tous trains'});
