@@ -47,7 +47,7 @@ import { nextTrafficExpiry } from './domain/trafficFeed'
 import { AssistantChat } from './components/AssistantChat'
 import { MobilityBadge, MobilityText } from './components/MobilityBadge'
 import { PassageClock, usePassageClock } from './components/PassageClock'
-import { PassBiCountdownBoard } from './components/PassBiCountdownBoard'
+import { PassBiCountdownBoard, PassBiNetworkCountdown } from './components/PassBiCountdownBoard'
 import { PassageArcs } from './components/PassageArcs'
 import { BusLineScheduleBoard, type ExplorerBusEdition } from './components/EstimatedLineScheduleBoard'
 import { ExternalDirections } from './components/ExternalDirections'
@@ -2337,7 +2337,7 @@ function ExploreMobilityCountdowns({
                 </span>
                 {referenceNetwork
                   ? <ReferencePassage passage={passage} now={now} summaryStatus={status} />
-                  : <span className={`network-summary-passage is-undeclared${inactivePassageClass(status)}`}><strong>Choisir un arrêt</strong><small>Afficher le compte à rebours</small></span>}
+                  : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
               </button>
               {isSelected && (
                 <div className="network-summary-detail">
