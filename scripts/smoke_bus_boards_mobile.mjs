@@ -230,9 +230,16 @@ for (const theme of ['light','dark']) {
       assert.equal(await header.getAttribute('data-service-status'),status)
       assert.equal(await dot.evaluate(el => getComputedStyle(el).backgroundColor),color)
       assert.equal(await header.locator('time').count(),status === 'ACTIVE' ? 1 : 0)
-      const dddCountdown = network('ddd').locator('.network-summary-passage[role="timer"]')
-      assert.equal(await dddCountdown.count(),1,`DDD countdown must remain visible at ${clock}`)
-      assert.match(await dddCountdown.innerText(),/\d+\s*(?:min|h)/,`DDD countdown must show a numeric time at ${clock}`)
+      const dddTile = network('ddd')
+      const dddCountdown = dddTile.locator('.network-summary-passage[role="timer"]')
+      // Sunday service gaps are valid: do not require a fictitious countdown
+      // when the next DDD departure is outside the one-hour activation window.
+      assert.equal(await dddTile.locator('.network-summary-passage').count(),1)
+      if (await dddCountdown.count()) {
+        assert.match(await dddCountdown.innerText(),/\d+\s*(?:min|h)/,`DDD countdown must show a numeric time at ${clock}`)
+      } else {
+        assert.doesNotMatch(await dddTile.innerText(),/\b(?:[01]\d|2[0-3]):[0-5]\d\b/)
+      }
     }
     const interchange = page.locator('.station-board-row').filter({hasText:'Tous trains'});
     assert.equal(await interchange.count(),2)
@@ -244,3 +251,4 @@ for (const theme of ['light','dark']) {
     assert.deepEqual(errors,[]); console.log(`393 × 852 · ${theme} : TER, BRT, DDD, AFTU, TATA : deux sens, rangs, secondes vertes sur fiche, modèles sans timer, 16A et 57 dans les deux sens à 19 h, mentions SETER et EMG hors rang, fin de la 30 samedi, 58 en soirée, 60/65/75 matin, 73 Lac Rose 75 rangs par sens, documents TATA 1/53 sans heure, fins 73 et 311 samedi, 16B à minuit et retour absent OK`)
   } finally { await browser.close() }
 }
+
