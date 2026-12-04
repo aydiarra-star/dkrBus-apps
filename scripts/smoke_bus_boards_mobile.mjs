@@ -230,8 +230,9 @@ for (const theme of ['light','dark']) {
       assert.equal(await header.getAttribute('data-service-status'),status)
       assert.equal(await dot.evaluate(el => getComputedStyle(el).backgroundColor),color)
       assert.equal(await header.locator('time').count(),status === 'ACTIVE' ? 1 : 0)
-      assert.equal(await network('ddd').locator('.network-summary-passage strong').textContent(),'Choisir un arrêt')
-      assert.equal(await network('ddd').locator('time').count(),0)
+      const dddCountdown = network('ddd').locator('.network-summary-passage[role="timer"]')
+      assert.equal(await dddCountdown.count(),1,`DDD countdown must remain visible at ${clock}`)
+      assert.match(await dddCountdown.innerText(),/\\d+\\s*(?:min|h)/,`DDD countdown must show a numeric time at ${clock}`)
     }
     const interchange = page.locator('.station-board-row').filter({hasText:'Tous trains'});
     assert.equal(await interchange.count(),2)
