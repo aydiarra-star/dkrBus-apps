@@ -210,12 +210,16 @@ for (const theme of ['light','dark']) {
     // badge must not recolour the service light. The bus header is never a clock.
     const header = network('ter'), dot = header.locator('.network-summary-dot')
     await header.click()
-    const dd = page.getByRole('region', {name:'Horaires TER Dakar - Diamniadio'})
-    await dd.waitFor()
-    assert.equal(await dd.getByRole('listitem').count(),13)
-    await dd.getByRole('button',{name:'Basculer vers le sens Retour'}).click()
-    assert.match(await dd.getByRole('listitem').first().innerText(),/Diamniadio/)
-    assert.equal(await page.locator('.station-direction-outbound .station-board-row').count(),14)
+    const dd = page.locator('.station-board[aria-label="Horaires TER par station"]')
+    await dd.waitFor({state:'visible'})
+    const outboundRows = dd.locator('.station-direction-outbound .station-board-row')
+    const inboundRows = dd.locator('.station-direction-inbound .station-board-row')
+    assert.equal(await outboundRows.count(),14)
+    assert.equal(await inboundRows.count(),14)
+    assert.match(await outboundRows.first().innerText(),/Dakar/)
+    assert.match(await inboundRows.first().innerText(),/AIBD/)
+    assert.match(await outboundRows.allInnerTexts().then(rows=>rows.join(' ')),/Diamniadio/)
+    assert.match(await outboundRows.allInnerTexts().then(rows=>rows.join(' ')),/AIBD/)
     for (const [clock, status, color] of [
       ['03:00', 'FINISHED', 'rgb(220, 38, 38)'],
       ['06:05', 'UPCOMING', 'rgb(217, 119, 6)'],
