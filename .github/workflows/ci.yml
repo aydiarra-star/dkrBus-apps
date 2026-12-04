@@ -86,6 +86,27 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build checksum-verified DDD and AFTU countdown assets for the app
+        run: npm run build:passbi-boards
+
+      - name: Verify DDD and AFTU countdown assets are present
+        run: |
+          test -s public/data/passbi/ddd.json.gz
+          test -s public/data/passbi/aftu.json.gz
+          python - <<'PY'
+          import gzip, json
+          from pathlib import Path
+          for network in ('ddd', 'aftu'):
+              with gzip.open(Path('public/data/passbi') / f'{network}.json.gz', 'rt', encoding='utf-8') as stream:
+                  feed = json.load(stream)
+              assert feed['meta']['network'] == network.upper()
+              assert feed['meta']['calendar_mode'] == 'ROLLING'
+              assert feed['meta']['time_semantics'] == 'SCHEDULED_ONLY'
+              assert feed['meta']['trip_count'] > 0
+              assert feed['meta']['stop_time_count'] > 0
+              print(network.upper(), feed['meta']['trip_count'], feed['meta']['stop_time_count'])
+          PY
+
       - name: Run frontend unit tests
         run: npm test
 
