@@ -1805,7 +1805,7 @@ button:disabled { cursor: not-allowed; }
 .network-summary-lines { display: grid; justify-items: end; gap: 3px; width: 100%; }
 .network-summary-line { display: grid; grid-template-columns: auto auto; justify-items: end; align-items: baseline; column-gap: 4px; max-width: 100%; }
 .network-summary-line > strong { color: var(--passage-green); font-size: 12px; line-height: 1.05; font-weight: 850; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.network-summary-line > .passage-clock-key { margin: 0; font-size: 9px; }
+.network-summary-line > .passage-remaining { margin: 0; font-size: 9px; line-height: 1; }
 .network-summary-line > small { grid-column: 1 / -1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; line-height: 1.1; color: var(--muted); }
 .network-summary-more { font-size: 8px !important; opacity: .8; }
 .passage-remaining { font-variant-numeric: tabular-nums; white-space: nowrap; }
