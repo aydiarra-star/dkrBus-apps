@@ -2327,19 +2327,19 @@ function ExploreMobilityCountdowns({
                 data-service-status={status}
                 title={`Amplitude de référence du réseau (heure de Dakar) : ${label}`}
                 aria-pressed={isSelected}
-                aria-label={`Afficher le réseau ${id === 'aftu_tata' ? 'AFTU / TATA' : network.shortName}`}
+                aria-label={`Afficher le réseau ${id === 'aftu_tata' ? 'AFTU' : network.shortName}`}
                 onClick={() => onSelectNetwork(id)}
               >
                 <span className={`network-summary-dot is-referenced${counting ? ' is-counting' : ''}`} aria-hidden="true" />
                 <span className="network-summary-name">
-                  <MobilityBadge id={id}>{id === 'aftu_tata' ? 'AFTU / TATA' : network.shortName}</MobilityBadge>
+                  <MobilityBadge id={id}>{id === 'aftu_tata' ? 'AFTU' : network.shortName}</MobilityBadge>
                   {id !== 'aftu_tata' && id !== 'ddd' && network.label !== network.shortName && (
                     <span className="network-summary-fullname">{network.label}</span>
                   )}
                 </span>
                 {referenceNetwork
                   ? <ReferencePassage passage={passage} now={now} summaryStatus={status} />
-                  : <span className={`network-summary-passage is-undeclared${inactivePassageClass(status)}`}><strong>Par arrêt</strong><small>Voir les lignes</small></span>}
+                  : <span className={`network-summary-passage is-undeclared${inactivePassageClass(status)}`}><strong>Choisir un arrêt</strong><small>Afficher le compte à rebours</small></span>}
               </button>
               {isSelected && (
                 <div className="network-summary-detail">
