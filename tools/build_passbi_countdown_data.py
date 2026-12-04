@@ -231,6 +231,33 @@ def fetch_feed(network: str, cache_dir: Path) -> bytes:
         raise ValueError(f"{network}: source size/SHA-256 mismatch")
     return data
 
+def build_network_summary(payload: dict) -> dict:
+    """Small weekly index for the always-visible network tiles."""
+    trips, routes, stops, services = payload["trips"], payload["routes"], payload["stops"], payload["services"]
+    last_sequence = [-1] * len(trips)
+    for trip_index, _stop_index, sequence, *_ in payload["stop_times"]:
+        if 0 <= trip_index < len(last_sequence) and sequence > last_sequence[trip_index]:
+            last_sequence[trip_index] = sequence
+    quarantined = set(payload["quarantined_trip_indexes"])
+    weekdays: list[dict[int, list]] = [dict() for _ in range(7)]
+    for trip_index, stop_index, sequence, _arrival, departure, pickup_type in payload["stop_times"]:
+        if departure is None or departure < 0 or pickup_type != 0:
+            continue
+        if trip_index in quarantined or not (0 <= trip_index < len(trips)) or sequence >= last_sequence[trip_index]:
+            continue
+        trip = trips[trip_index]
+        route_index, service_index = trip[1], trip[2]
+        if not (0 <= route_index < len(routes) and 0 <= service_index < len(services) and 0 <= stop_index < len(stops)):
+            continue
+        mask = services[service_index][1]
+        row = [departure, routes[route_index][1], stops[stop_index][1], routes[route_index][0]]
+        for weekday in range(7):
+            if mask & (1 << weekday) and departure not in weekdays[weekday]:
+                weekdays[weekday][departure] = row
+    return {"network": payload["meta"]["network"], "calendar_mode": "ROLLING",
+            "time_semantics": "SCHEDULED_ONLY",
+            "weekdays": [[rows[key] for key in sorted(rows)] for rows in weekdays]}
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", type=Path, default=Path("public/data/passbi"))
@@ -256,6 +283,9 @@ def main() -> None:
         with target.open("wb") as handle:
             with gzip.GzipFile(fileobj=handle, mode="wb", mtime=0, compresslevel=9) as compressed:
                 compressed.write(raw)
+        summary = build_network_summary(payload)
+        summary_target = args.output_dir / f"{network.lower()}-summary.json"
+        summary_target.write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")) + "\n")
         report.append({"network": network, "file": target.name, "gzip_bytes": target.stat().st_size,
                        "json_bytes": len(raw), **payload["meta"]})
     manifest = {"source_commit": COMMIT, "calendar_mode": "ROLLING",
