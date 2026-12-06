@@ -68,3 +68,14 @@ Aucun composant, style, carte, compte à rebours, arc vert, format mm:ss ou ordr
 - Code et données horaires de production : inchangés.
 - Tests exécutés : aucun dans cette passe de lecture documentaire.
 - CI : non déclenchée par ce commit documentaire.
+
+
+## Addendum — vérification du flux GTFS généré au build
+
+La première vérification de l'arborescence source ne trouvait pas `public/data/passbi`, mais ce dossier est **généré pendant la compilation** : `.github/workflows/deploy-pages.yml` exécute `npm run build:passbi-boards` avant `npm run build`. Il ne s'agit donc pas d'un dossier source manquant et il ne faut pas ajouter des fichiers statiques à la main.
+
+Le générateur `tools/build_passbi_countdown_data.py` télécharge quatre archives PassBi épinglées par SHA-256, puis produit les fichiers gzip et les résumés réseau. Pour DDD et AFTU, les dates originales des calendriers sont du 01/01/2022 au 31/12/2023. Le générateur conserve ces dates source, marque la projection `ACTIVE` / `ROLLING` et expose une sémantique `SCHEDULED_ONLY`. La répétition du calendrier hebdomadaire est donc une règle de projection explicitement choisie, pas une preuve d'horaires actuels ni du temps réel.
+
+La tuile réseau appelle actuellement `nextPassBiSummaryDeparture` (singulier) : elle montre le prochain départ global du réseau. Le tableau par ligne est un autre composant, construit depuis `BUS_BOARD_LINES`. Le panneau GTFS par arrêt, lui, expose plusieurs départs route/sens après sélection d'un arrêt. Cette distinction évite de chercher la cause du tableau de lignes dans les fichiers de résumé réseau.
+
+Conséquence : vérifier l'exécution réussie de `build:passbi-boards` et les fichiers dans l'artefact Pages déployé, mais concentrer la réparation des lignes/sens manquants dans `BUS_BOARD_LINES` et ses sources directionnelles, sans modifier la tuile visuelle.
