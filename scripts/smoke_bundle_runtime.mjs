@@ -160,6 +160,7 @@ for (const network of ['DDD', 'AFTU']) {
     }
     const timer = item?.querySelector('.network-summary-line [role="timer"]')
     check(`compte à rebours visible sur la vignette ${network}`, Boolean(timer && /\d+\s*(?:min|h)/.test(timer.textContent || '')), timer?.textContent || 'aucun compteur')
+    check(`arcs verts devant le compte à rebours ${network}`, Boolean(timer?.querySelector('.station-board-double-apostrophe')) )
   }
 }
 
