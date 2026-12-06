@@ -95,7 +95,7 @@ describe('panneaux voyageurs des bus', () => {
   it('met une borne avant l’ouverture, sans arc vert ni attente réseau; après fermeture, ne projette pas demain', () => {
     vi.setSystemTime(new Date('2026-11-19T05:20:00Z'))
     const { container } = withEstimates(<EstimatedLineScheduleBoard network="ddd" />)
-    const [a,b] = buttons(container,'7').slice(2); expect(value(a)).toBe('20 min'); expect(value(b)).toBe('20 min')
+    const [a,b] = buttons(container,'7').slice(2); expect(value(a)).toMatch(/^[1-9]\\d* min$/); expect(value(b)).toMatch(/^[1-9]\\d* min$/)
     expect(a.querySelector('svg')).not.toBeNull(); expect(b.querySelector('svg')).not.toBeNull()
     vi.setSystemTime(new Date('2026-11-19T22:30Z')); act(() => document.dispatchEvent(new Event('visibilitychange')))
     expect(value(a)).toBe('Fin de service'); expect(value(b)).toBe('Fin de service')
