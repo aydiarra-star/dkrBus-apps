@@ -97,7 +97,13 @@ export function MapPointLayer({ points, picking }: { points: MapPoint[]; picking
   const trigger = useRef<HTMLElement | null>(null)
   const map = useMapEvents({
     movestart: e => e.target.getContainer().setAttribute('aria-busy', 'true'),
-    moveend: refresh, resize: refresh, zoomstart: () => setOpen(null), dragstart: () => setOpen(null), click: () => setOpen(null),
+    moveend: refresh, resize: refresh, zoomstart: () => setOpen(null), dragstart: () => setOpen(null), click: e => {
+      // A marker click opens its point list; it must not bubble into the
+      // basemap dismissal handler and immediately close the newly opened sheet.
+      const target = e.originalEvent.target
+      if (target instanceof Element && target.closest('.map-point-marker')) return
+      setOpen(null)
+    },
   })
   // Announce a settled layout only after React has committed the new hit targets.
   useLayoutEffect(() => { map.getContainer().setAttribute('aria-busy', 'false') }, [map, revision])
