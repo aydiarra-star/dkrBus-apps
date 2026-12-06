@@ -151,7 +151,8 @@ for (const network of ['DDD', 'AFTU']) {
     await new Promise((resolve) => setTimeout(resolve, 250))
     const pageText = window.document.body.textContent || ''
     check(`sélection réseau ${network} sans écran fatal`, !pageText.includes('pas pu afficher'))
-    check(`panneau horaires ${network}`, pageText.includes(network === 'DDD' ? 'Horaires programmés · Dakar Dem Dikk' : 'Horaires programmés · AFTU'))
+    const schedulePanel = window.document.querySelector(`.passbi-countdown-board[aria-label="Horaires programmés ${network}"]`)
+    check(`panneau horaires ${network}`, Boolean(schedulePanel))
     const item = window.document.querySelector(network === 'DDD' ? '.network-item-ddd' : '.network-item-aftu_tata')
     const deadline = Date.now() + 10_000
     while (item && !item.querySelector('.network-summary-line [role="timer"]') && Date.now() < deadline) {
