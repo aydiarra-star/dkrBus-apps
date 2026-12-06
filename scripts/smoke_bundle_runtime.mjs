@@ -159,8 +159,9 @@ for (const network of ['DDD', 'AFTU']) {
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
     const timers = item ? [...item.querySelectorAll('.network-summary-passage[role="timer"]')] : []
-    check(`comptes à rebours individuels visibles pour ${network}`, timers.length > 0, `${timers.length} ligne(s)`)
-    check(`arcs verts devant chaque compte à rebours ${network}`, timers.length > 0 && timers.every(timer => Boolean(timer.querySelector('.station-board-double-apostrophe'))))
+    check(`prochain compte à rebours fixe visible pour ${network}`, timers.length === 1, `${timers.length} compteur(s)`)
+    check(`aucune liste défilante pour ${network}`, !item?.querySelector('.network-summary-lines'))
+    check(`arcs verts devant le compte à rebours ${network}`, timers.length === 1 && timers.every(timer => Boolean(timer.querySelector('.station-board-double-apostrophe'))))
   }
 }
 
