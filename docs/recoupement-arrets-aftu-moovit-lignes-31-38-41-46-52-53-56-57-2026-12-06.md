@@ -68,3 +68,52 @@ Pour chaque ligne, la preuve la plus utile est une carte/trace ou une liste de g
 
 ## Statut
 Audit documentaire seulement ; aucune donnée de production modifiée. Les horaires Moovit restent des indices tant que le corridor et les terminus ne sont pas confirmés ligne par ligne.
+
+
+## Complément de vérification approfondie — lignes 52, 56 et 57
+
+Consultation complémentaire des pages AFTU et des deux sens Moovit le 6 décembre 2026.
+
+### Ligne 57 : terminus cohérents sur les fiches détaillées, mais index AFTU contradictoire
+
+La fiche cartographique détaillée AFTU 57 décrit explicitement :
+Rufisque Gouye Mouride → Marché Colobane Rufisque → Poste courant → boulevard Maurice Guèye → RN1 → Keur Mbaye Fall → croisement Keur Massar → Poste Thiaroye → Bountou Pikine → croisement Cambérène → pont de l’Émergence → Grand Yoff → avenue Hyacinthe Thiandoum → rond-point Liberté 6.
+
+Moovit 57 publie bien les deux sens « Rufisque–Liberté 6 » et « Liberté 6–Rufisque », avec respectivement 56 et 57 arrêts. Les repères Moovit identifiables comprennent notamment École Thiawlene, Commissariat, Jardin public, N1, Hôtel Castel, ZAC Mbao, Mairie de Grand Mbao, Keur Mbaye Centre/Mosquée, Carrefour Keur Massar, Carrefour Mbao, SIPS, Pikine Rue 10, Collège Cardinal, Mosquée Grand Yoff, Camp Sekou Mballo et École Khar Yalla.
+
+**Conclusion provisoire :** la fiche cartographique AFTU 57 et les deux directions Moovit 57 ont les mêmes grands terminus et une continuité géographique plausible. C'est un rapprochement beaucoup plus fort que celui identifié lors du premier passage. Toutefois, l'index général AFTU consulté le même jour donne pour la ligne 57 « SAHM–COMICO ». Cette contradiction interne AFTU interdit encore de déclarer le corridor officiellement confirmé sans validation de l'opérateur. Les nombreux arrêts génériques Moovit empêchent aussi de contrôler chaque arrêt dans l'ordre.
+
+### Ligne 56 : trois descriptions qui ne concordent pas complètement
+
+- Index général AFTU : « Liberté 6–Rufisque ».
+- Fiche cartographique détaillée AFTU 56 : « Jaxaay 1–Petersen », avec Cité Mame Dior, rond-point Shell Keur Massar, croisement Keur Massar, Poste Thiaroye, Bountou Pikine, Cambérène, échangeur Patte d'Oie, autoroute, avenue Malick Sy et Allées Papa Guèye Fall.
+- Moovit 56 : départ Avenue Petersen, puis Faidherbe, Petersen, Allées Papa Guèye Fall, avenue Malick Sy, HLM V, Collège Mariama Niasse, N1, SIPS, Poste de Santé Gueye, École Alioune Gaye, Centre de Santé, Brigade de Gendarmerie, Carrefour Mbao, Carrefour Keur Massar et secteur Garage Keur Massar. Le dernier arrêt est publié comme « Arrêt de bus », sans nom de terminus.
+
+**Conclusion provisoire :** Moovit 56 partage plusieurs repères de la fiche détaillée AFTU 56, mais l'index général AFTU associe le numéro 56 à un autre corridor. La liste Moovit semble décrire une branche Petersen–secteur Keur Massar, mais son terminus final n'est pas nommé. Ne pas l'associer automatiquement au corridor officiel sans confirmation.
+
+### Ligne 52 : la direction Moovit est documentée, mais le numéro AFTU n'est pas résolu
+
+- Index général AFTU : « Keur Massar–Sébikotane » pour la ligne 52.
+- Fiche Moovit 52 vers Keur Massar : 49 arrêts de Gare Baux Maraîchers à Garage Keur Massar. Repères nommés : Gare Baux Maraîchers, N1, Tally Boumak, Route de Malika, Mosquée de Yeumbeul, Complexe islamique, École Yeumbeul, Marché de Malika, Route de Malika/Route de MTOA, Hôpital de Keur Massar et Garage Keur Massar.
+- Fiche Moovit 52 vers Rufisque : 50 arrêts de Garage Keur Massar à Gare Baux Maraîchers. Repères nommés : Saint-François d'Assise, Hôpital de Keur Massar, Route de Malika/Route de MTOA, Marché de Malika, École Yeumbeul, Complexe islamique, Mosquée de Yeumbeul, Tally Boumak, Tally Boubess et Gare Baux Maraîchers.
+- Le catalogue de données du dépôt contient une ancienne transcription de fiche cartographique AFTU 52 qui décrit Baux Maraîchers–Jaxaay, mais la page détaillée correspondante n'est pas accessible lors de cette consultation.
+
+**Conclusion provisoire :** les deux sens Moovit forment un corridor cohérent Baux Maraîchers–Keur Massar, mais il ne correspond ni au terminus Sébikotane de l'index général AFTU, ni exactement à l'ancienne transcription Baux Maraîchers–Jaxaay. Il pourrait s'agir d'un itinéraire incomplet, d'une ancienne version ou d'un numéro différent. Ne pas intégrer les horaires Moovit comme horaires de la ligne officielle 52 avant clarification.
+
+## Décision de sécurité des données
+
+- **57 :** garder les données Moovit existantes en quarantaine documentaire, pas en données validées de production, jusqu'à résolution de la contradiction entre la fiche détaillée et l'index AFTU.
+- **56 :** ne pas réutiliser les horaires Moovit pour la ligne officielle 56 tant que le terminus et le corridor du numéro ne sont pas confirmés.
+- **52 :** ne pas réutiliser les horaires Moovit pour la ligne officielle 52 tant que l'extension et le numéro de ligne ne sont pas confirmés.
+- Aucun changement des horaires, arrêts, fichiers de production, composants d'affichage, styles, compte à rebours, TER ou BRT n'a été effectué.
+
+## Sources complémentaires consultées
+
+- Index général AFTU : https://aftu-senegal.org/infos-pratiques/
+- Fiche détaillée AFTU 56 : https://aftu-senegal.org/map/dakar-urbain-ligne-56/
+- Fiche détaillée AFTU 57 : https://aftu-senegal.org/map/dakar-urbain-ligne-57/
+- Moovit 52, sens Keur Massar : https://moovitapp.com/index/fr/transport_en_commun-line-52-Dakar-5996-1618038-18051438-0
+- Moovit 52, sens Rufisque : https://moovitapp.com/index/fr/transport_en_commun-line-52-Dakar-5996-1618038-18051438-1
+- Moovit 56, sens Keur Massar : https://moovitapp.com/index/fr/transport_en_commun-line-56-Dakar-5996-1618038-18051483-0
+- Moovit 57, sens Liberté 6 : https://moovitapp.com/index/fr/transport_en_commun-line-57-Dakar-5996-1618038-18051459-0
+- Moovit 57, sens Rufisque : https://moovitapp.com/index/fr/transport_en_commun-line-57-Dakar-5996-1618038-18051459-1
