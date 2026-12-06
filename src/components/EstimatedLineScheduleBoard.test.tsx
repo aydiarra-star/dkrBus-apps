@@ -11,7 +11,6 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
 const buttons = (c: HTMLElement, code: string) => [...c.querySelectorAll<HTMLButtonElement>(`[data-line-code="${code}"] .station-board-direction-toggle`)]
 const opened = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('.bus-occurrences li')]
 const value = (r: Element) => r.querySelector('.station-board-passage strong')!.textContent!
-const approximate = /^Projection non confirmée$/
 function withEstimates(node: React.ReactElement) {
   return render(node)
 }
@@ -73,7 +72,7 @@ describe('panneaux voyageurs des bus', () => {
     fireEvent.click(within(container).getByRole('button',{name:'TATA'})); expect(value(buttons(container,'84')[0])).toBe('—')
     fireEvent.change(find,{target:{value:''}}); expect(container.querySelectorAll('[data-family=tata]')).toHaveLength(65)
     fireEvent.change(find,{target:{value:'mbeubeuss'}}); expect(buttons(container,'59')).toHaveLength(2)
-    fireEvent.click(buttons(container,'59')[0]); expect(opened(container)).toHaveLength(14); expect(value(opened(container)[0])).toMatch(approximate)
+    fireEvent.click(buttons(container,'59')[0]); expect(opened(container)).toHaveLength(14); expect(value(opened(container)[0])).toBe('—')
     expect(opened(container)[0].textContent).toContain('Stade L.S.S'); expect(opened(container).at(-1)?.textContent).toContain('Mbarou Samba Dème')
   })
   it('ouvre TO1 pour son autre identifiant sans doubler les rangs ni emprunter le TAF TAF aéroport', () => {
