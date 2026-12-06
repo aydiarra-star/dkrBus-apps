@@ -27,7 +27,9 @@ async function verify(page, touch) {
   async function readLists() {
     const rows = new Map()
     for (const title of await pins.evaluateAll(es => es.map(e => e.title))) {
-      await activate(pin(title)); await dialog.waitFor()
+      // Exhaustive inventory is independent of pointer hit-testing; clustered pins can overlap.
+      // Dispatch the Leaflet click directly, as in the route-selection loop below.
+      await pin(title).dispatchEvent('click'); await dialog.waitFor()
       const records = await dialog.locator('li').evaluateAll(es => es.map(e => ({ key:e.dataset.pointKey,
         name:e.querySelector('strong').lastChild.textContent, badges:[...e.querySelectorAll('.map-point-badge')].map(b => b.textContent) })))
       for (const row of records) {
