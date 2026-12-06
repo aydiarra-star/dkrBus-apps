@@ -36,8 +36,10 @@ export function nextPassBiSummaryDepartures(summary: PassBiNetworkSummary, now: 
       }
     }
   }
+  // Keep the board physically stable: countdowns tick, but rows must not
+  // jump up and down as the next departure time gets closer or passes.
   return [...bestByRoute.values()]
-    .sort((a, b) => a.at - b.at || a.route.short.localeCompare(b.route.short, 'fr'))
+    .sort((a, b) => a.route.short.localeCompare(b.route.short, 'fr', { numeric: true }) || a.route.id.localeCompare(b.route.id))
     .slice(0, limit)
 }
 
