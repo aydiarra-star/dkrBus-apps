@@ -14,22 +14,28 @@ const value = (r: Element) => r.querySelector('.station-board-passage strong')!.
 function withEstimates(node: React.ReactElement) {
   return render(node)
 }
-const approximate = /^Projection non confirmée$/
 
 describe('panneaux voyageurs des bus', () => {
-  it('ne transforme pas les projections en échéances et conserve le relevé non daté sans faux compteur', async () => {
+  it('affiche les comptes à rebours estimés à l’aller et au retour et les actualise', async () => {
     vi.setSystemTime(new Date('2026-11-19T05:50:00Z'))
     const { container } = withEstimates(<EstimatedLineScheduleBoard network="aftu_tata" />)
-    const [a,b] = buttons(container,'84'); fireEvent.click(b)
+    const [out,back] = buttons(container,'84')
+    for (const direction of [out,back]) {
+      expect(direction.querySelector('[role="timer"]')).not.toBeNull()
+      expect(direction.querySelector('.bus-estimate small')?.textContent).toBe('Estimé')
+      expect(direction.querySelector('.station-board-double-apostrophe')).not.toBeNull()
+    }
+    fireEvent.click(back)
     const rows = opened(container); expect(rows).toHaveLength(73)
     expect(rows.map(r => r.querySelector('.bus-rank')!.textContent)).toEqual(Array.from({ length:73 },(_,i) => `${i+1}.`))
-    for (const r of rows) { expect(value(r)).toMatch(approximate); expect(r.querySelector('time, [role=timer], .station-board-double-apostrophe')).toBeNull() }
     expect(rows[0].textContent).toContain('Delafosse Commerce'); expect(rows.at(-1)?.textContent).toContain('Arrivée au terminus')
-    expect([2,3,72].map(i => value(rows[i]))).toEqual(['Projection non confirmée','Projection non confirmée','Projection non confirmée'])
-    await act(async () => { await vi.advanceTimersByTimeAsync(60_000) })
-    expect([2,3,72].map(i => value(rows[i]))).toEqual(['Projection non confirmée','Projection non confirmée','Projection non confirmée'])
-    fireEvent.click(a); expect(b.getAttribute('aria-expanded')).toBe('false'); expect(opened(container)[0].textContent).toContain('Jaxaay 2 Pénitence')
-    expect(container.textContent).not.toMatch(/\b0 min|moins d.une minute|\bFCFA\b|temps réel/i)
+    const before = rows.map(r => Number(r.querySelector('time')?.getAttribute('datetime')?.match(/^PT(\\d+)S$/)?.[1] ?? 0))
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_000) })
+    const after = rows.map(r => Number(r.querySelector('time')?.getAttribute('datetime')?.match(/^PT(\\d+)S$/)?.[1] ?? 0))
+    expect(after.some((value, i) => before[i] > 0 && value === before[i] - 1)).toBe(true)
+    fireEvent.click(out); expect(back.getAttribute('aria-expanded')).toBe('false')
+    expect(opened(container)[0].textContent).toContain('Jaxaay 2 Pénitence')
+    expect(container.textContent).not.toMatch(/\\bFCFA\\b|temps réel/i)
   })
   it('conserve les deux listes CETUD (93/90), y compris les libellés répétés et le vrai terminus', () => {
     const { container } = withEstimates(<EstimatedLineScheduleBoard network="aftu_tata" />)
@@ -62,7 +68,7 @@ describe('panneaux voyageurs des bus', () => {
     const { container } = withEstimates(<EstimatedLineScheduleBoard network="aftu_tata" />)
     const find = within(container).getByRole('searchbox'); expect(container.querySelectorAll('[data-family=aftu]')).toHaveLength(73)
     fireEvent.change(find,{target:{value:'84'}}); expect(container.querySelectorAll('[data-line-code]')).toHaveLength(1)
-    expect(value(buttons(container,'84')[0])).toMatch(approximate)
+    expect(buttons(container,'84')[0].querySelector('[role="timer"]')).not.toBeNull()
     fireEvent.click(within(container).getByRole('button',{name:'TATA'})); expect(value(buttons(container,'84')[0])).toBe('—')
     fireEvent.change(find,{target:{value:''}}); expect(container.querySelectorAll('[data-family=tata]')).toHaveLength(65)
     fireEvent.change(find,{target:{value:'mbeubeuss'}}); expect(buttons(container,'59')).toHaveLength(2)
@@ -186,23 +192,25 @@ it('n’attribue à la 218 depuis Aéroport ni l’arrivée au dépôt ni un pas
   fireEvent.click(buttons(container,'218')[2]); expect(container.querySelector('.bus-survey-note')).toBeNull()
 })
 
-it('conserve les heures source dans les données sans les afficher ni créer de faux compteur', () => {
+it('conserve les heures source et permet de masquer les estimations sans afficher les heures brutes', () => {
   const { container } = render(<EstimatedLineScheduleBoard network="aftu_tata" />)
   const toggle=within(container).getByRole('checkbox') as HTMLInputElement
-  expect(toggle.checked).toBe(false)
+  expect(toggle.checked).toBe(true)
   fireEvent.click(buttons(container,'84')[1]); expect(opened(container)).toHaveLength(73)
   const sourceTimes = BUS_BOARD_LINES.aftu.find(l => l.code === '84')!.directions[1].sourceHours?.samples?.flatMap(s => s.times) ?? []
   expect(sourceTimes).toContain('05:49'); expect(sourceTimes).toContain('07:09')
-  expect(opened(container)[0].querySelector('.station-board-passage strong')?.textContent).toBe('—')
-  expect(container.querySelector('.bus-occurrences')?.textContent).not.toMatch(/\b\d{2}:\d{2}\b/)
-  expect(container.querySelector('.bus-occurrences time')).toBeNull()
-  fireEvent.click(buttons(container,'42').at(-1)!);expect(opened(container)).toHaveLength(68);expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(68)
-  fireEvent.click(buttons(container,'73')[0]);expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(75)
-  fireEvent.click(toggle);expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(75)
-  expect(container.querySelector('.bus-occurrences .bus-estimate')).toBeNull()
+  expect(container.querySelector('.bus-occurrences time')).not.toBeNull()
+  expect(container.querySelector('.bus-occurrences .bus-estimate')).not.toBeNull()
+  expect(container.querySelector('.bus-occurrences')?.textContent).not.toMatch(/\\b\\d{2}:\\d{2}\\b/)
+  fireEvent.click(toggle); expect(toggle.checked).toBe(false)
+  expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(0)
+  fireEvent.click(buttons(container,'42').at(-1)!); expect(opened(container)).toHaveLength(68)
+  expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(68)
+  fireEvent.click(buttons(container,'73')[0]); expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(75)
   expect(opened(container)[50].querySelector('strong')?.textContent).toBe('Arrêt De Bus')
   expect(opened(container)[51].querySelector('strong')?.textContent).toBe('École Boune')
-  fireEvent.click(toggle);expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(75)
+  fireEvent.click(toggle); expect(toggle.checked).toBe(true)
+  expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(75)
 })
 
 it('affiche les arrêts TATA cités par SETER en dehors des rangs et sans en déduire le sens ou une heure', () => {
