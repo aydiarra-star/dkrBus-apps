@@ -10,7 +10,8 @@ export function ensureMobilityGraphLoaded(): Promise<void> {
     loading = import('./supabaseGraph')
       .then(async ({ hydrateSupabaseGraphFromCache, refreshSupabaseGraph }) => {
         await hydrateSupabaseGraphFromCache()
-        await refreshSupabaseGraph()
+        const result = await refreshSupabaseGraph()
+        if (!result.ok) loading = null
       })
       .catch(() => {
         // Le copilote garde son référentiel local si le complément distant échoue.
