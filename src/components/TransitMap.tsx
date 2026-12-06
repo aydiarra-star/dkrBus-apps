@@ -359,7 +359,7 @@ function TransitMapView({
     }
     void Promise.all([loadTracks(), loadStops()])
     return () => controller.abort()
-  }, [journeyFocus, layers.ddd]))
+  }, [journeyFocus, layers.ddd])
 
   const stops = useMemo(() => mappableStops(publishedStops), [publishedStops])
   const searchRoutePositions = useMemo(
