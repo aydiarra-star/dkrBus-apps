@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { formatPassageCountdown } from '../domain/headways'
 import { indexPassBiFeed, nextPassBiDeparturesAtStop, passBiFeedUrl, type PassBiFeed, type PassBiNetwork } from '../domain/passbiCountdown'
-import { nextPassBiSummaryDeparture, type PassBiNetworkSummary } from '../domain/passbiNetworkSummary'
+import { nextPassBiSummaryDepartures, type PassBiNetworkSummary } from '../domain/passbiNetworkSummary'
 import { PassageClock } from './PassageClock'
 import { PassageArcs } from './PassageArcs'
 
@@ -117,14 +117,24 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
       .catch(() => { if (!controller.signal.aborted) setError(true) })
     return () => controller.abort()
   }, [network])
-  const departure = useMemo(() => summary ? nextPassBiSummaryDeparture(summary, now) : null, [summary, now])
+  const departures = useMemo(
+    () => summary ? nextPassBiSummaryDepartures(summary, now, Number.MAX_SAFE_INTEGER) : [],
+    [summary, now],
+  )
   if (error) return <span className="network-summary-passage is-undeclared"><strong>—</strong></span>
   if (!summary) return <span className="network-summary-passage is-undeclared"><strong>…</strong></span>
-  if (!departure) return <span className="network-summary-passage is-undeclared"><strong>—</strong></span>
-  const minutes = Math.max(1, Math.ceil((departure.at - now) / 60_000))
-  return <span className="network-summary-passage station-board-passage" role="timer" aria-label={`Prochain départ ${network}, ${formatPassageCountdown(minutes)}`} aria-live="off">
-    <strong><PassageArcs />{formatPassageCountdown(minutes)}</strong>
-    <PassageClock atMs={departure.at} now={now} />
+  if (departures.length === 0) return <span className="network-summary-passage is-undeclared"><strong>—</strong></span>
+  return <span className="network-summary-passage station-board-passage network-summary-multi-lines" aria-label={`Comptes à rebours des lignes ${network}`}>
+    <span className="network-summary-lines" style={{ maxHeight: 180, overflowY: 'auto', overscrollBehavior: 'contain', scrollbarWidth: 'thin' }}>
+      {departures.map(item => {
+        const minutes = Math.max(1, Math.ceil((item.at - now) / 60_000))
+        return <span className="network-summary-line" key={item.route.id}>
+          <small>{item.route.short}</small>
+          <strong role="timer" aria-label={`Ligne ${item.route.short}, ${formatPassageCountdown(minutes)}`}><PassageArcs />{formatPassageCountdown(minutes)}</strong>
+          <PassageClock atMs={item.at} now={now} />
+        </span>
+      })}
+    </span>
   </span>
 }
 export default PassBiCountdownBoard
