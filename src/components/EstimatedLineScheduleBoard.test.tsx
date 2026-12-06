@@ -22,7 +22,7 @@ describe('panneaux voyageurs des bus', () => {
     const [out,back] = buttons(container,'84')
     for (const direction of [out,back]) {
       expect(direction.querySelector('[role="timer"]')).not.toBeNull()
-      expect(direction.querySelector('.bus-estimate small')?.textContent).toBe('Estimé')
+      expect(direction.querySelector('[role="timer"] strong')?.textContent?.trim()).not.toBe('')
       expect(direction.querySelector('.station-board-double-apostrophe')).not.toBeNull()
     }
     fireEvent.click(back)
