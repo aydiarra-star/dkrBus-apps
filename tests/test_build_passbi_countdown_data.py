@@ -64,6 +64,20 @@ class PassBiProjectionTests(unittest.TestCase):
         self.assertEqual(summary["weekdays"][4], [[8 * 3600, "7", "Stop One", "R1"]])
         self.assertEqual(summary["weekdays"][5], [])
 
+    def test_network_summary_keeps_two_lines_departing_at_the_same_time(self):
+        data = make_zip({
+            "routes.txt": "route_id,route_short_name,route_long_name,route_type\\nR1,7,Origin A - Destination A,3\\nR2,73,Origin B - Destination B,3\\n",
+            "stops.txt": "stop_id,stop_name,stop_lat,stop_lon\\nS1,Stop One,14.7,-17.4\\nS2,Stop Two,14.8,-17.5\\nS3,Terminal A,14.9,-17.6\\nS4,Terminal B,14.6,-17.3\\n",
+            "calendar.txt": "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\\nWK,1,1,1,1,1,1,1,20220101,20231231\\n",
+            "trips.txt": "route_id,service_id,trip_id\\nR1,WK,T1\\nR2,WK,T2\\n",
+            "stop_times.txt": "trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type\\nT1,08:00:00,08:00:00,S1,1,0\\nT1,08:10:00,08:10:00,S3,2,0\\nT2,08:00:00,08:00:00,S2,1,0\\nT2,08:12:00,08:12:00,S4,2,0\\n",
+        })
+        feed = self.parse("DDD", data)
+        summary = builder.build_network_summary(feed)
+        expected = [[8 * 3600, "7", "Stop One", "R1"], [8 * 3600, "73", "Stop Two", "R2"]]
+        self.assertEqual(summary["weekdays"][0], expected)
+        self.assertEqual(summary["weekdays"][6], expected)
+
     def test_normalizes_historical_calendar_dates_header_without_mutating_source(self):
         data = make_zip({
             "routes.txt": "route_id,route_short_name,route_long_name,route_type\nR1,7,Origin - Destination,3\n",
