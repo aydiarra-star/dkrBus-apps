@@ -5,7 +5,7 @@ export interface PassBiNetworkSummary {
   calendar_mode: 'ROLLING'
   time_semantics: 'SCHEDULED_ONLY'
   /** Monday-first; each row is [seconds from service-day start, route, stop, route id]. */
-  weekdays: [number, string, string, string][][] 
+  weekdays: [number, string, string, string][][]
 }
 
 export interface PassBiSummaryDeparture {
@@ -43,7 +43,8 @@ export function nextPassBiSummaryDepartures(summary: PassBiNetworkSummary, now: 
     .slice(0, limit)
 }
 
-/** Backwards-compatible singular helper for callers that need only the next line. */
+/** Backwards-compatible singular helper: preserve the globally earliest next departure. */
 export function nextPassBiSummaryDeparture(summary: PassBiNetworkSummary, now: number): PassBiSummaryDeparture | null {
-  return nextPassBiSummaryDepartures(summary, now, 1)[0] ?? null
+  return nextPassBiSummaryDepartures(summary, now, Number.MAX_SAFE_INTEGER)
+    .sort((a, b) => a.at - b.at || a.route.short.localeCompare(b.route.short, 'fr', { numeric: true }))[0] ?? null
 }
