@@ -66,7 +66,9 @@ try {
       const close=async()=>{await tap(sheet.getByRole('button',{name:'Fermer les points'})); await sheet.waitFor({state:'detached'})}
       async function count(n) {await page.waitForFunction(n=>[...document.querySelectorAll('.map-point-marker')].reduce((sum,e)=>sum+1+Number(e.querySelector('.map-point-count')?.textContent??0),0)===n,n)}
       async function readPins() {
-        return pins.evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(); return {title:e.title,x:r.x,y:r.y,w:r.width,h:r.height,
+        return pins.evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(); return {title:e.title,
+          keys:(e.querySelector('.map-point-face')?.dataset.pointKeys??'').split(' ').filter(Boolean),
+          x:r.x,y:r.y,w:r.width,h:r.height,
           hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.map-point-marker')===e}}))
       }
       const collisions=items=>items.flatMap((a,i)=>items.slice(i+1).filter(b=> a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y).map(b=>[a.title,b.title]))
@@ -79,7 +81,10 @@ try {
       const owners=new Map(), peers=[]
       for (const pin of initial) {
         assert.ok(pin.hit,`${width}px · centre masqué : ${pin.title}`)
-        await tap(marker(pin.title)); await sheet.waitFor().catch(async error => {
+        assert.ok(pin.keys.length, `${width}px · marqueur sans identifiant stable : ${pin.title}`)
+        // Resolve the current marker by a member key so a Leaflet cluster
+        // replacement cannot leave this click waiting on an obsolete title.
+        await tap(markerForKey(pin.keys[0])); await sheet.waitFor().catch(async error => {
           console.error('Marqueur sans liste après activation',width,pin,await readPins(),errors); throw error
         })
         for (const record of await sheet.locator('li').evaluateAll(es=>es.map(e=>({key:e.dataset.pointKey,peers:[...e.querySelectorAll('[data-peer]')].map(p=>p.dataset.peer)})))) {
