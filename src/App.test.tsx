@@ -1210,7 +1210,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     ['2026-11-22T03:00:00Z', 'FINISHED', '3 h 17'],
     ['2026-11-22T06:05:00Z', 'UPCOMING', '12 min'],
     ['2026-12-25T06:05:00Z', 'UPCOMING', '12 min'],
-    ['2027-01-04T06:05:00Z', 'ACTIVE', 'Projection non confirmée'], // pas de calendrier férié confirmé
+    ['2027-01-04T06:05:00Z', 'ACTIVE', '—'], // pas de calendrier férié confirmé
   ])('distingue l’amplitude de Dakar du prochain passage déclaré à %s', (at, state, text) => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(at))
@@ -1540,7 +1540,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     const placeNation = [...board.querySelectorAll('.station-direction-outbound .station-board-row')].find((row) => row.textContent!.includes('Place de la Nation'))!
     expect(placeNation.querySelectorAll('.station-board-passage:not(.is-undeclared)')).toHaveLength(1)
     expect(placeNation.textContent).toMatch(/1 min/)
-    expect(placeNation.textContent).toMatch(/Fréquence 6 min · créneau théorique/)
+    expect(placeNation.querySelector('.station-board-passage small')).toBeNull()
     vi.useRealTimers()
   })
 
