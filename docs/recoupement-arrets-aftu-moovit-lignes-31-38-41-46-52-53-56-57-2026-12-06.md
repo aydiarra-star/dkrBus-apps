@@ -117,3 +117,77 @@ Moovit 57 publie bien les deux sens « Rufisque–Liberté 6 » et « Liberté 6
 - Moovit 56, sens Keur Massar : https://moovitapp.com/index/fr/transport_en_commun-line-56-Dakar-5996-1618038-18051483-0
 - Moovit 57, sens Liberté 6 : https://moovitapp.com/index/fr/transport_en_commun-line-57-Dakar-5996-1618038-18051459-0
 - Moovit 57, sens Rufisque : https://moovitapp.com/index/fr/transport_en_commun-line-57-Dakar-5996-1618038-18051459-1
+
+
+## Complément de vérification approfondie — lignes 31, 38, 41 et 46
+
+Consultation complémentaire du 6 décembre 2026. La page officielle AFTU « Infos pratiques » a été ouverte avec ses entrées numérotées afin de vérifier les couples numéro/corridor sans décalage d'index. Les lignes officielles y sont listées ainsi :
+- 31 : Tally Icotaf x Route des Niayes – Hôpital Abass Ndao
+- 38 : Cité des Enseignants – SHAM
+- 41 : Petersen – Étage Madiale
+- 46 : SDE Serigne Assane – Lat Dior
+- 47 : Lat Dior – Almadies
+
+Cette lecture corrige toute confusion possible entre les lignes 46 et 47 : **Lat Dior–Almadies correspond à la ligne 47, pas à la 46.**
+
+### Ligne 31
+Moovit publie deux directions :
+- sens Gueule Tapée : Avenue Malick Sy / Route de Niayes → boulevard de la Gueule Tapée / avenue Diop (45 arrêts selon la fiche de ligne) ;
+- sens Pikine : boulevard de la Gueule Tapée / rue 18 → Avenue Malick Sy / Route de Niayes (46 arrêts).
+
+Les repères Tally Icotaf, Route des Niayes, Grand Yoff et Liberté 6 sont identifiables dans les listes Moovit. L'index AFTU confirme cependant comme terminus le secteur Tally Icotaf x Route des Niayes et l'Hôpital Abass Ndao, tandis que Moovit publie un terminus Gueule Tapée dans un sens. Le rapprochement géographique ne démontre donc pas une identité complète de parcours.
+
+**Décision :** conserver comme concordance partielle seulement. Vérifier la branche finale entre Gueule Tapée et Hôpital Abass Ndao, ainsi que l'ordre des arrêts au centre-ville. Aucun horaire Moovit ne doit être rattaché à la ligne AFTU 31 à ce stade.
+
+### Ligne 38
+Moovit décrit les deux directions entre :
+- Terminus 38–72 ;
+- boulevard de la Gueule Tapée / avenue Diop.
+
+Les arrêts Moovit incluent l'UCAD, l'avenue Cheikh Anta Diop, l'École nationale de Police, Grand Yoff et des repères de Guédiawaye. L'index officiel AFTU donne pour la ligne 38 : **Cité des Enseignants–SHAM**. Les deux terminus Moovit ne correspondent pas textuellement aux terminus officiels AFTU. La présence de l'UCAD ou de secteurs intermédiaires ne suffit pas à prouver que le numéro et le corridor sont les mêmes.
+
+**Décision :** conflit de terminus à résoudre. Ne pas importer les arrêts ou horaires Moovit de cette fiche dans la ligne officielle 38 sans confirmation AFTU.
+
+### Ligne 41
+Moovit publie un parcours de 60 arrêts au départ de l'avenue Petersen vers un arrêt final générique. Les premiers repères sont Petersen, Faidherbe, Allées Papa Guèye Fall et avenue Malick Sy ; la suite de la liste passe notamment par Route de Rufisque, Camp Lemonier, Zoo, CEM de Hann, gare des Baux Maraîchers, Tally Boubess, Pikine et Guédiawaye.
+
+L'index AFTU confirme **Petersen–Étage Madiale**. Le départ Petersen est donc concordant, mais Moovit ne nomme pas son terminus final « Étage Madiale » et sa séquence par Route de Rufisque/Zoo/Hann ne prouve pas le passage par les repères AFTU précédemment recensés (Cyrnos, Môle, SCOA, CAPA, Bountou Pikine, Tally Boumack et secteur Ndiarème).
+
+**Décision :** concordance limitée au terminus de départ et au secteur central Petersen/Malick Sy. Le terminus Étage Madiale et la continuité du parcours restent non validés. Ne pas rattacher les horaires Moovit.
+
+### Ligne 46
+Moovit publie les deux directions sous le corridor **Guédiawaye–Rebeuss** :
+- sens Guédiawaye : Avenue PL 52, 122 → arrêt générique, 71 arrêts ;
+- sens Rebeuss : arrêt générique → Avenue PL 52, 122, 66 arrêts.
+
+Les listes comportent des repères comme hôpital Roi Baudouin, Police de Guédiawaye, Institut de Pédiatrie, marché de Pikine, Grand Yoff, UCAD et avenue Blaise Diagne. L'index officiel AFTU associe toutefois la ligne 46 à **SDE Serigne Assane–Lat Dior**. Le corridor Moovit Guédiawaye–Rebeuss n'est donc pas une correspondance de terminus démontrée. À noter : l'index AFTU donne la ligne 47 pour Lat Dior–Almadies.
+
+**Décision :** conflit de terminus/parcours. La fiche Moovit 46 ne doit pas servir de source horaire pour la ligne officielle AFTU 46.
+
+## Synthèse de sécurité après recoupement
+
+| Ligne | Résultat actualisé | Peut-on importer les horaires Moovit ? |
+|---|---|---|
+| 31 | Concordance de quartiers, terminus incomplets/non concordants | Non |
+| 38 | Terminus Moovit différents de Cité des Enseignants–SHAM | Non |
+| 41 | Petersen concorde, terminus final et branche non prouvés | Non |
+| 46 | Guédiawaye–Rebeuss ne correspond pas au corridor AFTU SDE Serigne Assane–Lat Dior | Non |
+
+**Conclusion :** aucune des quatre lignes ne dispose encore d'une correspondance suffisamment prouvée pour importer ses horaires Moovit comme horaires AFTU. Les fiches Moovit sont conservées comme pistes de comparaison, pas comme données de production. Les horaires doivent rester en attente d'une source de départs fiables et d'une validation du corridor.
+
+## Sources complémentaires — lignes 31, 38, 41 et 46
+
+### Index officiel AFTU
+- https://aftu-senegal.org/infos-pratiques/
+
+### Moovit — deux directions lorsque publiées
+- 31 Gueule Tapée : https://moovitapp.com/index/fr/transport_en_commun-line-31-Dakar-5996-1618038-18051482-0
+- 31 Pikine : https://moovitapp.com/index/fr/transport_en_commun-line-31-Dakar-5996-1618038-18051482-1
+- 38 Gueule Tapée : https://moovitapp.com/index/fr/transport_en_commun-line-38-Dakar-5996-1618038-18051523-0
+- 38 Guédiawaye : https://moovitapp.com/index/fr/transport_en_commun-line-38-Dakar-5996-1618038-18051523-1
+- 41 Guédiawaye : https://moovitapp.com/index/fr/transport_en_commun-line-41-Dakar-5996-1618038-18051450-0
+- 46 Guédiawaye : https://moovitapp.com/index/fr/transport_en_commun-line-46-Dakar-5996-1618038-18051430-0
+- 46 Rebeuss : https://moovitapp.com/index/fr/transport_en_commun-line-46-Dakar-5996-1618038-18051430-1
+
+## Statut complémentaire
+Audit documentaire uniquement. Aucun fichier de données horaires actif, composant d'affichage, style, compte à rebours, TER ou BRT n'a été modifié.
