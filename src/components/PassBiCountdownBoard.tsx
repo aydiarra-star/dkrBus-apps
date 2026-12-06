@@ -64,7 +64,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
       {suggestions.length > 0 && <ul className="passbi-countdown-suggestions">
         {suggestions.map(stop => <li key={stop[0]}>
           <button type="button" onClick={() => { setSelectedStopId(stop[0]); setQuery(stop[1]) }}>
-            <strong>{stop[1]}</strong><small>{stop[0]}</small>
+            <strong>{stop[1]}</strong>
           </button>
         </li>)}
       </ul>}
@@ -72,7 +72,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
       {!selectedStop && !query.trim() && <p className="passbi-countdown-state">Rechercher un arrêt</p>}
       {selectedStop && <div className="passbi-countdown-results">
         <div className="passbi-countdown-selected">
-          <strong>{selectedStop[1]}</strong><small>{selectedStop[0]}</small>
+          <strong>{selectedStop[1]}</strong>
           <button type="button" onClick={() => { setSelectedStopId(''); setQuery('') }}>Changer d’arrêt</button>
         </div>
         {departures.length === 0
