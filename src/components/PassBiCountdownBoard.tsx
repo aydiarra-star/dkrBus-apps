@@ -102,7 +102,7 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
     const controller = new AbortController()
     setSummary(null)
     setError(false)
-    const url = `${import.meta.env.BASE_URL.replace(/\/?$/, '/') }data/passbi/${network.toLowerCase()}-summary.json`
+    const url = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}data/passbi/${network.toLowerCase()}-summary.json`
     fetch(url, { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Résumé horaire indisponible')
