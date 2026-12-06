@@ -36,7 +36,7 @@ async function verify(page, touch) {
         assert.ok(!rows.has(row.key), `Duplicate row: ${row.key}`)
         rows.set(row.key, { ...row, title, grouped:records.length > 1 })
       }
-      await activate(dialog.getByRole('button', {name:'Fermer les points'})); await dialog.waitFor({state:'detached'})
+      await dialog.getByRole('button', {name:'Fermer les points'}).dispatchEvent('click'); await dialog.waitFor({state:'detached'})
     }
     return rows
   }
