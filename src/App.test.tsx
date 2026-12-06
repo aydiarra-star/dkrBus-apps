@@ -1510,7 +1510,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     } else {
       expect(board.querySelectorAll('.station-board-line-toggle')).toHaveLength(0)
       expect(new Set([...board.querySelectorAll('.station-board-line-group')].map((group) => group.getAttribute('data-line-code'))).size).toBe(73)
-      expect(rows.every((row) => /^([1-9]\d* min|—)$/.test(row.querySelector('.station-board-passage strong')!.textContent!.trim()))).toBe(true)
+      expect(rows.every((row) => /^([1-9]\d* min|Projection non confirmée|—)$/.test(row.querySelector('.station-board-passage strong')!.textContent!.trim()))).toBe(true)
       expect(board.querySelectorAll('[data-line-code="80"] .station-board-passage svg')).toHaveLength(0) // repères seuls, hors mode estimé
       fireEvent.click(rows[0])
       expect(rows[0].getAttribute('aria-expanded')).toBe('true')
@@ -1540,7 +1540,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     const placeNation = [...board.querySelectorAll('.station-direction-outbound .station-board-row')].find((row) => row.textContent!.includes('Place de la Nation'))!
     expect(placeNation.querySelectorAll('.station-board-passage:not(.is-undeclared)')).toHaveLength(1)
     expect(placeNation.textContent).toMatch(/1 min/)
-    expect(placeNation.querySelector('.station-board-passage small')).toBeNull()
+    expect(placeNation.textContent).toMatch(/Fréquence 6 min · créneau théorique/)
     vi.useRealTimers()
   })
 
