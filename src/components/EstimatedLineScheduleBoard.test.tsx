@@ -247,7 +247,7 @@ it('relie la ligne AFTU 57 à ses deux profils directionnels concordants sans in
   for (const d of line.directions) {
     expect(d.clock?.kind).toBe('model')
     expect(d.points.length).toBeGreaterThan(40)
-    expect(d.directionPage).toMatch(/moovitapp\\.com/)
+    expect(d.directionPage).toMatch(/moovitapp\.com/)
   }
   expect(rufisqueToL6.points[0]).toBe('Terminus 57')
   expect(rufisqueToL6.points.at(-1)).toBe('Route Des Niayes / Av. Abdel Aziz')
