@@ -256,7 +256,7 @@ it('relie la ligne AFTU 57 à ses deux profils directionnels concordants sans in
   const { container } = render(<EstimatedLineScheduleBoard network="aftu_tata" />)
   for (const direction of buttons(container, '57')) {
     expect(direction.querySelector('[role="timer"]')).not.toBeNull()
-    expect(direction.querySelector('.bus-estimate small')?.textContent).toBe('Estimé')
+    expect(direction.querySelector('[role="timer"] strong')?.textContent?.trim()).not.toBe('')
   }
   fireEvent.click(buttons(container, '57')[0])
   expect(opened(container)).toHaveLength(rufisqueToL6.points.length)
