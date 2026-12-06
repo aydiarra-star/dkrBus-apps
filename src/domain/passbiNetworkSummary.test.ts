@@ -52,6 +52,22 @@ describe('nextPassBiSummaryDeparture', () => {
     ])
   })
 
+  it('returns every line when the caller requests full network coverage', () => {
+    const multi = {
+      ...summary,
+      weekdays: Array.from({ length: 7 }, (_, weekday) => weekday === 4
+        ? [
+            [12 * 3600 + 25 * 60, '16B', 'Gare Palais', 'route-16b'],
+            [12 * 3600 + 40 * 60, '218', 'Poste Thiaroye', 'route-218'],
+            [12 * 3600 + 35 * 60, '73', 'Station Ciel Oil', 'route-73'],
+            [12 * 3600 + 50 * 60, '85', 'Liberté 5', 'route-85'],
+          ]
+        : []),
+    } as PassBiNetworkSummary
+    const result = nextPassBiSummaryDepartures(multi, Date.parse('2026-12-04T12:00:00Z'), Number.MAX_SAFE_INTEGER)
+    expect(result.map(item => item.route.short)).toEqual(['16B', '73', '85', '218'])
+  })
+
   it('returns a stable empty list when no line has a scheduled departure', () => {
     const empty = { ...summary, weekdays: Array.from({ length: 7 }, () => []) as PassBiNetworkSummary['weekdays'] }
     expect(nextPassBiSummaryDepartures(empty, Date.parse('2026-12-04T12:00:00Z'))).toEqual([])
