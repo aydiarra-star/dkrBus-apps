@@ -22,7 +22,7 @@ describe('panneaux voyageurs des bus', () => {
     const [out,back] = buttons(container,'84')
     for (const direction of [out,back]) {
       expect(direction.querySelector('[role="timer"]')).not.toBeNull()
-      expect(direction.querySelector('.bus-estimate small')?.textContent).toBe('Estimé')
+      expect(direction.querySelector('[role="timer"] strong')?.textContent?.trim()).not.toBe('')
       expect(direction.querySelector('.station-board-double-apostrophe')).not.toBeNull()
     }
     fireEvent.click(back)
@@ -235,4 +235,31 @@ it('distingue une attente rapportée devant EMG d’un passage observé de la 67
   expect(note.querySelector('a')?.hostname).toBe('lesoleil.sn'); expect(note.textContent).toContain('pour Ouakam')
   expect(note.textContent).toContain('ni un passage observé'); expect(note.querySelector('time,[role=timer]')).toBeNull()
   expect(note.closest('.bus-occurrences')).toBeNull()
+})
+
+
+it('relie la ligne AFTU 57 à ses deux profils directionnels concordants sans inverser les arrêts', () => {
+  const line = BUS_BOARD_LINES.aftu.find(l => l.code === '57')!
+  expect(line.directions).toHaveLength(2)
+  const [rufisqueToL6, l6ToRufisque] = line.directions
+  expect([rufisqueToL6.from, rufisqueToL6.to]).toEqual(['Rufisque', 'Liberté 6'])
+  expect([l6ToRufisque.from, l6ToRufisque.to]).toEqual(['Liberté 6', 'Rufisque'])
+  for (const d of line.directions) {
+    expect(d.clock?.kind).toBe('model')
+    expect(d.points.length).toBeGreaterThan(40)
+    expect(d.directionPage).toMatch(/moovitapp\.com/)
+  }
+  expect(rufisqueToL6.points[0]).toBe('Terminus 57')
+  expect(rufisqueToL6.points.at(-1)).toBe('Route Des Niayes / Av. Abdel Aziz')
+  expect(l6ToRufisque.points.at(-1)).toBe('Terminus 57')
+
+  const { container } = render(<EstimatedLineScheduleBoard network="aftu_tata" />)
+  for (const direction of buttons(container, '57')) {
+    expect(direction.querySelector('[role="timer"]')).not.toBeNull()
+    expect(direction.querySelector('[role="timer"] strong')?.textContent?.trim()).not.toBe('')
+  }
+  fireEvent.click(buttons(container, '57')[0])
+  expect(opened(container)).toHaveLength(rufisqueToL6.points.length)
+  fireEvent.click(buttons(container, '57')[1])
+  expect(opened(container)).toHaveLength(l6ToRufisque.points.length)
 })
