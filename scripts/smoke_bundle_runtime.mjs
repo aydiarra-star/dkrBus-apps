@@ -155,10 +155,10 @@ for (const network of ['DDD', 'AFTU']) {
     check(`panneau horaires ${network}`, Boolean(schedulePanel))
     const item = window.document.querySelector(network === 'DDD' ? '.network-item-ddd' : '.network-item-aftu_tata')
     const deadline = Date.now() + 10_000
-    while (item && !item.querySelector('.network-summary-line [role="timer"]') && Date.now() < deadline) {
+    while (item && !item.querySelector('.network-summary-passage[role="timer"]') && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
-    const timers = item ? [...item.querySelectorAll('.network-summary-line [role="timer"]')] : []
+    const timers = item ? [...item.querySelectorAll('.network-summary-passage[role="timer"]')] : []
     check(`comptes à rebours individuels visibles pour ${network}`, timers.length > 0, `${timers.length} ligne(s)`)
     check(`arcs verts devant chaque compte à rebours ${network}`, timers.length > 0 && timers.every(timer => Boolean(timer.querySelector('.station-board-double-apostrophe'))))
   }
