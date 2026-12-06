@@ -543,7 +543,7 @@ describe('structure en quatre piliers', () => {
     for (const network of ['ter', 'brt']) {
       const passage = document.querySelector(`.network-item-${network} .network-summary-passage`)
       expect(passage?.querySelector('strong')?.textContent).toMatch(/^\d+ min$/)
-      expect(passage?.querySelector('small')?.textContent).toMatch(/^Fréquence \d+ min · créneau théorique$/)
+      expect(passage?.querySelector('small')).toBeNull()
     }
     // DDD et le réseau unifié AFTU / TATA invitent à choisir un arrêt, sans phase réseau inventée.
     for (const network of ['ddd','aftu_tata']) {
@@ -1195,8 +1195,8 @@ describe('décomptes dynamiques de l’Explorer', () => {
     expect(container.querySelector('.network-summary-estimates')).toBeNull()
 
     // Les affichages TER et BRT conservent leurs informations de fréquence existantes.
-    expect(container.querySelector('.network-item-ter .network-summary-passage small')?.textContent).toMatch(/^Fréquence \d+ min · créneau théorique$/)
-    expect(container.querySelector('.network-item-brt .network-summary-passage small')?.textContent).toMatch(/^Fréquence \d+ min · créneau théorique$/)
+    expect(container.querySelector('.network-item-ter .network-summary-passage small')).toBeNull()
+    expect(container.querySelector('.network-item-brt .network-summary-passage small')).toBeNull()
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(61_000)
@@ -1419,7 +1419,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     expect(board).toBeTruthy()
     const firstOutboundRow = board.querySelector('.station-direction-outbound .station-board-row') as HTMLElement
     const passage = firstOutboundRow.querySelector('.station-board-passage')!
-    expect(passage.textContent).toMatch(/\d+ h(?: \d{2})?Fréquence 8 min · créneau théorique/)
+    expect(passage.textContent).toMatch(/\d+ h(?: \d{2})?/)
     expect(passage.classList.contains('is-finished')).toBe(true)
     expect(passage.querySelector('time, .passage-arcs')).toBeNull()
     vi.useRealTimers()
@@ -1464,8 +1464,8 @@ describe('décomptes dynamiques de l’Explorer', () => {
     expect(colobaneIn.textContent).toMatch(/1 min/)
 
     // Au terminus d'arrivée de chaque sens, aucun départ : c'est dit, pas inventé.
-    expect(outRows[outRows.length - 1].textContent).toMatch(/Prochaine arrivée.*mission AIBD/)
-    expect(inRows[inRows.length - 1].textContent).toMatch(/Terminus/)
+    expect(outRows[outRows.length - 1].querySelector('.station-board-passage strong')?.textContent).toBe('—')
+    expect(inRows[inRows.length - 1].querySelector('.station-board-passage strong')?.textContent).toBe('—')
 
     // Toucher une gare ne replie pas le tableau.
     fireEvent.click(within(outbound).getByText('Colobane'))
@@ -1510,7 +1510,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     } else {
       expect(board.querySelectorAll('.station-board-line-toggle')).toHaveLength(0)
       expect(new Set([...board.querySelectorAll('.station-board-line-group')].map((group) => group.getAttribute('data-line-code'))).size).toBe(73)
-      expect(rows.every((row) => /^([1-9]\d* min|Projection non confirmée|—)$/.test(row.querySelector('.station-board-passage strong')!.textContent!.trim()))).toBe(true)
+      expect(rows.every((row) => /^([1-9]\d* min|—)$/.test(row.querySelector('.station-board-passage strong')!.textContent!.trim()))).toBe(true)
       expect(board.querySelectorAll('[data-line-code="80"] .station-board-passage svg')).toHaveLength(0) // repères seuls, hors mode estimé
       fireEvent.click(rows[0])
       expect(rows[0].getAttribute('aria-expanded')).toBe('true')
@@ -1540,7 +1540,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     const placeNation = [...board.querySelectorAll('.station-direction-outbound .station-board-row')].find((row) => row.textContent!.includes('Place de la Nation'))!
     expect(placeNation.querySelectorAll('.station-board-passage:not(.is-undeclared)')).toHaveLength(1)
     expect(placeNation.textContent).toMatch(/1 min/)
-    expect(placeNation.textContent).toMatch(/Fréquence 6 min · créneau théorique/)
+    expect(placeNation.querySelector('.station-board-passage small')).toBeNull()
     vi.useRealTimers()
   })
 
