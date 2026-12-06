@@ -104,7 +104,11 @@ describe('PassageArcs', () => {
     vi.setSystemTime(new Date('2026-11-09T05:34:00.000Z'))
     const aftuUpcoming = render(<EstimatedLineScheduleBoard network="aftu_tata" />)
     for (const upcoming of aftuUpcoming.container.querySelectorAll('.station-board-passage.is-upcoming')) {
-      expect(upcoming.querySelector('.station-board-double-apostrophe')).toBeNull()
+      if (upcoming.classList.contains('bus-estimate') && upcoming.getAttribute('role') === 'timer') {
+        expect(upcoming.querySelector('.station-board-double-apostrophe')).not.toBeNull()
+      } else {
+        expect(upcoming.querySelector('.station-board-double-apostrophe')).toBeNull()
+      }
     }
     cleanup()
 
