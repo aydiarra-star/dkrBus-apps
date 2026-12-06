@@ -44,7 +44,7 @@ function Passage({ passage, now, caption, model = false, countdownEstimate = fal
   </span>
 }
 
-export function BusDirectionPanel({ d, sign, estimates, now, name, open, toggle, id }: {
+export function BusDirectionPanel({ d, sign, estimates, countdownEstimates = false, now, name, open, toggle, id }: {
   d: BusBoardDirection; sign: ReturnType<typeof compileSign>; estimates: boolean; countdownEstimates?: boolean; now: number; name: string; open: boolean; toggle: () => void; id: string
 }) {
   const scheduled = d.clock?.kind === 'timetable', model = estimates && d.clock?.kind === 'model'
