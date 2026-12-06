@@ -22,7 +22,7 @@ describe.each(['DDD', 'AFTU'] as const)('affichage compact %s', network => {
     await act(async () => { await Promise.resolve(); await Promise.resolve() })
     const board = container.querySelector('.network-summary-passage')!
     expect(board.getAttribute('role')).toBe('timer')
-    expect(board.querySelectorAll('[role="timer"]')).toHaveLength(1)
+    expect(container.querySelectorAll('[role="timer"]')).toHaveLength(1)
     expect(board.querySelector('.station-board-double-apostrophe')).not.toBeNull()
     expect(board.querySelector('.passage-remaining')?.textContent).toBe('15:00')
     expect(container.querySelector('.network-summary-lines')).toBeNull()
