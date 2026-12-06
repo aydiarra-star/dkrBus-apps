@@ -40,7 +40,11 @@ async function verify(page, touch) {
         assert.ok(!rows.has(row.key), `Duplicate row: ${row.key}`)
         rows.set(row.key, { ...row, grouped:records.length > 1 })
       }
-      await dialog.getByRole('button', {name:'Fermer les points'}).dispatchEvent('click'); await dialog.waitFor({state:'detached'})
+      // The panel may already have been dismissed by a map-layout refresh.
+      // Close it through its stable DOM selector when it is still mounted.
+      const close = dialog.locator('header button[aria-label="Fermer les points"]')
+      if (await close.count()) await close.evaluate(el => el.click())
+      await dialog.waitFor({state:'detached'})
     }
     return rows
   }
