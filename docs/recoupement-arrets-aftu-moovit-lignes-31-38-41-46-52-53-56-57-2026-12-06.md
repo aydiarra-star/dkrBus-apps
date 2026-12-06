@@ -191,3 +191,62 @@ Les listes comportent des repères comme hôpital Roi Baudouin, Police de Guédi
 
 ## Statut complémentaire
 Audit documentaire uniquement. Aucun fichier de données horaires actif, composant d'affichage, style, compte à rebours, TER ou BRT n'a été modifié.
+
+
+## Erratum de source officielle — réindexation des lignes AFTU
+
+Vérification du 6 décembre 2026 de la page officielle AFTU « Infos pratiques », en lisant chaque numéro de ligne directement avec son intitulé (et non en déduisant les numéros depuis les liens « Voir itinéraire »). Cette vérification corrige des décalages de numérotation dans les versions précédentes de cet audit.
+
+### Intitulés exacts publiés dans l'index AFTU
+
+- 31 : Tally Icotaf x Route des Niayes – Hôpital Abass Ndao
+- 38 : Cité des Enseignants – SHAM
+- 41 : Petersen – Étage Madiale
+- 46 : SDE Serigne Assane – Lat Dior
+- 47 : Lat Dior – Almadies
+- 51 : Jaxaay – Gare des Baux Maraîchers
+- 52 : Bountou Pikine – Keur Massar
+- 53 : Keur Massar – Sébikotane
+- 54 : Terminus Keur Massar (Cité MTOA) – UCAD
+- 55 : Terminus Rufisque Sonadis – Petersen
+- 56 : Jaxaay 2 – Petersen
+- 57 : Liberté 6 – Rufisque
+- 58 : Sahm – Comico
+
+**Corrections obligatoires à appliquer à la lecture des sections antérieures :**
+1. La ligne 52 officielle n'est pas « Keur Massar–Sébikotane » : c'est la ligne 53. La ligne 52 officielle est « Bountou Pikine–Keur Massar ».
+2. La ligne 56 officielle est « Jaxaay 2–Petersen ». La fiche détaillée AFTU 56 précédemment consultée annonce « Jaxaay 1–Petersen » : écart de variante de terminus à vérifier, mais le corridor Petersen–Keur Massar/Jaxaay est cohérent.
+3. La ligne 57 officielle est « Liberté 6–Rufisque ». La mention « Sahm–Comico » appartient à la ligne 58, pas à la 57. La fiche détaillée AFTU 57 (Rufisque Gouye Mouride–Rond-point Liberté 6) et Moovit 57 sont donc cohérentes avec l'index général pour les terminus, dans les deux sens.
+4. Le guide officiel de mobilité JOJ 2026 donne la ligne 46 comme « Guédiawaye–Lat Dior » et la ligne 41 comme « Guédiawaye–Petersen ». Cela confirme le grand secteur de départ de la ligne 46, mais crée une différence de libellé/terminus avec l'index AFTU pour la ligne 41 (Petersen–Étage Madiale). Pour la ligne 38, le guide JOJ indique « Guédiawaye–Terminus Sahm », ce qui rapproche le corridor institutionnel du tracé Moovit « Terminus 38–72 (Guédiawaye) ↔ Gueule Tapée », même si les noms précis des terminus restent différents.
+5. Les fiches détaillées AFTU 31, 38, 41 et 46 ont des URL identifiables depuis l'index, mais certaines pages ont renvoyé une erreur d'accès pendant cette consultation. Ne pas prétendre avoir vérifié leur texte complet.
+
+### Réévaluation des correspondances à la lumière de l'erratum
+
+| Ligne | Référence officielle corrigée | Lecture du recoupement Moovit | Statut |
+|---|---|---|---|
+| 31 | Tally Icotaf x Route des Niayes – Hôpital Abass Ndao | Moovit va d'Av. Malicky/Route de Niaye à Gueule Tapée, et retour ; Tally Icotaf est bien présent. Le terminus Hôpital Abass Ndao n'est pas explicitement établi dans la liste Moovit. | Partiel ; ne pas importer |
+| 38 | Cité des Enseignants–SHAM (index AFTU) ; Guédiawaye–Terminus Sahm (guide JOJ) | Moovit relie Terminus 38–72 à Gueule Tapée, avec retour ; l'origine Guédiawaye est cohérente avec le guide JOJ et le secteur Sahm est plausible côté sud, mais la correspondance exacte Gueule Tapée/Sahm n'est pas démontrée par les noms d'arrêts publiés. | Meilleure concordance de corridor ; validation finale des terminus nécessaire |
+| 41 | Petersen–Étage Madiale (index AFTU) ; Guédiawaye–Petersen (guide JOJ) | Moovit relie Petersen à un arrêt final générique et traverse Hann, Baux Maraîchers, Pikine et Guédiawaye. Le sens Petersen→Guédiawaye correspond mieux au guide JOJ que l'ancien rapprochement ne le laissait penser ; « Étage Madiale » reste non confirmé. | Concordance de corridor renforcée, terminus final à confirmer |
+| 46 | SDE Serigne Assane–Lat Dior (index AFTU) ; Guédiawaye–Lat Dior (guide JOJ) | Moovit relie Guédiawaye à Rebeuss. Le départ Guédiawaye est cohérent, mais le terminus Rebeuss n'est pas explicitement assimilé à Lat Dior. | Partiel ; ne pas importer |
+| 52 | Bountou Pikine–Keur Massar | Moovit 52 décrit Baux Maraîchers–Garage Keur Massar dans les deux sens. Il existe une zone de recoupement autour de Keur Massar, mais Moovit ne confirme pas le départ officiel Bountou Pikine ; le numéro ou le tracé peut être décalé. | Non validé |
+| 56 | Jaxaay 2–Petersen (index AFTU) | Moovit décrit Petersen vers le secteur Keur Massar ; la fiche détaillée AFTU indique Jaxaay 1–Petersen. Les terminus de branche diffèrent, mais la famille de corridor est plausible. | Concordance partielle, variante Jaxaay à résoudre |
+| 57 | Liberté 6–Rufisque | Moovit publie les deux sens Liberté 6↔Rufisque ; la fiche détaillée AFTU indique Rufisque Gouye Mouride↔Rond-point Liberté 6. | Concordance forte des terminus et corridor ; confirmer les arrêts génériques avant intégration |
+
+### Décision de sécurité actualisée
+
+- Corriger toute association de données de la ligne 52 avec le corridor de la ligne 53.
+- Ne pas déplacer des horaires entre 51, 52, 53, 54, 55, 56, 57 ou 58 sur la seule base d'un numéro Moovit.
+- Ligne 57 : le corridor est désormais confirmé à un niveau élevé par l'index AFTU, sa fiche détaillée et les deux directions Moovit ; les horaires Moovit ne deviennent pas pour autant des horaires officiels AFTU.
+- Ligne 38 et 41 : la source publique JOJ 2026 améliore la concordance de corridor ; conserver la vérification des terminus précis comme condition préalable.
+- Aucun horaire, fichier de production, composant d'affichage, style, compte à rebours, TER ou BRT n'est modifié par cet erratum.
+
+### Sources officielles complémentaires
+
+- Index AFTU (intitulés et numéros ligne par ligne) : https://aftu-senegal.org/infos-pratiques/
+- Guide officiel de mobilité JOJ Dakar 2026, section réseau AFTU : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
+- Fiche détaillée AFTU 56 : https://aftu-senegal.org/map/dakar-urbain-ligne-56/
+- Moovit 38, sens Gueule Tapée et Guédiawaye : https://moovitapp.com/index/fr/transport_en_commun-line-38-Dakar-5996-1618038-18051523-0 ; https://moovitapp.com/index/fr/transport_en_commun-line-38-Dakar-5996-1618038-18051523-1
+- Moovit 46, sens Guédiawaye et Rebeuss : https://moovitapp.com/index/fr/transport_en_commun-line-46-Dakar-5996-1618038-18051430-0 ; https://moovitapp.com/index/fr/transport_en_commun-line-46-Dakar-5996-1618038-18051430-1
+
+## Statut de l'erratum
+Documentaire uniquement. Cette section prévaut sur toute affirmation antérieure contradictoire du présent document concernant les numéros et terminus AFTU 52, 53, 56, 57 et 58. Aucune donnée horaire active n'a été changée.
