@@ -97,7 +97,7 @@ describe('panneaux voyageurs des bus', () => {
     const { container } = withEstimates(<EstimatedLineScheduleBoard network="ddd" />)
     const [a,b] = buttons(container,'7').slice(2); expect(value(a)).toMatch(/^[1-9]\d* min$/); expect(value(b)).toMatch(/^[1-9]\d* min$/)
     expect(a.querySelector('svg')).not.toBeNull(); expect(b.querySelector('svg')).not.toBeNull()
-    vi.setSystemTime(new Date('2026-11-19T22:30Z')); act(() => document.dispatchEvent(new Event('visibilitychange')))
+    vi.setSystemTime(new Date('2026-11-19T23:59Z')); act(() => document.dispatchEvent(new Event('visibilitychange')))
     expect(value(a)).toBe('Fin de service'); expect(value(b)).toBe('Fin de service')
   })
   it('préfère la grille datée distincte en tête et ne montre plus l’édition de recherche d’hier', () => {
