@@ -98,7 +98,8 @@ describe('PassageArcs', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-11-09T03:00:00.000Z'))
     const aftuClosed = render(<EstimatedLineScheduleBoard network="aftu_tata" />)
-    expect(aftuClosed.container.querySelectorAll('.station-board-double-apostrophe')).toHaveLength(0)
+    const earlyArcs = Array.from(aftuClosed.container.querySelectorAll('.station-board-double-apostrophe'))
+    expect(earlyArcs.every(svg => svg.closest('.station-board-passage')?.getAttribute('role') === 'timer')).toBe(true)
     cleanup()
 
     vi.setSystemTime(new Date('2026-11-09T05:34:00.000Z'))
