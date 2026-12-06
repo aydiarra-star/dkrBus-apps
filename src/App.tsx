@@ -2359,8 +2359,8 @@ function inactivePassageClass(status?: ServiceDisplayStatus) {
 
 /** Only the network summary takes its colour from today's service window.
  * At a station, a train that departed before closing may still be on its way. */
-function ReferencePassage({ passage, now, summaryStatus, terminus }: {
-  passage: NextPassage | null; now: number; summaryStatus?: ServiceDisplayStatus; terminus?: boolean
+function ReferencePassage({ passage, now, summaryStatus }: {
+  passage: NextPassage | null; now: number; summaryStatus?: ServiceDisplayStatus
 }) {
   let status = summaryStatus
   if (passage && (!status || status === 'ACTIVE')) {
@@ -2395,7 +2395,7 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
                 <span className="station-board-passage-stack">
                   
                   
-                  <ReferencePassage passage={row.outbound} now={now} terminus={row.stop.id === board.destinationStop.id} />
+                  <ReferencePassage passage={row.outbound} now={now} />
                   {network === 'ter' && row.stop.id === 'ter-diamniadio' && row.outboundAirport && (
                     <span className="station-board-mission">
                       
@@ -2416,7 +2416,7 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
                 <span className="station-board-stop"><strong>{row.stop.name}</strong></span>
                 <span className="station-board-passage-stack">
                   
-                  <ReferencePassage passage={row.inbound} now={now} terminus={row.stop.id === board.originStop.id} />
+                  <ReferencePassage passage={row.inbound} now={now} />
                   {network === 'ter' && row.stop.id === 'ter-diamniadio' && row.inboundAirport && (
                     <span className="station-board-mission">
                       
