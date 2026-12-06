@@ -150,7 +150,7 @@ try {
             const targets=[{...hub,key:`ref:${hub.id}`},...neighbors].map(p=>({key:p.key,x:cx+project(p)[0]-hx,y:cy+project(p)[1]-hy}))
             const needed=new Set(targets.map(t=>t.key)), items=await readPins(); assert.deepEqual(collisions(items),[])
             for(const pin of items.filter(p=>p.hit).sort((a,b)=>Math.hypot(a.x+a.w/2-cx,a.y+a.h/2-cy)-Math.hypot(b.x+b.w/2-cx,b.y+b.h/2-cy))) {
-              if (!targets.some(t=>needed.has(t.key)&&Math.abs(pin.x+pin.w/2-t.x)<pin.w+6&&Math.abs(pin.y+pin.h/2-t.y)<pin.h+6)) continue
+              if (!pin.keys.some(key => needed.has(key))) continue
               await tap(markerForKey(pin.keys[0])); await sheet.waitFor()
               for (const id of await sheet.locator('li').evaluateAll(es=>es.map(e=>e.dataset.pointKey))) needed.delete(id)
               await close()
