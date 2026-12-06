@@ -9,7 +9,7 @@
 // hachés dans le même cache et rien ne les retire tant que le nom ne change pas.
 
 /* policy:start */
-const CACHE_NAME = 'dakar-bus-shell-v7'
+const CACHE_NAME = 'dakar-bus-shell-v8'
 // Shell (page, manifeste, icône) + quelques générations d'assets hachés.
 // Assez large pour un usage hors ligne, assez étroit pour ne pas croître sans fin.
 const MAX_CACHE_ENTRIES = 48
