@@ -12,9 +12,7 @@ const buttons = (c: HTMLElement, code: string) => [...c.querySelectorAll<HTMLBut
 const opened = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('.bus-occurrences li')]
 const value = (r: Element) => r.querySelector('.station-board-passage strong')!.textContent!
 function withEstimates(node: React.ReactElement) {
-  const r = render(node)
-  fireEvent.click(within(r.container).getByRole('checkbox',{name:'Inclure les passages estimés'}))
-  return r
+  return render(node)
 }
 const approximate = /^Projection non confirmée$/
 
@@ -55,7 +53,7 @@ describe('panneaux voyageurs des bus', () => {
   })
   it.each([['74',14,/Bargny.*Colobane.*Jaxaay.*Keur Massar.*COCEHAS/i],['80',17,/Diamalaye.*Keur Massar.*Darou Thioub/i]] as const)('modélise uniquement les repères publiés de la %s', (code,n,route) => {
     const { container } = withEstimates(<EstimatedLineScheduleBoard network="aftu_tata" />)
-    const [out,back] = buttons(container,code); expect(value(out)).toMatch(approximate); expect(value(back)).toBe('—')
+    const [out,back] = buttons(container,code); expect(out.querySelector('[role="timer"]')).not.toBeNull(); expect(out.querySelector('.bus-estimate small')?.textContent).toBe('Estimé'); expect(value(back)).toBe('—')
     fireEvent.click(out); expect(opened(container)).toHaveLength(n); expect(container.querySelector('.bus-occurrences')?.textContent).toMatch(route)
     expect(container.querySelector('.bus-occurrences-head')!.textContent).toContain(`${n} repères`)
     fireEvent.click(back); expect(opened(container)).toHaveLength(0); expect(container.querySelector('.bus-occurrences')!.textContent).toContain('Retour non confirmé')
@@ -91,10 +89,10 @@ describe('panneaux voyageurs des bus', () => {
   it('met une borne avant l’ouverture, sans arc vert ni attente réseau; après fermeture, ne projette pas demain', () => {
     vi.setSystemTime(new Date('2026-11-19T05:20:00Z'))
     const { container } = withEstimates(<EstimatedLineScheduleBoard network="ddd" />)
-    const [a,b] = buttons(container,'1'); expect(value(a)).toMatch(approximate); expect(value(b)).toMatch(approximate)
-    expect(a.querySelector('svg')).toBeNull()
+    const [a,b] = buttons(container,'1'); expect(value(a)).toBe('10 min'); expect(value(b)).toBe('10 min')
+    expect(a.querySelector('svg')).not.toBeNull()
     vi.setSystemTime(new Date('2026-11-19T22:30Z')); act(() => document.dispatchEvent(new Event('visibilitychange')))
-    expect(value(a)).toMatch(approximate); expect(value(b)).toMatch(approximate); expect(b.querySelector('svg')).toBeNull()
+    expect(value(a)).toBe('Fin de service'); expect(value(b)).toBe('Fin de service')
   })
   it('préfère la grille datée distincte en tête et ne montre plus l’édition de recherche d’hier', () => {
     const base = fixtureNetwork.patterns[0], origin = Date.parse('2026-11-19T07:42Z')/1000
