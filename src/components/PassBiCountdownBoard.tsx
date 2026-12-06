@@ -4,7 +4,7 @@ import { indexPassBiFeed, nextPassBiDeparturesAtStop, passBiFeedUrl, type PassBi
 import { nextPassBiSummaryDepartures, type PassBiNetworkSummary } from '../domain/passbiNetworkSummary'
 import { PassageClock } from './PassageClock'
 
-const NETWORK_LABEL: Record<PassBiNetwork, string> = { TER: 'TER', BRT: 'BRT', DDD: 'Dakar Dem Dikk', AFTU: 'AFTU' }
+const NETWORK_LABEL: Record<PassBiNetwork, string> = { TER: 'TER', BRT: 'BRT', DDD: 'DDD', AFTU: 'AFTU' }
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr').trim()
 
 async function loadFeed(network: PassBiNetwork, signal: AbortSignal): Promise<PassBiFeed> {
@@ -50,22 +50,14 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
 
   return <section className="passbi-countdown-board" aria-label={`Horaires programmés ${NETWORK_LABEL[network]}`}>
     <header className="passbi-countdown-head">
-      <strong>Horaires programmés · {NETWORK_LABEL[network]}</strong>
-      <span>Compte à rebours programmé</span>
+      <strong>{NETWORK_LABEL[network]}</strong>
+      <span>Prochains départs</span>
     </header>
-    {loading && <p className="passbi-countdown-state">Chargement des horaires source…</p>}
-    {error && <p className="passbi-countdown-error" role="status">{error}</p>}
+    {loading && <p className="passbi-countdown-state">Chargement…</p>}
+    {error && <p className="passbi-countdown-error" role="status">Horaires indisponibles</p>}
     {feed && <>
-      <p className="passbi-countdown-provenance">
-        Calendrier roulant appliqué · dates sources conservées du {feed.meta.source_valid_from} au {feed.meta.source_valid_to}.
-        {feed.meta.calendar_basis === 'WEEKDAYS_DERIVED_FROM_DATED_EXCEPTIONS' ? 'Motif hebdomadaire établi à partir des exceptions datées. ' : ''}
-        Horaires programmés uniquement : aucune position GPS ni donnée temps réel. Les arrêts restent identifiés par leurs identifiants d’origine et ne créent pas automatiquement de correspondance locale.
-      </p>
-      <p className="passbi-countdown-coverage">
-        {feed.meta.trip_count.toLocaleString('fr-FR')} courses conservées sur {feed.meta.source_trip_count.toLocaleString('fr-FR')} courses source · {feed.meta.source_stop_time_count.toLocaleString('fr-FR')} appels horaires source, dont {feed.meta.stop_time_count.toLocaleString('fr-FR')} rattachés aux arrêts connus · {feed.meta.unmapped_stop_time_count} appels à rattachement manquant · {feed.meta.trip_flagged} courses signalées à vérifier, dont {feed.meta.trip_without_stop_times} sans horaires et {feed.meta.trip_quarantined} avec séquence ou heures ambiguës.
-      </p>
       <label className="passbi-countdown-search">
-        <span>Rechercher un arrêt du réseau</span>
+        <span>Arrêt</span>
         <input type="search" value={query} onChange={event => { setQuery(event.target.value); setSelectedStopId('') }}
           placeholder="Nom exact ou partie du nom" aria-label={`Rechercher un arrêt du réseau ${NETWORK_LABEL[network]}`} />
       </label>
@@ -77,19 +69,19 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
         </li>)}
       </ul>}
       {!selectedStop && query.trim() && suggestions.length === 0 && <p className="passbi-countdown-state">Aucun arrêt du réseau correspondant dans ce jeu de données.</p>}
-      {!selectedStop && !query.trim() && <p className="passbi-countdown-state">Saisissez un arrêt pour consulter les prochains départs programmés. Les arrêts restent identifiés par leurs identifiants natifs du jeu de données.</p>}
+      {!selectedStop && !query.trim() && <p className="passbi-countdown-state">Rechercher un arrêt</p>}
       {selectedStop && <div className="passbi-countdown-results">
         <div className="passbi-countdown-selected">
           <strong>{selectedStop[1]}</strong><small>{selectedStop[0]}</small>
           <button type="button" onClick={() => { setSelectedStopId(''); setQuery('') }}>Changer d’arrêt</button>
         </div>
         {departures.length === 0
-          ? <p className="passbi-countdown-state">Aucun départ embarquable calculable dans les sept prochains jours pour cet arrêt.</p>
+          ? <p className="passbi-countdown-state">Aucun départ prochain</p>
           : <ul>{departures.map(item => {
             const minutes = Math.max(0, Math.ceil((item.at - now) / 60_000))
-            const direction = item.headsign ? item.headsign : item.directionId ? `Direction GTFS ${item.directionId}` : 'Sens non renseigné dans le feed'
+            const direction = item.headsign || ''
             return <li key={`${item.route.id}:${item.directionKey}`}>
-              <span className="passbi-countdown-route"><strong>{item.route.short}</strong><small>{item.route.long} · {direction}</small></span>
+              <span className="passbi-countdown-route"><strong>{item.route.short}</strong>{direction && <small>{direction}</small>}</span>
               <span className="passbi-countdown-time" role="timer"><strong>{formatPassageCountdown(minutes)}</strong><PassageClock atMs={item.at} now={now} /></span>
             </li>
           })}</ul>}
@@ -125,9 +117,9 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
     return () => controller.abort()
   }, [network])
   const departures = useMemo(() => summary ? nextPassBiSummaryDepartures(summary, now, 3) : [], [summary, now])
-  if (error) return <span className="network-summary-passage is-undeclared"><strong>Indisponible</strong><small>Horaires non chargés</small></span>
-  if (!summary) return <span className="network-summary-passage is-undeclared"><strong>Chargement…</strong><small>Horaires programmés</small></span>
-  if (departures.length === 0) return <span className="network-summary-passage is-undeclared"><strong>Aucun départ</strong><small>14 prochains jours</small></span>
+  if (error) return <span className="network-summary-passage is-undeclared"><strong>—</strong></span>
+  if (!summary) return <span className="network-summary-passage is-undeclared"><strong>…</strong></span>
+  if (departures.length === 0) return <span className="network-summary-passage is-undeclared"><strong>—</strong></span>
   return <span className="network-summary-passage station-board-passage is-upcoming network-summary-multi-lines" aria-label={`Prochains départs ${network}, trois lignes au maximum`}>
     <span className="network-summary-lines">
       {departures.map(item => {
@@ -139,7 +131,7 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
         </span>
       })}
     </span>
-    <small className="network-summary-more">Touchez pour voir les autres lignes</small>
+    
   </span>
 }
 export default PassBiCountdownBoard
