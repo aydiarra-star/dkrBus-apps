@@ -17,7 +17,7 @@ describe('affichage compact DDD/AFTU', () => {
     const { container } = render(<PassBiNetworkCountdown network="DDD" now={now} />)
     await act(async () => { await Promise.resolve(); await Promise.resolve() })
     const board = container.querySelector('.network-summary-passage')!
-    expect(board).toHaveAttribute('role', 'timer')
+    expect(board.getAttribute('role')).toBe('timer')
     expect(board.querySelector('.station-board-double-apostrophe')).not.toBeNull()
     expect(board.querySelector('strong')?.textContent).toBe('15 min')
     expect(board.querySelector('.passage-remaining')?.textContent).toBe('15:00')
