@@ -8,6 +8,7 @@ import { safeHttpUrl } from '../domain/http'
 import { copilotAnswer } from '../domain/copilot'
 import { createConversationMemory, detectFollowUp, type ConversationMemory } from '../domain/conversation'
 import { type AssistantLanguagePreference } from '../domain/language'
+import { ensureMobilityGraphLoaded } from '../domain/lazyMobilityGraph'
 import { getPreferences, updatePreferences, usePreferences } from '../domain/preferences'
 import type { PlannerEndpoint } from '../domain/planner'
 import {
@@ -76,6 +77,11 @@ function AssistantBubble({ message }: { message: ChatMessage }) {
  */
 export function AssistantChat({ context, onOpenJourney }: { context: AssistantContext; onOpenJourney?: (origin: PlannerEndpoint, destination: PlannerEndpoint, tripId?: string) => void }) {
   const [open, setOpen] = useState(false)
+  // Le graphe documentaire distant n'est pas téléchargé au démarrage de l'app.
+  // Il n'est demandé qu'à l'ouverture du copilote, une seule fois par session.
+  useEffect(() => {
+    if (open && import.meta.env.MODE !== 'test') void ensureMobilityGraphLoaded()
+  }, [open])
   const [exchanges, setExchanges] = useState<ChatMessage[]>([])
   const [draft, setDraft] = useState('')
   const [pending, setPending] = useState(false)
