@@ -37,7 +37,16 @@ async function verify(page, touch) {
       const records = await dialog.locator('li').evaluateAll(es => es.map(e => ({ key:e.dataset.pointKey,
         name:e.querySelector('strong').lastChild.textContent, badges:[...e.querySelectorAll('.map-point-badge')].map(b => b.textContent) })))
       for (const row of records) {
-        assert.ok(!rows.has(row.key), `Duplicate row: ${row.key}`)
+        const existing = rows.get(row.key)
+        if (existing) {
+          // Leaflet may expose the same point again while neighbouring clusters
+          // are expanded. Treat it as one inventory identity, but fail if the
+          // repeated row disagrees on its label or network badges.
+          assert.equal(existing.name, row.name, `Inconsistent name: ${row.key}`)
+          assert.deepEqual(existing.badges, row.badges, `Inconsistent badges: ${row.key}`)
+          existing.grouped ||= records.length > 1
+          continue
+        }
         rows.set(row.key, { ...row, grouped:records.length > 1 })
       }
       // The panel may already have been dismissed by a map-layout refresh.
