@@ -2303,10 +2303,8 @@ function ExploreMobilityCountdowns({
   return (
     <section className="network-summary-section" aria-label="Prochains passages des mobilités">
       <div className="network-summary-heading">
-        <strong>Prochains passages</strong>
-        <span>Horaires de référence</span>
+        <strong>Prochains départs</strong>
       </div>
-      <p className="passage-clock-key">Minutes arrondies · détail min:s jusqu’au créneau prévu.</p>
       <ul className="network-summary-list" aria-label="Comptes à rebours des mobilités">
         {MOBILITY_IDS.map((id) => {
           const network = NETWORK_REFERENCE_DATA[id]
@@ -2369,12 +2367,10 @@ function ReferencePassage({ passage, now, summaryStatus, terminus }: {
     status = passage.status === 'RUNNING' ? 'ACTIVE' : passage.status === 'BEFORE_SERVICE' ? 'UPCOMING' : 'FINISHED'
   }
   const active = passage && status === 'ACTIVE'
-  const missing = terminus ? 'Terminus' : 'Projection non confirmée'
-  const caption = !passage ? (terminus ? 'Terminus' : 'Aucun passage confirmé') : `Fréquence ${passage.headwayMinutes} min · créneau théorique`
+  const missing = '—'
   return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off">
-    <strong>{passage ? <>{active && <PassageArcs />}{formatPassageCountdown(passage.minutes)}</> : missing}</strong>
+    <strong>{terminus || !passage ? missing : <>{active && <PassageArcs />}{formatPassageCountdown(passage.minutes)}</>}</strong>
     {active && passage && <PassageClock atMs={Date.parse(passage.nextDepartureAt)} now={now} />}
-    <small>{caption}</small>
   </span>
 }
 
@@ -2397,12 +2393,12 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
               <button type="button" className="station-board-row" key={row.stop.id} onClick={() => onSelectStop(row.stop)}>
                 <span className="station-board-stop"><strong>{row.stop.name}</strong></span>
                 <span className="station-board-passage-stack">
-                  {network === 'ter' && row.stop.id === 'ter-diamniadio' && <small className="station-board-mission-label">Tous trains{row.outbound && ` · ${row.outbound.headwayMinutes} min`}</small>}
-                  {network === 'ter' && row.stop.id === 'ter-aibd' && <small className="station-board-mission-label">Prochaine arrivée · mission AIBD</small>}
+                  
+                  
                   <ReferencePassage passage={row.outbound} now={now} terminus={row.stop.id === board.destinationStop.id} />
                   {network === 'ter' && row.stop.id === 'ter-diamniadio' && row.outboundAirport && (
                     <span className="station-board-mission">
-                      <small className="station-board-mission-label">Direction AIBD · {row.outboundAirport.headwayMinutes} min</small>
+                      
                       <ReferencePassage passage={row.outboundAirport} now={now} />
                     </span>
                   )}
@@ -2419,11 +2415,11 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
               <button type="button" className="station-board-row" key={row.stop.id} onClick={() => onSelectStop(row.stop)}>
                 <span className="station-board-stop"><strong>{row.stop.name}</strong></span>
                 <span className="station-board-passage-stack">
-                  {network === 'ter' && row.stop.id === 'ter-diamniadio' && <small className="station-board-mission-label">Tous trains{row.inbound && ` · ${row.inbound.headwayMinutes} min`}</small>}
+                  
                   <ReferencePassage passage={row.inbound} now={now} terminus={row.stop.id === board.originStop.id} />
                   {network === 'ter' && row.stop.id === 'ter-diamniadio' && row.inboundAirport && (
                     <span className="station-board-mission">
-                      <small className="station-board-mission-label">En provenance d'AIBD · {row.inboundAirport.headwayMinutes} min</small>
+                      
                       <ReferencePassage passage={row.inboundAirport} now={now} />
                     </span>
                   )}
@@ -2465,7 +2461,7 @@ function ExploreNetworkLegend({
           </div>
         ))}
       </div>
-      <small>TER et BRT : tracés continus · DDD et AFTU : tracés pointillés et pastilles d’arrêts.</small>
+      
     </section>
   )
 }
@@ -2647,7 +2643,7 @@ function RoutePanel({
       <div className="route-network-filter-block">
         <div className="route-network-filter-heading">
           <strong>Réseaux à utiliser</strong>
-          <span>{hoursOnly ? 'Seules les fiches des réseaux activés sont comparées.' : 'Le calcul utilise uniquement les lignes et les correspondances vérifiées des réseaux activés.'}</span>
+          
         </div>
         <div className="route-network-filters" role="group" aria-label="Réseaux à utiliser">
           {MOBILITY_IDS.map((id) => {
@@ -2726,7 +2722,7 @@ function RoutePanel({
           : <RouteOutcome journey={journey} dataAvailable={dataAvailable} />
       ) : !journeyPlan && (
         <div className="route-truth-card"><div className="route-truth-icon"><ShieldCheck size={17} /></div>
-          <div><strong>Choisissez un lieu ou un arrêt</strong><span>Pour prendre la DDD 1 vers Leclerc, choisissez par exemple « École Manguiers » et « Stade Iba Mar Diop ». Les passages sont estimés. Les repères « Portions de bus cartographiées » montrent seulement la voirie. Le calcul distingue le trajet complet et les tronçons entre arrêts. Un point GPS ne vaut pas un accès piéton vérifié. Pour le calcul automobile distinct, cherchez « Voiture : Dakar à Pikine » dans Explorer.</span></div>
+          <div><strong>Choisissez un départ et une destination.</strong></div>
         </div>
       )}
       </>}

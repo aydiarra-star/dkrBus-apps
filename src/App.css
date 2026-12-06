@@ -4381,3 +4381,53 @@ button:disabled { cursor: not-allowed; }
 .passbi-countdown-time strong { font-size: .88rem; }
 .passbi-countdown-time .passage-clock { font-variant-numeric: tabular-nums; font-size: .75rem; }
 .passbi-countdown-error { color: var(--danger, #b42318); }
+
+/* Interface voyageurs : moins de texte d'introduction, plus d'espace utile. */
+.app-shell .panel-intro > p,
+.app-shell .panel-heading-row > div > p {
+  display: none;
+}
+.app-shell .panel {
+  padding-top: 16px;
+  padding-bottom: 18px;
+}
+.app-shell .panel-intro,
+.app-shell .panel-heading-row {
+  margin-bottom: 12px;
+}
+.app-shell .panel-intro h2,
+.app-shell .panel-heading-row h2 {
+  margin-bottom: 0;
+}
+.app-shell .passbi-countdown-provenance,
+.app-shell .passbi-countdown-coverage {
+  display: none !important;
+}
+
+/* Écrans voyageurs : limiter les textes secondaires sans masquer les données utiles. */
+.app-shell .settings-help-list li > div > span {
+  display: none;
+}
+.app-shell .alerts-ai-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.app-shell .nearby-mobility-meta,
+.app-shell .nearby-mobility-note {
+  line-height: 1.35;
+}
+.app-shell .network-summary-heading span,
+.app-shell .passage-clock-key {
+  display: none !important;
+}
+.app-shell .network-summary-heading {
+  margin-bottom: 8px;
+}
+.app-shell .network-summary-section {
+  gap: 8px;
+}
+.app-shell .station-board-context {
+  display: none;
+}
