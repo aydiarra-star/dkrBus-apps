@@ -2369,7 +2369,7 @@ function ReferencePassage({ passage, now, summaryStatus, terminus }: {
   const active = passage && status === 'ACTIVE'
   const missing = '—'
   return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off">
-    <strong>{passage ? <>{active && <PassageArcs />}{formatPassageCountdown(passage.minutes)}</> : missing}</strong>
+    <strong>{terminus || !passage ? missing : <>{active && <PassageArcs />}{formatPassageCountdown(passage.minutes)}</>}</strong>
     {active && passage && <PassageClock atMs={Date.parse(passage.nextDepartureAt)} now={now} />}
   </span>
 }
