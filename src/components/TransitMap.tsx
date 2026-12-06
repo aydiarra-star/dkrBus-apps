@@ -270,16 +270,23 @@ function TransitMapView({
   // Elles enrichissent la carte sans fabriquer d'horaires ou de positions de bus.
   useEffect(() => {
     if (import.meta.env.MODE === 'test') return
+    if (journeyFocus || layers.ddd === false) {
+      // Les géométries DDD historiques ne servent pas à l'écran Trajet focalisé
+      // ni quand la couche DDD est masquée : libérer aussi les tableaux déjà chargés.
+      setDddArcgisTracks([])
+      setDddArcgisStops([])
+      return
+    }
     const controller = new AbortController()
-    const queryUrl = (url: string) => {
+    const queryUrl = (url: string, outFields: string) => {
       const query = new URLSearchParams({
         where: '1=1',
-        outFields: '*',
+        outFields,
         returnGeometry: 'true',
         outSR: '4326',
         f: 'geojson',
       })
-      return `${url}/query?${query.toString()}`
+      return url + '/query?' + query.toString()
     }
     const loadTracks = async () => {
       const tracks: DddArcgisMapTrack[] = []
@@ -289,7 +296,7 @@ function TransitMapView({
           const layer = DDD_ARCGIS_MAP_TRACKS[nextIndex]
           nextIndex += 1
           try {
-            const response = await fetch(queryUrl(layer.url), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+            const response = await fetch(queryUrl(layer.url, 'OBJECTID'), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
             if (!response.ok) continue
             const collection = await response.json() as { features?: Parameters<typeof dddArcgisFeatureTracks>[1] }
             tracks.push(...dddArcgisFeatureTracks(layer.line, collection.features ?? []))
@@ -303,21 +310,32 @@ function TransitMapView({
         setDddArcgisTracks(tracks.sort((a, b) => a.line.localeCompare(b.line, 'fr', { numeric: true }) || a.part - b.part))
       }
     }
+    const loadUrbanStops = async () => {
+      const results: DddArcgisMapStop[][] = Array.from({ length: DDD_URBAN_ARCGIS_STOP_LAYERS.length }, () => [])
+      let nextLayer = 0
+      const worker = async () => {
+        while (nextLayer < DDD_URBAN_ARCGIS_STOP_LAYERS.length && !controller.signal.aborted) {
+          const index = nextLayer++
+          const layer = DDD_URBAN_ARCGIS_STOP_LAYERS[index]
+          try {
+            const response = await fetch(queryUrl(layer.layerUrl, 'OBJECTID,Nom_Arret'), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+            if (!response.ok) continue
+            const collection = await response.json() as { features?: Parameters<typeof dddArcgisFeatureStops>[1] }
+            results[index] = dddArcgisFeatureStops(layer.line, collection.features ?? [], 'urban-' + layer.layerId)
+          } catch {
+            // Une couche indisponible ne bloque jamais les autres.
+          }
+        }
+      }
+      await Promise.all(Array.from({ length: Math.min(4, results.length) }, () => worker()))
+      return results
+    }
     const loadStops = async () => {
       const [urbanCollections, suburbanStops] = await Promise.all([
-        Promise.all(DDD_URBAN_ARCGIS_STOP_LAYERS.map(async (layer) => {
-          try {
-            const response = await fetch(queryUrl(layer.layerUrl), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
-            if (!response.ok) return []
-            const collection = await response.json() as { features?: Parameters<typeof dddArcgisFeatureStops>[1] }
-            return dddArcgisFeatureStops(layer.line, collection.features ?? [], `urban-${layer.layerId}`)
-          } catch {
-            return []
-          }
-        })),
+        loadUrbanStops(),
         (async () => {
           try {
-            const response = await fetch(queryUrl(DDD_BANLIEUE_ARCGIS_STOP_LAYER_URL), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+            const response = await fetch(queryUrl(DDD_BANLIEUE_ARCGIS_STOP_LAYER_URL, 'OBJECTID,Nom_Arret,Nom_Ligne'), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
             if (!response.ok) return []
             const collection = await response.json() as { features?: Parameters<typeof dddArcgisFeatureStops>[1] }
             const features = collection.features ?? []
@@ -341,7 +359,7 @@ function TransitMapView({
     }
     void Promise.all([loadTracks(), loadStops()])
     return () => controller.abort()
-  }, [])
+  }, [journeyFocus, layers.ddd]))
 
   const stops = useMemo(() => mappableStops(publishedStops), [publishedStops])
   const searchRoutePositions = useMemo(
