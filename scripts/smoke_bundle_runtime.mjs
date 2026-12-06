@@ -156,7 +156,7 @@ for (const network of ['DDD', 'AFTU']) {
     const item = window.document.querySelector(network === 'DDD' ? '.network-item-ddd' : '.network-item-aftu_tata')
     const header = item?.querySelector(':scope > .network-summary-header')
     const deadline = Date.now() + 10_000
-    while (header && !header.querySelector('.network-summary-passage[role="timer"]') && Date.now() < deadline) {
+    while (header && !header.querySelector(':scope > .network-summary-passage[role="timer"]') && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
     const timers = header ? [...header.querySelectorAll('.network-summary-passage[role="timer"]')] : []
