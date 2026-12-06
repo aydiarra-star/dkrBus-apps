@@ -68,7 +68,7 @@ for (const theme of ['light','dark']) {
       }
     }
     const estimates = wrapper.getByRole('checkbox',{name:'Inclure les passages estimés'})
-    await network('ddd').click(); assert.equal(await estimates.isChecked(),false)
+    await network('ddd').click(); assert.equal(await estimates.isChecked(),true)
     const coverage = wrapper.locator('.bus-coverage'); await coverage.locator('summary').click()
     assert.match((await coverage.innerText()).replace(/\s/g,' '),/4 906 rangs d’arrêt.*792 couverts, 1 135 partiels et 2 979 sans heure/)
     await coverage.locator('summary').click(); await input.fill('6'); await wrapper.locator('.station-board-direction-toggle').nth(3).click()
@@ -98,7 +98,7 @@ for (const theme of ['light','dark']) {
     assert.equal(await wrapper.locator('.bus-occurrences time, .bus-occurrences [role="timer"]').count(),0)
     assert.match(await wrapper.locator('.bus-occurrences').innerText(),/Heures de référence · jour non confirmé/)
     assert.doesNotMatch(await wrapper.locator('.bus-occurrences').innerText(),/\b05:49\b/)
-    await estimates.check(); await inspect('84',0,73,/Arrivée au terminus/,null); await inspect('84',1,73,/Jaxaay2 Route Du 84/,null)
+    await estimates.uncheck(); await inspect('84',0,73,/Arrivée au terminus/,null); await inspect('84',1,73,/Jaxaay2 Route Du 84/,null)
     await wrapper.getByRole('button',{name:'TATA',exact:true}).click(); await inspect('60',0,8,/Arrivée au terminus/,null); await inspect('60',1,8,/Dernier secteur/,null)
     // The other axis of the 53 and the return description of the 1 are
     // documents: no frequency or green clock, even with estimates enabled.

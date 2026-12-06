@@ -19,15 +19,24 @@ import { usePassengerNetwork } from './usePassengerNetwork'
 /** Reuse the journey edition only when it is for the day on the sign. */
 export interface ExplorerBusEdition { day: string; snapshot?: string; network: Network; rediscover: () => void }
 
-function Passage({ passage, now, caption, model = false }: { passage: BusPassage; now: number; caption?: string; model?: boolean }) {
+function Passage({ passage, now, caption, model = false, countdownEstimate = false }: { passage: BusPassage; now: number; caption?: string; model?: boolean; countdownEstimate?: boolean }) {
   const p = passage
-  // Modelled phases and interpolated stop offsets are useful for planning,
-  // not a deadline. Even the opt-in view must not count down to them.
-  if (model) {
-    return <span className="network-summary-passage station-board-passage is-undeclared bus-estimate"><strong>Projection non confirmée</strong><small>{caption ?? 'Estimé'}</small></span>
-  }
   const at = 'at' in p ? p.at : null
   const minutes = p.state === 'active' ? p.minutes : p.state === 'upcoming' ? Math.max(1, Math.ceil((p.at - now) / 60_000)) : null
+  const withinOpeningWindow = p.state === 'active' || (p.state === 'upcoming' && at !== null && at - now <= 60 * 60_000)
+  if (model && !countdownEstimate) {
+    return <span className="network-summary-passage station-board-passage is-undeclared bus-estimate"><strong>Projection non confirmée</strong><small>{caption ?? 'Estimé'}</small></span>
+  }
+  if (model) {
+    const value = minutes !== null && withinOpeningWindow ? formatPassageCountdown(minutes)
+      : p.state === 'finished' ? 'Fin de service' : p.state === 'closed' ? 'Pas de créneau' : '—'
+    const stateClass = p.state === 'upcoming' ? ' is-upcoming' : minutes !== null && withinOpeningWindow ? '' : ' is-undeclared'
+    return <span className={`network-summary-passage station-board-passage bus-estimate${stateClass}`} role={minutes !== null && withinOpeningWindow ? 'timer' : undefined} aria-live="off">
+      <strong>{minutes !== null && withinOpeningWindow && <PassageArcs />}{value}</strong>
+      {at !== null && minutes !== null && withinOpeningWindow && <PassageClock atMs={at} now={now} />}
+      <small>{caption ?? 'Estimé'}</small>
+    </span>
+  }
   const value = minutes !== null ? formatPassageCountdown(minutes)
     : p.state === 'finished' ? 'Fin de service' : p.state === 'closed' ? 'Pas de créneau' : p.state === 'calendar' ? 'Non confirmé' : '—'
   return <span className={`network-summary-passage station-board-passage${p.state === 'active' ? '' : p.state === 'upcoming' ? ' is-upcoming' : p.state === 'finished' ? ' is-finished' : ' is-undeclared'}`} role={minutes !== null ? 'timer' : undefined} aria-live="off">
@@ -35,8 +44,8 @@ function Passage({ passage, now, caption, model = false }: { passage: BusPassage
   </span>
 }
 
-export function BusDirectionPanel({ d, sign, estimates, now, name, open, toggle, id }: {
-  d: BusBoardDirection; sign: ReturnType<typeof compileSign>; estimates: boolean; now: number; name: string; open: boolean; toggle: () => void; id: string
+export function BusDirectionPanel({ d, sign, estimates, countdownEstimates = false, now, name, open, toggle, id }: {
+  d: BusBoardDirection; sign: ReturnType<typeof compileSign>; estimates: boolean; countdownEstimates?: boolean; now: number; name: string; open: boolean; toggle: () => void; id: string
 }) {
   const scheduled = d.clock?.kind === 'timetable', model = estimates && d.clock?.kind === 'model'
   const origin = sign.at(1,now), hours = d.sourceHours
@@ -47,7 +56,7 @@ export function BusDirectionPanel({ d, sign, estimates, now, name, open, toggle,
     <button type="button" className={`station-board-row station-board-direction-row station-board-direction-toggle${open ? ' is-expanded' : ''}`}
       aria-expanded={open} aria-controls={open ? id : undefined} onClick={toggle}>
       <span className="station-board-stop"><strong>{name}</strong><small>{heading}</small></span>
-      <span className="station-board-direction-action"><Passage now={now} passage={origin.passage} model={origin.kind === 'model'} caption={origin.kind === 'model' ? 'Estimé' : scheduled || model || hours?.weekday ? d.pointKind === 'secteurs' ? 'Premier secteur' : 'Au départ' : undefined} />
+      <span className="station-board-direction-action"><Passage now={now} passage={origin.passage} model={origin.kind === 'model'} countdownEstimate={countdownEstimates} caption={origin.kind === 'model' ? 'Estimé' : scheduled || model || hours?.weekday ? d.pointKind === 'secteurs' ? 'Premier secteur' : 'Au départ' : undefined} />
         <span aria-hidden="true">{open ? '−' : '+'}</span></span>
     </button>
     {open && <div className="station-board-itinerary bus-occurrences" id={id} aria-label={`${name} · ${d.label}`}>
@@ -71,7 +80,7 @@ export function BusDirectionPanel({ d, sign, estimates, now, name, open, toggle,
               {missing && readingUrl && <small>Heure non renseignée ici · <a href={readingUrl} target="_blank" rel="noreferrer"
                 aria-label={`Consulter la fiche externe de ${name} vers ${d.to}, rang ${index+1} (nouvel onglet)`}>Voir la fiche du sens</a></small>}
             </span>
-            <Passage now={now} passage={row.passage} model={row.kind === 'model'} caption={d.partialList && terminal ? 'Dernier arrêt documenté' : terminal ? d.pointKind === 'secteurs' ? (row.kind === 'model' ? 'Dernier secteur · estimé' : 'Dernier secteur') : row.kind === 'model' ? 'Arrivée au terminus · estimée' : 'Arrivée au terminus' : undefined} />
+            <Passage now={now} passage={row.passage} model={row.kind === 'model'} countdownEstimate={countdownEstimates} caption={d.partialList && terminal ? 'Dernier arrêt documenté' : terminal ? d.pointKind === 'secteurs' ? (row.kind === 'model' ? 'Dernier secteur · estimé' : 'Dernier secteur') : row.kind === 'model' ? 'Arrivée au terminus · estimée' : 'Arrivée au terminus' : undefined} />
           </li>
         })}</ol>
       </> : <span className="station-board-itinerary-pending">{d.reason}. Pas de fiche horaire externe vérifiée pour ce sens.</span>}
@@ -105,7 +114,7 @@ export function BusLineScheduleBoard({ network, published, now }: BoardProps & {
   const [source, setSource] = useState<'aftu' | 'tata'>('aftu')
   const [opened, setOpened] = useState('')
   const [filter, setFilter] = useState('')
-  const [estimates, setEstimates] = useState(false)
+  const [estimates, setEstimates] = useState(true)
   const family: BusFamily = network === 'ddd' ? 'ddd' : source, day = midnight(now), date = new Date(day).toISOString().slice(0,10)
   const otherDay = usePassengerNetwork(published?.day === date ? undefined : published?.snapshot, date, published?.rediscover)
   const net = published?.snapshot && published.day === date ? published.network : otherDay.network
@@ -129,7 +138,7 @@ export function BusLineScheduleBoard({ network, published, now }: BoardProps & {
   return <section className="station-board bus-board" aria-label={`Affichage des lignes ${network === 'ddd' ? 'DDD' : 'AFTU / TATA'}`}>
     <header className="station-board-head"><strong>Lignes {name}</strong>
       {network !== 'ddd' && <div className="bus-board-switch" role="group" aria-label="Fiches du réseau de minibus">{(['aftu','tata'] as const).map(f =>
-        <button type="button" key={f} aria-pressed={family === f} onClick={() => { setSource(f); setOpened('') }}>{f.toUpperCase()}</button>)}</div>}
+        <button type="button" key={f} aria-pressed={family === f} onClick={() => { setSource(f); setOpened(''); setEstimates(f === 'aftu') }}>{f.toUpperCase()}</button>)}</div>}
     </header>
     <label className="bus-model-option"><input type="checkbox" checked={estimates} onChange={e=>setEstimates(e.target.checked)} /> Inclure les passages estimés</label>
     <BusCoverageNote family={family} />
@@ -140,7 +149,7 @@ export function BusLineScheduleBoard({ network, published, now }: BoardProps & {
       <ul className="station-board-list">{lines.map((line, l) => <li key={line.key} className="station-board-line-group" data-line-code={line.code} data-family={family}>
         {line.directions.map((d, i) => {
           const key = JSON.stringify([line.key, d.source, d.label, d.from, d.to])
-          return <BusDirectionPanel key={key} d={d} sign={line.signs[i]} estimates={estimates} now={now} name={groupIndex === 0 ? line.code : `${name} ${line.code}`} open={opened === key}
+          return <BusDirectionPanel key={key} d={d} sign={line.signs[i]} estimates={estimates} countdownEstimates={estimates && (family === 'ddd' || family === 'aftu')} now={now} name={groupIndex === 0 ? line.code : `${name} ${line.code}`} open={opened === key}
             toggle={() => setOpened(opened === key ? '' : key)} id={`bus-${family}-${groupIndex}-${l}-${i}`} />
         })}
         {groupIndex === 1 && family === 'ddd' && <DddVariantNote code={line.code} />}

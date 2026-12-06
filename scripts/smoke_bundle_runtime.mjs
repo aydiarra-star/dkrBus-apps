@@ -154,13 +154,15 @@ for (const network of ['DDD', 'AFTU']) {
     const schedulePanel = window.document.querySelector(`.passbi-countdown-board[aria-label="Horaires programmés ${network}"]`)
     check(`panneau horaires ${network}`, Boolean(schedulePanel))
     const item = window.document.querySelector(network === 'DDD' ? '.network-item-ddd' : '.network-item-aftu_tata')
+    const header = item?.querySelector(':scope > .network-summary-header')
     const deadline = Date.now() + 10_000
-    while (item && !item.querySelector('.network-summary-line [role="timer"]') && Date.now() < deadline) {
+    while (header && !header.querySelector(':scope > .network-summary-passage[role="timer"]') && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
-    const timers = item ? [...item.querySelectorAll('.network-summary-line [role="timer"]')] : []
-    check(`comptes à rebours individuels visibles pour ${network}`, timers.length > 0, `${timers.length} ligne(s)`)
-    check(`arcs verts devant chaque compte à rebours ${network}`, timers.length > 0 && timers.every(timer => Boolean(timer.querySelector('.station-board-double-apostrophe'))))
+    const timers = header ? [...header.querySelectorAll('.network-summary-passage[role="timer"]')] : []
+    check(`prochain compte à rebours fixe visible pour ${network}`, timers.length === 1, `${timers.length} compteur(s)`)
+    check(`aucune liste défilante pour ${network}`, !header?.querySelector('.network-summary-lines'))
+    check(`arcs verts devant le compte à rebours ${network}`, timers.length === 1 && timers.every(timer => Boolean(timer.querySelector('.station-board-double-apostrophe'))))
   }
 }
 
