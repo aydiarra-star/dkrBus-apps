@@ -30,8 +30,8 @@ const policy = loadPolicy()
 const swSource = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../public/sw.js'), 'utf8')
 
 describe('service worker borné', () => {
-  it('nomme un cache v6 et plafonne à un entier raisonnable', () => {
-    expect(policy.CACHE_NAME).toBe('dakar-bus-shell-v7')
+  it('nomme le cache courant et plafonne à un entier raisonnable', () => {
+    expect(policy.CACHE_NAME).toBe('dakar-bus-shell-v8')
     expect(policy.MAX_CACHE_ENTRIES).toBe(48)
     expect(Number.isInteger(policy.MAX_CACHE_ENTRIES)).toBe(true)
     expect(swSource).toContain(`const CACHE_NAME = '${policy.CACHE_NAME}'`)
