@@ -78,5 +78,18 @@ export function referenceMapPoints({ corridors, lines, published, historical, la
     points.push({ key: s.id, title: `DDD — ${name} · ligne ${s.line}`, name, position: s.position, badges: ['DDD'],
       kind: `Repère ArcGIS historique · DDD ${s.line} · service actuel non certifié`, symbol: 'landmark' })
   }
-  return points
+  // A corridor stop can be supplied more than once when several line
+  // definitions share the same physical station. Keep one map identity per
+  // stable key so the same station is never exposed in multiple marker lists.
+  const unique = new Map<string, MapPoint>()
+  for (const point of points) {
+    const existing = unique.get(point.key)
+    if (!existing) unique.set(point.key, point)
+    else {
+      // Preserve every network badge if duplicate source rows describe the
+      // same physical map identity.
+      unique.set(point.key, { ...existing, badges: [...new Set([...existing.badges, ...point.badges])] })
+    }
+  }
+  return [...unique.values()]
 }
