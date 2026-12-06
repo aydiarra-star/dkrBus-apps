@@ -11,6 +11,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
 const buttons = (c: HTMLElement, code: string) => [...c.querySelectorAll<HTMLButtonElement>(`[data-line-code="${code}"] .station-board-direction-toggle`)]
 const opened = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>('.bus-occurrences li')]
 const value = (r: Element) => r.querySelector('.station-board-passage strong')!.textContent!
+const approximate = /^Projection non confirmée$/
 function withEstimates(node: React.ReactElement) {
   return render(node)
 }
@@ -95,7 +96,7 @@ describe('panneaux voyageurs des bus', () => {
   it('met une borne avant l’ouverture, sans arc vert ni attente réseau; après fermeture, ne projette pas demain', () => {
     vi.setSystemTime(new Date('2026-11-19T05:20:00Z'))
     const { container } = withEstimates(<EstimatedLineScheduleBoard network="ddd" />)
-    const [a,b] = buttons(container,'1'); expect(value(a)).toBe('10 min'); expect(value(b)).toBe('10 min')
+    const [a,b] = buttons(container,'1').slice(-2); expect(value(a)).toBe('10 min'); expect(value(b)).toBe('10 min')
     expect(a.querySelector('svg')).not.toBeNull()
     vi.setSystemTime(new Date('2026-11-19T22:30Z')); act(() => document.dispatchEvent(new Event('visibilitychange')))
     expect(value(a)).toBe('Fin de service'); expect(value(b)).toBe('Fin de service')
