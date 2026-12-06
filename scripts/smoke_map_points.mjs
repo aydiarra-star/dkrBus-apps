@@ -147,7 +147,6 @@ try {
             },{airportTitle,x:airport[0]-hx,y:airport[1]-hy})
             const m=await page.locator('.leaflet-map').boundingBox(), cx=m.x+m.width/2, cy=m.y+m.height/2
             const neighbors=localBus.filter(p=>haversineMeters(hub,p)<=300)
-            const targets=[{...hub,key:`ref:${hub.id}`},...neighbors].map(p=>({key:p.key,x:cx+project(p)[0]-hx,y:cy+project(p)[1]-hy}))
             const needed=new Set(targets.map(t=>t.key)), items=await readPins(); assert.deepEqual(collisions(items),[])
             for(const pin of items.filter(p=>p.hit).sort((a,b)=>Math.hypot(a.x+a.w/2-cx,a.y+a.h/2-cy)-Math.hypot(b.x+b.w/2-cx,b.y+b.h/2-cy))) {
               if (!pin.keys.some(key => needed.has(key))) continue
