@@ -242,12 +242,15 @@ for (const theme of ['light','dark']) {
         assert.doesNotMatch(await dddTile.innerText(),/\b(?:[01]\d|2[0-3]):[0-5]\d\b/)
       }
     }
-    const interchange = page.locator('.station-board-row').filter({hasText:'Tous trains'});
-    assert.equal(await interchange.count(),2)
-    for (const text of await interchange.allTextContents()) {
-      assert.match(text,/Tous trains · 20 min/)
-      assert.match(text,/AIBD · 30 min/)
+    // The timetable keeps the two AIBD mission countdowns, but no longer
+    // renders frequency/mission captions beneath the passenger-facing times.
+    const airportMissions = page.locator('.station-board .station-board-mission')
+    assert.equal(await airportMissions.count(),2)
+    for (const mission of await airportMissions.all()) {
+      assert.equal(await mission.locator('.network-summary-passage strong').count(),1)
+      assert.equal(await mission.locator('.station-board-mission-label').count(),0)
     }
+    assert.equal(await page.locator('.station-board .station-board-mission-label').count(),0)
     console.log(`TER ${theme} : tableau 13 + 14 gares, retour, trois couleurs effectives, dimanche 20/30, bus sans horloge réseau OK`)
     assert.deepEqual(errors,[]); console.log(`393 × 852 · ${theme} : TER, BRT, DDD, AFTU, TATA : deux sens, rangs, secondes vertes sur fiche, modèles sans timer, 16A et 57 dans les deux sens à 19 h, mentions SETER et EMG hors rang, fin de la 30 samedi, 58 en soirée, 60/65/75 matin, 73 Lac Rose 75 rangs par sens, documents TATA 1/53 sans heure, fins 73 et 311 samedi, 16B à minuit et retour absent OK`)
   } finally { await browser.close() }
