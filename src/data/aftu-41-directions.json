@@ -1,7 +1,7 @@
 {
   "network": "aftu",
   "code": "41",
-  "sourceStatus": "secondary-numbered-directional-sheets",
+  "sourceStatus": "unverified-terminal-crosswalk",
   "outboundOrigin": "Petersen",
   "outboundDestination": "Guédiawaye (Étage Madiale)",
   "inboundOrigin": "Guédiawaye (Étage Madiale)",
@@ -176,5 +176,5 @@
       "interval": "25 min"
     }
   },
-  "note": "Les deux listes de 60 et 61 arrêts sont transcrites séparément depuis les deux directions Moovit. Les libellés génériques « Arrêt De Bus » sont conservés comme occurrences, sans leur attribuer de nom ou de position. La fiche AFTU officielle décrit Petersen – Étage Madiale ; le guide officiel CETUD 2026 confirme Guédiawaye – Petersen."
+  "note": "Les deux listes de 60 et 61 arrêts sont transcrites séparément depuis les deux directions Moovit. Les libellés génériques « Arrêt De Bus » sont conservés comme occurrences, sans leur attribuer de nom ou de position. La fiche AFTU officielle décrit Petersen – Étage Madiale ; le guide officiel CETUD 2026 confirme Guédiawaye – Petersen. Cette fiche reste une preuve documentaire en quarantaine : les terminus directionnels ne sont pas encore raccordés sans ambiguïté au corridor officiel, donc elle n'alimente pas le tableau voyageurs."
 }
