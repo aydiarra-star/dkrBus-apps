@@ -127,6 +127,21 @@ describe('time on a bus sign, not a trip planner', () => {
     expect(get(depot,74,'23:37:59',fri)).toMatchObject({ minutes:1 }); expect(get(depot,74,'23:38',fri).state).toBe('finished')
     expect(get(depot,74,'23:28',sat).state).toBe('finished')
   })
+  it('quarantine les fiches Moovit 68 limitées au sous-corridor Yeumbeul–Bargny', () => {
+    const [out,official] = dirs('aftu','68')
+    expect(out.points).toEqual([])
+    expect(out.clock).toBeNull()
+    expect(official.label).toBe('Sens cartographique publié')
+    expect([official.from,official.to]).toEqual(['Terminus Sébikotane','Terminus Station Yeumbeul'])
+    expect(official.points).toHaveLength(9)
+    expect(official.points).toContain('Diamniadio')
+    expect(official.points).toContain('Bargny')
+    expect(official.points.at(-1)).toBe('Terminus Station Yeumbeul')
+    expect(official.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-68/')
+    expect(official.clock).toBeNull()
+    expect(official.reason).toBe('Horaires opérateur non confirmés')
+    expect(get(official,0,'12:00').state).toBe('unknown')
+  })
   it('ne transpose pas les trois repères de Thiaroye en cas de changement de liste, de source ou de créneaux', () => {
     const ready = dirs('aftu','73')[0]
     const clock = modelClock('aftu','73','outbound',ready.points,'arrêts', { week:clockOf(ready).week, originBasis:ready.source, duration:69 })
