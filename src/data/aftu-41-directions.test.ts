@@ -30,10 +30,10 @@ describe('parcours AFTU 41 vérifié dans les deux sens', () => {
     expect(route.inboundSchedule.sunday).toEqual(route.inboundSchedule.saturday)
   })
 
-  it('alimente le tableau de passages des deux sens sans modifier son composant', () => {
+  it('conserve les deux fiches documentaires sans activer un corridor non confirmé', () => {
     const line = BUS_BOARD_LINES.aftu.find((entry) => entry.code === '41')
+    expect(route.sourceStatus).toBe('unverified-terminal-crosswalk')
     expect(line?.directions.map((direction) => direction.label)).toEqual(['Aller', 'Retour'])
-    expect(line?.directions.map((direction) => direction.points.length)).toEqual([60, 61])
-    expect(line?.directions.every((direction) => direction.clock?.kind === 'model')).toBe(true)
+    expect(line?.directions.every((direction) => direction.points.length === 0 && direction.clock === null)).toBe(true)
   })
 })
