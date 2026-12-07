@@ -568,7 +568,7 @@ describe('structure en quatre piliers', () => {
     fireEvent.click(screen.getByRole('tab', { name: /paramètres/i }))
     fireEvent.click(screen.getByText(/^état des données$/i))
     expect(screen.getByRole('region', { name: 'Fréquences et services de référence' })).toBeTruthy()
-    expect(screen.getByText(/Premiers départs : 05:30–06:00 · derniers : 20:30–21:00/)).toBeTruthy()
+    expect(screen.getByText(/05:30–21:00 · amplitude réseau/)).toBeTruthy()
     expect(screen.getByText(/38 lignes · 400 bus/)).toBeTruthy()
     expect(screen.getByText(/72 lignes · 2\s?300 bus · 14 GIE/)).toBeTruthy()
     expect(screen.getAllByText(/vérification en ligne non documentée/).length).toBeGreaterThanOrEqual(3)
