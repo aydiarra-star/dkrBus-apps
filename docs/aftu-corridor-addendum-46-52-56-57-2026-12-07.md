@@ -143,3 +143,21 @@ Sources directes :
 - Moovit, fiche direction Tivaouane Peul : https://moovitapp.com/index/fr/transport_en_commun-line-74-Dakar-5996-1618038-18051487-1
 - Moovit, horaire Tivaouane Peul : https://moovitapp.com/index/fr/transport_en_commun-time-74-Dakar-5996-1618038-18051487-4256295-0
 - Moovit, fiche direction Rufisque : https://moovitapp.com/index/fr/transport_en_commun-line-74-Dakar-5996-1618038-18051487-0
+
+
+## AFTU 75 — corridor officiel confirmé, raccordement des listes secondaires incomplet
+
+L'index officiel AFTU et la fiche cartographique publiée le **13 juillet 2026** identifient la ligne 75 comme **Terminus Malika (Cité Sonatel) – Terminus Gare routière Colobane**. La fiche cartographique précise le corridor : Terminus Malika (Cité Sonatel) – Yeumbeul – Tally Diallo – Police Thiaroye – Poste Thiaroye – RN1 – Bountou Pikine – Croisement Cambérène – Maristes – échangeur Hann – route du Front de Terre – Castors – avenue Cheikh Ahmadou Bamba (rue 13 des HLM) – rond-point Caisse de Sécurité sociale – Terminus Gare routière Colobane.
+
+TransitRun publie une seule direction sous le libellé **Marché – Gare de Colobane**, avec 52 occurrences. La séquence comprend École Yeumbeul, Mosquée de Yeumbeul, Route de Malika / Avenue Ndiaye, Route de Malika / Route de Niaye, Centre commercial de Thiaroye, École Camp Thiaroye, CEM Thiaroye, SIPS, N1, Route des Maristes, Usine des Eaux, avenue Abdel Aziz / Bourguiba, plusieurs rues des HLM, puis Gare de Colobane. La fiche affiche semaine 03:50–22:58 / 7 min et samedi-dimanche 04:00–22:51 / 13 min.
+
+Moovit reprend le même sens **Marché – Gare de Colobane** avec 52 arrêts et la même grille, et publie le sens retour **Gare de Colobane – Yeumbeul** avec 51 arrêts ; sa grille retour indique semaine 03:55–22:58 et samedi-dimanche 04:05–22:50. La correspondance globale entre les secteurs Yeumbeul, Thiaroye, RN1, Maristes et Colobane est plausible au regard du corridor officiel, mais le premier terminus secondaire « Marché » n'est pas identifié comme étant le terminus officiel « Malika (Cité Sonatel) ». Les listes contiennent en outre de nombreuses occurrences « Arrêt de Bus » et ne permettent pas de vérifier chaque point ni l'alignement complet des repères intermédiaires. Le retour Moovit ne doit pas être considéré comme un itinéraire opérateur confirmé uniquement parce qu'il est présenté comme le sens opposé.
+
+**Décision : conserver le corridor officiel AFTU 75, sans importer les 52/51 occurrences ni les grilles secondaires dans le catalogue public.** Ne pas remplacer « Malika (Cité Sonatel) » par « Marché » sans preuve de correspondance. Ne pas créer un retour en inversant la fiche TransitRun. Les amplitudes et fréquences relevées restent des données secondaires, pas des horaires de passage opérateur certifiés par arrêt.
+
+Sources directes :
+- AFTU, index officiel « Infos pratiques » : https://aftu-senegal.org/infos-pratiques/
+- AFTU, fiche cartographique ligne 75 (publication du 13 juillet 2026) : https://aftu-senegal.org/map/dakar-urbain-ligne-75/
+- TransitRun, fiche AFTU 75 (52 arrêts, Marché → Gare de Colobane) : https://transitrun.com/fr/public-transit-line_75_226973
+- Moovit, direction Colobane (52 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-75-Dakar-5996-1618038-18051476-0
+- Moovit, PDF ligne 75 (direction Yeumbeul, 51 arrêts et grille retour) : https://appassets.mvtdev.com/map/48/l/5996/18051476.pdf
