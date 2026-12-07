@@ -158,19 +158,21 @@ it('keeps the Patte d’Oie marker walk on the two nominated directions, without
   inspect('60', 1, true); inspect('60', 0, false)
 })
 
-it('explains the departure and arrival at Thiaroye separately without a transfer countdown on either sheet', () => {
+it('conserve le tracé officiel AFTU 73 sans publier les grilles secondaires non confirmées', () => {
   const { container } = render(<EstimatedLineScheduleBoard network="aftu_tata" />)
-  const note = () => container.querySelector('.bus-occurrences .bus-survey-note')
-  fireEvent.click(buttons(container,'73')[0]); expect(note()?.textContent).toContain('après Cem Thiaroye')
-  expect(note()?.querySelector('a')?.href).toMatch(/18051511-1$/)
-  expect(within(note() as HTMLElement).getByRole('link', {name:'Grille de la 73 vers Thiaroye'}).getAttribute('href')).toMatch(/4256342-0$/)
-  expect(note()?.querySelector('time, [role="timer"]')).toBeNull()
-  fireEvent.click(buttons(container,'73')[1]); expect(note()?.textContent).toContain('Le même quai n’est pas confirmé')
-  expect(note()?.querySelector('a')?.href).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-73/')
-  expect(within(note() as HTMLElement).getByRole('link', {name:'Grille de la 73 vers Lac Rose'}).getAttribute('href')).toMatch(/4256343-0$/)
-  expect(note()?.querySelector('time, [role="timer"]')).toBeNull()
+  const [out,back] = buttons(container,'73')
+  fireEvent.click(out)
+  expect(opened(container)).toHaveLength(0)
+  expect(container.querySelector('.bus-occurrences')?.textContent).toContain('Sens non documenté')
+  expect(container.querySelector('.bus-occurrences time, .bus-occurrences [role="timer"]')).toBeNull()
+  fireEvent.click(back)
+  expect(opened(container)).toHaveLength(10)
+  expect(opened(container)[0].textContent).toContain('Terminus Poste Thiaroye')
+  expect(opened(container).at(-1)?.textContent).toContain('Terminus Lac Rose')
+  expect(container.querySelector('.bus-occurrences time, .bus-occurrences [role="timer"]')).toBeNull()
+  expect(container.querySelector('.bus-occurrences')?.textContent).not.toContain('Grille de la 73')
   fireEvent.click(within(container).getByRole('button',{name:'TATA'}))
-  for (const b of buttons(container,'73')) { fireEvent.click(b); expect(note()).toBeNull() }
+  expect(container.querySelector('.bus-occurrences')).toBeNull()
 })
 
 it('ne prête pas la note du dépôt à une autre source ni à une autre occurrence', () => {
@@ -206,11 +208,10 @@ it('conserve les heures source et permet de masquer les estimations sans affiche
   expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(0)
   fireEvent.click(buttons(container,'42').at(-1)!); expect(opened(container)).toHaveLength(68)
   expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(68)
-  fireEvent.click(buttons(container,'73')[0]); expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(75)
-  expect(opened(container)[50].querySelector('strong')?.textContent).toBe('Arrêt De Bus')
-  expect(opened(container)[51].querySelector('strong')?.textContent).toBe('École Boune')
+  fireEvent.click(buttons(container,'73')[1]); expect(opened(container)).toHaveLength(10)
+  expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(0)
   fireEvent.click(toggle); expect(toggle.checked).toBe(true)
-  expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(75)
+  expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(0)
 })
 
 it('affiche les arrêts TATA cités par SETER en dehors des rangs et sans en déduire le sens ou une heure', () => {
