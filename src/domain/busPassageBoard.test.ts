@@ -129,7 +129,7 @@ describe('time on a bus sign, not a trip planner', () => {
   })
   it('quarantine les fiches Moovit 70 limitées au sous-corridor Jaxaay–Guédiawaye', () => {
     const [out,back] = dirs('aftu','70')
-    expect([out.from,out.to]).toEqual(['Terminus Daroukhane Keur Serigne Assane','Terminus Jaxaay 2'])
+    expect([out.from,out.to]).toEqual(['Terminus Daroukhane (Keur Serigne Assane)','Terminus Jaxaay 2'])
     expect(out.points).toHaveLength(14)
     expect(out.points[0]).toContain('Daroukhane')
     expect(out.points.at(-1)).toContain('Jaxaay 2')
