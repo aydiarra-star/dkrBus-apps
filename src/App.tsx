@@ -47,7 +47,7 @@ import { nextTrafficExpiry } from './domain/trafficFeed'
 import { AssistantChat } from './components/AssistantChat'
 import { MobilityBadge, MobilityText } from './components/MobilityBadge'
 import { PassageClock, usePassageClock } from './components/PassageClock'
-import { PassBiNetworkCountdown } from './components/PassBiCountdownBoard'
+import { PassBiCountdownBoard, PassBiNetworkCountdown } from './components/PassBiCountdownBoard'
 import { PassageArcs } from './components/PassageArcs'
 import { BusLineScheduleBoard, type ExplorerBusEdition } from './components/EstimatedLineScheduleBoard'
 import { ExternalDirections } from './components/ExternalDirections'
@@ -2342,6 +2342,9 @@ function ExploreMobilityCountdowns({
                   {referenceNetwork
                     ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
                     : <BusLineScheduleBoard now={now} network={id} published={busEdition} />}
+                  {(id === 'ter' || id === 'brt') && (
+                    <PassBiCountdownBoard network={id === 'ter' ? 'TER' : 'BRT'} now={now} />
+                  )}
                 </div>
               )}
             </li>
