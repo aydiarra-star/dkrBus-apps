@@ -127,8 +127,22 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
   const serviceState = getServiceDisplayState(now, service.serviceStart, service.serviceEnd)
   if (error) return <span className="network-summary-passage is-undeclared"><strong>—</strong></span>
   if (!summary) return <span className="network-summary-passage is-undeclared"><strong>…</strong></span>
-  if (serviceState.status !== 'ACTIVE') {
-    const label = serviceState.status === 'UPCOMING' ? `Reprise à ${service.serviceStart}` : 'Fin de service'
+  if (serviceState.status === 'UPCOMING') {
+    const [startHour, startMinute] = service.serviceStart.split(':').map(Number)
+    const serviceStartAt = new Date(now)
+    serviceStartAt.setUTCHours(startHour, startMinute, 0, 0)
+    const minutesUntilOpening = Math.max(1, Math.ceil((serviceStartAt.getTime() - now) / 60_000))
+    return <span className="network-summary-passage is-upcoming" style={{ '--passage-green': '#D97706' } as React.CSSProperties}
+      role="timer" aria-label={`Ouverture du service ${network} dans ${formatPassageCountdown(minutesUntilOpening)}`} aria-live="off">
+      <strong><PassageArcs />{formatPassageCountdown(minutesUntilOpening)}</strong>
+      <PassageClock atMs={serviceStartAt.getTime()} now={now} />
+    </span>
+  }
+  if (serviceState.status === 'FINISHED') {
+    const [startHour, startMinute] = service.serviceStart.split(':').map(Number)
+    const current = new Date(now)
+    const isBeforeOpening = current.getUTCHours() * 60 + current.getUTCMinutes() < startHour * 60 + startMinute
+    const label = isBeforeOpening ? 'Service non démarré' : 'Fin de service'
     return <span className="network-summary-passage is-undeclared" role="status"><strong>{label}</strong></span>
   }
   if (!departure) return <span className="network-summary-passage is-undeclared"><strong>—</strong></span>
