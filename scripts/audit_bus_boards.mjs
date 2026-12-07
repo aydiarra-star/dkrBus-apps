@@ -72,6 +72,7 @@ try {
   }
   assert.deepEqual([...seenProfiles].sort(),Object.keys(profiles).sort())
   report.digest = digest(report.lines)
+  console.log('BUS_BOARD_DEBUG', JSON.stringify({ digest: report.digest, aftu73: report.lines.filter(l => l.family === 'aftu' && l.code === '73') }))
   const md = ['# Passages bus dans Explorer — contrôle du 19 novembre à 19 h à Dakar', '',
     `Modèle \`${BUS_BOARD_MODEL}\`. [Hypothèses, sources et reproduction](modeles-passages-bus.md). Un **rang** est une occurrence : deux libellés identiques ne sont jamais dédoublonnés. Ces estimations ne prouvent ni un quai, ni une course du jour, ni une correspondance. Les éditions datées éventuelles sont affichées à part ; elles ne sont pas comptées ici.`, '',
     '| Famille | Codes | Au moins un modèle | Deux listes d’arrêts | Deux listes, repères inclus | Sens/variantes modélisés | Rangs d’arrêt | Rangs de repère | Origines seules | Rangs actifs à 19 h |',
