@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { formatPassageCountdown } from '../domain/headways'
 import { indexPassBiFeed, nextPassBiDeparturesAtStop, passBiFeedUrl, type PassBiFeed, type PassBiNetwork } from '../domain/passbiCountdown'
 import { nextPassBiSummaryDeparture, type PassBiNetworkSummary } from '../domain/passbiNetworkSummary'
+import { getServiceDisplayState } from '../domain/serviceStatus'
+import { NETWORK_REFERENCE_DATA } from '../domain/frequencies'
 import { PassageClock } from './PassageClock'
 import { PassageArcs } from './PassageArcs'
 
@@ -121,8 +123,14 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
     () => summary ? nextPassBiSummaryDeparture(summary, now) : null,
     [summary, now],
   )
+  const service = network === 'DDD' ? NETWORK_REFERENCE_DATA.ddd : NETWORK_REFERENCE_DATA.aftu_tata
+  const serviceState = getServiceDisplayState(now, service.serviceStart, service.serviceEnd)
   if (error) return <span className="network-summary-passage is-undeclared"><strong>—</strong></span>
   if (!summary) return <span className="network-summary-passage is-undeclared"><strong>…</strong></span>
+  if (serviceState.status !== 'ACTIVE') {
+    const label = serviceState.status === 'UPCOMING' ? `Reprise à ${service.serviceStart}` : 'Fin de service'
+    return <span className="network-summary-passage is-undeclared" role="status"><strong>{label}</strong></span>
+  }
   if (!departure) return <span className="network-summary-passage is-undeclared"><strong>—</strong></span>
   const minutes = Math.max(1, Math.ceil((departure.at - now) / 60_000))
   return <span className="network-summary-passage station-board-passage" role="timer" aria-label={`Prochain départ ${network}, ${formatPassageCountdown(minutes)}`} aria-live="off">
