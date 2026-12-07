@@ -1,7 +1,7 @@
 {
   "network": "aftu",
   "code": "73",
-  "sourceStatus": "unverified-terminal-crosswalk",
+  "sourceStatus": "secondary-numbered-directional-sheets",
   "outboundOrigin": "Lac Rose",
   "outboundDestination": "Thiaroye",
   "inboundOrigin": "Thiaroye",
@@ -165,7 +165,7 @@
   "outboundSchedule": {
     "line": "73",
     "sourceUrl": "https://moovitapp.com/index/fr/transport_en_commun-line-73-Dakar-5996-1618038-18051511-1",
-    "sourceLabel": "Moovit · Lac Rose → Thiaroye",
+    "sourceLabel": "Moovit · grille directionnelle Lac Rose → Thiaroye (TransitRun ne confirme pas cette cadence)",
     "weekday": {
       "start": "05:55",
       "end": "22:43",
@@ -185,7 +185,7 @@
   "inboundSchedule": {
     "line": "73",
     "sourceUrl": "https://moovitapp.com/index/fr/transport_en_commun-line-73-Dakar-5996-1618038-18051511-0",
-    "sourceLabel": "Moovit · Thiaroye → Lac Rose",
+    "sourceLabel": "Moovit + TransitRun · grille directionnelle Thiaroye → Lac Rose",
     "weekday": {
       "start": "05:50",
       "end": "22:55",
@@ -204,5 +204,6 @@
   },
   "outboundDurationMinutes": 69,
   "inboundDurationMinutes": 68,
-  "note": "Deux listes numérotées lues séparément. Les appels anonymes restent des occurrences, pas des quais géolocalisés. Les rues de la fiche officielle sont conservées séparément dans mobility-lines.json."
+  "note": "Les deux directions secondaires numérotées de 75 arrêts sont conservées séparément du corridor officiel AFTU, dont les grands repères concordent (Poste Thiaroye, Yeumbeul, Boune, MTOA, Keur Massar, Niakourab, Darou Thioub, croisement Niagues, Lac Rose). Les grilles Moovit détaillées du 16 novembre 2026 sont rattachées à leur séquence exacte. Pour Thiaroye → Lac Rose, les heures de départ et cadences Moovit (05:50–22:55, 25 min en semaine ; 06:00–22:55, 35 min le week-end) concordent avec TransitRun (05:50–22:55, 25 min ; 06:00–22:55, 35 min). Pour Lac Rose → Thiaroye, la grille détaillée Moovit est conservée (05:55–22:43 en semaine, intervalle publié 28 min ; 06:05–22:33 le week-end, 38 min) ; TransitRun ne confirme pas cette cadence directionnelle. Ces horaires sont des horaires secondaires recoupés, pas une publication d'horaires par l'opérateur. Les occurrences génériques restent non géolocalisées et aucun identifiant GTFS ni quai n'est déduit.",
+  "transitRunSourceUrl": "https://transitrun.com/fr/public-transit-line_73_226944"
 }
