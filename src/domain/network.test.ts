@@ -27,7 +27,7 @@ describe('initial transport catalogue', () => {
   it('expose une seule entrée de réseau pour AFTU / TATA', () => {
     const unified = NETWORK_SOURCES.filter((network) => network.id === 'aftu_tata')
     expect(unified).toHaveLength(1)
-    expect(unified[0]).toMatchObject({ label: 'AFTU / TATA', referenceData: { lineCount: 72, vehicleCount: 2300, gieCount: 14, serviceStart: '06:00', serviceEnd: '22:50' } })
+    expect(unified[0]).toMatchObject({ label: 'AFTU / TATA', referenceData: { lineCount: 72, vehicleCount: 2300, gieCount: 14, serviceStart: '06:00', serviceEnd: '21:00' } })
     expect(NETWORK_SOURCES.map((network) => network.id)).toEqual(['ter', 'brt', 'ddd', 'aftu_tata'])
   })
 })
