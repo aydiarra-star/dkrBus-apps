@@ -18,7 +18,7 @@ describe('getCurrentBusRouteAudit', () => {
 
   it('exposes AFTU source evidence separately from the passenger catalogue audit', () => {
     const report = getCurrentBusRouteAudit()
-    expect(report.aftuEvidence).toHaveLength(28)
+    expect(report.aftuEvidence).toHaveLength(29)
     expect(report.aftuEvidence.find((route) => route.line === '82')?.outbound.waypoints).toHaveLength(51)
     expect(report.aftuEvidence.find((route) => route.line === '82')?.inbound.waypoints).toHaveLength(49)
     expect(report.aftuEvidence.find((route) => route.line === '86')?.inbound.waypoints).toHaveLength(64)
@@ -27,6 +27,7 @@ describe('getCurrentBusRouteAudit', () => {
     expect(report.aftuEvidence.find((route) => route.line === '84')?.inbound.timetableEntries).toBe(73)
     expect(report.aftuEvidence.find((route) => route.line === '85-unverified')?.outbound.hasPerStopTimes).toBe(false)
     expect(report.aftuEvidence.some((route) => route.line === '85')).toBe(false)
+    expect(report.aftuEvidence.find((route) => route.line === '41')?.outbound.waypoints).toHaveLength(60)
   })
 
   it('does not infer inbound stops from outbound stops', () => {
