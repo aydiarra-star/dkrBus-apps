@@ -281,3 +281,21 @@ Sources directes :
 - Moovit, direction Yeumbeul : https://moovitapp.com/index/fr/transport_en_commun-line-82-Dakar-5996-1618038-18051521-1
 - Moovit, direction Rebeuss : https://moovitapp.com/index/en/public_transit-line-82-Dakar-5996-1618038-18051521-0
 - Ancienne grille tarifaire AFTU reproduite en ligne, ligne 83 : https://cafeactu.com/wp-content/uploads/2020/07/TARIFICATION-DES-LIGNES.pdf#page=65
+
+
+## AFTU 83 — tracé cartographique confirmé, index de ligne contradictoire, pas de grille horaire secondaire exploitable
+
+La fiche cartographique officielle AFTU publiée le **14 juillet 2026** identifie la ligne **83 : Terminus Rufisque Arafat – HLM Rufisque – SEDIMA – Station Keur Massar – Malika Plage – VDN 3 – Rond-point Malibu – Cité Nations Unies – Case-Ba – Pont de l’Émergence – Grand-Yoff – Route de Front de Terre – CTO – Terminus Zone de Captage**. Cette séquence est cohérente, à l'échelle des principaux pôles, avec les deux directions déjà conservées dans le dépôt et validées par le responsable du projet : Rufisque/Sonadis vers Zone de Captage, et retour vers Rufisque. Elle ne justifie pas de réécrire les listes détaillées existantes ni de fusionner les libellés de terminus.
+
+L'index officiel AFTU consulté le 7 décembre affiche toutefois **83 : UCAD – Jaxaay**, alors que la fiche cartographique 83 du 14 juillet décrit **Rufisque Arafat – Zone de Captage**. Le guide officiel de mobilité JOJ 2026 ne répertorie pas la ligne 83 dans sa liste des lignes AFTU retenues pour les sites JOJ. L'absence du guide ne réfute pas l'existence de la fiche cartographique, mais ne résout pas la contradiction de numérotation.
+
+TransitRun publie une liste AFTU de 64 lignes où la ligne 83 est absente (les numéros 82 et 84 sont présents). La recherche Moovit n'a pas fourni de fiche 83 avec grille de départs exploitable ; les résultats trouvés pour la ligne 84 ne doivent pas être réattribués à la 83. Aucun horaire détaillé par direction ne peut donc être recoupé ici.
+
+**Décision : conserver sans modification les deux séquences AFTU 83 déjà validées dans le dépôt et la fréquence de 11 minutes déjà déclarée/validée par le responsable du projet.** Ne pas ajouter de grille horaire Moovit/TransitRun, ne pas inventer des départs individuels, et ne pas remplacer le tracé par UCAD–Jaxaay. Les comptes à rebours peuvent continuer à reposer sur la fréquence de 11 minutes déjà enregistrée, mais ils ne doivent pas être présentés comme des heures de passage officielles publiées. La contradiction d'index reste signalée jusqu'à obtention d'une confirmation opérateur.
+
+Sources :
+- AFTU, fiche cartographique ligne 83 (14 juillet 2026) : https://aftu-senegal.org/map/dakar-urbain-ligne-83/
+- AFTU, index officiel des lignes, entrée 83 « UCAD – Jaxaay » : https://aftu-senegal.org/infos-pratiques/
+- AFTU, archives cartographiques ligne 83 : https://aftu-senegal.org/collection/ligne-83/
+- TransitRun, index des lignes AFTU (83 absent entre 82 et 84) : https://transitrun.com/fr/public-transit-lines_AFTU_12223
+- Guide officiel de mobilité JOJ Dakar 2026, page 24 : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
