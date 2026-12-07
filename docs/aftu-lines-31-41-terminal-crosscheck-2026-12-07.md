@@ -40,3 +40,15 @@ Sources :
 - Aucune fréquence ou amplitude Moovit ajoutée à l'application.
 - Aucun arrêt générique transformé en nom supposé.
 - Les lignes 31 et 41 restent en attente de preuve de terminus et de séquence complète.
+
+
+## Source de référence prioritaire : TransitRun
+
+TransitRun publie une fiche AFTU 31 Av. Malicky / Route de Niaye → Bvar. Tapée / Av. Diop, 45 arrêts, avec 04:00–23:00 et 6 min en semaine, 04:20–23:00 et 16 min samedi/dimanche. Cette fiche rejoint la piste Moovit du sens Gueule Tapée, mais ne confirme toujours pas le terminus officiel Hôpital Abass Ndao ni le sens retour. La forte différence de fréquence du week-end doit être conservée telle que publiée, non lissée.
+
+TransitRun publie une fiche AFTU 41 Avenue Petersen, 15 → arrêt final générique, 60 arrêts, avec 05:30–22:47 et 17 min en semaine, 05:50–22:38 et 28 min samedi/dimanche. Elle ne confirme pas le terminus officiel Étage Madiale et ne donne pas une fiche retour identifiable.
+
+Pour ces deux lignes, TransitRun devient la source de référence prioritaire de collecte, mais les pages unidirectionnelles et leurs terminus incomplets ne suffisent pas à construire les deux sens publics. Ne pas injecter les horaires ni les séquences sans rapprochement des terminus et validation du retour.
+
+- TransitRun AFTU 31 : https://transitrun.com/fr/public-transit-line_31_226933
+- TransitRun AFTU 41 : https://transitrun.com/fr/public-transit-line_41_226929
