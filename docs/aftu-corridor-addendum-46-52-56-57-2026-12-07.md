@@ -123,3 +123,23 @@ Sources directes :
 - TransitRun, fiche AFTU 60 (50 arrêts, un sens) : https://transitrun.com/fr/public-transit-line_60_226911
 - Moovit, direction Bargny (50 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-60-Dakar-5996-1618038-18051498-0
 - Moovit, PDF ligne 60, sens retour et amplitudes : https://appassets.mvtdev.com/map/48/l/5996/18051498.pdf
+
+
+
+## AFTU 74 — corridor officiel et fiches secondaires non raccordés
+
+L'index officiel AFTU consulté le 7 décembre affiche **Terminus Bargny (gare ferroviaire) – Tivaouane Peul** pour la ligne 74. La fiche cartographique AFTU publiée le 13 juillet 2026 décrit un axe plus détaillé : **Terminus Bargny (gare ferroviaire) – Colobane Rufisque – Poste courant – RN1 – boulevard Maurice Guèye – rond-point Djouti Ba Rufisque – route des HLM Rufisque – échangeur Rufisque-Ouest – route de Jaxaay – rond-point station Shell Keur Massar – terminus Keur Massar – Tivaouane Peul – Cité SOCABEG – terminus Cité COCEHAS**. La fiche officielle donne des repères de corridor, mais pas de grille horaire ni d'heures de passage par arrêt.
+
+TransitRun ne fournit pas, dans l'index AFTU consulté, de fiche directionnelle détaillée identifiable pour la 74 ; son index affiche seulement **Tivaouane Peul – Rufisque**. Ce libellé ne correspond pas exactement aux deux terminus de l'index officiel et ne suffit pas à rattacher une séquence de 51 arrêts.
+
+Moovit publie deux fiches sous l'intitulé **Tivaouane Peul – Rufisque**, chacune avec 51 occurrences et beaucoup de libellés génériques « Arrêt De Bus ». La fiche Tivaouane Peul indique semaine 05:35–21:44 / 17 min et samedi-dimanche 05:45–21:51 / 23 min ; la fiche Rufisque indique semaine 05:40–21:48 / 22 min et samedi-dimanche 05:50–21:40 / 25 min. Les horaires de départ publiés sur ces fiches ne constituent pas une grille de passage validée par l'opérateur. Surtout, les extrémités « Tivaouane Peul / Rufisque » ne prouvent pas le raccordement au corridor officiel Bargny–Cité COCEHAS, et les listes génériques ne permettent pas d'aligner les 51 occurrences sur les repères AFTU.
+
+**Décision : aucune injection des listes ou des grilles Moovit de la 74.** Conserver les repères officiels AFTU déjà présents sans les remplacer. Ne pas convertir l'index TransitRun « Tivaouane Peul–Rufisque » en terminus de service officiel, ne pas fabriquer de retour en inversant une fiche et ne pas assimiler les horaires Moovit à des passages par arrêt. La ligne 74 reste à rapprocher avec une fiche directionnelle opérateur ou une preuve cartographique indépendante des deux sens.
+
+Sources directes :
+- AFTU, index officiel « Infos pratiques » : https://aftu-senegal.org/infos-pratiques/
+- AFTU, fiche cartographique ligne 74 (publication du 13 juillet 2026) : https://aftu-senegal.org/map/dakar-urbain-ligne-74/
+- TransitRun, index AFTU Dakar (entrée 74 « Tivaouane Peul – Rufisque » ; aucune fiche détaillée 74 retrouvée dans la recherche) : https://transitrun.com/fr/public-transit-lines_AFTU_12223
+- Moovit, fiche direction Tivaouane Peul : https://moovitapp.com/index/fr/transport_en_commun-line-74-Dakar-5996-1618038-18051487-1
+- Moovit, horaire Tivaouane Peul : https://moovitapp.com/index/fr/transport_en_commun-time-74-Dakar-5996-1618038-18051487-4256295-0
+- Moovit, fiche direction Rufisque : https://moovitapp.com/index/fr/transport_en_commun-line-74-Dakar-5996-1618038-18051487-0
