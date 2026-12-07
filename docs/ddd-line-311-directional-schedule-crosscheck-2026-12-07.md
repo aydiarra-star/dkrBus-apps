@@ -50,3 +50,12 @@ Statut : SECONDARY_TIMETABLES_AVAILABLE / OFFICIAL_CORRIDOR_MISMATCH / GTFS_DIRE
 - Moovit, PDF ligne 311 : https://appassets.mvtdev.com/map/48/l/5996/18051435.pdf
 - Audit GTFS existant : docs/audit-ddd-lines-301-305-308-311-315-319-323-source-crosscheck-2026-12-02.md
 - Audit de la mention « Retour vers Lac Rose » : docs/corrections-ddd-217-218-228-311-et-arbitrages-501-502-503-2026-12-03.md
+
+
+## Source de référence prioritaire : TransitRun
+
+La fiche TransitRun de la ligne 311 présente un itinéraire circulaire de 42 arrêts, avec plusieurs arrêts génériques. Son calendrier indique : semaine 07:00–20:00, fréquence 30 min ; samedi 07:30–19:30, fréquence 45 min ; dimanche sans service. La fiche ne publie pas deux fiches séparées aller/retour dans le contenu consulté. Elle ne fournit pas non plus de tableau textuel d'heures de passage à chacun des arrêts.
+
+Cette présentation circulaire diverge des fiches Moovit directionnelles et ne permet pas de relier de manière sûre les 42 appels à la courte séquence DDD officielle ni aux deux groupes GTFS historiques. TransitRun devient la source de référence prioritaire pour la collecte, mais cette fiche reste non intégrable tant que le sens de circulation, les terminus et les arrêts commerciaux ne sont pas explicitement raccordés.
+
+- TransitRun, DDD 311, fiche circulaire (42 arrêts) : https://transitrun.com/fr/public-transit-line_311_226873
