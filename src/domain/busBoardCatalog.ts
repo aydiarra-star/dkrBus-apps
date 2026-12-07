@@ -57,8 +57,7 @@ function fits(point: string, end: string) {
 const flatAxes: Record<string, readonly [string, string]> = {
   '30': ['Guédiawaye', 'Gare de Colobane'], '58': ['Fass Mbao','Gueule Tapée'], '57': ['Rufisque', 'Liberté 6'], '62': ['Rufisque', 'Penc Mi'],
   '64': ['Guédiawaye', 'Rufisque'], '65': ['Colobane', 'Jaxaay'], '66': ['Yoff', 'Gorom'], '67': ['Rufisque', 'Ouakam'],
-  '68': ['Bargny', 'Yeumbeul'], '71': ['Keur Massar', 'Fann Hock / Claudel'],
-  '75': ['Yeumbeul', 'Gare de Colobane'],
+  '68': ['Bargny', 'Yeumbeul'],   '75': ['Yeumbeul', 'Gare de Colobane'],
   '82': ['Rebeuss', 'Yeumbeul'],
 }
 function aftuDirections(r: PublicBusLineReference): BusBoardDirection[] {
@@ -104,7 +103,11 @@ function aftuDirections(r: PublicBusLineReference): BusBoardDirection[] {
   }
   const a = points[0], b = points.at(-1)!
   const out = fits(a, r.origin) && fits(b, r.destination), back = fits(a, r.destination) && fits(b, r.origin)
-  if (out !== back) pair[out ? 0 : 1] = direction('aftu', c, out ? 'outbound' : 'inbound', points, 'repères', source)
+  if (out !== back) {
+    const side = out ? 'outbound' : 'inbound'
+    const route = direction('aftu', c, side, points, 'repères', source)
+    pair[out ? 0 : 1] = c === '71' ? unavailable(route, 'Horaires opérateur non confirmés') : route
+  }
   if ((c === '2' || c === '5') && out) {
     // Only the streets specifically marked 'retour' in the official text,
     // not the forward list reversed and not a list of TATA boarding stops.
