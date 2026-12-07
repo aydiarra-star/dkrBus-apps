@@ -136,7 +136,7 @@ describe('time on a bus sign, not a trip planner', () => {
     expect(out.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-72/')
     expect(out.clock).toBeNull()
     expect(out.reason).toBe('Horaires opérateur non confirmés')
-    expect(existingSheetHours('aftu','72',out)).toBeUndefined()
+    expect(out.sourceHours).toBeUndefined()
     expect(back.points).toEqual([])
     expect(back.clock).toBeNull()
     expect(get(out,0,'12:00').state).toBe('unknown')
