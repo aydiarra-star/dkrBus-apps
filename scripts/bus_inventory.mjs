@@ -60,6 +60,27 @@ export async function busInventory(load) {
   const files = (await readdir(new URL('../src/data/', import.meta.url))).filter(f => /^aftu-.+-(directions|return)\.json$/.test(f)).sort()
   for (const file of files) {
     const r = await json(file)
+    // Quarantined third-party sheets are audit evidence, never catalogue
+    // candidates. Keep their two stop lists and schedules visible only in
+    // the unassigned evidence register; do not make the reverse audit demand
+    // a passenger-catalogue match for an unverified corridor.
+    if (r.sourceStatus === 'unverified-terminal-crosswalk') {
+      for (const side of sides) {
+        const labels = side === 'outbound' ? r.waypoints : r.inboundWaypoints
+        const schedule = r[`${side}Schedule`]
+        if (labels?.length) unassigned.push({ network: r.network, sourceCode: r.code,
+          ...record(file, 'quarantined-directional-sheet', side, labels, {
+            url: side === 'outbound' ? r.detailSourceUrl : r.inboundDetailSourceUrl,
+            status: r.sourceStatus, note: r.note,
+            termini: [r[`${side}Origin`] ?? labels[0], r[`${side}Destination`] ?? labels.at(-1)],
+          }) })
+        if (schedule) unassigned.push({ network: r.network, sourceCode: r.code,
+          ...record(file, 'quarantined-service-reference', side, null, {
+            schedule, url: schedule.sourceUrl, status: r.sourceStatus,
+          }) })
+      }
+      continue
+    }
     if (r.unconfirmedReturn) add(r.network, r.code, record(file, 'unconfirmed-return', 'inbound', r.unconfirmedReturn.waypoints, {
       url: r.unconfirmedReturn.url, note: r.unconfirmedReturn.reason }))
     if (r.otherCorridor) for (const side of sides) add(r.network, r.code, record(file, 'service-reference', side, null, {
