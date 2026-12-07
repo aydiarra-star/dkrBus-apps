@@ -1,6 +1,7 @@
 {
   "network": "aftu",
   "code": "71",
+  "sourceStatus": "quarantined-unverified-secondary-sheets",
   "waypoints": [
     "Terminus 71",
     "Marché Unité 4",
