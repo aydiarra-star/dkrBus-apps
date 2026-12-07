@@ -105,3 +105,21 @@ Sources directes :
 - TransitRun, index AFTU Dakar : https://transitrun.com/fr/public-transit-lines_AFTU_12223
 - TransitRun, fiche AFTU 53 (96 arrêts) : https://transitrun.com/fr/public-transit-line_53_226943
 - TransitRun, fiche DDD 315 (29 arrêts) : https://transitrun.com/fr/public-transit-line_315_226895
+
+
+## AFTU 60 — corridor confirmé, grilles secondaires non intégrées
+
+La fiche officielle AFTU publiée le 7 juillet 2026 décrit le corridor **Terminus Colobane – autoroute – RN1 – Diamaguène – Sicap Mbao – Fass Mbao – Croisement Keur Massar – Dioutyba (Rufisque) – Sonadis – Sococim – Terminus Bargny**. L'index officiel « Infos pratiques » donne également **Colobane – Bargny**. L'identité générale et les grands repères du corridor sont donc cohérents.
+
+TransitRun décrit un seul sens, **Gare de Colobane → Terminus 60**, avec 50 occurrences, dont plusieurs arrêts génériques. Sa page affiche semaine 04:40–21:55 / 15 min et samedi-dimanche 05:00–22:00 / 20 min. Son pied de page indique © 2023–2025 : cette fiche est utile comme base de collecte prioritaire, mais ne constitue pas une confirmation récente de la grille opérateur.
+
+Moovit présente le même sens Colobane → Bargny avec les mêmes 50 occurrences et les mêmes amplitudes/fréquences. Il fournit aussi un sens retour distinct de 48 arrêts, avec semaine 04:20–22:00 et week-end 04:30–22:00. Les heures de début ne sont donc pas symétriques et les deux listes ne sont pas strictement inverses. Les nombreux arrêts génériques ne permettent pas de certifier la correspondance de chaque occurrence avec les seuls grands repères de la fiche officielle AFTU.
+
+**Décision : ne pas injecter les 50/48 occurrences ni les grilles Moovit dans le catalogue public à ce stade.** Conserver le corridor officiel existant. Ne pas fabriquer le retour en inversant le sens TransitRun. Les amplitudes et fréquences restent des références secondaires, pas des heures de passage opérateur certifiées par arrêt.
+
+Sources directes :
+- AFTU, fiche officielle ligne 60 (publiée le 7 juillet 2026) : https://aftu-senegal.org/map/dakar-urbain-ligne-60/
+- AFTU, index officiel : https://aftu-senegal.org/infos-pratiques/
+- TransitRun, fiche AFTU 60 (50 arrêts, un sens) : https://transitrun.com/fr/public-transit-line_60_226911
+- Moovit, direction Bargny (50 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-60-Dakar-5996-1618038-18051498-0
+- Moovit, PDF ligne 60, sens retour et amplitudes : https://appassets.mvtdev.com/map/48/l/5996/18051498.pdf
