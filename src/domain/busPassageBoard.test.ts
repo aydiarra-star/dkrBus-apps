@@ -113,7 +113,7 @@ describe('time on a bus sign, not a trip planner', () => {
     expect(out.points).toEqual([])
     expect(out.clock).toBeNull()
     expect(out.reason).toBe('Sens non documenté')
-    expect(back.from).toBe('Poste Thiaroye')
+    expect(back.from).toBe('Terminus Poste Thiaroye')
     expect(back.to).toBe('Lac Rose')
     expect(back.points).toEqual([
       'Terminus Poste Thiaroye','Yeumbeul','Boune','MTOA','Keur Massar',
@@ -121,7 +121,9 @@ describe('time on a bus sign, not a trip planner', () => {
     ])
     expect(back.pointKind).toBe('repères')
     expect(back.clock).toBeNull()
+    expect(back.reason).toBe('Horaires opérateur non confirmés')
     expect(back.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-73/')
+    expect(get(back,0,'22:54').state).toBe('unknown')
   })
   it('requires the fingerprint of the consumed full ordered list, not the same family, code and count', () => {
     const d = dirs('aftu','89')[0], c = clockOf(d)
