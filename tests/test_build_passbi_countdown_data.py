@@ -78,7 +78,7 @@ class PassBiProjectionTests(unittest.TestCase):
         self.assertEqual(summary["weekdays"][0], expected)
         self.assertEqual(summary["weekdays"][6], expected)
 
-    def test_network_summary_compacts_each_line_to_its_earliest_boardable_departure(self):
+    def test_network_summary_keeps_each_trip_origin_and_skips_downstream_stops(self):
         data = make_zip({
             "routes.txt": "route_id,route_short_name,route_long_name,route_type\nR1,7,Origin - Destination,3\n",
             "stops.txt": "stop_id,stop_name,stop_lat,stop_lon\nS1,Stop One,14.7,-17.4\nS2,Stop Two,14.8,-17.5\nS3,Stop Three,14.9,-17.6\n",
@@ -88,7 +88,7 @@ class PassBiProjectionTests(unittest.TestCase):
         })
         feed = self.parse("DDD", data)
         summary = builder.build_network_summary(feed)
-        expected = [[8 * 3600, "7", "Stop One", "R1"]]
+        expected = [[8 * 3600, "7", "Stop One", "R1"], [9 * 3600, "7", "Stop Three", "R1"]]
         self.assertEqual(summary["weekdays"][0], expected)
         self.assertEqual(summary["weekdays"][6], expected)
 
