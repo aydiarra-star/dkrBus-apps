@@ -131,12 +131,16 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
     const [startHour, startMinute] = service.serviceStart.split(':').map(Number)
     const serviceStartAt = new Date(now)
     serviceStartAt.setUTCHours(startHour, startMinute, 0, 0)
-    const minutesUntilOpening = Math.max(1, Math.ceil((serviceStartAt.getTime() - now) / 60_000))
-    return <span className="network-summary-passage is-upcoming"
-      role="timer" aria-label={`Ouverture du service ${network} dans ${formatPassageCountdown(minutesUntilOpening)}`} aria-live="off">
-      <strong><PassageArcs />{formatPassageCountdown(minutesUntilOpening)}</strong>
-      <PassageClock atMs={serviceStartAt.getTime()} now={now} />
-    </span>
+    const remainingUntilOpening = serviceStartAt.getTime() - now
+    if (remainingUntilOpening < 60 * 60_000) {
+      const minutesUntilOpening = Math.max(1, Math.ceil(remainingUntilOpening / 60_000))
+      return <span className="network-summary-passage is-upcoming"
+        role="timer" aria-label={`Ouverture du service ${network} dans ${formatPassageCountdown(minutesUntilOpening)}`} aria-live="off">
+        <strong><PassageArcs />{formatPassageCountdown(minutesUntilOpening)}</strong>
+        <PassageClock atMs={serviceStartAt.getTime()} now={now} />
+      </span>
+    }
+    return <span className="network-summary-passage is-undeclared" role="status"><strong>Service non démarré</strong></span>
   }
   if (serviceState.status === 'FINISHED') {
     const [startHour, startMinute] = service.serviceStart.split(':').map(Number)
