@@ -239,12 +239,13 @@ def build_network_summary(payload: dict) -> dict:
         if 0 <= trip_index < len(last_sequence) and sequence > last_sequence[trip_index]:
             last_sequence[trip_index] = sequence
     quarantined = set(payload["quarantined_trip_indexes"])
-    # The always-visible tile needs only the next scheduled departure per
-    # line, not every stop-time in the network. Keeping every stop-time made
-    # the AFTU weekly JSON enormous and left its mobile countdown loading for
-    # too long. Preserve distinct lines (including simultaneous departures)
-    # while retaining the earliest boardable departure for each line/day.
-    weekdays: list[dict[str, list]] = [dict() for _ in range(7)]
+    # A network-wide tile needs one boardable origin departure per trip,
+    # not every downstream stop-time. Keeping every stop inflated AFTU's
+    # weekly JSON and left its mobile countdown loading. Preserve every trip
+    # (so later departures remain available throughout the day), while
+    # retaining simultaneous departures on distinct routes.
+    weekdays: list[dict[tuple[int, str], list]] = [dict() for _ in range(7)]
+    seen_trips: list[set[int]] = [set() for _ in range(7)]
     for trip_index, stop_index, sequence, _arrival, departure, pickup_type in payload["stop_times"]:
         if departure is None or departure < 0 or pickup_type != 0:
             continue
@@ -257,15 +258,16 @@ def build_network_summary(payload: dict) -> dict:
         mask = services[service_index][1]
         route_id = routes[route_index][0]
         row = [departure, routes[route_index][1], stops[stop_index][1], route_id]
+        key = (departure, route_id)
         for weekday in range(7):
-            if not (mask & (1 << weekday)):
+            if not (mask & (1 << weekday)) or trip_index in seen_trips[weekday]:
                 continue
-            previous = weekdays[weekday].get(route_id)
-            if previous is None or departure < previous[0]:
-                weekdays[weekday][route_id] = row
+            weekdays[weekday][key] = row
+            seen_trips[weekday].add(trip_index)
     return {"network": payload["meta"]["network"], "calendar_mode": "ROLLING",
             "time_semantics": "SCHEDULED_ONLY",
-            "weekdays": [[rows[key] for key in sorted(rows, key=lambda route_id: (rows[route_id][0], route_id))] for rows in weekdays]}
+            "weekdays": [[rows[key] for key in sorted(rows)] for rows in weekdays]}
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
