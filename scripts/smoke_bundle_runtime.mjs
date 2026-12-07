@@ -151,8 +151,11 @@ for (const network of ['DDD', 'AFTU']) {
     await new Promise((resolve) => setTimeout(resolve, 250))
     const pageText = window.document.body.textContent || ''
     check(`sélection réseau ${network} sans écran fatal`, !pageText.includes('pas pu afficher'))
-    const schedulePanel = window.document.querySelector(`.passbi-countdown-board[aria-label="Horaires programmés ${network}"]`)
-    check(`panneau horaires ${network}`, Boolean(schedulePanel))
+    // The DDD/AFTU line table is the only detailed timetable. The former
+    // independent PassBi countdown panel was deliberately removed to avoid
+    // mounting duplicate schedule UIs and loading the same data twice.
+    const duplicateSchedulePanel = window.document.querySelector('.passbi-countdown-board')
+    check(`aucun second panneau horaire pour ${network}`, !duplicateSchedulePanel)
     const item = window.document.querySelector(network === 'DDD' ? '.network-item-ddd' : '.network-item-aftu_tata')
     const header = item?.querySelector(':scope > .network-summary-header')
     const deadline = Date.now() + 10_000
