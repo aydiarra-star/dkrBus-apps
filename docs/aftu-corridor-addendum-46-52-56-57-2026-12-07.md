@@ -179,3 +179,21 @@ Sources directes :
 - TransitRun, fiche AFTU 76 : https://transitrun.com/fr/public-transit-line_76_226914
 - Moovit, passages AFTU 76 à Liberté 6 (direction « Camille Bassé », mise à jour 21 novembre 2026) : https://moovitapp.com/index/fr/transport_en_commun-Libert%C3%A9_6-Dakar-stop_37703158-5996
 - TransitByCity, reprise de la fiche 76 TransitRun : https://transitbycity.com/fr/senegal/dakar/operators/aftu/routes/76/
+
+
+## AFTU 77 — corridor de retour plausible, terminus Rufisque à harmoniser
+
+L'index officiel AFTU consulté le 7 décembre nomme la ligne 77 **Diamaguène – Liberté 5**. La fiche cartographique officielle « Dakar-Urbain ligne 77 », publiée le **14 juillet 2026**, décrit **Terminus Rufisque Cité Tacco – Pont Dangou – Sonadis Rufisque – boulevard Maurice Guèye – rond-point Djouti Ba Rufisque – RN1 – Keur Mbaye Fall – croisement Keur Massar – Poste Thiaroye – Bountou Pikine – croisement Cambérène – échangeur Hann – route du Front de Terre – Terminus Liberté 5**. L'index et la carte ne donnent donc pas le même nom de terminus de départ.
+
+TransitRun publie une direction **Terminus Liberté 5 → Arrêt de Bus**, avec 48 occurrences, qui passe par la route du Front de Terre, l'avenue Abdel Aziz / Bourguiba, N1, SIPS, Carrefour Mbao, Keur Mbaye Fall et Gare routière de Rufisque avant plusieurs arrêts génériques. La grille indiquée est semaine 05:15–22:15 / 15 min et samedi-dimanche 05:30–22:30 / 20 min.
+
+Moovit publie deux directions de 48 occurrences : Terminus Liberté 5 → « Cité Sofa » et Terminus 77 → Liberté 5. Les repères de la direction Rufisque comprennent les mêmes secteurs que la fiche officielle, mais le terminus « Cité Sofa » n'est pas explicitement relié à « Cité Tacco » ou à « Diamaguène ». Les horaires Moovit sont proches mais non identiques à ceux de TransitRun : semaine 05:20–22:20 / 12 min, week-end 05:25–22:13 / 18 min. La proximité des séquences est un indice de corridor, pas une preuve d'identité du terminus.
+
+**Décision : conserver le corridor cartographique officiel Rufisque Cité Tacco – Liberté 5, mais ne pas importer les 48 arrêts ni les horaires TransitRun/Moovit.** Ne pas remplacer Cité Tacco par Cité Sofa ou Diamaguène sans preuve de correspondance. Le sens inverse Moovit ne vaut pas validation opérateur indépendante.
+
+Sources directes :
+- AFTU, index officiel « Infos pratiques » : https://aftu-senegal.org/infos-pratiques/
+- AFTU, fiche cartographique ligne 77 (publication du 14 juillet 2026) : https://aftu-senegal.org/map/dakar-urbain-ligne-77/
+- TransitRun, fiche AFTU 77 : https://transitrun.com/fr/public-transit-line_77_226916
+- Moovit, direction Liberté 5 : https://moovitapp.com/index/fr/transport_en_commun-line-77-Dakar-5996-1618038-18051440-1
+- Moovit, direction Cité Sofa : https://moovitapp.com/index/fr/transport_en_commun-line-77-Dakar-5996-1618038-18051440-0
