@@ -161,3 +161,21 @@ Sources directes :
 - TransitRun, fiche AFTU 75 (52 arrêts, Marché → Gare de Colobane) : https://transitrun.com/fr/public-transit-line_75_226973
 - Moovit, direction Colobane (52 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-75-Dakar-5996-1618038-18051476-0
 - Moovit, PDF ligne 75 (direction Yeumbeul, 51 arrêts et grille retour) : https://appassets.mvtdev.com/map/48/l/5996/18051476.pdf
+
+
+## AFTU 76 — conflit de numérotation entre l'index opérateur et la fiche cartographique
+
+L'index officiel AFTU consulté le 7 décembre identifie la **ligne 76 comme Rufisque – Liberté 5**. Mais la fiche cartographique AFTU intitulée « Dakar-Urbain ligne 76 », publiée en juillet 2026, décrit un autre corridor : **Terminus SIPRES – rond-point Liberté 6 – marché Grand Yoff – Patte d’Oie – croisement Cambérène – Bountou Pikine – Poste Thiaroye – Fass Mbao – Mbedou Fass – MTOA – station Keur Massar – Terminus Cité Assurance**. Ce parcours ressemble au libellé SIPRES – Cité Assurance que l'index officiel attribue à la ligne 75, et non au corridor Rufisque – Liberté 5 attribué à la 76.
+
+TransitRun publie une fiche **AFTU 76** distincte : Voie de Dégagement Nord, 44 → Terminus 76, 71 occurrences. La séquence passe par Liberté 6, Grand Yoff, N1, SIPS, Carrefour Mbao, Boune et l’hôpital de Keur Massar. Elle ne confirme ni le terminus Rufisque ni le terminus Liberté 5 de l'index officiel, et ne correspond pas au corridor SIPRES – Cité Assurance de la fiche cartographique AFTU. La fiche TransitRun affiche semaine 04:55–21:52 / 9 min et samedi-dimanche 05:05–21:53 / 14 min.
+
+Moovit associe également le numéro 76 à la direction « Camille Bassé » dans les passages d'arrêt publiés, ce qui ne résout pas l'identité des terminus. Une autre source de reprise de données reproduit les 71 occurrences et les mêmes horaires TransitRun ; ce n'est pas une corroboration indépendante du corridor opérateur.
+
+**Décision : quarantaine documentaire renforcée.** Ne pas fusionner ces trois variantes sous le seul numéro 76, ne pas déplacer la fiche cartographique vers la ligne 75 sans preuve de l'opérateur, et ne pas importer les 71 arrêts ni les horaires TransitRun/Moovit. Conserver les tracés officiels déjà présents et attendre une confirmation explicite de la correspondance entre numéros, terminus et cartes.
+
+Sources directes :
+- AFTU, index officiel « Infos pratiques » : https://aftu-senegal.org/infos-pratiques/
+- AFTU, fiche cartographique intitulée ligne 76 : https://aftu-senegal.org/map/dakar-urbain-ligne-76/
+- TransitRun, fiche AFTU 76 : https://transitrun.com/fr/public-transit-line_76_226914
+- Moovit, passages AFTU 76 à Liberté 6 (direction « Camille Bassé », mise à jour 21 novembre 2026) : https://moovitapp.com/index/fr/transport_en_commun-Libert%C3%A9_6-Dakar-stop_37703158-5996
+- TransitByCity, reprise de la fiche 76 TransitRun : https://transitbycity.com/fr/senegal/dakar/operators/aftu/routes/76/
