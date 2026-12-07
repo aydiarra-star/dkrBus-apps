@@ -231,14 +231,27 @@ def fetch_feed(network: str, cache_dir: Path) -> bytes:
         raise ValueError(f"{network}: source size/SHA-256 mismatch")
     return data
 
-def build_network_summary(payload: dict) -> dict:
-    """Small weekly index for the always-visible network tiles."""
+def build_network_summary(payload: dict, *, origin_only: bool = False) -> dict:
+    """Small weekly index for the always-visible network tiles.
+
+    AFTU's historical feed is much larger than the other feeds. Its compact
+    network tile needs only the first boardable stop of each trip, not every
+    intermediate stop. The full stop-level feed remains untouched and is still
+    used by the expanded line board.
+    """
     trips, routes, stops, services = payload["trips"], payload["routes"], payload["stops"], payload["services"]
     last_sequence = [-1] * len(trips)
-    for trip_index, _stop_index, sequence, *_ in payload["stop_times"]:
-        if 0 <= trip_index < len(last_sequence) and sequence > last_sequence[trip_index]:
-            last_sequence[trip_index] = sequence
+    first_boardable_sequence: dict[int, int] = {}
     quarantined = set(payload["quarantined_trip_indexes"])
+    for trip_index, _stop_index, sequence, _arrival, departure, pickup_type in payload["stop_times"]:
+        if not (0 <= trip_index < len(trips)) or trip_index in quarantined:
+            continue
+        if sequence > last_sequence[trip_index]:
+            last_sequence[trip_index] = sequence
+        if origin_only and departure is not None and departure >= 0 and pickup_type == 0:
+            previous = first_boardable_sequence.get(trip_index)
+            if previous is None or sequence < previous:
+                first_boardable_sequence[trip_index] = sequence
     # Keep one entry per route/stop/departure. The previous index used only
     # departure seconds as its dictionary key, so two different routes leaving
     # at the same time silently overwrote one another. That made entire lines
@@ -247,7 +260,12 @@ def build_network_summary(payload: dict) -> dict:
     for trip_index, stop_index, sequence, _arrival, departure, pickup_type in payload["stop_times"]:
         if departure is None or departure < 0 or pickup_type != 0:
             continue
-        if trip_index in quarantined or not (0 <= trip_index < len(trips)) or sequence >= last_sequence[trip_index]:
+        if trip_index in quarantined or not (0 <= trip_index < len(trips)):
+            continue
+        if origin_only:
+            if sequence != first_boardable_sequence.get(trip_index):
+                continue
+        elif sequence >= last_sequence[trip_index]:
             continue
         trip = trips[trip_index]
         route_index, service_index = trip[1], trip[2]
@@ -289,7 +307,7 @@ def main() -> None:
         with target.open("wb") as handle:
             with gzip.GzipFile(fileobj=handle, mode="wb", mtime=0, compresslevel=9) as compressed:
                 compressed.write(raw)
-        summary = build_network_summary(payload)
+        summary = build_network_summary(payload, origin_only=(network == "AFTU"))
         summary_target = args.output_dir / f"{network.lower()}-summary.json"
         summary_target.write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")) + "\n")
         report.append({"network": network, "file": target.name, "gzip_bytes": target.stat().st_size,
