@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { FitBoundsOptions } from 'leaflet'
 import { Circle, MapContainer, Polyline, Rectangle, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import type { PublishedStop, SnapshotBounds } from '../domain/published'
@@ -266,15 +266,18 @@ function TransitMapView({
 }: TransitMapProps) {
   const [dddArcgisTracks, setDddArcgisTracks] = useState<DddArcgisMapTrack[]>([])
   const [dddArcgisStops, setDddArcgisStops] = useState<DddArcgisMapStop[]>([])
+  const dddArcgisLoaded = useRef(false)
   // Les couches ArcGIS sont des références historiques, séparées du calculateur.
   // Elles enrichissent la carte sans fabriquer d'horaires ou de positions de bus.
+  // Leur téléchargement est différé et suspendu pendant un trajet ou lorsque
+  // la couche DDD est masquée : le premier affichage mobile reste prioritaire.
   useEffect(() => {
-    if (import.meta.env.MODE === 'test') return
+    if (import.meta.env.MODE === 'test' || layers.ddd === false || journeyFocus || dddArcgisLoaded.current) return
     const controller = new AbortController()
-    const queryUrl = (url: string) => {
+    const queryUrl = (url: string, outFields: string) => {
       const query = new URLSearchParams({
         where: '1=1',
-        outFields: '*',
+        outFields,
         returnGeometry: 'true',
         outSR: '4326',
         f: 'geojson',
@@ -289,7 +292,7 @@ function TransitMapView({
           const layer = DDD_ARCGIS_MAP_TRACKS[nextIndex]
           nextIndex += 1
           try {
-            const response = await fetch(queryUrl(layer.url), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+            const response = await fetch(queryUrl(layer.url, 'OBJECTID'), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
             if (!response.ok) continue
             const collection = await response.json() as { features?: Parameters<typeof dddArcgisFeatureTracks>[1] }
             tracks.push(...dddArcgisFeatureTracks(layer.line, collection.features ?? []))
@@ -307,7 +310,7 @@ function TransitMapView({
       const [urbanCollections, suburbanStops] = await Promise.all([
         Promise.all(DDD_URBAN_ARCGIS_STOP_LAYERS.map(async (layer) => {
           try {
-            const response = await fetch(queryUrl(layer.layerUrl), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+            const response = await fetch(queryUrl(layer.layerUrl, 'OBJECTID,Nom_Arret'), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
             if (!response.ok) return []
             const collection = await response.json() as { features?: Parameters<typeof dddArcgisFeatureStops>[1] }
             return dddArcgisFeatureStops(layer.line, collection.features ?? [], `urban-${layer.layerId}`)
@@ -317,7 +320,7 @@ function TransitMapView({
         })),
         (async () => {
           try {
-            const response = await fetch(queryUrl(DDD_BANLIEUE_ARCGIS_STOP_LAYER_URL), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+            const response = await fetch(queryUrl(DDD_BANLIEUE_ARCGIS_STOP_LAYER_URL, 'OBJECTID,Nom_Arret,Nom_Ligne'), { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
             if (!response.ok) return []
             const collection = await response.json() as { features?: Parameters<typeof dddArcgisFeatureStops>[1] }
             const features = collection.features ?? []
@@ -339,9 +342,16 @@ function TransitMapView({
         setDddArcgisStops([...unique.values()])
       }
     }
-    void Promise.all([loadTracks(), loadStops()])
-    return () => controller.abort()
-  }, [])
+    const loadTimer = window.setTimeout(() => {
+      void Promise.all([loadTracks(), loadStops()]).then(() => {
+        if (!controller.signal.aborted) dddArcgisLoaded.current = true
+      })
+    }, 1200)
+    return () => {
+      window.clearTimeout(loadTimer)
+      controller.abort()
+    }
+  }, [layers.ddd, journeyFocus])
 
   const stops = useMemo(() => mappableStops(publishedStops), [publishedStops])
   const searchRoutePositions = useMemo(

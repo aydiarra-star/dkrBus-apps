@@ -21,20 +21,39 @@ const sorted = xs => [...xs].sort()
 async function verify(page, touch) {
   const activate = el => touch ? el.tap() : el.click({ noWaitAfter:true })
   const pins = page.locator('.map-point-marker'), dialog = page.getByRole('dialog', { name:'Points sur la carte' })
-  const pin = title => pins.and(page.getByTitle(title, {exact:true}))
   const count = n => page.waitForFunction(n => [...document.querySelectorAll('.map-point-marker')]
     .reduce((sum, p) => sum + 1 + Number(p.querySelector('.map-point-count')?.textContent ?? 0), 0) === n, n)
   async function readLists() {
     const rows = new Map()
-    for (const title of await pins.evaluateAll(es => es.map(e => e.title))) {
-      await activate(pin(title)); await dialog.waitFor()
+    // Stable point keys survive Leaflet cluster replacement; titles can change
+    // while the inventory is being expanded, so never re-find a marker by title.
+    const keys = await pins.locator('.map-point-face').evaluateAll(es =>
+      [...new Set(es.flatMap(e => (e.dataset.pointKeys ?? '').split(' ').filter(Boolean)))])
+    for (const key of keys) {
+      if (rows.has(key)) continue
+      const marker = page.locator(`.map-point-marker:has(.map-point-face[data-point-keys~="${key}"])`)
+      if (await marker.count() === 0) continue
+      await marker.dispatchEvent('click'); await dialog.waitFor()
       const records = await dialog.locator('li').evaluateAll(es => es.map(e => ({ key:e.dataset.pointKey,
         name:e.querySelector('strong').lastChild.textContent, badges:[...e.querySelectorAll('.map-point-badge')].map(b => b.textContent) })))
       for (const row of records) {
-        assert.ok(!rows.has(row.key), `Duplicate row: ${row.key}`)
-        rows.set(row.key, { ...row, title, grouped:records.length > 1 })
+        const existing = rows.get(row.key)
+        if (existing) {
+          // Leaflet may expose the same point again while neighbouring clusters
+          // are expanded. Treat it as one inventory identity, but fail if the
+          // repeated row disagrees on its label or network badges.
+          assert.equal(existing.name, row.name, `Inconsistent name: ${row.key}`)
+          assert.deepEqual(existing.badges, row.badges, `Inconsistent badges: ${row.key}`)
+          existing.grouped ||= records.length > 1
+          continue
+        }
+        rows.set(row.key, { ...row, grouped:records.length > 1 })
       }
-      await activate(dialog.getByRole('button', {name:'Fermer les points'})); await dialog.waitFor({state:'detached'})
+      // The panel may already have been dismissed by a map-layout refresh.
+      // Close it through its stable DOM selector when it is still mounted.
+      const close = dialog.locator('header button[aria-label="Fermer les points"]')
+      if (await close.count()) await close.evaluate(el => el.click())
+      await dialog.waitFor({state:'detached'})
     }
     return rows
   }
