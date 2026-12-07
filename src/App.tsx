@@ -2342,7 +2342,9 @@ function ExploreMobilityCountdowns({
                   {referenceNetwork
                     ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
                     : <BusLineScheduleBoard now={now} network={id} published={busEdition} />}
-                  <PassBiCountdownBoard network={id === 'ter' ? 'TER' : id === 'brt' ? 'BRT' : id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />
+                  {(id === 'ter' || id === 'brt') && (
+                    <PassBiCountdownBoard network={id === 'ter' ? 'TER' : 'BRT'} now={now} />
+                  )}
                 </div>
               )}
             </li>

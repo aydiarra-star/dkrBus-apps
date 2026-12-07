@@ -1555,6 +1555,10 @@ describe('décomptes dynamiques de l’Explorer', () => {
       const detail = container.querySelector(`.network-item-${network} .network-summary-detail`) as HTMLElement
       const board = detail.querySelector('.station-board') as HTMLElement
       expect(board).toBeTruthy()
+      // The line board is the sole DDD/AFTU timetable; never mount a second
+      // independent stop-search/countdown board beneath it.
+      expect(detail.querySelectorAll('.station-board')).toHaveLength(1)
+      expect(detail.querySelector('.passbi-countdown-board')).toBeNull()
       if (network === 'aftu_tata') {
         const directionButtons = [...board.querySelectorAll('.station-board-direction-toggle')]
         expect(directionButtons.length).toBeGreaterThanOrEqual(2 * 73) // distinct source variants may have additional rows
