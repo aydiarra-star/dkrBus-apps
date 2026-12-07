@@ -164,7 +164,21 @@ try {
   }
   // The 150 Moovit AFTU 73 occurrences (75 per direction) remain archived in quarantine, not in the passenger catalogue denominator.
   assert.equal(Object.values(summary).reduce((n,t)=>n+t.stops,0),4756,'Le catalogue passagers compte 4 756 rangs ; les 150 occurrences secondaires AFTU 73 sont exclues et restent archivées')
-  for(const folder of ['src/data/weekly-cells','src/data/bus-sheets']) for(const file of await readdir(folder)) if(file.endsWith('.json'))assert(attachments.has(`${folder}/${file}`),`${folder}/${file} : fichier sans raccordement de panneau`)
+  for(const folder of ['src/data/weekly-cells','src/data/bus-sheets']) for(const file of await readdir(folder)) if(file.endsWith('.json')) {
+    const path=`${folder}/${file}`
+    if (attachments.has(path)) continue
+    // A quarantined AFTU direction keeps its source transcription on disk for
+    // auditability, but it must not be attached to a passenger panel.
+    let quarantined = false
+    if (folder === 'src/data/weekly-cells') {
+      const cell = JSON.parse(await readFile(path, 'utf8'))
+      if (cell.family === 'aftu' && cell.code) {
+        const route = await json(`aftu-${cell.code}-directions.json`)
+        quarantined = route.sourceStatus === 'unverified-terminal-crosswalk'
+      }
+    }
+    assert(quarantined, `${path} : fichier sans raccordement de panneau ni quarantaine explicite`)
+  }
   if(root){
     await mkdir(root,{recursive:true}); const save=(file,text)=>writeFile(join(root,file),text)
     const md=['# Couverture des panneaux bus par occurrence','',
