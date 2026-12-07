@@ -1,22 +1,14 @@
 // Service worker de Dakar Bus.
-// Version du cache : incrémenter à chaque changement de stratégie. L'activation
-// purge tous les caches "dakar-bus-*" qui ne portent pas ce nom.
-//
-// v7 renouvelle le shell pour veille/Direct rue ; toutes les API restent hors cache.
-// v6 a retiré les anciens bundles qui contenaient des alertes de démonstration.
-// Les données trafic passent uniquement par /api (hors cache), jamais par le shell.
-// v5 a borné le cache. Sans plafond, chaque publication ajoute des fichiers
-// hachés dans le même cache et rien ne les retire tant que le nom ne change pas.
+// La version change à chaque évolution de stratégie ; l'activation supprime
+// les anciens caches afin qu'une copie obsolète ne puisse pas reprendre la main.
+// v9 corrige le périmètre des navigations et renouvelle les chemins du shell.
+// v8 bornait les entrées mais interceptait toutes les navigations du périmètre.
 
-/* policy:start */
-const CACHE_NAME = 'dakar-bus-shell-v8'
-// Shell (page, manifeste, icône) + quelques générations d'assets hachés.
-// Assez large pour un usage hors ligne, assez étroit pour ne pas croître sans fin.
+const CACHE_NAME = 'dakar-bus-shell-v9'
 const MAX_CACHE_ENTRIES = 48
 const SHELL_SUFFIXES = ['manifest.webmanifest', 'icons/icon.svg']
 
 function isApiPath(pathname) {
-  // "/api" avec ou sans slash final, y compris sous le préfixe GitHub Pages.
   return /\/api(\/|$)/.test(pathname)
 }
 
@@ -26,39 +18,21 @@ function isShellPath(pathname, basePath) {
   return SHELL_SUFFIXES.some((suffix) => pathname === `${base}${suffix}`)
 }
 
-/**
- * Clés à retirer pour rester sous `maxEntries`.
- *
- * Réserve ouverte : `keys` est supposé être l'ordre d'insertion de
- * `cache.keys()` (la plus ancienne en tête), comme le décrit la spécification
- * Cache. Cet ordre n'est pas vérifié dans un navigateur.
- *
- * Les entrées du shell ne sont jamais évincées : sinon le repli hors ligne
- * de la page d'accueil disparaîtrait. Si le shell dépasse déjà le plafond,
- * on n'évince que le reste — le cache peut alors rester au-dessus du plafond.
- * Un plafond illisible n'évince rien.
- */
 function keysToEvict(keys, maxEntries, isProtected) {
   if (!Number.isFinite(maxEntries) || maxEntries < 1) return []
   const list = Array.from(keys)
-  let protectedCount = 0
-  for (const key of list) {
-    if (isProtected(key)) protectedCount += 1
-  }
+  const protectedCount = list.filter(isProtected).length
   const overflow = list.length - Math.max(maxEntries, protectedCount)
   if (overflow <= 0) return []
-  const evictable = list.filter((key) => !isProtected(key))
-  return evictable.slice(0, overflow)
+  return list.filter((key) => !isProtected(key)).slice(0, overflow)
 }
-/* policy:end */
 
 const BASE_PATH = new URL('.', self.location.href).pathname
 const APP_SHELL = [BASE_PATH, ...SHELL_SUFFIXES.map((suffix) => BASE_PATH + suffix)]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
+    caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(APP_SHELL))
       .then(() => self.skipWaiting()),
   )
@@ -66,62 +40,55 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(keys.filter((key) => key.startsWith('dakar-bus-') && key !== CACHE_NAME).map((key) => caches.delete(key))),
-      )
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((key) => key.startsWith('dakar-bus-') && key !== CACHE_NAME)
+          .map((key) => caches.delete(key)),
+      ))
       .then(() => self.clients.claim()),
   )
 })
 
-/**
- * Met en cache puis évince le surplus.
- * Réserve ouverte, préexistante depuis dakar-bus-shell-v4 : ce put n'est pas
- * dans `event.waitUntil`. Le navigateur peut interrompre l'écriture si
- * l'événement `fetch` se termine avant. La borne ne corrige pas ce point et
- * ne l'aggrave pas — ce n'est pas une régression introduite par le plafond.
- */
-function remember(request, response) {
-  caches.open(CACHE_NAME).then(async (cache) => {
-    await cache.put(request, response)
-    const keys = await cache.keys()
-    const doomed = keysToEvict(keys, MAX_CACHE_ENTRIES, (cached) => {
-      try {
-        return isShellPath(new URL(cached.url).pathname, BASE_PATH)
-      } catch {
-        return false
-      }
-    })
-    await Promise.all(doomed.map((cached) => cache.delete(cached)))
+async function remember(request, response) {
+  const cache = await caches.open(CACHE_NAME)
+  await cache.put(request, response)
+  const keys = await cache.keys()
+  const doomed = keysToEvict(keys, MAX_CACHE_ENTRIES, (cached) => {
+    try {
+      return isShellPath(new URL(cached.url).pathname, BASE_PATH)
+    } catch {
+      return false
+    }
   })
+  await Promise.all(doomed.map((cached) => cache.delete(cached)))
 }
 
 self.addEventListener('fetch', (event) => {
   const request = event.request
   if (request.method !== 'GET' || request.cache === 'no-store') return
+
   const url = new URL(request.url)
   if (url.origin !== self.location.origin || isApiPath(url.pathname)) return
 
   if (request.mode === 'navigate') {
-    // Réseau d'abord pour la page d'accueil, repli sur la copie en cache hors ligne.
+    // Ne jamais détourner les autres pages du site : seul l'accueil de Dakar Bus
+    // bénéficie du mode hors ligne. Les chemins inconnus restent au navigateur.
+    if (!isShellPath(url.pathname, BASE_PATH)) return
+
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) remember(BASE_PATH, response.clone())
-          return response
-        })
-        .catch(async () => (await caches.match(BASE_PATH)) || Response.error()),
+      fetch(request).then(async (response) => {
+        if (!response.ok) return (await caches.match(BASE_PATH)) || response
+        await remember(BASE_PATH, response.clone())
+        return response
+      }).catch(async () => (await caches.match(BASE_PATH)) || Response.error()),
     )
     return
   }
 
-  // Ressources statiques : cache d'abord, puis réseau (et mise en cache des réponses de base).
   event.respondWith(
     caches.match(request).then((cached) =>
-      cached ||
-      fetch(request).then((response) => {
-        if (response.ok && response.type === 'basic') remember(request, response.clone())
+      cached || fetch(request).then(async (response) => {
+        if (response.ok && response.type === 'basic') await remember(request, response.clone())
         return response
       }),
     ),
