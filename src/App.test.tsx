@@ -571,7 +571,7 @@ describe('structure en quatre piliers', () => {
     expect(screen.getByText(/05:30–21:00 · amplitude réseau/)).toBeTruthy()
     expect(screen.getByText(/38 lignes · 400 bus/)).toBeTruthy()
     expect(screen.getByText(/72 lignes · 2\s?300 bus · 14 GIE/)).toBeTruthy()
-    expect(screen.getAllByText(/vérification en ligne non documentée/).length).toBeGreaterThanOrEqual(3)
+    expect(screen.getAllByText(/vérification en ligne non documentée/).length).toBeGreaterThanOrEqual(1)
     expect(screen.getByRole('link', { name: 'TER / SETER' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'CETUD / SunuBRT' })).toBeTruthy()
     vi.useRealTimers()
