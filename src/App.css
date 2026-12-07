@@ -4449,3 +4449,55 @@ button:disabled { cursor: not-allowed; }
   box-shadow: 0 0 0 3px rgba(148, 163, 184, .15);
   animation: none;
 }
+
+
+/* Mobile containment: DDD/AFTU detail boards must stay inside the iPhone panel.
+   Keep the page itself fixed-width; long stop names wrap inside their own rows. */
+.network-summary-section,
+.network-summary-list,
+.network-summary-item,
+.network-summary-detail,
+.network-summary-detail > *,
+.bus-board,
+.bus-board .station-board-list,
+.bus-board .station-board-line-group,
+.bus-board .station-board-direction-detail,
+.bus-board .station-board-itinerary,
+.bus-board .station-board-row {
+  min-width: 0;
+  max-width: 100%;
+}
+.network-summary-detail,
+.bus-board {
+  width: 100%;
+  box-sizing: border-box;
+}
+.bus-board .station-board-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+}
+.bus-board .station-board-stop,
+.bus-board .station-board-direction-action,
+.bus-board .station-board-passage {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bus-board .station-board-passage {
+  max-width: 100%;
+}
+@media (max-width: 820px) {
+  .network-summary-detail {
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow-x: clip;
+  }
+  .bus-board {
+    padding-inline: 8px;
+  }
+  .bus-board .station-board-row {
+    gap: 6px;
+    padding-inline: 2px;
+  }
+  .bus-board .station-board-stop {
+    overflow-wrap: anywhere;
+  }
+}
