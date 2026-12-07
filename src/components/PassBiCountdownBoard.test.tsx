@@ -52,6 +52,10 @@ describe.each(['DDD', 'AFTU'] as const)('affichage compact %s', network => {
     expect(container.querySelector('svg')).toBeNull()
     expect(container.textContent).toContain('Service non démarré')
 
+    rerender(<PassBiNetworkCountdown network={network} now={openingAt - 60 * 60_000} />)
+    expect(container.querySelector('[role="timer"]')).toBeNull()
+    expect(container.querySelector('svg')).toBeNull()
+
     rerender(<PassBiNetworkCountdown network={network} now={openingAt - 15 * 60_000} />)
     const upcoming = container.querySelector('.network-summary-passage.is-upcoming')!
     expect(upcoming.getAttribute('role')).toBe('timer')
