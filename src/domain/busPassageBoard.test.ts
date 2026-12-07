@@ -127,6 +127,20 @@ describe('time on a bus sign, not a trip planner', () => {
     expect(get(depot,74,'23:37:59',fri)).toMatchObject({ minutes:1 }); expect(get(depot,74,'23:38',fri).state).toBe('finished')
     expect(get(depot,74,'23:28',sat).state).toBe('finished')
   })
+  it('quarantine les deux fiches Moovit 71 et conserve le seul corridor officiel Keur Massar–Claudel', () => {
+    const [out,back] = dirs('aftu','71')
+    expect([out.from,out.to]).toEqual(['Terminus Keur Massar Extension','Terminus Claudel'])
+    expect(out.points).toHaveLength(18)
+    expect(out.points).toContain('Poste Thiaroye')
+    expect(out.points.at(-1)).toBe('Terminus Claudel')
+    expect(out.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-71/')
+    expect(out.clock).toBeNull()
+    expect(out.reason).toBe('Horaires opérateur non confirmés')
+    expect(back.points).toEqual([])
+    expect(back.clock).toBeNull()
+    expect(get(out,0,'12:00').state).toBe('unknown')
+    expect(get(back,0,'12:00').state).toBe('unknown')
+  })
   it('ne transpose pas les trois repères de Thiaroye en cas de changement de liste, de source ou de créneaux', () => {
     const ready = dirs('aftu','73')[0]
     const clock = modelClock('aftu','73','outbound',ready.points,'arrêts', { week:clockOf(ready).week, originBasis:ready.source, duration:69 })
