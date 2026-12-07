@@ -34,6 +34,7 @@ describe('parcours AFTU 41 vérifié dans les deux sens', () => {
     const line = BUS_BOARD_LINES.aftu.find((entry) => entry.code === '41')
     expect(route.sourceStatus).toBe('unverified-terminal-crosswalk')
     expect(line?.directions.map((direction) => direction.label)).toEqual(['Aller', 'Retour'])
-    expect(line?.directions.every((direction) => direction.points.length === 0 && direction.clock === null)).toBe(true)
+    expect(line?.directions.every((direction) => !direction.source.includes('moovitapp.com') && !direction.directionPage?.includes('moovitapp.com'))).toBe(true)
+    expect(line?.directions.some((direction) => direction.source === 'https://aftu-senegal.org/infos-pratiques/')).toBe(true)
   })
 })
