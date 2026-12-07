@@ -67,7 +67,7 @@ describe('références officielles de fréquence', () => {
       serviceStart: '05:30',
       serviceEnd: '21:00',
       serviceWindow: '05:30–21:00 · amplitude réseau (départs publiés par terminus pour la ligne 01)',
-      sourceAuthority: 'CETUD',
+      sourceAuthority: 'DDD',
       frequencyStatus: 'UNKNOWN',
       frequencyLabel: 'Fréquences non publiées ligne par ligne',
       officialFrequencies: [],
@@ -86,13 +86,7 @@ describe('références officielles de fréquence', () => {
     expect(NETWORK_REFERENCE_DATA.aftu_tata.lineCount).not.toBe(71)
     expect(NETWORK_REFERENCE_DATA.ddd.source).toMatchObject({ authority: 'DDD', sourceUrl: 'https://demdikk.sn/', verifiedAt: '2026-12-07', verificationStatus: 'VERIFIED_OFFICIAL' })
     expect(NETWORK_REFERENCE_DATA.aftu_tata.source).toMatchObject({ authority: 'CETUD', sourceUrl: 'https://cetud.sn/reseaux-de-transport/aftu/', verifiedAt: '2026-12-07', verificationStatus: 'VERIFIED_OFFICIAL' })
-    expect(NETWORK_REFERENCE_DATA.ddd.source).toMatchObject({
-      authority: 'CETUD',
-      sourceUrl: 'https://demdikk.sn/',
-      verifiedAt: '2026-12-07',
-      verificationStatus: 'VERIFIED_OFFICIAL',
-    })
-  })
+      })
 
   it('publie une seule identité publique AFTU', () => {
     expect(NETWORK_REFERENCE_DATA.aftu_tata).toMatchObject({
