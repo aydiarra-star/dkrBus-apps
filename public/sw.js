@@ -78,7 +78,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request).then(async (response) => {
         if (!response.ok) return (await caches.match(BASE_PATH)) || response
-        await remember(BASE_PATH, response.clone())
+        void remember(BASE_PATH, response.clone()).catch(() => {})
         return response
       }).catch(async () => (await caches.match(BASE_PATH)) || Response.error()),
     )
@@ -88,7 +88,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(request).then((cached) =>
       cached || fetch(request).then(async (response) => {
-        if (response.ok && response.type === 'basic') await remember(request, response.clone())
+        if (response.ok && response.type === 'basic') void remember(request, response.clone()).catch(() => {})
         return response
       }),
     ),
