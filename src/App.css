@@ -4431,3 +4431,7 @@ button:disabled { cursor: not-allowed; }
 .app-shell .station-board-context {
   display: none;
 }
+
+
+/* Avant l'ouverture, les arcs et le décompte suivent le jaune ambré de l'état UPCOMING. */
+.network-summary-passage.is-upcoming { --passage-green: #D97706; }
