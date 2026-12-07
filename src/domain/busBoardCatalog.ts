@@ -104,7 +104,11 @@ function aftuDirections(r: PublicBusLineReference): BusBoardDirection[] {
   }
   const a = points[0], b = points.at(-1)!
   const out = fits(a, r.origin) && fits(b, r.destination), back = fits(a, r.destination) && fits(b, r.origin)
-  if (out !== back) pair[out ? 0 : 1] = direction('aftu', c, out ? 'outbound' : 'inbound', points, 'repères', source)
+  if (out !== back) {
+    const side = out ? 'outbound' : 'inbound'
+    const route = direction('aftu', c, side, points, 'repères', source)
+    pair[out ? 0 : 1] = c === '70' ? unavailable(route, 'Horaires opérateur non confirmés') : route
+  }
   if ((c === '2' || c === '5') && out) {
     // Only the streets specifically marked 'retour' in the official text,
     // not the forward list reversed and not a list of TATA boarding stops.
