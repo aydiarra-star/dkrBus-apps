@@ -46,7 +46,7 @@ const entryPath = join(dist, 'assets', entryMatch[1])
 // Même environnement jsdom, avec les véritables fichiers horaires gzip produits
 // dans dist afin de vérifier aussi leur décompression et le compte à rebours.
 const dom = new JSDOM(indexHtml, {
-  url: 'https://yanks880.github.io/Dakar-Bus/',
+  url: 'https://aydiarra-star.github.io/dkrBus-apps/',
   pretendToBeVisual: true,
 })
 const { window } = dom

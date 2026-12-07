@@ -31,6 +31,8 @@ try {
 }
 
 check('politique de contenu', indexHtml.includes('Content-Security-Policy') && indexHtml.includes("script-src 'self'"))
+check('manifeste sous le préfixe GitHub Pages', indexHtml.includes('href="/dkrBus-apps/manifest.webmanifest"'))
+check('icône sous le préfixe GitHub Pages', indexHtml.includes('href="/dkrBus-apps/icons/icon.svg"'))
 
 let sw = ''
 try {
@@ -38,7 +40,8 @@ try {
 } catch {
   check('dist/sw.js', false, 'le service worker doit rester à la racine de l’application')
 }
-check('cache borné', sw.includes("CACHE_NAME = 'dakar-bus-shell-v8'") && sw.includes('MAX_CACHE_ENTRIES = 48') && sw.includes('function keysToEvict'), '')
+check('cache borné et renouvelé', sw.includes("CACHE_NAME = 'dakar-bus-shell-v9'") && sw.includes('MAX_CACHE_ENTRIES = 48') && sw.includes('function keysToEvict'), '')
+check('navigation limitée à l’accueil', sw.includes('if (!isShellPath(url.pathname, BASE_PATH)) return'))
 
 const assets = readdirSync(join(dist, 'assets'))
 const scripts = assets.filter((name) => name.endsWith('.js'))
