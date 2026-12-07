@@ -41,3 +41,14 @@ Sources :
 3. La ligne 69 nécessite une fiche directionnelle indépendante qui confirme le corridor officiel et ses deux sens.
 4. Aucun arrêt générique n'est renommé ou géolocalisé par supposition.
 5. Les données existantes et l'interface restent inchangées.
+
+
+## Source de référence prioritaire : TransitRun
+
+La recherche TransitRun pour AFTU 58 n'a pas fait ressortir de fiche Dakar 58 vérifiable dans les résultats consultés. Cela ne prouve pas l'absence de page ; le statut reste « fiche TransitRun non retrouvée », sans remplacer l'index AFTU ni les sources cartographiques officielles.
+
+Pour la **69**, TransitRun publie une fiche « Arrêt De Bus → Terminus 39 - 69 », 56 arrêts ; semaine 04:50–22:49 / 13 min ; samedi et dimanche 05:00–22:51 / 17 min. Les deux extrémités affichées ne correspondent pas explicitement aux terminus officiels Diamalaye et Tivaouane Peulh. Les nombreux arrêts génériques et l'absence de fiche retour raccordée empêchent l'intégration.
+
+- TransitRun AFTU 69 : https://transitrun.com/fr/public-transit-line_69_226970
+
+TransitRun devient la source de référence prioritaire pour la collecte AFTU ; en l'absence de fiche trouvée pour 58, aucune donnée ne doit être extrapolée.
