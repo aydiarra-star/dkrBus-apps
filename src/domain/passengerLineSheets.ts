@@ -30,7 +30,7 @@ const directions: TextDirection[] = DDD_PUBLISHED_ROUTES.filter(r => r.kind === 
 const transcription = 'https://github.com/aydiarra-star/dkrBus-apps/blob/e6240379239c4dc4750520930974ca38f151f0b7/src/'
 const reviewedNames: Record<string, [number, number]> = { '83': [93,90], '84': [73,73], '88': [78,81], '89': [55,53], '90': [82,82], '91': [70,70] }
 for (const file of Object.values(files)) {
-  if (file.network !== 'aftu' || file.code.endsWith('-unverified')) continue
+  if (file.network !== 'aftu' || file.code.endsWith('-unverified') || file.sourceStatus === 'unverified-terminal-crosswalk') continue
   const counts = reviewedNames[file.code]
   const out = file.directions?.outbound?.waypoints, back = file.directions?.inbound?.waypoints
   if (counts && out?.length === counts[0] && back?.length === counts[1] && (file.validatedByProjectOwner ||

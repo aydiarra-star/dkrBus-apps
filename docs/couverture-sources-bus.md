@@ -83,7 +83,7 @@ Les colonnes donnent les nombres d’occurrences par liste, sans additionner les
 | 38 | 13 | — | — | catalogue, descriptif | — |
 | 39 | 15 | — | — | catalogue, descriptif, horaires de référence | — |
 | 40 | 11 | — | — | catalogue, descriptif | 938 m vers Petersen ; 941 m vers Mbao |
-| 41 | 21 / 60 / 61 | — | — | catalogue, descriptif, horaires de référence | — |
+| 41 | 21 | — | — | catalogue, descriptif, horaires de référence | — |
 | 42 | 14 | 70 | 68 | catalogue, descriptif, repères, horaires de référence | — |
 | 43 | 15 | — | — | catalogue, descriptif, horaires de référence | — |
 | 44 | 13 | — | — | catalogue, descriptif | — |

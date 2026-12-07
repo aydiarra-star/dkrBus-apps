@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import route from './aftu-41-directions.json'
 import { BUS_BOARD_LINES } from '../domain/busBoardCatalog'
+import { PASSENGER_LINE_SHEETS } from '../domain/passengerLineSheets'
 
 describe('parcours AFTU 41 vérifié dans les deux sens', () => {
   it('conserve séparément les 60 arrêts Petersen → Guédiawaye', () => {
@@ -36,5 +37,12 @@ describe('parcours AFTU 41 vérifié dans les deux sens', () => {
     expect(line?.directions.map((direction) => direction.label)).toEqual(['Aller', 'Retour'])
     expect(line?.directions.every((direction) => !direction.source.includes('moovitapp.com') && !direction.directionPage?.includes('moovitapp.com'))).toBe(true)
     expect(line?.directions.some((direction) => direction.source === 'https://aftu-senegal.org/infos-pratiques/')).toBe(true)
+  })
+})
+
+
+describe('quarantaine des fiches AFTU 41', () => {
+  it('n’expose pas les deux fiches Moovit non raccordées dans les feuilles passagers', () => {
+    expect(PASSENGER_LINE_SHEETS.some((sheet) => sheet.network === 'aftu' && sheet.line === '41' && [60, 61].includes(sheet.labels.length))).toBe(false)
   })
 })
