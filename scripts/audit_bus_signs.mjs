@@ -173,8 +173,13 @@ try {
     if (folder === 'src/data/weekly-cells') {
       const cell = JSON.parse(await readFile(path, 'utf8'))
       if (cell.family === 'aftu' && cell.code) {
-        const route = await json(`aftu-${cell.code}-directions.json`)
-        quarantined = route.sourceStatus === 'unverified-terminal-crosswalk'
+        const routePath = join('src/data', `aftu-${cell.code}-directions.json`)
+        try {
+          const route = JSON.parse(await readFile(routePath, 'utf8'))
+          quarantined = route.sourceStatus === 'unverified-terminal-crosswalk'
+        } catch (error) {
+          if (error?.code !== 'ENOENT') throw error
+        }
       }
     }
     assert(quarantined, `${path} : fichier sans raccordement de panneau ni quarantaine explicite`)
