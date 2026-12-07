@@ -47,15 +47,28 @@ describe.each(['DDD', 'AFTU'] as const)('affichage compact %s', network => {
     expect(container.querySelector('[role="timer"]')).not.toBeNull()
     expect(container.querySelector('svg')).not.toBeNull()
 
-    rerender(<PassBiNetworkCountdown network={network} now={openingAt - 15 * 60_000} />)
+    rerender(<PassBiNetworkCountdown network={network} now={openingAt - 75 * 60_000} />)
     expect(container.querySelector('[role="timer"]')).toBeNull()
     expect(container.querySelector('svg')).toBeNull()
-    expect(container.textContent).toContain(`Reprise à ${start}`)
+    expect(container.textContent).toContain('Service non démarré')
+
+    rerender(<PassBiNetworkCountdown network={network} now={openingAt - 15 * 60_000} />)
+    const upcoming = container.querySelector('.network-summary-passage.is-upcoming')!
+    expect(upcoming.getAttribute('role')).toBe('timer')
+    expect(upcoming.querySelector('svg')).not.toBeNull()
+    expect(upcoming.textContent).toContain('15 min')
+    expect(upcoming.getAttribute('aria-label')).toContain('Ouverture du service')
+
+    rerender(<PassBiNetworkCountdown network={network} now={openingAt} />)
+    expect(container.querySelector('.network-summary-passage.is-upcoming')).toBeNull()
+    expect(container.querySelector('[role="timer"]')).not.toBeNull()
+    expect(container.querySelector('svg')).not.toBeNull()
 
     rerender(<PassBiNetworkCountdown network={network} now={closingAt} />)
     expect(container.querySelector('[role="timer"]')).toBeNull()
     expect(container.querySelector('svg')).toBeNull()
     expect(container.textContent).toContain('Fin de service')
+    expect(container.querySelector('.is-finished')).toBeNull()
   })
 
 })
