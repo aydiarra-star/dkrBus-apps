@@ -31,11 +31,11 @@ Sources :
 ## Décision de publication
 
 - Ne pas publier les deux fiches Moovit comme directions de la ligne AFTU 70 complète.
-- Conserver le tracé officiel de 15 repères Daroukhane → Jaxaay 2, sans horloge.
+- Conserver le tracé officiel de 14 repères Daroukhane → Jaxaay 2, sans horloge.
 - Ne pas inverser artificiellement les repères officiels pour produire un retour.
 - Conserver les deux transcriptions secondaires dans les données d'audit, mises en quarantaine.
 - Aucun changement UI, style, TER/BRT ou horaires validés des autres lignes.
 
 ## Tests attendus
 
-Le catalogue public ne doit plus consommer les fiches Moovit 58/57 arrêts. Il conserve le seul corridor officiel de 15 repères sans horloge et laisse le retour non confirmé.
+Le catalogue public ne doit plus consommer les fiches Moovit 58/57 arrêts. Il conserve le seul corridor officiel de 14 repères sans horloge et laisse le retour non confirmé.
