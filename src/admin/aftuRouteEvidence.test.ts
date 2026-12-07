@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { AFTU_ROUTE_EVIDENCE, getAftuRouteEvidence } from './aftuRouteEvidence'
 
 describe('adaptateur de preuves AFTU', () => {
-  it('charge les 28 fiches de parcours sans les injecter dans le catalogue public', () => {
-    expect(AFTU_ROUTE_EVIDENCE).toHaveLength(28)
-    expect(new Set(AFTU_ROUTE_EVIDENCE.map((route) => route.line)).size).toBe(28)
+  it('charge les 29 fiches de parcours sans les injecter dans le catalogue public', () => {
+    expect(AFTU_ROUTE_EVIDENCE).toHaveLength(29)
+    expect(new Set(AFTU_ROUTE_EVIDENCE.map((route) => route.line)).size).toBe(29)
     expect(getAftuRouteEvidence('86')?.outbound.waypoints).toHaveLength(68)
     expect(getAftuRouteEvidence('82')?.outbound.waypoints).toHaveLength(51)
     expect(getAftuRouteEvidence('82')?.inbound.waypoints).toHaveLength(49)
@@ -26,6 +26,16 @@ describe('adaptateur de preuves AFTU', () => {
     expect(route?.sourceStatus).toBe('user-provided-cetud-reference')
     expect(route?.outbound.waypoints.filter((name) => name === 'En Face Camp Lgi Mbao Près De La Station Total')).toHaveLength(1)
     expect(route?.outbound.waypoints.some((name) => name.includes('(doublon présent dans la source)'))).toBe(true)
+  })
+
+  it('conserve la ligne 41 en preuve documentaire sans valider ses terminus', () => {
+    const route = getAftuRouteEvidence('41')
+    expect(route?.outbound.waypoints).toHaveLength(60)
+    expect(route?.inbound.waypoints).toHaveLength(61)
+    expect(route?.outbound.genericStopLabels).toBeGreaterThan(0)
+    expect(route?.inbound.genericStopLabels).toBeGreaterThan(0)
+    expect(route?.sourceStatus).toBe('unverified-terminal-crosswalk')
+    expect(route?.validatedByProjectOwner).toBe(false)
   })
 
   it('conserve les deux sens de la ligne 87 sans transformer les départs théoriques en horaires par arrêt', () => {

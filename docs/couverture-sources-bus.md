@@ -207,6 +207,10 @@ Les colonnes donnent les nombres d’occurrences par liste, sans additionner les
 
 Hors attribution :
 - ddd1OperatorStops (1) : unspecified, 26 occurrences.
+- aftu-41-directions.json (41) : outbound, 60 occurrences.
+- aftu-41-directions.json (41) : outbound, 0 occurrences.
+- aftu-41-directions.json (41) : inbound, 61 occurrences.
+- aftu-41-directions.json (41) : inbound, 0 occurrences.
 - aftu-85-directions.json (85-unverified) : outbound, 89 occurrences.
 - aftu-85-directions.json (85-unverified) : inbound, 95 occurrences.
 - corridors : as-published, 4 occurrences.
