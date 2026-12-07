@@ -91,5 +91,8 @@ try {
   }
   if (values.json) await writeFile(values.json, JSON.stringify(report, null, 2) + '\n')
   if (values.markdown) await writeFile(values.markdown, md.join('\n'))
+  console.log('AUDIT_MARKDOWN_START')
+  console.log(md.join('\\n'))
+  console.log('AUDIT_MARKDOWN_END')
   console.log(JSON.stringify(report.totals, null, 2))
 } finally { await app.close() }
