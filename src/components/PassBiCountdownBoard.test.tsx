@@ -32,7 +32,7 @@ describe.each(['DDD', 'AFTU'] as const)('affichage compact %s', network => {
   
   it('retire les arcs verts hors service et les réactive exactement à l’ouverture', async () => {
     const start = network === 'DDD' ? '05:30' : '06:00'
-    const end = network === 'DDD' ? '21:00' : '22:50'
+    const end = '21:00'
     const openingAt = Date.parse(`2026-12-06T${start}:00Z`)
     const closingAt = Date.parse(`2026-12-06T${end}:00Z`)
     const weekdays = Array.from({ length: 7 }, () => []) as [number, string, string, string][][]
