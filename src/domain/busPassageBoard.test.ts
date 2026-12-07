@@ -114,7 +114,7 @@ describe('time on a bus sign, not a trip planner', () => {
     expect(out.clock).toBeNull()
     expect(out.reason).toBe('Sens non documenté')
     expect(back.from).toBe('Terminus Poste Thiaroye')
-    expect(back.to).toBe('Lac Rose')
+    expect(back.to).toBe('Terminus Lac Rose')
     expect(back.points).toEqual([
       'Terminus Poste Thiaroye','Yeumbeul','Boune','MTOA','Keur Massar',
       'Cité SAFCO','Niakourab','Darou Thioub','Croisement Niagues','Terminus Lac Rose',
