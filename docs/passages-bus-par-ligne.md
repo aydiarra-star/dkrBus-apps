@@ -8,6 +8,8 @@ Modèle `dakar-bus-board/v1`. [Hypothèses, sources et reproduction](modeles-pas
 | AFTU | 73 | 69 | 22 | 24 | 93 | 2927 | 736 | 0 | 3663 |
 | TATA | 65 | 64 | 0 | 56 | 120 | 0 | 1308 | 0 | 1308 |
 
+Les deux fiches secondaires Moovit de l’AFTU 73 (75 occurrences par sens, soit 150 rangs) restent archivées en quarantaine documentaire : elles ne sont plus comptées comme rangs du catalogue passagers et ne fournissent aucun horaire public. Le tracé officiel AFTU distinct est conservé sans horloge tant que les horaires opérateur ne sont pas confirmés.
+
 Une liste de repères peut décrire des rues ou des secteurs historiques, et non des arrêts de montée. « Deux listes » exige des rangs au-delà de l’origine dans chacun des deux sens documentaires. Ils peuvent relever d’éditions différentes ; cela ne certifie ni un aller-retour actuel ni l’identité physique des terminus. Une boucle n’est comptée qu’une fois. Un même numéro dans deux familles ne constitue pas deux services physiques.
 
 Empreinte de toutes les directions (ordre des appels, grilles hebdomadaires, profils et refus) : `27fe52d5f531b61b4452af07fa0dc642fc9c7da00bd2a0dee60b22acd30ef983`. Les bornes du tableau sont le premier et le dernier **créneau calculé à l’origine** le jeudi testé, pas des départs constatés.
