@@ -49,3 +49,12 @@ Statut : PARTIALLY_CORROBORATED / horaires CONFLICTING_SOURCES / ARRÊTS INCOMPL
 - Moovit, direction Jaxaay : https://moovitapp.com/index/fr/transport_en_commun-line-234-Dakar-5996-1618037-18051464-0
 - Moovit, direction Leclerc : https://moovitapp.com/index/fr/transport_en_commun-line-234-Dakar-5996-1618037-18051464-1
 - Moovit, fiche PDF et horaires de la ligne 234 : https://appassets.mvtdev.com/map/48/l/5996/18051464.pdf
+
+
+## Source de référence prioritaire : TransitRun
+
+La fiche TransitRun consultée pour la ligne 234 décrit uniquement le sens Gare Leclerc → Terminus Jaxaay : 53 arrêts. Elle publie les amplitudes suivantes : semaine 06:50–20:58 avec une fréquence de 8 min ; samedi et dimanche 07:00–21:00 avec une fréquence de 15 min. La page ne fournit pas de fiche retour dans les éléments consultés, ni d'horaires individuels à chaque arrêt dans son contenu texte.
+
+Cette source est désormais prioritaire pour la collecte documentaire du projet, mais elle ne résout pas l'absence de direction retour et ne valide pas les nombreux arrêts génériques. Conserver cette fiche comme sens aller candidat ; ne pas inventer le retour, ne pas interpoler les horaires de passage et ne pas injecter la grille dans le catalogue public sans corroboration opérationnelle.
+
+- TransitRun, DDD 234, Gare Leclerc → Terminus Jaxaay (53 arrêts) : https://transitrun.com/fr/public-transit-line_234_226871
