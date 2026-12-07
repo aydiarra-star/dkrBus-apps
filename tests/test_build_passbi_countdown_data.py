@@ -64,6 +64,20 @@ class PassBiProjectionTests(unittest.TestCase):
         self.assertEqual(summary["weekdays"][4], [[8 * 3600, "7", "Stop One", "R1"]])
         self.assertEqual(summary["weekdays"][5], [])
 
+    def test_aftu_network_summary_keeps_only_the_first_boardable_stop_per_trip(self):
+        data = make_zip({
+            "routes.txt": "route_id,route_short_name,route_long_name,route_type\\nR1,73,Origin - Destination,3\\n",
+            "stops.txt": "stop_id,stop_name,stop_lat,stop_lon\\nS1,No pickup,14.7,-17.4\\nS2,First boarding stop,14.8,-17.5\\nS3,Intermediate stop,14.9,-17.6\\nS4,Destination,14.6,-17.3\\n",
+            "calendar.txt": "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\\nWK,1,1,1,1,1,1,1,20220101,20231231\\n",
+            "trips.txt": "route_id,service_id,trip_id\\nR1,WK,T1\\n",
+            "stop_times.txt": "trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type\\nT1,08:00:00,08:00:00,S1,1,1\\nT1,08:10:00,08:10:00,S2,2,0\\nT1,08:20:00,08:20:00,S3,3,0\\nT1,08:30:00,08:30:00,S4,4,0\\n",
+        })
+        feed = self.parse("AFTU", data)
+        summary = builder.build_network_summary(feed, origin_only=True)
+        expected = [[8 * 3600 + 10 * 60, "73", "First boarding stop", "R1"]]
+        for weekday in range(7):
+            self.assertEqual(summary["weekdays"][weekday], expected)
+
     def test_network_summary_keeps_two_lines_departing_at_the_same_time(self):
         data = make_zip({
             "routes.txt": "route_id,route_short_name,route_long_name,route_type\nR1,7,Origin A - Destination A,3\nR2,73,Origin B - Destination B,3\n",
