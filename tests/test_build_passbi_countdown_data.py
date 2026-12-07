@@ -78,6 +78,20 @@ class PassBiProjectionTests(unittest.TestCase):
         self.assertEqual(summary["weekdays"][0], expected)
         self.assertEqual(summary["weekdays"][6], expected)
 
+    def test_network_summary_compacts_each_line_to_its_earliest_boardable_departure(self):
+        data = make_zip({
+            "routes.txt": "route_id,route_short_name,route_long_name,route_type\nR1,7,Origin - Destination,3\n",
+            "stops.txt": "stop_id,stop_name,stop_lat,stop_lon\nS1,Stop One,14.7,-17.4\nS2,Stop Two,14.8,-17.5\nS3,Stop Three,14.9,-17.6\n",
+            "calendar.txt": "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\nWK,1,1,1,1,1,1,1,20220101,20231231\n",
+            "trips.txt": "route_id,service_id,trip_id\nR1,WK,T1\nR1,WK,T2\n",
+            "stop_times.txt": "trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type\nT1,08:00:00,08:00:00,S1,1,0\nT1,08:10:00,08:10:00,S2,2,0\nT2,09:00:00,09:00:00,S3,1,0\nT2,09:10:00,09:10:00,S2,2,0\n",
+        })
+        feed = self.parse("DDD", data)
+        summary = builder.build_network_summary(feed)
+        expected = [[8 * 3600, "7", "Stop One", "R1"]]
+        self.assertEqual(summary["weekdays"][0], expected)
+        self.assertEqual(summary["weekdays"][6], expected)
+
     def test_normalizes_historical_calendar_dates_header_without_mutating_source(self):
         data = make_zip({
             "routes.txt": "route_id,route_short_name,route_long_name,route_type\nR1,7,Origin - Destination,3\n",
