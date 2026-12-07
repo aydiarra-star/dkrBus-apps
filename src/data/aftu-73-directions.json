@@ -1,7 +1,7 @@
 {
   "network": "aftu",
   "code": "73",
-  "sourceStatus": "quarantined-unverified-secondary-sheets",
+  "sourceStatus": "unverified-terminal-crosswalk",
   "outboundOrigin": "Lac Rose",
   "outboundDestination": "Thiaroye",
   "inboundOrigin": "Thiaroye",
