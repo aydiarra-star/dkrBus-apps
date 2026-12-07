@@ -4431,3 +4431,21 @@ button:disabled { cursor: not-allowed; }
 .app-shell .station-board-context {
   display: none;
 }
+
+
+/* Avant l'ouverture, les arcs et le décompte suivent le jaune ambré de l'état UPCOMING. */
+.network-item-ddd .network-summary-passage.is-upcoming,
+.network-item-aftu_tata .network-summary-passage.is-upcoming {
+  --passage-green: #D97706;
+}
+
+
+/* DDD/AFTU : un service fermé ou pas encore démarré reste neutre, jamais rouge.
+   Le point passe en ambre pendant la dernière heure (état UPCOMING) et en vert
+   à l'ouverture (état ACTIVE). TER/BRT conservent leur code d'état existant. */
+.network-item-ddd .network-summary-header[data-service-status="FINISHED"] .network-summary-dot,
+.network-item-aftu_tata .network-summary-header[data-service-status="FINISHED"] .network-summary-dot {
+  background: #94A3B8;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, .15);
+  animation: none;
+}

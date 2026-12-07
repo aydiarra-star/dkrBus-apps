@@ -79,6 +79,20 @@ export interface NetworkReferenceData {
 const NO_VERIFIED_DATE = null
 const NO_CALENDAR_VALIDITY: FrequencyValidityPeriod = { validFrom: null, validUntil: null }
 
+// Vérification en ligne des amplitudes auprès des pages officielles consultées le 07/12/2026.
+const DDD_SERVICE_SOURCE: FrequencySource = {
+  authority: 'DDD',
+  sourceUrl: 'https://demdikk.sn/',
+  verifiedAt: '2026-12-07',
+  verificationStatus: 'VERIFIED_OFFICIAL',
+}
+const AFTU_SERVICE_SOURCE: FrequencySource = {
+  authority: 'CETUD',
+  sourceUrl: 'https://cetud.sn/reseaux-de-transport/aftu/',
+  verifiedAt: '2026-12-07',
+  verificationStatus: 'VERIFIED_OFFICIAL',
+}
+
 /** URLs racines déjà référencées par le générateur GTFS et l'interface du dépôt. */
 export const FREQUENCY_SOURCES: Readonly<Record<'brt' | 'ter' | 'terPhase2' | 'cetud', FrequencySource>> = {
   brt: {
@@ -247,12 +261,12 @@ export const NETWORK_REFERENCE_DATA: Readonly<Record<ReferenceNetworkId, Network
     gieCount: null,
     serviceStart: '05:30',
     serviceEnd: '21:00',
-    serviceWindow: 'Premiers départs : 05:30–06:00 · derniers : 20:30–21:00',
+    serviceWindow: '05:30–21:00 · amplitude réseau (départs publiés par terminus pour la ligne 01)',
     frequencyStatus: 'UNKNOWN',
     frequencyLabel: 'Fréquences non publiées ligne par ligne',
     officialFrequencies: [],
-    sourceAuthority: 'CETUD',
-    source: FREQUENCY_SOURCES.cetud,
+    sourceAuthority: 'DDD',
+    source: DDD_SERVICE_SOURCE,
     validityPeriod: NO_CALENDAR_VALIDITY,
   },
   aftu_tata: {
@@ -266,13 +280,13 @@ export const NETWORK_REFERENCE_DATA: Readonly<Record<ReferenceNetworkId, Network
     vehicleCount: 2300,
     gieCount: 14,
     serviceStart: '06:00',
-    serviceEnd: '22:50',
-    serviceWindow: '06:00–22:50',
+    serviceEnd: '21:00',
+    serviceWindow: '06:00–21:00 · référence CETUD',
     frequencyStatus: 'UNKNOWN',
     frequencyLabel: 'Intervalle moyen partagé : 11,6 min · créneau projeté : 12 min',
     officialFrequencies: [],
     sourceAuthority: 'CETUD',
-    source: FREQUENCY_SOURCES.cetud,
+    source: AFTU_SERVICE_SOURCE,
     validityPeriod: NO_CALENDAR_VALIDITY,
   },
 }

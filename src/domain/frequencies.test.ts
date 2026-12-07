@@ -66,8 +66,8 @@ describe('références officielles de fréquence', () => {
       vehicleCount: 400,
       serviceStart: '05:30',
       serviceEnd: '21:00',
-      serviceWindow: 'Premiers départs : 05:30–06:00 · derniers : 20:30–21:00',
-      sourceAuthority: 'CETUD',
+      serviceWindow: '05:30–21:00 · amplitude réseau (départs publiés par terminus pour la ligne 01)',
+      sourceAuthority: 'DDD',
       frequencyStatus: 'UNKNOWN',
       frequencyLabel: 'Fréquences non publiées ligne par ligne',
       officialFrequencies: [],
@@ -77,20 +77,16 @@ describe('références officielles de fréquence', () => {
       vehicleCount: 2300,
       gieCount: 14,
       serviceStart: '06:00',
-      serviceEnd: '22:50',
+      serviceEnd: '21:00',
       sourceAuthority: 'CETUD',
       frequencyStatus: 'UNKNOWN',
       frequencyLabel: 'Intervalle moyen partagé : 11,6 min · créneau projeté : 12 min',
       officialFrequencies: [],
     })
     expect(NETWORK_REFERENCE_DATA.aftu_tata.lineCount).not.toBe(71)
-    expect(NETWORK_REFERENCE_DATA.ddd.source).toMatchObject({
-      authority: 'CETUD',
-      sourceUrl: 'https://cetud.sn',
-      verifiedAt: null,
-      verificationStatus: 'UNVERIFIED_IN_REPOSITORY',
-    })
-  })
+    expect(NETWORK_REFERENCE_DATA.ddd.source).toMatchObject({ authority: 'DDD', sourceUrl: 'https://demdikk.sn/', verifiedAt: '2026-12-07', verificationStatus: 'VERIFIED_OFFICIAL' })
+    expect(NETWORK_REFERENCE_DATA.aftu_tata.source).toMatchObject({ authority: 'CETUD', sourceUrl: 'https://cetud.sn/reseaux-de-transport/aftu/', verifiedAt: '2026-12-07', verificationStatus: 'VERIFIED_OFFICIAL' })
+      })
 
   it('publie une seule identité publique AFTU', () => {
     expect(NETWORK_REFERENCE_DATA.aftu_tata).toMatchObject({
@@ -102,7 +98,7 @@ describe('références officielles de fréquence', () => {
       lineCount: 72,
       vehicleCount: 2300,
       frequencyStatus: 'UNKNOWN',
-      serviceEnd: '22:50',
+      serviceEnd: '21:00',
     })
   })
 
