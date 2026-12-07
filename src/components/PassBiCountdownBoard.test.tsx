@@ -29,4 +29,33 @@ describe.each(['DDD', 'AFTU'] as const)('affichage compact %s', network => {
     expect(container.querySelector('.network-summary-line')).toBeNull()
     expect(board.textContent).not.toContain('16B')
   })
+  
+  it('retire les arcs verts hors service et les réactive exactement à l’ouverture', async () => {
+    const start = network === 'DDD' ? '05:30' : '06:00'
+    const end = network === 'DDD' ? '21:00' : '22:50'
+    const openingAt = Date.parse(`2026-12-06T${start}:00Z`)
+    const closingAt = Date.parse(`2026-12-06T${end}:00Z`)
+    const weekdays = Array.from({ length: 7 }, () => []) as [number, string, string, string][][]
+    weekdays[6] = [[12 * 3600 + 15 * 60, '16B', 'Gare Palais', 'route-16b']]
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ network, calendar_mode: 'ROLLING', time_semantics: 'SCHEDULED_ONLY', weekdays }),
+    }))
+
+    const { container, rerender } = render(<PassBiNetworkCountdown network={network} now={openingAt} />)
+    await act(async () => { await Promise.resolve(); await Promise.resolve() })
+    expect(container.querySelector('[role="timer"]')).not.toBeNull()
+    expect(container.querySelector('svg')).not.toBeNull()
+
+    rerender(<PassBiNetworkCountdown network={network} now={openingAt - 15 * 60_000} />)
+    expect(container.querySelector('[role="timer"]')).toBeNull()
+    expect(container.querySelector('svg')).toBeNull()
+    expect(container.textContent).toContain(`Reprise à ${start}`)
+
+    rerender(<PassBiNetworkCountdown network={network} now={closingAt} />)
+    expect(container.querySelector('[role="timer"]')).toBeNull()
+    expect(container.querySelector('svg')).toBeNull()
+    expect(container.textContent).toContain('Fin de service')
+  })
+
 })
