@@ -4,6 +4,7 @@
 // v9 corrige le périmètre des navigations et renouvelle les chemins du shell.
 // v8 bornait les entrées mais interceptait toutes les navigations du périmètre.
 
+/* policy:start */
 const CACHE_NAME = 'dakar-bus-shell-v9'
 const MAX_CACHE_ENTRIES = 48
 const SHELL_SUFFIXES = ['manifest.webmanifest', 'icons/icon.svg']
@@ -26,6 +27,8 @@ function keysToEvict(keys, maxEntries, isProtected) {
   if (overflow <= 0) return []
   return list.filter((key) => !isProtected(key)).slice(0, overflow)
 }
+
+/* policy:end */
 
 const BASE_PATH = new URL('.', self.location.href).pathname
 const APP_SHELL = [BASE_PATH, ...SHELL_SUFFIXES.map((suffix) => BASE_PATH + suffix)]
