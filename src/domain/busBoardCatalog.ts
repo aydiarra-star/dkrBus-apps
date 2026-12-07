@@ -57,7 +57,7 @@ function fits(point: string, end: string) {
 const flatAxes: Record<string, readonly [string, string]> = {
   '30': ['Guédiawaye', 'Gare de Colobane'], '58': ['Fass Mbao','Gueule Tapée'], '57': ['Rufisque', 'Liberté 6'], '62': ['Rufisque', 'Penc Mi'],
   '64': ['Guédiawaye', 'Rufisque'], '65': ['Colobane', 'Jaxaay'], '66': ['Yoff', 'Gorom'], '67': ['Rufisque', 'Ouakam'],
-  '68': ['Bargny', 'Yeumbeul'], '71': ['Keur Massar', 'Fann Hock / Claudel'],
+  '71': ['Keur Massar', 'Fann Hock / Claudel'],
   '75': ['Yeumbeul', 'Gare de Colobane'],
   '82': ['Rebeuss', 'Yeumbeul'],
 }
