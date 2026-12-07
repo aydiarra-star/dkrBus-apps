@@ -108,22 +108,22 @@ describe('time on a bus sign, not a trip planner', () => {
     expect([2,3].map(i => get(back,i,'05:50'))).toEqual(Array(2).fill({ state:'active', minutes:1, at:at('05:51') }))
     expect(get(back,72,'07:08:59')).toMatchObject({ minutes:1 }); expect(get(back,72,'07:09')).toMatchObject({ minutes:14 })
   })
-  it('quarantine les grilles Moovit 73 non confirmées et conserve uniquement le tracé officiel AFTU', () => {
+  it('active les grilles directionnelles AFTU 73 recoupées sans remplacer le corridor officiel', () => {
     const [out, back] = dirs('aftu','73')
-    expect(out.points).toEqual([])
-    expect(out.clock).toBeNull()
-    expect(out.reason).toBe('Sens non documenté')
-    expect(back.from).toBe('Terminus Poste Thiaroye')
-    expect(back.to).toBe('Terminus Lac Rose')
-    expect(back.points).toEqual([
-      'Terminus Poste Thiaroye','Yeumbeul','Boune','MTOA','Keur Massar',
-      'Cité SAFCO','Niakourab','Darou Thioub','Croisement Niagues','Terminus Lac Rose',
-    ])
-    expect(back.pointKind).toBe('repères')
-    expect(back.clock).toBeNull()
-    expect(back.reason).toBe('Horaires opérateur non confirmés')
-    expect(back.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-73/')
-    expect(get(back,0,'22:54').state).toBe('unknown')
+    expect([out.points.length,back.points.length]).toEqual([75,75])
+    expect([out.from,out.to,back.from,back.to]).toEqual(['Lac Rose','Thiaroye','Thiaroye','Lac Rose'])
+    expect(out.points[0]).toBe('Terminus 73')
+    expect(out.points.at(-1)).toBe('Dépot Thiaroye')
+    expect(back.points[0]).toBe('Dépot Thiaroye')
+    expect(back.points.at(-1)).toBe('Terminus 73')
+    expect(out.sourceHours?.file).toBe('src/data/weekly-cells/aftu-73-outbound.json')
+    expect(back.sourceHours?.file).toBe('src/data/weekly-cells/aftu-73-inbound.json')
+    expect(out.sourceHours?.source).toContain('4256342-0')
+    expect(back.sourceHours?.source).toContain('4256343-0')
+    expect(get(out,0,'05:54')).toMatchObject({state:'upcoming',at:at('05:55')})
+    expect(get(back,0,'05:49')).toMatchObject({state:'upcoming',at:at('05:50')})
+    expect(get(out,0,'06:04','2026-11-21')).toMatchObject({state:'upcoming',at:at('06:05','2026-11-21')})
+    expect(get(back,0,'05:59','2026-11-21')).toMatchObject({state:'upcoming',at:at('06:00','2026-11-21')})
   })
   it('requires the fingerprint of the consumed full ordered list, not the same family, code and count', () => {
     const d = dirs('aftu','89')[0], c = clockOf(d)
