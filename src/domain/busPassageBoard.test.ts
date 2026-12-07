@@ -100,7 +100,7 @@ describe('time on a bus sign, not a trip planner', () => {
     expect(dirs('ddd','TAF_TAF').map(d => [d.from,d.to])).not.toContainEqual(['Ouakam','Palais 2'])
   })
   it('does not truncate an actual directional window, transpose a return or forget the terminal', () => {
-    for (const [code,counts] of Object.entries({ '70':[58,57], '72':[78,78], '73':[75,75], '79':[92,93], '81':[71,71] })) {
+    for (const [code,counts] of Object.entries({ '72':[78,78], '73':[75,75], '79':[92,93], '81':[71,71] })) {
       const [a,b] = dirs('aftu',code); expect([a.points.length,b.points.length]).toEqual(counts)
       expect(a.points).not.toEqual([...b.points].reverse()); expect(get(b,b.points.length-1,'19:00').state).toBe('active')
     }
@@ -126,6 +126,20 @@ describe('time on a bus sign, not a trip planner', () => {
     expect(get(lac,74,'23:50',sun)).toEqual({ state:'finished' })
     expect(get(depot,74,'23:37:59',fri)).toMatchObject({ minutes:1 }); expect(get(depot,74,'23:38',fri).state).toBe('finished')
     expect(get(depot,74,'23:28',sat).state).toBe('finished')
+  })
+  it('quarantine les fiches Moovit 70 limitées au sous-corridor Jaxaay–Guédiawaye', () => {
+    const [out,back] = dirs('aftu','70')
+    expect([out.from,out.to]).toEqual(['Terminus Daroukhane Keur Serigne Assane','Terminus Jaxaay 2'])
+    expect(out.points).toHaveLength(15)
+    expect(out.points[0]).toContain('Daroukhane')
+    expect(out.points.at(-1)).toContain('Jaxaay 2')
+    expect(out.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-70/')
+    expect(out.clock).toBeNull()
+    expect(out.reason).toBe('Horaires opérateur non confirmés')
+    expect(back.points).toEqual([])
+    expect(back.clock).toBeNull()
+    expect(get(out,0,'12:00').state).toBe('unknown')
+    expect(get(back,0,'12:00').state).toBe('unknown')
   })
   it('ne transpose pas les trois repères de Thiaroye en cas de changement de liste, de source ou de créneaux', () => {
     const ready = dirs('aftu','73')[0]
