@@ -122,36 +122,23 @@ describe('16B : les colonnes de minuit appartiennent à la veille',()=>{
   })
 })
 
-// Literal cells, not the intermediate offsets interpolated by the old model.
-// Lock *every* original departure, CEM and terminal in both calendars.
-describe('73 : les lieux nommés de la fiche Lac Rose ne sont pas le relevé de Niague', () => {
+describe('73 : les grilles secondaires restent en quarantaine', () => {
   const dirs = BUS_BOARD_LINES.aftu.find(l=>l.code==='73')!.directions
-  it.each([0,1])('préserve les colonnes précédentes au rang et au départ, sens %i', i => {
-    const d=dirs[i], old=AFTU73_SHEETS[i], h=d.sourceHours!
-    expect(h.source).toBe(old.grid);expect(d.points).toHaveLength(75)
-    for (const day of ['weekday','saturday','sunday'] as const) {
-      const g=h[day]!, ref=day==='weekday'?old.weekday:old.weekend
-      const materialized = new Map(g.profiles.flatMap(p=>p.origins.map(o=>[o,p.elapsed] as const)))
-      expect(materialized.size).toBe(ref.arrival.length);expect(g.ranks).toEqual(Array.from({length:75},(_,j)=>j+1))
-      for(const [j,end] of ref.arrival.entries()) {
-        const cells=materialized.get(hhmm(clockMinutes(ref.start)!+j*ref.every))!
-        expect([1,old.cemRank,75].map(rank=>cells[g.ranks.indexOf(rank)])).toEqual([0,typeof ref.cem==='number'?ref.cem:ref.cem[j],end])
-      }
-    }
-    expect(existingSheetHours('aftu','73',{...d,clock:null})?.weekday).toBe(h.weekday)
-    expect(existingSheetHours('aftu','73',{...d,pointKind:'repères'})).toBeUndefined()
-    expect(existingSheetHours('aftu','73',{...d,from:'Station Ciel Oil/Thiaroye'})).toBeUndefined()
-    expect(existingSheetHours('tata','73',d)).toBeUndefined()
-  })
-  it('ne reporte pas les heures du marché au terminus ni entre deux occurrences anonymes', () => {
-    const [go,back] = dirs.map(d=>compileSign(d,date(thursday,'00:00')))
-    const at=(s: string)=>date(thursday,s)
-    expect(go.at(7,at('06:00:59')).passage).toMatchObject({at:at('06:01'),minutes:1})
-    expect(back.at(69,at('06:42:59')).passage).toMatchObject({at:at('06:43'),minutes:1})
-    expect([5,6].map(r=>go.at(r,at('07:24:59')).passage)).toEqual([{state:'active',at:at('07:25'),minutes:1},{state:'active',at:at('07:26'),minutes:2}])
-    expect(dirs[0].points[50]).toBe('École Boune'); expect(dirs[0].sourceHours?.printedLabels).toMatchObject({51:'Arrêt De Bus',52:'École Boune'})
-    expect(go.at(51,at('06:35:59')).passage).toMatchObject({at:at('06:36')});expect(go.at(52,at('06:35:59')).passage).toMatchObject({at:at('06:37')})
-    expect(back.at(74,at('23:48:59')).passage).toMatchObject({at:at('23:49')})
-    expect(back.at(74,at('23:49')).passage.state).toBe('finished')
+  it('conserve le tracé officiel sans publier les listes et horaires Moovit non confirmés', () => {
+    const [out,back]=dirs
+    expect(out.points).toEqual([])
+    expect(out.clock).toBeNull()
+    expect(back.points).toEqual([
+      'Terminus Poste Thiaroye','Yeumbeul','Boune','MTOA','Keur Massar',
+      'Cité SAFCO','Niakourab','Darou Thioub','Croisement Niagues','Terminus Lac Rose',
+    ])
+    expect(back.clock).toBeNull()
+    expect(back.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-73/')
+    expect(existingSheetHours('aftu','73',back)).toBeUndefined()
+    expect(existingSheetHours('aftu','73',{...back,source:AFTU73_SHEETS[0].page,points:[...AFTU73_SHEETS[0].from ? back.points : back.points]})).toBeUndefined()
+    // The source transcription remains archived, but neither 75-stop Moovit
+    // sheet is exposed as a passenger direction or a public timetable.
+    expect(AFTU73_SHEETS).toHaveLength(2)
+    expect(AFTU73_SHEETS.every(sheet=>sheet.weekday.arrival.length>0 && sheet.weekend.arrival.length>0)).toBe(true)
   })
 })
