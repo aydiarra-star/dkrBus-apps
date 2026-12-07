@@ -4434,7 +4434,10 @@ button:disabled { cursor: not-allowed; }
 
 
 /* Avant l'ouverture, les arcs et le décompte suivent le jaune ambré de l'état UPCOMING. */
-.network-summary-passage.is-upcoming { --passage-green: #D97706; }
+.network-item-ddd .network-summary-passage.is-upcoming,
+.network-item-aftu_tata .network-summary-passage.is-upcoming {
+  --passage-green: #D97706;
+}
 
 
 /* DDD/AFTU : un service fermé ou pas encore démarré reste neutre, jamais rouge.
