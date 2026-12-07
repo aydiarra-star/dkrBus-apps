@@ -78,6 +78,21 @@ class PassBiProjectionTests(unittest.TestCase):
         self.assertEqual(summary["weekdays"][0], expected)
         self.assertEqual(summary["weekdays"][6], expected)
 
+    def test_network_summary_is_compact_per_route_and_weekday(self):
+        data = make_zip({
+            "routes.txt": "route_id,route_short_name,route_long_name,route_type\\nR1,7,Origin - Destination,3\\nR2,73,Origin B - Destination B,3\\n",
+            "stops.txt": "stop_id,stop_name,stop_lat,stop_lon\\nS1,Origin A,14.7,-17.4\\nS2,Intermediate A,14.8,-17.5\\nS3,Origin B,14.9,-17.6\\nS4,Terminal B,14.6,-17.3\\n",
+            "calendar.txt": "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\\nWK,1,1,1,1,1,1,1,20220101,20231231\\n",
+            "trips.txt": "route_id,service_id,trip_id\\nR1,WK,T1\\nR1,WK,T2\\nR2,WK,T3\\n",
+            "stop_times.txt": "trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type\\nT1,08:00:00,08:00:00,S1,1,0\\nT1,08:10:00,08:10:00,S2,2,0\\nT2,08:30:00,08:30:00,S1,1,0\\nT2,08:40:00,08:40:00,S2,2,0\\nT3,08:00:00,08:00:00,S3,1,0\\nT3,08:12:00,08:12:00,S4,2,0\\n",
+        })
+        feed = self.parse("AFTU", data)
+        summary = builder.build_network_summary(feed)
+        expected = [[8 * 3600, "7", "Origin A", "R1"], [8 * 3600, "73", "Origin B", "R2"]]
+        self.assertEqual(summary["weekdays"][0], expected)
+        self.assertEqual(summary["weekdays"][6], expected)
+        self.assertEqual(len(summary["weekdays"][0]), 2)
+
     def test_normalizes_historical_calendar_dates_header_without_mutating_source(self):
         data = make_zip({
             "routes.txt": "route_id,route_short_name,route_long_name,route_type\nR1,7,Origin - Destination,3\n",
