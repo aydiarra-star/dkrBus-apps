@@ -260,3 +260,24 @@ Sources directes :
 - AFTU, fiche cartographique ligne 81 : https://aftu-senegal.org/map/dakar-urbain-ligne-81/
 - TransitRun, fiche AFTU 81 : https://transitrun.com/fr/public-transit-line_81_226912
 - Moovit, fiche direction Baux Maraîchers : https://moovitapp.com/index/fr/transport_en_commun-line-81-Dakar-5996-1618038-18051489-0
+
+
+## AFTU 82 — conflit de numéro et de corridor entre les sources
+
+L'index officiel AFTU consulté le 7 décembre affiche **82 : Rufisque Arafat – Zone de Captage**. La fiche cartographique officielle AFTU publiée le **14 juillet 2026** sous le numéro 82 décrit pourtant un autre corridor : **Terminus COMICO – Mbedou Fass – Fass Mbao – Poste Thiaroye – autoroute à péage – Colobane – Lycée Kennedy – Place de l'Obélisque – rue 37 – rue 22 – Marché Tilène – avenue Blaise Diagne – Service d'Hygiène – Terminus Lat Dior**. Le guide officiel de mobilité JOJ 2026 cite également **82 – COMICO Yeumbeul – Lat Dior**, ce qui rapproche le guide de la fiche cartographique, mais contredit l'index AFTU actuel.
+
+TransitRun publie une fiche **AFTU 82** de 49 arrêts, **Marché → Avenue Pl 52, 122**, semaine 05:20–22:08 / 16 min et samedi-dimanche 05:30–22:10 / 20 min. Moovit expose deux directions sous l'intitulé **Yeumbeul – Rebeuss** : une fiche Yeumbeul de 51 arrêts, Avenue Pl 52, 122 → arrêt générique, semaine 05:25–22:05 / 20 min et week-end 05:35–22:15 / 25 min ; une fiche Rebeuss de 49 arrêts, Marché → Avenue Pl 52, 122, semaine 05:20–22:08 / 16 min et week-end 05:30–22:10 / 20 min. La fiche TransitRun et la direction Moovit Rebeuss partagent le même axe et le même nombre d'arrêts, mais ne raccordent pas les terminus officiels COMICO / Lat Dior. Plusieurs appels Moovit sont génériques. La séquence publiée par TransitRun ressemble aussi à un axe Yeumbeul–Colobane, et ne constitue pas une confirmation du corridor cartographique officiel.
+
+Une ancienne grille tarifaire AFTU reproduite en ligne associe **Rufisque Arafat – Zone de Captage** à la ligne 83, et non à la 82. Cette pièce historique ne permet pas de trancher la numérotation actuelle ; elle renforce toutefois le risque de décalage entre les numéros affichés dans les index.
+
+**Décision : aucune injection des 49/51 arrêts ni des horaires secondaires de la 82.** Conserver séparément le corridor officiel cartographique COMICO–Lat Dior et les libellés de l'index officiel tels qu'ils sont publiés, sans les fusionner. Ne pas réattribuer le corridor Rufisque Arafat–Zone de Captage à la 83 ni corriger le numéro par hypothèse. Ne pas générer de retour en inversant une fiche et ne pas convertir les fréquences en heures de passage individuelles. La contradiction doit être résolue par une preuve opérateur actuelle.
+
+Sources directes :
+- AFTU, index officiel « Infos pratiques » : https://aftu-senegal.org/infos-pratiques/
+- AFTU, fiche cartographique ligne 82 (publication du 14 juillet 2026) : https://aftu-senegal.org/map/dakar-urbain-ligne-82/
+- AFTU, archive des fiches cartographiques Dakar : https://aftu-senegal.org/collection/dakar-lignes-urbaines/
+- Guide officiel de mobilité JOJ Dakar 2026, page 24 : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
+- TransitRun, fiche AFTU 82 : https://transitrun.com/fr/public-transit-line_82_226974
+- Moovit, direction Yeumbeul : https://moovitapp.com/index/fr/transport_en_commun-line-82-Dakar-5996-1618038-18051521-1
+- Moovit, direction Rebeuss : https://moovitapp.com/index/en/public_transit-line-82-Dakar-5996-1618038-18051521-0
+- Ancienne grille tarifaire AFTU reproduite en ligne, ligne 83 : https://cafeactu.com/wp-content/uploads/2020/07/TARIFICATION-DES-LIGNES.pdf#page=65
