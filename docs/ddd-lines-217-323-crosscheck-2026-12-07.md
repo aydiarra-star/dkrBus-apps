@@ -69,3 +69,20 @@ Sources :
 3. La ligne 323 ne doit pas être créée sur la seule base de Moovit.
 4. Les arrêts génériques ne sont ni renommés ni géolocalisés par supposition.
 5. Les futures intégrations nécessitent la preuve du corridor, des deux sens et du rattachement opérateur.
+
+
+## Source de référence prioritaire : TransitRun
+
+### Ligne 217
+
+La fiche TransitRun consultée décrit Terminus Rufisque → Stade Municipal avec 126 arrêts. Calendrier publié : semaine 05:45–19:30, fréquence 25 min ; samedi 06:30–20:00, fréquence 20 min ; dimanche 07:00–20:00, fréquence 25 min. Cette séquence confirme une longue fiche directionnelle partant de Rufisque, mais ne raccorde pas le terminus de départ au corridor DDD Thiaroye–Ouakam identifié dans le catalogue. La fiche retour n'a pas été retrouvée dans le contenu consulté. Ne pas injecter cette séquence ni déduire le retour.
+
+TransitRun, DDD 217 : https://transitrun.com/fr/public-transit-line_217_226897
+
+### Ligne 323
+
+La fiche TransitRun présente une boucle de 55 arrêts, avec de nombreux libellés génériques. Calendrier publié : semaine 05:00–21:00, fréquence 30 min ; samedi 05:30–20:30, fréquence 45 min ; dimanche 06:00–21:00, fréquence 50 min. Cette fiche circulaire ne correspond pas à deux directions Case Ba ↔ Sham explicitement identifiées dans les fiches Moovit. Elle ne confirme pas à elle seule le corridor opérateur Case Ba–Sham ni le rattachement commercial des 55 arrêts. Ne pas créer ou alimenter une ligne publique 323 à partir de cette seule fiche.
+
+TransitRun, DDD 323 : https://transitrun.com/fr/public-transit-line_323_226863
+
+TransitRun devient la source de référence prioritaire pour les collectes de lignes DDD. Les fiches ci-dessus restent toutefois des candidats documentaires : aucun arrêt générique ne doit être renommé, géolocalisé ou transformé en passage horaire sans preuve explicite.
