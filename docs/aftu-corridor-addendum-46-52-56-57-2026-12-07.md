@@ -68,3 +68,22 @@ Sources :
 3. Les lignes 46 et 52 nécessitent une preuve d'identité de corridor avant réutilisation des horaires Moovit.
 4. La ligne 56 nécessite l'arbitrage Jaxaay 1 / Jaxaay 2 et une correspondance des arrêts génériques.
 5. Les données existantes et les composants d'affichage restent inchangés.
+
+
+## Source de référence prioritaire : TransitRun
+
+Les fiches TransitRun AFTU consultées donnent les éléments suivants, à conserver par direction sans fabriquer de retour :
+
+- **46** : Avenue Pl 52, 122 → arrêt générique, 71 arrêts ; semaine 04:40–22:00 / 20 min ; samedi et dimanche 05:00–22:00 / 30 min. Le terminus générique ne confirme pas Lat Dior.
+- **52** : Gare Baux Maraîchers → Garage Keur Massar, 49 arrêts ; semaine 05:50–21:00 / 13 min ; samedi et dimanche 06:00–20:44 / 17 min. Le départ ne correspond pas au libellé officiel Bountou Pikine.
+- **56** : Avenue Petersen, 15 → arrêt générique, 44 arrêts ; semaine 05:20–21:50 / 15 min ; samedi et dimanche 05:40–22:00 / 20 min. Cette fiche ne confirme pas l'origine officielle Jaxaay 2.
+- **57** : Terminus 57 → Route des Niayes / Av. Abdel Aziz, 56 arrêts ; semaine 04:40–21:00 / 10 min ; samedi et dimanche 05:10–20:55 / 15 min. Elle recoupe une partie de l'axe Rufisque–Grand Yoff mais ne prouve pas l'arrivée au Rond-point Liberté 6.
+- **53** : Terminus 53 - 315 → arrêt générique, 96 arrêts ; semaine 05:50–21:59 / 17 min ; samedi et dimanche 06:05–21:51 / 22 min. Le terminus final n'est pas nommé Sébikotane/Keur Massar et le corridor officiel ne peut pas être certifié par cette page seule.
+
+Ces fiches TransitRun sont la base prioritaire pour la collecte, mais elles ne donnent pas ici les retours raccordés. Les terminus incomplets et les différences avec les libellés officiels interdisent toute injection immédiate.
+
+- TransitRun AFTU 46 : https://transitrun.com/fr/public-transit-line_46_226930
+- TransitRun AFTU 52 : https://transitrun.com/fr/public-transit-line_52_226941
+- TransitRun AFTU 56 : https://transitrun.com/fr/public-transit-line_56_226940
+- TransitRun AFTU 57 : https://transitrun.com/fr/public-transit-line_57_226964
+- TransitRun AFTU 53 : https://transitrun.com/fr/public-transit-line_53_226943
