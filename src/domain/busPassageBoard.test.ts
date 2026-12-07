@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { BUS_BOARD_LINES } from './busBoardCatalog'
-import { thiaroyeCheckpoints } from './thiaroyeCheckpoints'
 import { checkpointProfiles, modelClock } from './busBoardModel'
 import { boardDay, busPassage, datedBusBoards, everyDay, transcribedOffsets, type BusBoardDirection, type BusFamily } from './busPassageBoard'
 import { midnight, MINUTE, originSlots } from './stopPassageCountdown'
@@ -100,44 +99,92 @@ describe('time on a bus sign, not a trip planner', () => {
     expect(dirs('ddd','TAF_TAF').map(d => [d.from,d.to])).not.toContainEqual(['Ouakam','Palais 2'])
   })
   it('does not truncate an actual directional window, transpose a return or forget the terminal', () => {
-    for (const [code,counts] of Object.entries({ '70':[58,57], '72':[78,78], '73':[75,75], '79':[92,93], '81':[71,71] })) {
+    for (const [code,counts] of Object.entries({ '70':[58,57], '72':[78,78], '79':[92,93], '81':[71,71] })) {
       const [a,b] = dirs('aftu',code); expect([a.points.length,b.points.length]).toEqual(counts)
       expect(a.points).not.toEqual([...b.points].reverse()); expect(get(b,b.points.length-1,'19:00').state).toBe('active')
     }
-    const lac = dirs('aftu','73')[1]; expect(lac.to).toBe('Lac Rose'); expect(get(lac,0,'22:54')).toMatchObject({ minutes:1 })
     expect(get(dirs('aftu','65')[0],0,'22:56')).toMatchObject({ minutes:1 })
     const [out,back] = dirs('aftu','84'); expect(back.points[0]).toMatch(/Delafosse/); expect(out.points.at(-1)).not.toBe(back.points[0])
     expect([2,3].map(i => get(back,i,'05:50'))).toEqual(Array(2).fill({ state:'active', minutes:1, at:at('05:51') }))
     expect(get(back,72,'07:08:59')).toMatchObject({ minutes:1 }); expect(get(back,72,'07:09')).toMatchObject({ minutes:14 })
   })
-  it('suit la colonne de la 73 jusqu’au CEM et au terminus, semaine et week-end séparés', () => {
-    const [depot, lac] = dirs('aftu','73'), fri = '2026-11-20', sat = '2026-11-21', sun = '2026-11-22'
-    for (const [dir, weekday, weekend] of [[depot,37,27],[lac,42,30]] as const) {
-      for (const [date, count] of [[fri,weekday],[sat,weekend],[sun,weekend]] as const) {
-        expect(boardDay(dir,at('00:00',date))!.profiles.flatMap(p => p.today)).toHaveLength(count)
-      }
-      expect(get(dir,74,'12:00','2026-12-25')).toEqual({ state:'calendar' })
-    }
-    expect(get(depot,73,'06:52:59',fri)).toMatchObject({ minutes:1, at:at('06:53',fri) })
-    expect(get(depot,74,'06:54',fri)).toMatchObject({ at:at('07:29',fri) }) // not 06:54 plus a headway
-    expect(get(depot,74,'06:54',sat)).toMatchObject({ at:at('07:05',sat) })
-    expect(get(lac,1,'07:05',fri)).toMatchObject({ minutes:1, at:at('07:06',fri) })
-    expect(get(lac,74,'08:21:59',fri)).toMatchObject({ minutes:1, at:at('08:22',fri) })
-    expect(get(lac,74,'23:50',sun)).toEqual({ state:'finished' })
-    expect(get(depot,74,'23:37:59',fri)).toMatchObject({ minutes:1 }); expect(get(depot,74,'23:38',fri).state).toBe('finished')
-    expect(get(depot,74,'23:28',sat).state).toBe('finished')
+  it('quarantine les grilles Moovit 73 non confirmées et conserve uniquement le tracé officiel AFTU', () => {
+    const [out, back] = dirs('aftu','73')
+    expect(out.points).toEqual([])
+    expect(out.clock).toBeNull()
+    expect(out.reason).toBe('Sens non documenté')
+    expect(back.from).toBe('Terminus Poste Thiaroye')
+    expect(back.to).toBe('Terminus Lac Rose')
+    expect(back.points).toEqual([
+      'Terminus Poste Thiaroye','Yeumbeul','Boune','MTOA','Keur Massar',
+      'Cité SAFCO','Niakourab','Darou Thioub','Croisement Niagues','Terminus Lac Rose',
+    ])
+    expect(back.pointKind).toBe('repères')
+    expect(back.clock).toBeNull()
+    expect(back.reason).toBe('Horaires opérateur non confirmés')
+    expect(back.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-73/')
+    expect(get(back,0,'22:54').state).toBe('unknown')
   })
-  it('ne transpose pas les trois repères de Thiaroye en cas de changement de liste, de source ou de créneaux', () => {
-    const ready = dirs('aftu','73')[0]
-    const clock = modelClock('aftu','73','outbound',ready.points,'arrêts', { week:clockOf(ready).week, originBasis:ready.source, duration:69 })
-    const d = { ...ready, clock }
-    expect(thiaroyeCheckpoints(d)).toEqual(ready)
-    for (const other of [{ ...d, clock:{ ...clock, originBasis:'autre grille' } }, { ...d, source:'autre fiche' }, { ...d, to:d.from }, { ...d, clock:null },
-      { ...d, points:d.points.map((v,i) => i === 10 ? v+' bis' : v) }, { ...d, clock: { ...clock, week: { ...clock.week, sunday:null } } },
-      { ...d, clock:{ ...clock, week:{ ...clock.week, weekday:[{start:'05:56',end:'22:44',every:28}] } } }]) {
-      expect(thiaroyeCheckpoints(other)).toBe(other)
-    }
-    expect(dirs('tata','73').every(other => !clockOf(other).byOrigin)).toBe(true)
+  it('quarantine les fiches Moovit 68 limitées au sous-corridor Yeumbeul–Bargny', () => {
+    const [out,official] = dirs('aftu','68')
+    expect(out.points).toEqual([])
+    expect(out.clock).toBeNull()
+    expect(official.label).toBe('Sens cartographique publié')
+    expect([official.from,official.to]).toEqual(['Terminus Sébikotane','Terminus Station Yeumbeul'])
+    expect(official.points).toHaveLength(9)
+    expect(official.points).toContain('Diamniadio')
+    expect(official.points).toContain('Bargny')
+    expect(official.points.at(-1)).toBe('Terminus Station Yeumbeul')
+    expect(official.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-68/')
+    expect(official.clock).toBeNull()
+    expect(official.reason).toBe('Horaires opérateur non confirmés')
+    expect(get(official,0,'12:00').state).toBe('unknown')
+  })
+
+  it('quarantine les fiches Moovit 70 limitées au sous-corridor Jaxaay–Guédiawaye', () => {
+    const [out,back] = dirs('aftu','70')
+    expect([out.from,out.to]).toEqual(['Terminus Daroukhane (Keur Serigne Assane)','Terminus Jaxaay 2'])
+    expect(out.points).toHaveLength(14)
+    expect(out.points[0]).toContain('Daroukhane')
+    expect(out.points.at(-1)).toContain('Jaxaay 2')
+    expect(out.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-70/')
+    expect(out.clock).toBeNull()
+    expect(out.reason).toBe('Horaires opérateur non confirmés')
+    expect(back.points).toEqual([])
+    expect(back.clock).toBeNull()
+    expect(get(out,0,'12:00').state).toBe('unknown')
+    expect(get(back,0,'12:00').state).toBe('unknown')
+  })
+
+  it('quarantine les deux fiches Moovit 71 et conserve le seul corridor officiel Keur Massar–Claudel', () => {
+    const [out,back] = dirs('aftu','71')
+    expect([out.from,out.to]).toEqual(['Terminus Keur Massar Extension','Terminus Claudel'])
+    expect(out.points).toHaveLength(18)
+    expect(out.points).toContain('Poste Thiaroye')
+    expect(out.points.at(-1)).toBe('Terminus Claudel')
+    expect(out.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-71/')
+    expect(out.clock).toBeNull()
+    expect(out.reason).toBe('Horaires opérateur non confirmés')
+    expect(back.points).toEqual([])
+    expect(back.clock).toBeNull()
+    expect(get(out,0,'12:00').state).toBe('unknown')
+    expect(get(back,0,'12:00').state).toBe('unknown')
+  })
+
+  it('quarantine les fiches horaires Moovit 72 et conserve le tracé officiel Guédiawaye–Kounoune', () => {
+    const [out,back] = dirs('aftu','72')
+    expect([out.from,out.to]).toEqual(['Terminus Guédiawaye (Cité des Enseignants)','Terminus Kounoune (Cité Cardinal Thiandoum)'])
+    expect(out.points).toHaveLength(22)
+    expect(out.points[1]).toContain('Oumar Foutiyou Tall')
+    expect(out.points.at(-1)).toContain('Kounoune')
+    expect(out.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-72/')
+    expect(out.clock).toBeNull()
+    expect(out.reason).toBe('Horaires opérateur non confirmés')
+    expect(out.sourceHours).toBeUndefined()
+    expect(back.points).toEqual([])
+    expect(back.clock).toBeNull()
+    expect(get(out,0,'12:00').state).toBe('unknown')
+    expect(get(back,0,'12:00').state).toBe('unknown')
   })
   it('requires the fingerprint of the consumed full ordered list, not the same family, code and count', () => {
     const d = dirs('aftu','89')[0], c = clockOf(d)
