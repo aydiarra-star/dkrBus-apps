@@ -197,3 +197,66 @@ Sources directes :
 - TransitRun, fiche AFTU 77 : https://transitrun.com/fr/public-transit-line_77_226916
 - Moovit, direction Liberté 5 : https://moovitapp.com/index/fr/transport_en_commun-line-77-Dakar-5996-1618038-18051440-1
 - Moovit, direction Cité Sofa : https://moovitapp.com/index/fr/transport_en_commun-line-77-Dakar-5996-1618038-18051440-0
+
+
+## AFTU 78 — divergence de terminus entre l’index et la carte officielle
+
+L’index « Infos pratiques » AFTU consulté le 7 décembre affiche **Sangalkam – Cambérène** pour la ligne 78. La fiche cartographique officielle « Dakar-Urbain ligne 78 », publiée le 14 juillet 2026, décrit au contraire **Terminus Diamaguène – croisement Tally Diallo – poste de police Thiaroye – lycée Canada – Golf – Corniche Fadia – Case Ba – Police Parcelles – Pont de l’Émergence – rond-point Liberté 6 – Terminus Liberté 5**.
+
+TransitRun publie une seule fiche sous le numéro 78, avec 53 occurrences, intitulée **Arrêt de Bus – Terminus Liberté 5**. Moovit présente également une direction de 53 arrêts vers Liberté 5, mais l’intitule **Thiaroye – Liberté 5**. Les deux sources secondaires donnent une grille proche (semaine 04:55–22:55 / 12 min ; samedi-dimanche 05:05–23:05 / 18 min). Leur origine n’est donc pas harmonisée avec le terminus officiel Diamaguène, et l’index officiel affiche encore un troisième axe, Sangalkam–Cambérène. Les nombreux arrêts génériques ne permettent pas de raccorder les occurrences aux repères cartographiques.
+
+**Décision : conserver les références officielles existantes, sans importer les 53 arrêts ni les grilles secondaires.** Ne pas choisir entre Diamaguène, Thiaroye et Sangalkam sur la seule base du numéro 78.
+
+Sources directes :
+- AFTU, index officiel : https://aftu-senegal.org/infos-pratiques/
+- AFTU, fiche cartographique ligne 78 : https://aftu-senegal.org/map/dakar-urbain-ligne-78/
+- TransitRun, fiche AFTU 78 : https://transitrun.com/fr/public-transit-line_78_226968
+- Moovit, direction Liberté 5 (53 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-78-Dakar-5996-1618038-18051445-0
+
+
+## AFTU 79 — la carte officielle confirme Sangalkam–Cambérène, mais pas les deux terminus secondaires
+
+L’index officiel AFTU « Infos pratiques » consulté le 7 décembre affiche **Diamalaye – Darou Thioub** pour la ligne 79. La fiche cartographique officielle publiée le 14 juillet 2026 sous le numéro 79 décrit un autre corridor, très précisément **Terminus Sangalkam – Ndiakhirate – croisement Niagues – Darou Thioub – Niacourab – croisement Tivaouane Peulh – station Keur Massar – Malika – VDN 3 – Gadaye – Serigne Assane – marché Boubess – préfecture Guédiawaye – Cité Nations Unies – Terminus Cambérène**. Cette fiche officielle concorde avec le libellé **Cambérène – Sangalkam** de l’index TransitRun et de la fiche Moovit, mais pas avec le libellé Diamalaye–Darou Thioub de l’index AFTU.
+
+La fiche détaillée TransitRun compte 92 occurrences et s’intitule **Arrêt de Bus – Terminus 6 - 79** ; elle comprend notamment Route de Bambilor / Route de Keur Massar, Route de Keur Massar / Route du Lac Rose, Marché de Sotrac, École Ainoumady, Lycée de Keur Massar, Garage Keur Massar, École Boune, Route de Malika / Avenue Ndiaye, École Lansar 6, Stade Amadou, Poste de Santé et Marché Sahm. Moovit affiche 93 arrêts sous le libellé Cambérène–Sangalkam, dans le sens Terminus 6 - 79 → Arrêt de Bus. Les terminus « Terminus 6 - 79 » et « Arrêt de Bus » ne sont pas explicitement raccordés aux deux terminus officiels Sangalkam et Cambérène. Les amplitudes et cadences secondaires diffèrent aussi : TransitRun annonce 06:20–22:20 / 20 min en semaine et 06:30–22:30 / 40 min le week-end ; Moovit publie une grille distincte autour de 06:25–22:08 en semaine et 06:35–21:59 le week-end.
+
+**Décision : le corridor officiel cartographique Sangalkam–Cambérène est conservé comme référence prioritaire, mais aucune des 92/93 occurrences ni aucune grille secondaire n’est injectée.** Ne pas assimiler « Terminus 6 - 79 » à Sangalkam ni l’arrêt générique à Cambérène sans preuve de correspondance. L’écart entre l’index officiel et sa propre carte reste explicitement signalé.
+
+Sources directes :
+- AFTU, index officiel : https://aftu-senegal.org/infos-pratiques/
+- AFTU, fiche cartographique ligne 79 : https://aftu-senegal.org/map/dakar-urbain-ligne-79/
+- TransitRun, fiche AFTU 79 : https://transitrun.com/fr/public-transit-line_79_226913
+- TransitRun, index AFTU Dakar : https://transitrun.com/fr/public-transit-lines_AFTU_12223
+- Moovit, direction Sangalkam (93 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-79-Dakar-5996-1618038-18051434-1
+- Moovit, grille direction Sangalkam : https://moovitapp.com/index/fr/transport_en_commun-time-79-Dakar-5996-1618038-18051434-4256188-0
+
+
+## AFTU 80 — corridor officiel Diamalaye–Darou Thioub non raccordé aux fiches secondaires
+
+L’index officiel AFTU consulté le 7 décembre nomme la ligne 80 **Beaux Maraîchers – Tivaouane Peul**. La fiche cartographique officielle publiée le 14 juillet 2026 sous le numéro 80 décrit pourtant **Terminus Diamalaye – Unité 15 – Église Parcelles – croisement 22 – Case Ba – Cambérène – Pharmacie Golf – PAI – Pikine Texaco – Tally Diallo – Yeumbeul – Malika – station Keur Massar – Terminus Keur Massar – croisement Tivaouane Peulh – Niacourab – Terminus Darou Thioub**. Le corridor cartographique ne reprend donc pas les terminus de l’index.
+
+TransitRun publie une fiche AFTU 80 de 98 occurrences, **Bvar. Tapée / Rue 08 – Arrêt de Bus**. La séquence passe par Terminus Liberté 5, avenue Abdel Aziz / Bourguiba, Usine des Eaux, CEM de Hann, Route de Rufisque, SIPS, Thiaroye, Diamaguène, Carrefour Mbao, Keur Massar, Zac Mbao, Gare routière de Rufisque, Jardin public, Commissariat, ESPI, CCBM Industrie et Cimetière de Bargny. Moovit présente également la ligne comme **Diamniadio – Medina**, tout en listant les mêmes 98 occurrences depuis Bvar. Tapée / Rue 08 ; sa grille affichée est 04:50–20:40 / 25 min en semaine et 05:00–21:00 / 30 min le week-end. Le parcours secondaire décrit un axe vers Rufisque/Bargny, et non le corridor officiel Diamalaye–Darou Thioub ni les terminus de l’index Beaux Maraîchers–Tivaouane Peul.
+
+**Décision : aucune injection des 98 occurrences ou de leurs grilles.** Les trois descriptions de corridor (index officiel, carte officielle, fiches secondaires) ne sont pas raccordées. Conserver les données officielles déjà présentes sans leur substituer le parcours secondaire.
+
+Sources directes :
+- AFTU, index officiel : https://aftu-senegal.org/infos-pratiques/
+- AFTU, fiche cartographique ligne 80 : https://aftu-senegal.org/map/dakar-urbain-ligne-80/
+- TransitRun, fiche AFTU 80 : https://transitrun.com/fr/public-transit-line_80_226919
+- TransitRun, index AFTU Dakar : https://transitrun.com/fr/public-transit-lines_AFTU_12223
+- Moovit, fiche direction Diamniadio : https://moovitapp.com/index/fr/transport_en_commun-line-80-Dakar-5996-1618038-18051453-0
+
+
+## AFTU 81 — séquence secondaire proche de la carte, mais index et terminus à résoudre
+
+L’index officiel AFTU consulté le 7 décembre affiche **Lat Dior – Comico Yeumbeul** pour la ligne 81. La fiche cartographique officielle publiée le 14 juillet 2026 décrit au contraire **Terminus Tawfeex – Cité SOCABEG – Tivaouane Peulh – croisement Tivaouane Peulh – Terminus P11 – Keur Massar – MTOA – Malika – station Yeumbeul – Tournal Boune – Mbédou Fass – Fass Mbao – Diamaguène – Poste Thiaroye – SIPS – Terminus Gare des Baux Maraîchers**.
+
+TransitRun publie une fiche AFTU 81 de 71 occurrences, **Mosquée Faye – Gare Baux Maraîchers**. La séquence intermédiaire traverse effectivement Keur Massar, Malika, Yeumbeul, Boune, Mbédou Fass, Fass Mbao, Diamaguène, Thiaroye et SIPS, ce qui est largement compatible avec les repères de la carte officielle. Moovit titre sa fiche **Baux Maraîchers – Cité Tawfekh**, mais la direction détaillée affichée est Mosquée Faye → Gare Baux Maraîchers, avec 71 arrêts. TransitRun et Moovit indiquent 05:30–22:00 / 18 min en semaine et 05:40–21:46 / 23 min le week-end. La proximité des repères ne prouve toutefois pas que « Mosquée Faye » correspond exactement au « Terminus Tawfeex » de la carte, et l’index officiel continue de présenter un autre corridor (Lat Dior–Comico Yeumbeul).
+
+**Décision : ne pas importer les 71 occurrences ni les grilles secondaires pour l’instant.** Conserver la séquence cartographique officielle et ouvrir le raccordement des terminus comme point de vérification ; ne pas assimiler automatiquement Mosquée Faye à Terminus Tawfeex ni la fiche secondaire à l’index officiel.
+
+Sources directes :
+- AFTU, index officiel : https://aftu-senegal.org/infos-pratiques/
+- AFTU, fiche cartographique ligne 81 : https://aftu-senegal.org/map/dakar-urbain-ligne-81/
+- TransitRun, fiche AFTU 81 : https://transitrun.com/fr/public-transit-line_81_226912
+- Moovit, fiche direction Baux Maraîchers : https://moovitapp.com/index/fr/transport_en_commun-line-81-Dakar-5996-1618038-18051489-0
