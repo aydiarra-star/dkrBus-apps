@@ -61,3 +61,12 @@ Statut : TWO_SECONDARY_DIRECTIONS_FOUND / TERMINI_COMPATIBLE / STOP_SEQUENCE_UNM
 - Guide officiel mobilité JOJ Dakar 2026 (réseau DDD, page 23) : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf#page=23
 - Site officiel Dakar Dem Dikk : https://demdikk.sn/info-voyageurs/
 - Audit GTFS historique : docs/audit-ddd-lines-301-305-308-311-315-319-323-source-crosscheck-2026-12-02.md
+
+
+## Source de référence prioritaire : TransitRun
+
+La fiche TransitRun consultée pour la 315 décrit Terminus 53 - 315 → Terminus Rufisque avec 29 arrêts. Elle publie : semaine 06:00–21:00, fréquence 20 min ; samedi 06:15–20:50, fréquence 25 min ; dimanche sans service. Les 29 appels comprennent de nombreux libellés génériques « Arrêt De Bus ». La page consultée ne présente pas le sens retour ni un tableau textuel d'heures de passage individuelles par arrêt.
+
+La fiche Moovit retour (32 arrêts) demeure une piste documentaire distincte : elle ne doit pas être reconstruite par inversion de la fiche TransitRun. Les différences de nombre d'arrêts et de plages horaires doivent être conservées comme telles. TransitRun est désormais la source prioritaire pour la collecte, mais il manque toujours la fiche retour et les heures de passage individuelles pour produire une ligne complète. Aucune injection n'est autorisée sur cette seule base.
+
+- TransitRun, DDD 315, Terminus 53 - 315 → Terminus Rufisque (29 arrêts) : https://transitrun.com/fr/public-transit-line_315_226895
