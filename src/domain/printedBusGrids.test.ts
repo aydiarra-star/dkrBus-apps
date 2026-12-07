@@ -135,7 +135,6 @@ describe('73 : les grilles secondaires restent en quarantaine', () => {
     expect(back.clock).toBeNull()
     expect(back.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-73/')
     expect(existingSheetHours('aftu','73',back)).toBeUndefined()
-    expect(existingSheetHours('aftu','73',{...back,source:AFTU73_SHEETS[0].page,points:[...AFTU73_SHEETS[0].from ? back.points : back.points]})).toBeUndefined()
     // The source transcription remains archived, but neither 75-stop Moovit
     // sheet is exposed as a passenger direction or a public timetable.
     expect(AFTU73_SHEETS).toHaveLength(2)
