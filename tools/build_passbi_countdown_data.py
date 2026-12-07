@@ -239,11 +239,12 @@ def build_network_summary(payload: dict) -> dict:
         if 0 <= trip_index < len(last_sequence) and sequence > last_sequence[trip_index]:
             last_sequence[trip_index] = sequence
     quarantined = set(payload["quarantined_trip_indexes"])
-    # Keep one entry per route/stop/departure. The previous index used only
-    # departure seconds as its dictionary key, so two different routes leaving
-    # at the same time silently overwrote one another. That made entire lines
-    # disappear from the passenger countdown board.
-    weekdays: list[dict[tuple[int, str, int], list]] = [dict() for _ in range(7)]
+    # The home tile needs only the next scheduled departure per route/day.
+    # Retaining every intermediate stop made the AFTU summary unnecessarily
+    # large and could leave its always-visible countdown waiting on a long JSON
+    # transfer. Keep the earliest boardable departure for each route/weekday;
+    # distinct routes remain distinct even when their departures coincide.
+    weekdays: list[dict[str, list]] = [dict() for _ in range(7)]
     for trip_index, stop_index, sequence, _arrival, departure, pickup_type in payload["stop_times"]:
         if departure is None or departure < 0 or pickup_type != 0:
             continue
@@ -256,13 +257,15 @@ def build_network_summary(payload: dict) -> dict:
         mask = services[service_index][1]
         route_id = routes[route_index][0]
         row = [departure, routes[route_index][1], stops[stop_index][1], route_id]
-        key = (departure, route_id, stop_index)
         for weekday in range(7):
-            if mask & (1 << weekday):
-                weekdays[weekday][key] = row
+            if not (mask & (1 << weekday)):
+                continue
+            previous = weekdays[weekday].get(route_id)
+            if previous is None or departure < previous[0]:
+                weekdays[weekday][route_id] = row
     return {"network": payload["meta"]["network"], "calendar_mode": "ROLLING",
             "time_semantics": "SCHEDULED_ONLY",
-            "weekdays": [[rows[key] for key in sorted(rows)] for rows in weekdays]}
+            "weekdays": [sorted(rows.values(), key=lambda row: (row[0], row[1], row[3])) for rows in weekdays]}
 
 def main() -> None:
     parser = argparse.ArgumentParser()
