@@ -32,3 +32,15 @@ Sources :
 - Corriger les conclusions documentaires sur 38 et 57 avant toute nouvelle intégration.
 - Ne pas renommer ni réécrire les données actives dans ce correctif documentaire.
 - Ne pas fusionner automatiquement les horaires tiers ; la preuve du corridor et des deux sens reste obligatoire.
+
+
+## Source de référence prioritaire : TransitRun
+
+La fiche TransitRun AFTU 38 décrit Terminus 38 - 72 → Bvar. Tapée / Rue 18, 52 arrêts ; semaine 04:43–22:55 / 13 min ; samedi et dimanche 04:53–22:54 / 23 min. Cette fiche est distincte du corridor officiel Cité des Enseignants–Sham. Elle ne prouve ni l'équivalence des terminus ni le retour : conserver en quarantaine.
+
+La fiche TransitRun AFTU 57 décrit Terminus 57 → Route des Niayes / Av. Abdel Aziz, 56 arrêts ; semaine 04:40–21:00 / 10 min ; samedi et dimanche 05:10–20:55 / 15 min. Le point final ne prouve pas le raccordement au Rond-point Liberté 6 de la fiche officielle AFTU.
+
+- TransitRun AFTU 38 : https://transitrun.com/fr/public-transit-line_38_226932
+- TransitRun AFTU 57 : https://transitrun.com/fr/public-transit-line_57_226964
+
+Ces pages deviennent les références prioritaires de collecte, sans lever les divergences de corridor déjà consignées.
