@@ -17,6 +17,15 @@ describe('AFTU direction integrity', () => {
     expect(route.inboundWaypoints.filter((stop: string) => stop === 'Arrêt De Bus').length).toBeGreaterThan(1)
   })
 
+  it('keeps AFTU 70 Moovit sub-corridor sheets quarantined from the public board', () => {
+    const route = loadRoute('./aftu-70-directions.json')
+    expect(route.sourceStatus).toBe('quarantined-unverified-secondary-sheets')
+    expect(route.outboundSchedule).toBeDefined()
+    expect(route.inboundSchedule).toBeDefined()
+    expect(route.waypoints).toHaveLength(58)
+    expect(route.inboundWaypoints).toHaveLength(57)
+  })
+
   it('keeps the two line 66 sequences as separately sourced lists', () => {
     const route = loadRoute('./aftu-66-return.json')
     expect(route.waypoints).toHaveLength(77)
