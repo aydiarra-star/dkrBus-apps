@@ -49,3 +49,14 @@ Statut : PARTIALLY_CORROBORATED / horaires CONFLICTING_SOURCES.
 - GOAMobile, relevé de la ligne 233 : https://goamobile.com/goam_ga/zoom_pub?activite=reseaugoamobile%40000%40&entreprise=Dakar+Dem+Dikk&num_image_cat=2387&textrechercher=reseau-goamobile%40000%40&textrechercher_niv1=255
 - Moovit, direction Baux Maraîchers : https://moovitapp.com/index/fr/transport_en_commun-line-233-Dakar-5996-1618037-18051486-0
 - Moovit, direction Palais : https://moovitapp.com/index/fr/transport_en_commun-line-233-Dakar-5996-1618037-18051486-1
+
+
+## Source de référence prioritaire : TransitRun
+
+La fiche TransitRun consultée décrit Gare Palais → Gare Baux Maraîchers avec 39 arrêts. Calendrier publié : semaine 07:00–21:00, fréquence 15 min ; samedi 07:30–20:50, fréquence 20 min ; dimanche 08:00–20:55, fréquence 25 min. Les valeurs de cette fiche concordent avec les plages publiées pour ce sens dans le recoupement Moovit, mais TransitRun ne fournit pas dans le contenu consulté la fiche retour ni un tableau textuel d'heures de passage individuelles par arrêt.
+
+Cette fiche confirme une séquence directionnelle candidate, sans résoudre la direction Baux Maraîchers → Palais ni les arrêts génériques. Conserver les deux sens comme sources distinctes et ne pas fabriquer le retour par inversion. Aucune injection n'est autorisée sur la seule fiche disponible.
+
+- TransitRun, DDD 233, Gare Palais → Gare Baux Maraîchers (39 arrêts) : https://transitrun.com/fr/public-transit-line_233_226860
+
+TransitRun est désormais la source de référence prioritaire pour les collectes documentaires des lignes DDD ; les autres sources servent au recoupement, jamais à remplacer silencieusement les données existantes.
