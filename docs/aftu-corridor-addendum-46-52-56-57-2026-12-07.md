@@ -299,3 +299,21 @@ Sources :
 - AFTU, archives cartographiques ligne 83 : https://aftu-senegal.org/collection/ligne-83/
 - TransitRun, index des lignes AFTU (83 absent entre 82 et 84) : https://transitrun.com/fr/public-transit-lines_AFTU_12223
 - Guide officiel de mobilité JOJ Dakar 2026, page 24 : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
+
+## AFTU 84 — grille secondaire détaillée, mais corridor officiel contradictoire
+
+L'index officiel AFTU consulté le 7 décembre affiche **ligne 84 : Banoba – Liberté 5**. Le guide officiel de mobilité JOJ 2026 inclut bien la ligne 84 dans la carte du réseau AFTU, mais ne donne pas dans sa liste textuelle les deux terminus de cette ligne. Aucun raccordement officiel trouvé ne confirme que « Banoba – Liberté 5 » correspond à l'axe Jaxaay – Grand Yoff décrit par les sources secondaires.
+
+TransitRun publie une fiche AFTU 84 à **86 arrêts**, dans un seul sens **Terminus Jaxaay → Terminus**, avec une grille de service semaine **03:50–21:48 / 14 min** et week-end **04:00–22:00 / 18 min**. La séquence comprend des repères comme Route de Diakhaye / Route de Keur Massar, Hôpital de Keur Massar, École Boune, Mosquée de Yeumbeul, Centre commercial de Thiaroye, CEM Thiaroye, SIPS, N1, Pikine, Yoff et Marché de Yoff ; de nombreuses occurrences restent toutefois « Arrêt De Bus ».
+
+Moovit décrit deux directions sous l'intitulé **Grand Yoff – Jaxaay** : **Grand Yoff**, 86 arrêts, Terminus Jaxaay → Terminus, semaine 03:50–21:48 et week-end 04:00–22:00 ; **Jaxaay**, 87 arrêts, Terminus → Terminus Jaxaay, semaine 03:55–21:46. La direction Grand Yoff recoupe exactement l'amplitude et la fréquence publiées par TransitRun pour le sens Jaxaay → Terminus. La direction retour existe séparément dans Moovit, mais n'est pas fournie par la fiche TransitRun consultée.
+
+**Décision : ne pas injecter la grille ni les 86/87 occurrences dans le catalogue public AFTU 84.** Le recoupement TransitRun–Moovit confirme une grille secondaire cohérente pour l'axe Jaxaay–Grand Yoff, mais l'index officiel AFTU annonce Banoba–Liberté 5, sans preuve que les corridors sont identiques. Les nombreux arrêts génériques interdisent également de géolocaliser chaque occurrence par supposition. Conserver les tracés officiels existants et poursuivre la recherche d'une fiche cartographique AFTU 84 ou d'une confirmation opérateur reliant explicitement les deux intitulés. Aucun retour n'est fabriqué à partir de la fiche TransitRun à sens unique.
+
+Sources :
+- AFTU, index officiel, entrée 84 « Banoba – Liberté 5 » : https://aftu-senegal.org/infos-pratiques/
+- Guide officiel de mobilité JOJ Dakar 2026, page 24 : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
+- TransitRun, fiche AFTU 84 (86 arrêts, Terminus Jaxaay → Terminus) : https://transitrun.com/fr/public-transit-line_84_226922
+- Moovit, direction Grand Yoff (86 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-84-Dakar-5996-1618038-18051515-0
+- Moovit, direction Jaxaay (87 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-84-Dakar-5996-1618038-18051515-1
+- Moovit, PDF des deux directions et grilles : https://appassets.mvtdev.com/map/48/l/5996/18051515.pdf
