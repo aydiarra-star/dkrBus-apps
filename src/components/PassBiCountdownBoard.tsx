@@ -132,7 +132,7 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
     const serviceStartAt = new Date(now)
     serviceStartAt.setUTCHours(startHour, startMinute, 0, 0)
     const minutesUntilOpening = Math.max(1, Math.ceil((serviceStartAt.getTime() - now) / 60_000))
-    return <span className="network-summary-passage is-upcoming" style={{ '--passage-green': '#D97706' } as React.CSSProperties}
+    return <span className="network-summary-passage is-upcoming"
       role="timer" aria-label={`Ouverture du service ${network} dans ${formatPassageCountdown(minutesUntilOpening)}`} aria-live="off">
       <strong><PassageArcs />{formatPassageCountdown(minutesUntilOpening)}</strong>
       <PassageClock atMs={serviceStartAt.getTime()} now={now} />
