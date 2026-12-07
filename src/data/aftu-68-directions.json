@@ -1,6 +1,7 @@
 {
   "network": "aftu",
   "code": "68",
+  "sourceStatus": "quarantined-unverified-secondary-sheets",
   "waypoints": [
     "Terminus 68",
     "Arrêt De Bus",
