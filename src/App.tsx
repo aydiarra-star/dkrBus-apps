@@ -50,7 +50,7 @@ import { PassageClock, usePassageClock } from './components/PassageClock'
 import { PassBiCountdownBoard, PassBiNetworkCountdown } from './components/PassBiCountdownBoard'
 import { PassageArcs } from './components/PassageArcs'
 import { BusLineScheduleBoard, type ExplorerBusEdition } from './components/EstimatedLineScheduleBoard'
-import { MaritimeFerryBoard } from './components/MaritimeFerryBoard'
+import { MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'
 import { ExternalDirections } from './components/ExternalDirections'
 import { VerifiedJourneys, type ChooseSection } from './components/VerifiedJourneys'
 import { calculateRoadRoute, parseRoadRouteQuery } from './domain/roadRouting'
@@ -2285,7 +2285,6 @@ function ExplorerPanel({
 
       <ExploreNetworkLegend selectedNetwork={selectedNetwork} onSelectNetwork={onSelectNetwork} />
       <ExploreMobilityCountdowns busEdition={busEdition} selectedNetwork={selectedNetwork} onSelectNetwork={onSelectNetwork} onFocusNearbyStop={onFocusNearbyStop} />
-      <MaritimeFerryBoard />
     </section>
   )
 }
@@ -2302,6 +2301,7 @@ function ExploreMobilityCountdowns({
   onFocusNearbyStop: (stop: CorridorStop) => void
 }) {
   const now = usePassageClock()
+  const [maritimeOpen, setMaritimeOpen] = useState(false)
   return (
     <section className="network-summary-section" aria-label="Prochains passages des mobilités">
       <div className="network-summary-heading">
@@ -2352,6 +2352,24 @@ function ExploreMobilityCountdowns({
             </li>
           )
         })}
+        <li className={`network-summary-item network-item-maritime mobility-maritime${maritimeOpen ? ' is-selected' : ''}`}>
+          <button
+            type="button"
+            className="network-summary-header"
+            aria-pressed={maritimeOpen}
+            aria-label="Afficher les horaires et comptes à rebours de la mobilité maritime"
+            onClick={() => setMaritimeOpen((open) => !open)}
+          >
+            <span className="network-summary-dot is-referenced" aria-hidden="true" />
+            <span className="network-summary-name"><span className="maritime-mobility-badge">MARITIME</span></span>
+            <MaritimeFerrySummary now={now} />
+          </button>
+          {maritimeOpen && (
+            <div className="network-summary-detail">
+              <MaritimeFerryBoard />
+            </div>
+          )}
+        </li>
       </ul>
     </section>
   )
