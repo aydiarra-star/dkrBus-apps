@@ -225,3 +225,32 @@ Sources rouvertes :
 - Moovit, sens « Gueule Tapée » (39 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-0
 - Moovit, sens « Mbao » (43 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-1
 - PDF Moovit ligne 58, 4 pages, deux directions : https://appassets.mvtdev.com/map/48/l/5996/18051519.pdf
+
+
+
+### Vérification web complémentaire des fiches directionnelles AFTU 58 — 8 décembre 2026
+
+Les deux pages Moovit directionnelles ont été rouvertes le 8 décembre 2026, ainsi que la fiche cartographique officielle AFTU ligne 58.
+
+- Moovit, direction **Gueule Tapée** : la page affiche 39 arrêts, départ « Arrêt De Bus », arrivée « Bvar. Tapée / Rue 18 », durée annoncée d'environ 51 min. Amplitude publiée : 04:30–21:54 en semaine, intervalle 12 min ; 05:00–21:48 le week-end, intervalle 18 min.
+- Moovit, direction **Mbao** : la page affiche 43 arrêts, départ « Bvar. Tapée / Av. Diop », arrivée « Arrêt De Bus », durée annoncée d'environ 52 min. Amplitude publiée : 04:40–21:55 en semaine, intervalle 15 min ; 05:10–21:50 le week-end, intervalle 20 min.
+- La fiche officielle AFTU ligne 58, datée du 7 juillet 2026, publie le corridor : « Terminus Fass Mbao (Rail-Ba) – Route nationale 1 – Fass Mbao – Sicap Mbao – Diamaguène – Poste Thiaroye – Péage – Échangeur Hann – avenue Bourguiba – École normale – UCAD – Terminus Sham ».
+
+#### Résultat de comparaison
+
+La correspondance de terminus confirmée par l'utilisateur permet de relier les libellés Mbao/COMICO Yeumbeul et Gueule Tapée/SAHM-Sham. Les pages Moovit confirment donc l'existence de deux directions sur cette liaison, mais leurs fiches ne concordent pas en nombre d'arrêts avec les éléments utilisateur : 39 contre 41 dans le sens COMICO → SAHM ; 43 contre 49 dans le sens SAHM → COMICO.
+
+Les listes Moovit contiennent plusieurs arrêts génériques et adresses, tandis que la liste de 49 fournie par l'utilisateur nomme précisément plusieurs points de Fass Mbao, Boune et Comico. Les repères communs (Paroisse Saint Dominique, Terrain Niary Tally, UCAD, boulevard Bourguiba, Usine des Eaux, secteur Mbao) confortent le rapprochement de corridor, mais ne permettent pas une équivalence rang par rang. La page officielle AFTU confirme les grands axes vers Sham, mais ne publie pas une liste exhaustive des arrêts et ne suffit pas à valider les 41/49 occurrences.
+
+#### Décision maintenue
+
+1. Conserver séparément les deux listes utilisateur : 41 arrêts annoncés COMICO → SAHM (capture partielle) et 49 arrêts retranscrits SAHM → COMICO.
+2. Conserver les deux fiches Moovit comme références secondaires distinctes : 39 et 43 arrêts. Ne pas remplacer les listes utilisateur par Moovit et ne pas fusionner les comptages.
+3. Ne pas importer les amplitudes/fréquences Moovit comme grille CETUD/AFTU : elles diffèrent de la fréquence de 9 min annoncée par l'utilisateur.
+4. La fréquence de 9 min reste une information transmise par l'utilisateur pour les deux sens, sans amplitude ni heures de départ certifiées.
+5. Le corridor officiel AFTU reste inchangé. Pas de modification de données voyageurs, d'horaires, de tracé, d'interface ou de compte à rebours dans cette PR documentaire.
+
+Sources consultées le 8 décembre 2026 :
+- Moovit, direction Gueule Tapée (39 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-0
+- Moovit, direction Mbao (43 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-1
+- AFTU, fiche officielle ligne 58 : https://aftu-senegal.org/map/dakar-urbain-ligne-58/
