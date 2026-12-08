@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { AFTU73_SHEETS } from '../data/aftu73Checkpoints'
-import { hhmm } from './busSourceHours'
-import { clockMinutes } from './stopPassageCountdown'
 import { BUS_BOARD_LINES } from './busBoardCatalog'
 import { compileSign } from './busSignReading'
 import { existingSheetHours, withNewSheetDirections } from './busSheetCatalog'
