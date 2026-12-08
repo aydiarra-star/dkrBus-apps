@@ -430,3 +430,29 @@ Le responsable du projet confirme explicitement que **la ligne AFTU 84 est bien 
 Le catalogue local présente actuellement le même libellé sous le numéro **85**. Il s'agit donc d'une discordance de numérotation locale, et non d'une incertitude sur le libellé officiel de la ligne 84. La ligne 84 doit être documentée comme **Banoba – Liberté 5**. Cette confirmation ne valide toutefois pas à elle seule une séquence détaillée d'arrêts, les deux directions, une fréquence ou des horaires : aucune donnée de ce type ne doit être déplacée ou publiée par simple déduction. Ne pas renuméroter automatiquement les autres lignes de la tranche 83–89 ; conserver les tracés et séquences existants jusqu'à vérification ligne par ligne.
 
 Référence de l'index officiel AFTU : https://aftu-senegal.org/infos-pratiques/ (entrée « BANOBA – LIBERTE 5 », ligne 84).
+
+
+### Vérification croisée complémentaire — ligne AFTU 58 — 8 décembre 2026
+
+La confirmation terrain du responsable du projet (départ **SAHM, Gueule Tapée**, destination **COMICO Yeumbeul**) est cohérente avec deux références qui identifient la ligne 58 comme COMICO–SAHM, mais une divergence de numérotation subsiste dans l'index opérateur actuellement en ligne.
+
+- **Guide officiel de mobilité JOJ Dakar 2026 (MITTA/CETUD), page 24** : ligne **58 – COMICO YEUMBEUL – SAHM**. C'est une confirmation officielle des deux pôles sous le numéro 58 ; le guide ne fournit pas la séquence des arrêts ni les horaires.
+- **AFTU, index « Infos pratiques » actuellement consulté** : l'entrée **57** est « SAHM – COMICO », tandis que l'entrée **58** est « DIAMALAYE – CITÉ GENDARMERIE (Jaxaay) ». Cette page contredit donc le guide JOJ sur le numéro, même si le libellé de la ligne 57 reprend les deux terminus confirmés sur le terrain.
+- **MoMove**, index tiers : ligne 58 « Comico to Sahm ». Cela recoupe le guide JOJ et la confirmation terrain, mais reste une source secondaire et ne donne pas ici de fiche d'arrêts/horaire.
+- **Moovit**, fiche AFTU 58 : conserve l'intitulé « Mbao – Gueule Tapée », avec 43 arrêts dans le sens Mbao et 39 dans le sens Gueule Tapée. La grille consultée affiche pour Mbao 04:40–21:55 en semaine, intervalle 15 min, et 05:10–21:50 le week-end, intervalle 20 min ; pour Gueule Tapée, la fiche de ligne affiche 39 arrêts, tandis que la grille directionnelle consultée indique 04:30–21:54 en semaine et 05:00–21:48 le week-end. Les libellés de départ/arrivée ne prouvent pas que « Mbao » est exactement « COMICO Yeumbeul » ; les arrêts génériques et les écarts entre fiches interdisent d'injecter ces séquences ou horaires.
+- **TransitRun**, index AFTU consulté : ligne 58 « Mbao – Gueule Tapée », mais aucune fiche directionnelle détaillée 58 n'a été retrouvée dans la recherche ciblée. Cette entrée confirme l'étiquette utilisée par Moovit, pas le raccordement à COMICO.
+- **Document CODESRIA transmis précédemment** : il avait été cité comme référence documentaire complémentaire dans l'audit initial. Son fichier ou son URL n'a pas été retrouvé dans la bibliothèque disponible lors de cette vérification ; son contenu n'est donc pas revalidé ici et ne doit pas être présenté comme une corroboration nouvellement vérifiée.
+
+La carte détaillée AFTU ligne 58 déjà archivée dans l'audit décrit un corridor Fass Mbao (Rail-Ba) – UCAD – terminus SHAM. Elle reste en contradiction avec le couple COMICO–SAHM du guide JOJ et avec l'index AFTU qui attribue actuellement « SAHM–COMICO » au numéro 57. La carte et la liste officielle doivent être traitées comme des publications divergentes, pas fusionnées par supposition.
+
+**Conclusion opérationnelle :** enregistrer **SAHM (Gueule Tapée) → COMICO Yeumbeul** comme paire de terminus confirmée par le responsable du projet et corroborée par le guide officiel JOJ pour la ligne 58. Conserver une alerte de conflit de numérotation entre l'index AFTU actuel (ligne 57) et le guide JOJ (ligne 58), ainsi qu'un conflit de corridor avec la carte AFTU détaillée. Garder les 39/43 arrêts et les horaires Moovit hors catalogue public ; ne pas réattribuer les données du numéro 57 ou 58, ne pas renuméroter et ne pas modifier le tracé existant sans arbitrage explicite.
+
+Sources consultées le 8 décembre 2026 :
+- AFTU, index officiel : https://aftu-senegal.org/infos-pratiques/
+- Guide officiel MITTA/CETUD, page 24 : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
+- MoMove, index transport Dakar : https://www.momove.app/guide
+- Moovit, fiche ligne 58 Gueule Tapée : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-0
+- Moovit, fiche ligne 58 Mbao : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-1
+- Moovit, grille directionnelle : https://moovitapp.com/index/fr/transport_en_commun-time-58-Dakar-5996-1618038-18051519-4256359-0
+- TransitRun, index AFTU : https://transitrun.com/fr/public-transit-lines_AFTU_12223
+- Carte détaillée AFTU ligne 58 : https://aftu-senegal.org/map/dakar-urbain-ligne-58/
