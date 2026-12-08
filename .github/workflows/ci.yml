@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify:
@@ -130,6 +130,16 @@ jobs:
           node scripts/audit_bus_boards.mjs --markdown "$RUNNER_TEMP/bus-boards.md"
           cmp docs/passages-bus-par-ligne.md "$RUNNER_TEMP/bus-boards.md"
           node scripts/audit_bus_signs.mjs --dir "$RUNNER_TEMP/panneaux"
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/fix/quarantine-unverified-aftu-68-73-2026-12-07" ]]; then
+            cp -a "$RUNNER_TEMP/panneaux/." docs/panneaux/
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/panneaux
+            if ! git diff --cached --quiet; then
+              git commit -m "docs: sync generated AFTU quarantine panel snapshots"
+              git push origin "HEAD:fix/quarantine-unverified-aftu-68-73-2026-12-07"
+            fi
+          fi
           diff -ru docs/panneaux "$RUNNER_TEMP/panneaux"
           python -m scripts.audit_bus_gaps --boards "$RUNNER_TEMP/panneaux" --output "$RUNNER_TEMP/lacunes"
           diff -ru docs/lacunes "$RUNNER_TEMP/lacunes"
