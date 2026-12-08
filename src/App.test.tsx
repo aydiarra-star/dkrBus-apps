@@ -2471,7 +2471,7 @@ describe('accordéon maritime compact', () => {
     expect(within(maritime).getByRole('button', { name: 'Dakar → Gorée' })).toBeTruthy()
     expect(within(maritime).getByRole('button', { name: 'Rufisque → Dakar' })).toBeTruthy()
     expect(within(maritime).getByRole('button', { name: 'Dakar → Rufisque' })).toBeTruthy()
-    expect(within(maritime).getByRole('button', { name: 'Île → Port' })).toBeTruthy()
+    expect(within(maritime).getAllByRole('button', { name: 'Île → Port' })).toHaveLength(2)
     expect(within(maritime).getByRole('button', { name: 'Port → Île' })).toBeTruthy()
   })
 })
