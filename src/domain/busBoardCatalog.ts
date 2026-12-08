@@ -100,6 +100,7 @@ function aftuDirections(r: PublicBusLineReference): BusBoardDirection[] {
         to: validated.destination,
         points: validated.waypoints,
         pointKind: 'arrêts',
+        projectValidated: true,
         source: validated.sourceLabel,
         clock: null,
         reason: validated.reason,
