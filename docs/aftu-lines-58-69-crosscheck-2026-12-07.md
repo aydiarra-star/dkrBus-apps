@@ -162,3 +162,10 @@ L'utilisateur transmet une nouvelle séquence directionnelle qu'il attribue au C
 - **Aucune injection dans le catalogue public à ce stade.** Ne pas modifier le tracé officiel, l'aller, les grilles Moovit, les horaires existants ni l'interface. Ne pas géocoder les arrêts génériques « Sham » par supposition.
 - Prochaine preuve requise avant activation : le lien, PDF, photo ou extrait original CETUD permettant de contrôler la date, le numéro de ligne, le sens, les terminus, l'ordre des arrêts et la fréquence.
 
+
+
+### Précision utilisateur et capture — deux sens de la ligne 58
+
+L'utilisateur précise que la séquence de **49 arrêts** transmise précédemment correspond au **retour** (et non à un parcours aller-retour combiné). Une capture d'écran fournie ensuite montre l'autre fiche directionnelle : **Terminus 43 Yeumbeul Nord → Sham Terminus 38/45/58**, annoncée avec **41 arrêts**, une fréquence de **9 minutes** et une longueur de **21,3 km**. Les premiers arrêts visibles sont Terminus 43 Yeumbeul Nord, Tally Boubess, Boune Tally Bou Bess en face Les Délices de Mbao, puis plusieurs arrêts de Fass Mbao.
+
+La différence 49/41 doit donc être lue comme deux comptages directionnels distincts, et non comme une erreur de total à additionner ou corriger. La capture confirme le libellé et les indicateurs affichés pour cette direction, mais ne permet pas de reconstituer les 41 arrêts complets ni de vérifier indépendamment la source CETUD. La séquence de 49 arrêts reste enregistrée dans son sens de retour tel que précisé par l'utilisateur ; la capture de 41 arrêts est conservée comme preuve partielle de l'autre sens. Fréquence annoncée : 9 min dans les deux éléments transmis. Aucun arrêt ni horaire supplémentaire n'est extrapolé et aucune donnée n'est encore injectée dans le catalogue public.
