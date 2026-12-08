@@ -31,14 +31,14 @@ function timeOnDakarDate(year: number, month: number, day: number, time: string)
   return Date.UTC(year, month - 1, day, hour, minute)
 }
 
-function nextIntervalDeparture(now: number, start: string, end: string, interval: number): Departure | null {
+function nextIntervalDeparture(now: number, start: string, end: string, interval: number | ((weekday: number) => number)): Departure | null {
   const today = dakarParts(now)
   for (let offset = 0; offset < 8; offset += 1) {
     const date = new Date(Date.UTC(today.year, today.month - 1, today.day + offset))
     const weekday = date.getUTCDay()
     const first = timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), start)
     const last = timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), end)
-    const candidate = Math.max(first, now <= first ? first : first + Math.ceil((now - first) / (interval * 60_000)) * interval * 60_000)
+    const intervalMinutes = typeof interval === 'function' ? interval(weekday) : interval\n    const candidate = Math.max(first, now <= first ? first : first + Math.ceil((now - first) / (intervalMinutes * 60_000)) * intervalMinutes * 60_000)
     if (candidate <= last && candidate >= now) {
       const seconds = Math.max(0, Math.floor((candidate - now) / 1000))
       return { label: weekday === 0 || weekday === 6 ? 'Week-end' : 'Semaine', timestamp: candidate, minutes: seconds / 60 }
@@ -143,7 +143,7 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F3 === 'inbound'} onClick={() => setDirection('F3', 'inbound')}>Port → Île</button>
         </div>
         <Clock departure={f3} now={now} />
-        <p className="maritime-source">Amplitude recoupée avec les horaires Moovit ; fréquence week-end à confirmer. Le compte à rebours utilise la fréquence semaine publiée, y compris les jours fériés non distingués par la source.</p>
+        <p className="maritime-source">Amplitude recoupée avec la fiche horaire Moovit ; fréquence de 15 min en semaine et 30 min le week-end selon la grille fournie.</p>
       </article>
 
       <article className="maritime-line">
