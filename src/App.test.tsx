@@ -2453,3 +2453,25 @@ describe('réglages appliqués réellement à l’application', () => {
     expect(imperial).not.toBe(metric)
   })
 })
+
+
+describe('accordéon maritime compact', () => {
+  it('garde tous les comptes à rebours dans le panneau ouvert et affiche les sens au clic', async () => {
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    render(<App />)
+    const maritime = document.querySelector('.network-item-maritime') as HTMLElement
+    expect(maritime).toBeTruthy()
+    expect(within(maritime).queryByText(/Gorée → Dakar/)).toBeNull()
+    expect(within(maritime).queryByText(/Rufisque → Dakar/)).toBeNull()
+    const toggle = within(maritime).getByRole('button', { name: /Afficher les horaires et comptes à rebours de la mobilité maritime/i })
+    expect(toggle.textContent).toContain('Voir départs et retours')
+    fireEvent.click(toggle)
+    expect(await within(maritime).findByRole('region', { name: /Réseau de ferries de Dakar/i })).toBeTruthy()
+    expect(within(maritime).getByRole('button', { name: 'Gorée → Dakar' })).toBeTruthy()
+    expect(within(maritime).getByRole('button', { name: 'Dakar → Gorée' })).toBeTruthy()
+    expect(within(maritime).getByRole('button', { name: 'Rufisque → Dakar' })).toBeTruthy()
+    expect(within(maritime).getByRole('button', { name: 'Dakar → Rufisque' })).toBeTruthy()
+    expect(within(maritime).getAllByRole('button', { name: 'Île → Port' })).toHaveLength(2)
+    expect(within(maritime).getAllByRole('button', { name: 'Port → Île' })).toHaveLength(2)
+  })
+})

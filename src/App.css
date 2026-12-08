@@ -1800,6 +1800,16 @@ button:disabled { cursor: not-allowed; }
   font-weight: 800;
   letter-spacing: .025em;
 }
+.network-summary-expand-hint {
+  justify-self: end;
+  color: #0369A1;
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.network-item-maritime .network-summary-header { grid-template-columns: 10px minmax(0, 1fr) auto; }
+.network-item-maritime.is-selected .network-summary-expand-hint { color: #075985; }
 .network-summary-passage { display: grid; justify-items: end; gap: 1px; text-align: right; }
 .network-summary-multi-lines { min-width: 0; gap: 3px; }
 .network-summary-lines { display: grid; justify-items: end; gap: 3px; width: 100%; }
