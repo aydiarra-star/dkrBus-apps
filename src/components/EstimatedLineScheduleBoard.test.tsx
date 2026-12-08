@@ -211,7 +211,8 @@ it('conserve les heures source et permet de masquer les estimations sans affiche
   fireEvent.click(buttons(container,'42').at(-1)!); expect(opened(container)).toHaveLength(68)
   expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(68)
   fireEvent.click(buttons(container,'73')[1]); expect(opened(container)).toHaveLength(75)
-  expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(0)
+  // The 73 source grid remains visible as countdowns when estimated extras are disabled.
+  expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(75)
   fireEvent.click(toggle); expect(toggle.checked).toBe(true)
   expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(75)
 })
