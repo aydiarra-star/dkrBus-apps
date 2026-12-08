@@ -30,13 +30,20 @@ function timeOnDakarDate(year: number, month: number, day: number, time: string)
   return Date.UTC(year, month - 1, day, hour, minute)
 }
 
-function nextIntervalDeparture(now: number, start: string, end: string, interval: number | ((weekday: number) => number)): Departure | null {
+function nextIntervalDeparture(
+  now: number,
+  start: string | ((weekday: number) => string),
+  end: string | ((weekday: number) => string),
+  interval: number | ((weekday: number) => number),
+): Departure | null {
   const today = dakarParts(now)
   for (let offset = 0; offset < 8; offset += 1) {
     const date = new Date(Date.UTC(today.year, today.month - 1, today.day + offset))
     const weekday = date.getUTCDay()
-    const first = timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), start)
-    const last = timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), end)
+    const startTime = typeof start === 'function' ? start(weekday) : start
+    const endTime = typeof end === 'function' ? end(weekday) : end
+    const first = timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), startTime)
+    const last = timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), endTime)
     const intervalMinutes = typeof interval === 'function' ? interval(weekday) : interval
     const candidate = Math.max(first, now <= first ? first : first + Math.ceil((now - first) / (intervalMinutes * 60_000)) * intervalMinutes * 60_000)
     if (candidate <= last && candidate >= now) {
@@ -112,21 +119,25 @@ export function MaritimeFerryBoard() {
   const f1 = useMemo(() => nextF1Departure(now, directions.F1), [now, directions.F1])
   const f2 = useMemo(() => {
     if (directions.F2 === 'inbound') return null
-    const parts = dakarParts(now)
-    const weekend = WEEKEND.includes(parts.weekday)
-    return nextIntervalDeparture(now, weekend ? '06:00' : '05:00', weekend ? '18:00' : '19:00', weekend ? 60 : 30)
+    return nextIntervalDeparture(
+      now,
+      (weekday) => WEEKEND.includes(weekday) ? '06:00' : '05:00',
+      (weekday) => WEEKEND.includes(weekday) ? '18:00' : '19:00',
+      (weekday) => WEEKEND.includes(weekday) ? 60 : 30,
+    )
   }, [now, directions.F2])
   const f3 = useMemo(() => {
     if (directions.F3 === 'inbound') return null
     return nextIntervalDeparture(now, '06:15', '18:15', (weekday) => WEEKEND.includes(weekday) ? 30 : 15)
   }, [now, directions.F3])
   const f4 = useMemo(() => {
-    const parts = dakarParts(now)
-    const weekend = WEEKEND.includes(parts.weekday)
     if (directions.F4 === 'inbound') return null
-    const start = weekend ? '06:15' : '06:10'
-    const end = weekend ? '17:45' : '17:50'
-    return nextIntervalDeparture(now, start, end, weekend ? 15 : 10)
+    return nextIntervalDeparture(
+      now,
+      (weekday) => WEEKEND.includes(weekday) ? '06:15' : '06:10',
+      (weekday) => WEEKEND.includes(weekday) ? '17:45' : '17:50',
+      (weekday) => WEEKEND.includes(weekday) ? 15 : 10,
+    )
   }, [now, directions.F4])
   const setDirection = (line: string, direction: Direction) => setDirections((current) => ({ ...current, [line]: direction }))
 
