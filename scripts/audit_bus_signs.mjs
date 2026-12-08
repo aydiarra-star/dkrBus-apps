@@ -166,7 +166,7 @@ try {
   // Keep the historical M3 census invariant intact while accounting for
   // secondary AFTU sheets deliberately quarantined from the passenger board.
   // Their source rows remain in JSON for audit, but must not inflate M3.
-  const quarantinedFiles = (await readdir('src/data')).filter(file => /^aftu-.*-directions\\.json$/.test(file))
+  const quarantinedFiles = (await readdir('src/data')).filter(file => /^aftu-.*-directions\.json$/.test(file))
   let quarantinedRanks = 0
   for (const file of quarantinedFiles) {
     const source = JSON.parse(await readFile(join('src/data',file),'utf8'))
