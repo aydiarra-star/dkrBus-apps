@@ -2461,10 +2461,10 @@ describe('accordéon maritime compact', () => {
     render(<App />)
     const maritime = document.querySelector('.network-item-maritime') as HTMLElement
     expect(maritime).toBeTruthy()
-    expect(within(maritime).queryByText(/Gorée → Dakar/)).toBeNull()
-    expect(within(maritime).queryByText(/Rufisque → Dakar/)).toBeNull()
+    expect(within(maritime).getByText(/F1 · Gorée → Dakar/)).toBeTruthy()
+    expect(within(maritime).getByText(/F2 · Rufisque → Dakar/)).toBeTruthy()
     const toggle = within(maritime).getByRole('button', { name: /Afficher les horaires et comptes à rebours de la mobilité maritime/i })
-    expect(toggle.textContent).toContain('Voir départs et retours')
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(toggle)
     expect(await within(maritime).findByRole('region', { name: /Réseau de ferries de Dakar/i })).toBeTruthy()
     expect(within(maritime).getByRole('button', { name: 'Gorée → Dakar' })).toBeTruthy()
