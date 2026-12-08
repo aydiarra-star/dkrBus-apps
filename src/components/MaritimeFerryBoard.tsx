@@ -125,27 +125,19 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
       (weekday) => WEEKEND.includes(weekday) ? '17:45' : '17:50',
       (weekday) => WEEKEND.includes(weekday) ? 15 : 10),
   }), [now])
-  const lines = [
-    { id: 'F1', label: 'Gorée → Dakar', departure: departures.F1Outbound },
-    { id: 'F1', label: 'Dakar → Gorée', departure: departures.F1Inbound },
-    { id: 'F2', label: 'Rufisque → Dakar', departure: departures.F2 },
-    { id: 'F3', label: 'Île → Port', departure: departures.F3 },
-    { id: 'F4', label: 'Île → Port', departure: departures.F4 },
-  ]
+  const nextDeparture = Object.values(departures)
+    .filter((departure): departure is Departure => departure !== null)
+    .sort((a, b) => a.timestamp - b.timestamp)[0] ?? null
+  const withinActivationWindow = nextDeparture !== null && nextDeparture.timestamp - now <= 60 * 60 * 1000
   return (
-    <span className="network-summary-passage network-summary-multi-lines maritime-summary-countdown" role="group" aria-label="Prochains départs maritimes" aria-live="off">
-      <span className="network-summary-lines">
-        {lines.map(({ id, label, departure }) => {
-          const withinActivationWindow = departure !== null && departure.timestamp - now <= 60 * 60 * 1000
-          return (
-            <span className="network-summary-line" key={`${id}-${label}`} role={departure ? 'timer' : undefined} aria-live="off">
-              <strong>{departure && withinActivationWindow && <PassageArcs />}{!departure ? '—' : withinActivationWindow ? countdownLabel(departure, now) : 'Bientôt'}</strong>
-              {departure && withinActivationWindow && <PassageClock atMs={departure.timestamp} now={now} />}
-              <small>{id} · {label}</small>
-            </span>
-          )
-        })}
-      </span>
+    <span
+      className="network-summary-passage maritime-summary-countdown"
+      role={nextDeparture && withinActivationWindow ? 'timer' : 'group'}
+      aria-label="Prochain départ maritime"
+      aria-live="off"
+    >
+      <strong>{nextDeparture && withinActivationWindow && <PassageArcs />}{!nextDeparture ? '—' : withinActivationWindow ? countdownLabel(nextDeparture, now) : 'Bientôt'}</strong>
+      {nextDeparture && withinActivationWindow && <PassageClock atMs={nextDeparture.timestamp} now={now} />}
     </span>
   )
 }
