@@ -4541,3 +4541,36 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   .network-summary-item.mobility-maritime .network-summary-dot { animation: none; }
 }
+
+
+/* Déclinaison maritime dans la légende et les fiches de référence. */
+.explore-network-legend-item .maritime-mobility-badge,
+.network-reference-card.reference-maritime .maritime-mobility-badge {
+  display: inline-flex;
+  width: 100%;
+  min-height: 25px;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 3px;
+  border: 1px solid #0284C7;
+  border-radius: 8px;
+  background: #0369A1;
+  color: #FFFFFF;
+  font-size: 9px;
+  font-weight: 850;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.explore-network-legend-item .route-coverage-bar.mobility-maritime { background: #0284C7; }
+.network-reference-card.reference-maritime .network-reference-icon.network-maritime {
+  background: #E0F2FE;
+  color: #0369A1;
+  box-shadow: inset 0 0 0 1.5px #0284C7;
+}
+.network-summary-item.mobility-maritime .network-summary-line > strong { color: #0369A1; }
+.network-summary-item.mobility-maritime .network-summary-line > small { color: #64748B; }
+@media (max-width: 360px) {
+  .explore-network-legend-row { gap: 4px; }
+  .explore-network-legend-item .maritime-mobility-badge { font-size: 8px; }
+}
