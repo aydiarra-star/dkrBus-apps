@@ -39,6 +39,6 @@ describe('ligne AFTU 58 — séquence utilisateur validée de 49 arrêts', () =>
     const line = BUS_BOARD_LINES.aftu.find((entry) => entry.code === '58')
     expect(line?.directions.filter((direction) => direction.directionPage?.includes('moovitapp.com'))).toHaveLength(2)
     expect(route.projectValidatedDirections.inbound.waypoints).not.toEqual(route.inboundWaypoints)
-    expect(route.projectValidatedDirections.outbound).toBeUndefined()
+    expect(Object.hasOwn(route.projectValidatedDirections, 'outbound')).toBe(false)
   })
 })
