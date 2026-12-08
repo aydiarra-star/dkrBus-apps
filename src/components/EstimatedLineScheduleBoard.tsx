@@ -19,11 +19,15 @@ import { usePassengerNetwork } from './usePassengerNetwork'
 /** Reuse the journey edition only when it is for the day on the sign. */
 export interface ExplorerBusEdition { day: string; snapshot?: string; network: Network; rediscover: () => void }
 
-function Passage({ passage, now, caption, model = false, countdownEstimate = false }: { passage: BusPassage; now: number; caption?: string; model?: boolean; countdownEstimate?: boolean }) {
+function Passage({ passage, now, caption, model = false, countdownEstimate = false, hideSourceCountdown = false }: { passage: BusPassage; now: number; caption?: string; model?: boolean; countdownEstimate?: boolean; hideSourceCountdown?: boolean }) {
   const p = passage
   const at = 'at' in p ? p.at : null
   const minutes = p.state === 'active' ? p.minutes : p.state === 'upcoming' ? Math.max(1, Math.ceil((p.at - now) / 60_000)) : null
   const withinOpeningWindow = p.state === 'active' || (p.state === 'upcoming' && at !== null && at - now <= 60 * 60_000)
+  if (hideSourceCountdown && !countdownEstimate) {
+    const value = p.state === 'finished' ? 'Fin de service' : p.state === 'closed' ? 'Pas de créneau' : p.state === 'calendar' ? 'Non confirmé' : '—'
+    return <span className="network-summary-passage station-board-passage is-undeclared" aria-live="off"><strong>{value}</strong></span>
+  }
   if (model && !countdownEstimate) {
     return <span className="network-summary-passage station-board-passage is-undeclared bus-estimate"><strong>Projection non confirmée</strong><small>{caption ?? 'Estimé'}</small></span>
   }
@@ -56,7 +60,7 @@ export function BusDirectionPanel({ d, sign, estimates, countdownEstimates = fal
     <button type="button" className={`station-board-row station-board-direction-row station-board-direction-toggle${open ? ' is-expanded' : ''}`}
       aria-expanded={open} aria-controls={open ? id : undefined} onClick={toggle}>
       <span className="station-board-stop"><strong>{name}</strong><small>{heading}</small></span>
-      <span className="station-board-direction-action"><Passage now={now} passage={origin.passage} model={d.clock?.kind === 'model'} countdownEstimate={countdownEstimates} caption={origin.kind === 'model' ? 'Estimé' : scheduled || model || hours?.weekday ? d.pointKind === 'secteurs' ? 'Premier secteur' : 'Au départ' : undefined} />
+      <span className="station-board-direction-action"><Passage now={now} passage={origin.passage} model={origin.kind === 'model'} countdownEstimate={countdownEstimates} hideSourceCountdown={name === 'AFTU 73' && Boolean(hours)} caption={origin.kind === 'model' ? 'Estimé' : scheduled || model || hours?.weekday ? d.pointKind === 'secteurs' ? 'Premier secteur' : 'Au départ' : undefined} />
         <span aria-hidden="true">{open ? '−' : '+'}</span></span>
     </button>
     {open && <div className="station-board-itinerary bus-occurrences" id={id} aria-label={`${name} · ${d.label}`}>
@@ -80,7 +84,7 @@ export function BusDirectionPanel({ d, sign, estimates, countdownEstimates = fal
               {missing && readingUrl && <small>Heure non renseignée ici · <a href={readingUrl} target="_blank" rel="noreferrer"
                 aria-label={`Consulter la fiche externe de ${name} vers ${d.to}, rang ${index+1} (nouvel onglet)`}>Voir la fiche du sens</a></small>}
             </span>
-            <Passage now={now} passage={row.passage} model={d.clock?.kind === 'model'} countdownEstimate={countdownEstimates} caption={d.partialList && terminal ? 'Dernier arrêt documenté' : terminal ? d.pointKind === 'secteurs' ? (row.kind === 'model' ? 'Dernier secteur · estimé' : 'Dernier secteur') : row.kind === 'model' ? 'Arrivée au terminus · estimée' : 'Arrivée au terminus' : undefined} />
+            <Passage now={now} passage={row.passage} model={row.kind === 'model'} countdownEstimate={countdownEstimates} hideSourceCountdown={name === 'AFTU 73' && Boolean(hours)} caption={d.partialList && terminal ? 'Dernier arrêt documenté' : terminal ? d.pointKind === 'secteurs' ? (row.kind === 'model' ? 'Dernier secteur · estimé' : 'Dernier secteur') : row.kind === 'model' ? 'Arrivée au terminus · estimée' : 'Arrivée au terminus' : undefined} />
           </li>
         })}</ol>
       </> : <span className="station-board-itinerary-pending">{d.reason}. Pas de fiche horaire externe vérifiée pour ce sens.</span>}
