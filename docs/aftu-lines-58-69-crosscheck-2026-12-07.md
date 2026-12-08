@@ -94,3 +94,71 @@ L'utilisateur confirme explicitement que la ligne 58 **quitte SAHM, situé à Gu
 Cette confirmation terrain résout l'ambiguïté de localisation du nom SAHM, mais ne valide pas à elle seule les 39/43 arrêts Moovit, leurs horaires, leur ordre, ni le tracé cartographique détaillé publié sous le numéro 58. Elle ne prouve pas non plus que le libellé « Mbao » de la fiche Moovit est strictement équivalent à « COMICO Yeumbeul ».
 
 **Décision mise à jour :** enregistrer SAHM (Gueule Tapée) → COMICO Yeumbeul comme paire de terminus confirmée par l'utilisateur. Conserver les listes et horaires Moovit hors catalogue public tant que la correspondance de leurs arrêts et de leur sens avec ces deux terminus n'est pas établie. Ne pas modifier le tracé cartographique officiel ni fabriquer un retour par inversion.
+
+
+
+### Nouvel élément transmis — retour AFTU 58, 49 arrêts, fréquence 9 min
+
+L'utilisateur transmet une nouvelle séquence directionnelle qu'il attribue au CETUD, intitulée ici **SAHM Terminus 38/45/58 → Terminus 43 Yeumbeul Nord**. La séquence comporte 49 rangs, dans l'ordre suivant :
+
+1. Sham Terminus 38 45 58
+2. Sham
+3. Sham
+4. Eglise Saint Joseph
+5. Face École Manguiers II
+6. Tapis Rouge
+7. Paroisse Saint Dominique
+8. Pharmacie Ndoss
+9. Porte Camp Geremy Face UCAD
+10. En Face Grande Porte Hôpital Fann
+11. Fann Après Croisement
+12. Lycée Seidou Nourou Tall
+13. FASTEF
+14. Résidence Sérigne Abass Sall Alkhayria
+15. Face IPAM
+16. Atlantis Group Siège Office
+17. BICIS
+18. Casino à côté de Agence Free
+19. En Face Stade Demba Diop
+20. Rond-point Jet d'Eau en face CBAO
+21. Terrain Niarry Tally
+22. Biscuiterie
+23. Face Coris Bank
+24. IMTECH
+25. À côté de la SENELEC (Bourguiba)
+26. Auchan Castor
+27. En Face Dépôt SOBOA
+28. Cité des Eaux devant Sen'Eau
+29. Pont Hann près de la Maison du Saint Coran
+30. Devant Pharmacie Diamalaye
+31. Devant Tableau Tivaouane – Cimetière militaire
+32. En Face Diacksao Poste de Santé El Hadji Moustapha Gaïndé
+33. Diamaguène devant Station Shell
+34. Baye Fall de Diamaguène
+35. Rond-point Sicap
+36. En Face Camp LGI Mbao près de la Station Total
+37. Devant Ola Energie en face LGI Mbao
+38. Devant Lobou Gaz Mbao
+39. Fass Mbao Route de Yeumbeul, arrêt clando près de la Gendarmerie
+40. Fass Mbao en face Pharmacie LGI Mbao
+41. Fass Mbao devant Opéra Voyage
+42. Fass Mbao devant Salon de coiffure Sope Serigne Fallou près du pont
+43. Fass Mbao Tally Mame Diarra près du rond-point en face Charbonnerie
+44. Boune Tally Bou Bess Marché Bara Gaye en face Boutique Al Amine
+45. Boune Tally Bou Bess devant Sope Dabakh Couture
+46. Garage Comico
+47. Comico
+48. Diouma Dji
+49. Terminus 43 Yeumbeul Nord
+
+**Fréquence annoncée : 9 minutes. Source attribuée par l'utilisateur : CETUD.**
+
+#### Statut de preuve et décision
+
+- Cette liste est conservée comme **transcription fournie par l'utilisateur et attribuée au CETUD**. Le document, lien ou scan CETUD original n'a pas encore été joint à cet audit ; l'attribution n'est donc pas vérifiée indépendamment dans ce commit.
+- Elle constitue une troisième séquence distincte des deux directions Moovit déjà examinées (39 arrêts Gueule Tapée et 43 arrêts Mbao). Elle ne doit ni les remplacer ni être fusionnée avec elles.
+- Les libellés de départ « SAHM Terminus 38/45/58 » et d'arrivée « Terminus 43 Yeumbeul Nord » sont compatibles avec une piste de retour vers Yeumbeul, mais leur correspondance exacte avec la paire de terminus officielle et le sens à publier doit être confirmée à partir du document source.
+- La fréquence de 9 minutes est enregistrée comme valeur annoncée, sans en déduire une amplitude journalière, des heures de premier/dernier départ, des heures de passage à chaque arrêt ou une fréquence valable tous les jours.
+- **Aucune injection dans le catalogue public à ce stade.** Ne pas modifier le tracé officiel, l'aller, les grilles Moovit, les horaires existants ni l'interface. Ne pas géocoder les arrêts génériques « Sham » par supposition.
+- Prochaine preuve requise avant activation : le lien, PDF, photo ou extrait original CETUD permettant de contrôler la date, le numéro de ligne, le sens, les terminus, l'ordre des arrêts et la fréquence.
+
