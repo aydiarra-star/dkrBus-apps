@@ -143,7 +143,7 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F3 === 'inbound'} onClick={() => setDirection('F3', 'inbound')}>Port → Île</button>
         </div>
         <Clock departure={f3} now={now} />
-        <p className="maritime-source">Amplitude recoupée avec la fiche horaire Moovit ; fréquence de 15 min en semaine et 30 min le week-end selon la grille fournie.</p>
+        <p className="maritime-source">Amplitude et fréquences de 15 min en semaine / 30 min le week-end recoupées avec la fiche horaire Moovit.</p>
       </article>
 
       <article className="maritime-line">
@@ -160,7 +160,7 @@ export function MaritimeFerryBoard() {
         <span>Sources consultées :</span>
         <a href="https://www.portdakar.sn/nos-services/trafic-passager/dakar-goree" target="_blank" rel="noreferrer">Port Autonome de Dakar <ExternalLink size={12} /></a>
         <a href="https://moovitapp.com/index/fr/transport_en_commun-lines-Dakar-5996-1618039" target="_blank" rel="noreferrer">SONAPAD / Moovit <ExternalLink size={12} /></a>
-        <a href="https://appassets.mvtdev.com/map/48/l/5996/18051524.pdf#page=1" target="_blank" rel="noreferrer">Fiche horaire F4 <ExternalLink size={12} /></a>
+        <a href="https://appassets.mvtdev.com/map/48/l/5996/18051493.pdf#page=1" target="_blank" rel="noreferrer">Fiche horaire F3 <ExternalLink size={12} /></a>\n        <a href="https://appassets.mvtdev.com/map/48/l/5996/18051524.pdf#page=1" target="_blank" rel="noreferrer">Fiche horaire F4 <ExternalLink size={12} /></a>
       </footer>
     </section>
   )
