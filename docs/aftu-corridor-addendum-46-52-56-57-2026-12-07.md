@@ -456,3 +456,23 @@ Sources consultées le 8 décembre 2026 :
 - Moovit, grille directionnelle : https://moovitapp.com/index/fr/transport_en_commun-time-58-Dakar-5996-1618038-18051519-4256359-0
 - TransitRun, index AFTU : https://transitrun.com/fr/public-transit-lines_AFTU_12223
 - Carte détaillée AFTU ligne 58 : https://aftu-senegal.org/map/dakar-urbain-ligne-58/
+
+
+### Complément source détaillé transmis — AFTU 58, direction Gueule Tapée — 2026-12-08
+
+Le responsable du projet a transmis une liste ordonnée de 39 arrêts, depuis deux occurrences génériques « Arrêt De Bus » jusqu'à **Bvar. Tapée / Rue 18**, ainsi que le calendrier suivant : lundi–vendredi 04:30–21:54, fréquence 12 min ; samedi–dimanche 05:00–21:48, fréquence 18 min.
+
+**Correspondance vérifiée :** la séquence transmise correspond exactement, dans le même ordre, aux 39 arrêts publiés par la fiche Moovit « AFTU 58 — direction Gueule Tapée ». Les noms singuliers et l'ordre concordent : Rue Dsm 775, 16 ; Brigade de Gendarmerie ; Centre de Santé ; École Alioune Gaye ; Poste de Santé Gueye ; Sips ; N1, 2632 ; Pikine Rue 10, 1858 ; N1, 1798 ; Collège Mariama Niasse ; Usine des Eaux ; Rue Dd 06, 7 ; puis les repères du boulevard Habib Bourguiba, Université Dakar, Université de l'Atlantique, CBAO, UCAD et Avenue Cheikh Anta Diop, jusqu'à Bvar. Tapée / Rue 18. Moovit affiche bien 39 arrêts et environ 51 minutes pour cette direction.
+
+**Calendrier recoupé :** la fiche Moovit ouverte affiche explicitement les fréquences 12 min du lundi au vendredi (04:30–21:54) et 18 min le samedi et le dimanche (05:00–21:48). Ces valeurs correspondent exactement au calendrier transmis. Il s'agit d'une grille Moovit, pas d'un horaire certifié directement par l'opérateur AFTU.
+
+**Sens inverse distinct :** Moovit publie séparément une direction « Mbao » de 43 arrêts, avec 04:40–21:55 et fréquence 15 min du lundi au vendredi, puis 05:10–21:50 et fréquence 20 min le week-end. La liste de ce sens n'est pas le simple inverse de la séquence 39 arrêts ; elle contient des arrêts et repères différents. Garder les deux séquences distinctes.
+
+**Conflit d'identité des terminus à maintenir :** la fiche Moovit appelle le corridor « Mbao – Gueule Tapée » et termine cette séquence de 39 arrêts à Bvar. Tapée / Rue 18. Le responsable du projet confirme sur le terrain que la ligne 58 relie **SAHM (Gueule Tapée) à COMICO Yeumbeul** ; le guide officiel JOJ 2026 indique également COMICO Yeumbeul – SAHM. Les fiches Moovit détaillées ici ne démontrent pas à elles seules que leur terminus Mbao correspond précisément à COMICO Yeumbeul, ni que leur origine générique côté Mbao correspond au point SAHM. Le libellé de la fiche Moovit et le couple de terminus confirmé doivent rester deux éléments de preuve séparés jusqu'à raccordement géographique et opérateur.
+
+**Décision de publication :** cette nouvelle pièce valide la transcription de la grille secondaire Moovit 39 arrêts et ses fréquences dans le sens Gueule Tapée, ainsi que l'existence d'une séquence distincte de 43 arrêts au retour. Elle ne résout pas la divergence de numérotation AFTU 57/58, ni le raccordement des terminus Moovit aux terminus SAHM–COMICO confirmés. Ne pas remplacer le tracé officiel, ne pas renommer les terminus dans le catalogue et ne pas fusionner ces séquences au catalogue public avant vérification de leur géographie et arbitrage de numérotation. Les données restent des pièces secondaires documentées.
+
+Sources consultées :
+- Moovit, fiche direction Gueule Tapée, 39 arrêts et calendrier détaillé : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-0
+- Moovit, fiche direction Mbao, 43 arrêts : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-1
+- Moovit, PDF de la ligne 58, deux séquences directionnelles : https://appassets.mvtdev.com/map/48/l/5996/18051519.pdf
