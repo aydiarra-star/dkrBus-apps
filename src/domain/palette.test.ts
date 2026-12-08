@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest'
 const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../App.css'), 'utf8')
 const maritimeCss = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../components/MaritimeFerryBoard.css'), 'utf8')
 const maritimeComponent = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../components/MaritimeFerryBoard.tsx'), 'utf8')
+const appSource = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../App.tsx'), 'utf8')
 
 const LIGHT_BACKGROUNDS = [
   'surface-panel',
@@ -101,5 +102,11 @@ describe('contraste des minutes d’attente', () => {
     expect(maritimeCss).toContain('stroke: var(--passage-green)')
     expect(maritimeCss).toContain('color: var(--passage-green) !important')
     expect(maritimeComponent.match(/<PassageArcs \/>/g)?.length).toBeGreaterThanOrEqual(2)
+  })
+  it('rend les vrais comptes à rebours maritimes dans la barre des mobilités', () => {
+    const maritimeItem = appSource.slice(appSource.indexOf('network-item-maritime'), appSource.indexOf('</li>', appSource.indexOf('network-item-maritime')))
+    expect(appSource).toContain("import { MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'")
+    expect(maritimeItem).toContain('<MaritimeFerrySummary now={now} />')
+    expect(maritimeItem).not.toContain('Voir départs et retours')
   })
 })
