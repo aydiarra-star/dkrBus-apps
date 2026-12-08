@@ -26,3 +26,31 @@
 .maritime-board-sources a{display:inline-flex;align-items:center;gap:3px;color:var(--maritime-blue);font-weight:700;text-decoration:none}
 .maritime-board-sources a:hover{text-decoration:underline}
 @media(prefers-reduced-motion:no-preference){.maritime-direction-toggle button{transition:background .15s ease,border-color .15s ease}}
+
+/* Les comptes à rebours maritimes reprennent strictement le rendu partagé
+   des autres mobilités : chiffres verts, mm:ss vert et doubles demi-arcs verts.
+   Ces règles ciblent aussi la barre compacte, pas uniquement le panneau détaillé. */
+.maritime-countdown,
+.maritime-countdown strong,
+.maritime-countdown .passage-remaining,
+.maritime-summary-countdown .network-summary-line > strong,
+.maritime-summary-countdown .network-summary-line > .passage-remaining {
+  color: var(--passage-green) !important;
+}
+.maritime-countdown strong,
+.maritime-summary-countdown .network-summary-line > strong {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.maritime-countdown .station-board-double-apostrophe,
+.maritime-summary-countdown .station-board-double-apostrophe {
+  flex: 0 0 auto;
+  stroke: var(--passage-green);
+}
+.maritime-summary-countdown .network-summary-line {
+  align-items: center;
+}
+.maritime-summary-countdown .network-summary-line > .passage-remaining {
+  color: var(--passage-green) !important;
+}
