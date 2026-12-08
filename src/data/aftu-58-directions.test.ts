@@ -30,6 +30,7 @@ describe('ligne AFTU 58 — séquence utilisateur validée de 49 arrêts', () =>
     expect(validated?.points).toEqual(route.projectValidatedDirections.inbound.waypoints)
     expect(validated?.points).toHaveLength(49)
     expect(validated?.clock).toBeNull()
+    expect(validated?.projectValidated).toBe(true)
     expect(validated?.reason).toContain('aucun compte à rebours')
   })
 
