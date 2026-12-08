@@ -421,3 +421,12 @@ Sources :
 - TransitRun, index AFTU (64 itinéraires, sans fiche 90/91) : https://transitrun.com/fr/public-transit-lines_AFTU_12223
 - Moovit, index AFTU (64 lignes, sans fiche 90/91 retrouvée) : https://moovitapp.com/index/fr/transport_en_commun-lines-Dakar-5996-1618038
 - Guide officiel de mobilité JOJ Dakar 2026, page 24 : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
+
+
+## Confirmation du numéro AFTU 84 — Banoba–Liberté 5 — 2026-12-08
+
+Le responsable du projet confirme explicitement que **la ligne AFTU 84 est bien Banoba – Liberté 5**, conformément au libellé de l'index officiel AFTU. Cette confirmation lève le doute sur l'identité du corridor à retenir pour le numéro 84.
+
+Le catalogue local présente actuellement le même libellé sous le numéro **85**. Il s'agit donc d'une discordance de numérotation locale, et non d'une incertitude sur le libellé officiel de la ligne 84. La ligne 84 doit être documentée comme **Banoba – Liberté 5**. Cette confirmation ne valide toutefois pas à elle seule une séquence détaillée d'arrêts, les deux directions, une fréquence ou des horaires : aucune donnée de ce type ne doit être déplacée ou publiée par simple déduction. Ne pas renuméroter automatiquement les autres lignes de la tranche 83–89 ; conserver les tracés et séquences existants jusqu'à vérification ligne par ligne.
+
+Référence de l'index officiel AFTU : https://aftu-senegal.org/infos-pratiques/ (entrée « BANOBA – LIBERTE 5 », ligne 84).
