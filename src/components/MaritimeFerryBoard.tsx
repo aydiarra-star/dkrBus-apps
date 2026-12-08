@@ -67,6 +67,8 @@ function nextF1Departure(now: number, direction: Direction): Departure | null {
     if (weekday === 5 && direction === 'outbound') candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '00:00'))
     if (weekday === 6 && direction === 'inbound') candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '00:45'))
     if (weekday === 6 && direction === 'outbound') candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '01:15'))
+    if (weekday === 0 && direction === 'inbound') candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '23:30'))
+    if (weekday === 1 && direction === 'outbound') candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '00:00'))
     const candidate = candidates.filter((time) => time >= now).sort((a, b) => a - b)[0]
     if (candidate !== undefined) return { label: isSunday ? 'Dimanche / jour férié' : 'Semaine', timestamp: candidate, minutes: Math.max(0, (candidate - now) / 60_000) }
   }
@@ -127,7 +129,7 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F1 === 'inbound'} onClick={() => setDirection('F1', 'inbound')}>Dakar → Gorée</button>
         </div>
         <Clock departure={f1} now={now} />
-        <p className="maritime-source">Horaires de départ publiés par le Port Autonome de Dakar.</p>
+        <p className="maritime-source">Horaires de départ publiés par le Port Autonome de Dakar ; les rotations liées aux veilles de jours fériés restent à confirmer.</p>
       </article>
 
       <article className="maritime-line">
