@@ -33,7 +33,18 @@ async function verify(page, touch) {
       if (rows.has(key)) continue
       const marker = page.locator(`.map-point-marker:has(.map-point-face[data-point-keys~="${key}"])`)
       if (await marker.count() === 0) continue
-      await marker.dispatchEvent('click'); await dialog.waitFor()
+      await marker.dispatchEvent('click')
+      try {
+        await dialog.waitFor({ state:'visible', timeout:3000 })
+      } catch {
+        // Leaflet may replace the marker during a cluster/layout refresh.
+        // Retry only while the same marker is still connected; this is a
+        // smoke-test synchronization guard, not an application behavior change.
+        const stillMounted = await marker.count()
+        if (!stillMounted) throw new Error(`Map marker disappeared before opening point dialog: ${key}`)
+        await marker.dispatchEvent('click')
+        await dialog.waitFor({ state:'visible', timeout:12000 })
+      }
       const records = await dialog.locator('li').evaluateAll(es => es.map(e => ({ key:e.dataset.pointKey,
         name:e.querySelector('strong').lastChild.textContent, badges:[...e.querySelectorAll('.map-point-badge')].map(b => b.textContent) })))
       for (const row of records) {
