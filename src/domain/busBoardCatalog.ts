@@ -26,7 +26,8 @@ type Sheet = { network: string; code: string; waypoints?: string[]; directions?:
   outboundSchedule?: EstimatedLineSchedule; inboundSchedule?: EstimatedLineSchedule; detailSourceUrl?: string | null; inboundDetailSourceUrl?: string | null;
   outboundOrigin?: string; outboundDestination?: string; inboundOrigin?: string; inboundDestination?: string
   outboundDurationMinutes?: number; inboundDurationMinutes?: number; sourceStatus?: string
-  frequency?: { intervalMinutes: number }; sourceLabel?: string }
+  frequency?: { intervalMinutes: number }; sourceLabel?: string
+  projectValidatedDirections?: Partial<Record<Side, { origin: string; destination: string; waypoints: string[]; validatedAt: string; sourceLabel: string; reason: string }>> }
 const sheets = Object.values(import.meta.glob<Sheet>(['../data/aftu-*-directions.json', '../data/aftu-66-return.json', '!../data/aftu-85-directions.json'], { eager: true, import: 'default' }))
 const label = (side: Side) => side === 'outbound' ? 'Aller' : 'Retour'
 const sides = ['outbound', 'inbound'] as const
@@ -91,6 +92,19 @@ function aftuDirections(r: PublicBusLineReference): BusBoardDirection[] {
         from: origin, to: destination, directionPage: source }
       return c === '73' ? thiaroyeCheckpoints(d) : d
     })
+    if (c === '58' && s.projectValidatedDirections?.inbound) {
+      const validated = s.projectValidatedDirections.inbound
+      dirs.push({
+        label: 'Retour · 49 arrêts validés',
+        from: validated.origin,
+        to: validated.destination,
+        points: validated.waypoints,
+        pointKind: 'arrêts',
+        source: validated.sourceLabel,
+        clock: null,
+        reason: validated.reason,
+      })
+    }
     return c === '58' ? [...pair, ...dirs] : dirs
   }
   // 58 Comico is not the Fass Mbao sheet; 85-unverified is not Banoba.
