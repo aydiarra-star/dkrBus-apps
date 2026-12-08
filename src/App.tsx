@@ -51,7 +51,7 @@ import { PassageClock, usePassageClock } from './components/PassageClock'
 import { PassBiCountdownBoard, PassBiNetworkCountdown } from './components/PassBiCountdownBoard'
 import { PassageArcs } from './components/PassageArcs'
 import { BusLineScheduleBoard, type ExplorerBusEdition } from './components/EstimatedLineScheduleBoard'
-import { MaritimeFerryBoard } from './components/MaritimeFerryBoard'
+import { MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'
 import { ExternalDirections } from './components/ExternalDirections'
 import { VerifiedJourneys, type ChooseSection } from './components/VerifiedJourneys'
 import { calculateRoadRoute, parseRoadRouteQuery } from './domain/roadRouting'
@@ -2368,7 +2368,7 @@ function ExploreMobilityCountdowns({
           >
             <span className="network-summary-dot is-referenced" aria-hidden="true" />
             <span className="network-summary-name"><span className="maritime-mobility-badge">MARITIME</span></span>
-            <span className="network-summary-expand-hint">{maritimeOpen ? 'Masquer les horaires' : 'Voir départs et retours'}</span>
+            <MaritimeFerrySummary now={now} />
           </button>
           {maritimeOpen && (
             <div className="network-summary-detail">
