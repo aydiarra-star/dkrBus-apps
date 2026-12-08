@@ -399,3 +399,25 @@ Sources :
 - AFTU, index officiel, lignes 88 « Bargny – Croisement Niague (Cité SICAP) » et 89 « APIX – Dougar » : https://aftu-senegal.org/infos-pratiques/
 - TransitRun, index AFTU (64 itinéraires, lignes 88/89 absentes de la liste) : https://transitrun.com/fr/public-transit-lines_AFTU_12223
 - Moovit, index AFTU (64 lignes, sans fiche 88/89 retrouvée dans les recherches ciblées) : https://moovitapp.com/index/fr/transport_en_commun-lines-Dakar-5996-1618038
+
+## AFTU 90 — séquences validées, numéro absent de l'index opérateur
+
+L'index officiel AFTU consulté le 8 décembre 2026 passe de la ligne **89 : APIX – Dougar** à la ligne **91 : APIX – Dougar** et ne présente aucune entrée 90. Les recherches ciblées dans les index TransitRun et Moovit n'ont pas fourni de fiche AFTU 90 exploitable ni de grille horaire vérifiable.
+
+Le dépôt conserve dans `src/data/aftu-90-directions.json` deux séquences de 82 occurrences validées par le responsable du projet : **Terminus 90 → Deni Birame Ndao Nord** et le retour. Ces deux séquences sont distinctes de la fiche officielle AFTU 91 APIX–Dougar et ne doivent pas être fusionnées avec elle. Aucune fréquence, coordonnée ou heure n'est renseignée.
+
+**Décision : conserver les séquences 90 comme données validées du projet, mais ne pas les présenter comme une ligne 90 confirmée par l'index AFTU et ne pas leur attribuer de grille horaire.** Il faut une confirmation opérateur du numéro et du corridor avant publication sous ce numéro.
+
+## AFTU 91 — corridor APIX–Dougar cohérent, sans horaires recoupés
+
+L'index officiel AFTU consulté le 8 décembre 2026 affiche **ligne 91 : APIX – Dougar**. Les deux séquences de 70 occurrences de `src/data/aftu-91-directions.json` sont validées par le responsable du projet et relient **Losso / Dougar** au secteur **Cité APIX / Terminus 91**, puis reviennent vers Losso. Les principaux pôles correspondent donc au corridor APIX–Dougar de l'index opérateur, sans que cela autorise à modifier les libellés ou l'ordre déjà validés.
+
+Les index TransitRun et Moovit consultés ne fournissent pas de fiche 91 ni de grille de départs exploitable. Le guide officiel de mobilité JOJ 2026 ne cite pas la ligne 91 parmi les lignes retenues pour les sites JOJ ; cette absence ne réfute pas l'entrée de l'index AFTU. Aucune heure de passage, amplitude ou fréquence n'a pu être recoupée pour l'un ou l'autre sens.
+
+**Décision : conserver les deux séquences 91 déjà validées sans modification, mais ne pas créer de grille horaire ni de cadence par extrapolation.** Les comptes à rebours devront attendre une source horaire attribuable à la ligne 91 et à chaque direction.
+
+Sources :
+- AFTU, index officiel, ligne 89 « APIX – DOUGAR » et ligne 91 « APIX – DOUGAR » (ligne 90 absente) : https://aftu-senegal.org/infos-pratiques/
+- TransitRun, index AFTU (64 itinéraires, sans fiche 90/91) : https://transitrun.com/fr/public-transit-lines_AFTU_12223
+- Moovit, index AFTU (64 lignes, sans fiche 90/91 retrouvée) : https://moovitapp.com/index/fr/transport_en_commun-lines-Dakar-5996-1618038
+- Guide officiel de mobilité JOJ Dakar 2026, page 24 : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
