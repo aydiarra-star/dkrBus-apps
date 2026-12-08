@@ -348,3 +348,24 @@ Sources :
 - TransitRun, index AFTU (64 itinéraires, sans fiche 86) : https://transitrun.com/fr/public-transit-lines_AFTU_12223
 - Moovit, index AFTU (64 lignes) : https://moovitapp.com/index/fr/transport_en_commun-lines-Dakar-5996-1618038
 - CETUD, présentation AFTU : https://cetud.sn/reseaux-de-transport/aftu/
+
+## AFTU 86 — terminus contradictoires, horaires non validés
+
+L'index officiel AFTU consulté le 8 décembre 2026 annonce **ligne 86 : Bambilor – Mosquée Massalikou Djinnane**. Le fichier existant du dépôt `src/data/aftu-86-directions.json` contient toutefois deux séquences provenant des références transmises par le responsable du projet : **Yeumbeul → Terminus 86 / Touba Ngayame** (68 occurrences) et **Terminus 86 → Yeumbeul** (64 occurrences). Les deux terminus ne correspondent pas aux deux pôles affichés par l'index officiel. Le fichier précise par ailleurs que les heures de la transcription initiale sont invalidées et ne doivent pas servir aux calculs ; le retour ne comporte pas d'horaires validés.
+
+L'index TransitRun AFTU actuellement accessible répertorie 64 lignes et s'arrête à la 84 dans sa liste ; la ligne 86 n'y est pas documentée. La page Moovit AFTU consultée annonce également 64 lignes et ne fournit pas de fiche publique 86 exploitable dans les résultats consultés. Aucun horaire directionnel détaillé ni raccordement des terminus n'a été recoupé.
+
+**Décision : conserver les deux séquences existantes comme références transmises, sans les réattribuer ni les publier comme ligne 86 officielle ; garder les heures transcrites invalidées hors affichage et hors calculs.** Aucune amplitude, fréquence ou heure de départ n'est ajoutée. Il faut une fiche opérateur/carte AFTU reliant explicitement Yeumbeul–Touba Ngayame à Bambilor–Mosquée Massalikou Djinnane, puis une grille vérifiable pour chaque sens.
+
+## AFTU 87 — itinéraires transmis non raccordés aux terminus officiels
+
+L'index officiel AFTU consulté le 8 décembre 2026 annonce **ligne 87 : MTOA – Liberté 5**. Le fichier existant `src/data/aftu-87-directions.json` conserve deux séquences issues de captures CETUD transmises par le responsable du projet : **Terminus 79 87 → Maristes Terminus 87** (68 occurrences) et le retour **Maristes Terminus 87 → Terminus 79 87** (71 occurrences). Les terminus ne correspondent pas à ceux de l'index officiel. Le fichier précise qu'aucun horaire de passage ni fréquence précise n'a été communiqué. Les départs théoriques 06:30 et 06:35 et la plage de fréquence 5–15 minutes en pointe ne constituent pas une grille horaire garantie ni des passages publiés par arrêt.
+
+Comme pour la ligne 86, l'index TransitRun AFTU répertorie 64 lignes et ne documente pas la 87 ; la page d'index Moovit consultée annonce 64 lignes et aucune fiche publique 87 exploitable n'a été retrouvée dans les recherches effectuées. Aucun recoupement indépendant ne permet de raccorder les séquences Maristes–Terminus 79 87 aux terminus MTOA–Liberté 5.
+
+**Décision : conserver les deux séquences transmises sans les renommer ni les attribuer au catalogue public de la ligne 87 tant que le raccordement des terminus n'est pas confirmé.** Ne pas convertir les départs théoriques ou la plage de pointe en horaires de passage ; ne pas inventer de grille, d'amplitude ou de fréquence hors pointe.
+
+Sources :
+- AFTU, index officiel, ligne 86 « Bambilor – Mosquée Massalikou Djinnane » et ligne 87 « MTOA – Liberté 5 » : https://aftu-senegal.org/infos-pratiques/
+- TransitRun, index AFTU (64 itinéraires, ligne 86/87 non répertoriée) : https://transitrun.com/fr/public-transit-lines_AFTU_12223
+- Moovit, index AFTU (64 lignes) : https://moovitapp.com/index/fr/transport_en_commun-lines-Dakar-5996-1618038
