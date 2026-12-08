@@ -110,7 +110,8 @@ function Clock({ departure, now }: { departure: Departure | null; now: number })
 
 export function MaritimeFerrySummary({ now }: { now: number }) {
   const departures = useMemo(() => ({
-    F1: nextF1Departure(now, 'outbound'),
+    F1Outbound: nextF1Departure(now, 'outbound'),
+    F1Inbound: nextF1Departure(now, 'inbound'),
     F2: nextIntervalDeparture(now,
       (weekday) => WEEKEND.includes(weekday) ? '06:00' : '05:00',
       (weekday) => WEEKEND.includes(weekday) ? '18:00' : '19:00',
@@ -122,7 +123,8 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
       (weekday) => WEEKEND.includes(weekday) ? 15 : 10),
   }), [now])
   const lines = [
-    { id: 'F1', label: 'Gorée → Dakar', departure: departures.F1 },
+    { id: 'F1', label: 'Gorée → Dakar', departure: departures.F1Outbound },
+    { id: 'F1', label: 'Dakar → Gorée', departure: departures.F1Inbound },
     { id: 'F2', label: 'Rufisque → Dakar', departure: departures.F2 },
     { id: 'F3', label: 'Île → Port', departure: departures.F3 },
     { id: 'F4', label: 'Île → Port', departure: departures.F4 },
@@ -133,7 +135,7 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
         {lines.map(({ id, label, departure }) => {
           const withinActivationWindow = departure !== null && departure.timestamp - now <= 60 * 60 * 1000
           return (
-            <span className="network-summary-line" key={id}>
+            <span className="network-summary-line" key={`${id}-${label}`}>
               <strong>{!departure ? '—' : withinActivationWindow ? countdownLabel(departure, now) : 'Bientôt'}</strong>
               <small>{id} · {label}</small>
             </span>
