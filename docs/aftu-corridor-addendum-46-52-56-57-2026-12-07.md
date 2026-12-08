@@ -317,3 +317,16 @@ Sources :
 - Moovit, direction Grand Yoff (86 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-84-Dakar-5996-1618038-18051515-0
 - Moovit, direction Jaxaay (87 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-84-Dakar-5996-1618038-18051515-1
 - Moovit, PDF des deux directions et grilles : https://appassets.mvtdev.com/map/48/l/5996/18051515.pdf
+
+## AFTU 85 — terminus officiels identifiés, fiche horaire absente
+
+L'index officiel AFTU consulté le 8 décembre 2026 affiche **ligne 85 : Tournalou Boune – Toubab Dialaw**. Cette entrée établit l'identité et les deux pôles annoncés par l'opérateur, mais la page consultée ne fournit pas de séquence d'arrêts, de grille de départs ni d'amplitude exploitable pour la ligne 85.
+
+L'index TransitRun AFTU consulté le même jour annonce 64 itinéraires et passe de la ligne 84 (Grand Yoff – Jaxaay) à la ligne suivante sans répertorier la 85. La recherche Moovit n'a pas fait ressortir de fiche AFTU 85 à Dakar ni de grille directionnelle vérifiable. Il n'existe donc pas, dans ce recoupement, de deuxième source indépendante permettant de reconstituer le trajet entre Tournalou Boune et Toubab Dialaw.
+
+Le dépôt contient déjà un fichier `src/data/aftu-85-directions.json` avec deux longues séquences attribuées à tort à la ligne 85 (Terminus de la ligne 73 – Liberté 5), et une note de désattribution ; ses métadonnées indiquent déjà `sourceStatus: unassigned-route-reference`. Ces données ne correspondent pas aux terminus publiés par l'index AFTU actuel. **Décision : conserver ce statut de référence non attribuée et ne pas injecter ces arrêts, horaires ou fréquences dans le catalogue public AFTU 85.** Ne pas renommer les terminus existants ni créer un retour par inversion. Il faut obtenir une fiche cartographique AFTU 85, une fiche Moovit/TransitRun fiable ou une grille opérateur avant toute intégration.
+
+Sources :
+- AFTU, index officiel, entrée 85 « Tournalou Boune – Toubab Dialaw » : https://aftu-senegal.org/infos-pratiques/
+- TransitRun, index des lignes AFTU (ligne 85 absente de la liste de 64 itinéraires) : https://transitrun.com/fr/public-transit-lines_AFTU_12223
+- Guide officiel de mobilité JOJ Dakar 2026 (la ligne 85 n'est pas listée parmi les lignes retenues pour les sites JOJ) : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
