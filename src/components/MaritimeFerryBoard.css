@@ -1,26 +1,27 @@
-.maritime-board{display:grid;gap:10px;margin-top:14px;padding:14px;border:1px solid var(--line-strong);border-radius:18px;background:var(--surface-panel)}
+.maritime-board{--maritime-blue:#0369A1;--maritime-blue-accent:#0284C7;--maritime-blue-soft:#E0F2FE;--maritime-blue-tint:#F0F9FF;display:grid;gap:10px;margin-top:14px;padding:14px;border:1px solid var(--line-strong);border-radius:18px;background:var(--surface-panel)}
 .maritime-board-heading{display:flex;align-items:center;gap:10px}
-.maritime-board-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--green-100);color:var(--green-800)}
+.maritime-board-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--maritime-blue-soft);color:var(--maritime-blue)}
 .maritime-board-heading strong,.maritime-board-heading small{display:block}
 .maritime-board-heading strong{font-size:14px;color:var(--text)}
 .maritime-board-heading small{margin-top:2px;color:var(--muted);font-size:11px}
 .maritime-board-note{display:flex;align-items:flex-start;gap:7px;margin:0;color:var(--muted);font-size:11px;line-height:1.45}
-.maritime-board-note svg{flex:none;margin-top:1px}
+.maritime-board-note svg{flex:none;margin-top:1px;color:var(--maritime-blue)}
 .maritime-line{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface-card)}
 .maritime-line-top{display:flex;align-items:center;gap:9px}
-.maritime-line-code{display:grid;place-items:center;min-width:36px;height:30px;padding:0 7px;border-radius:9px;background:var(--green-700);color:white;font-size:12px;font-weight:800}
+.maritime-line-code{display:grid;place-items:center;min-width:36px;height:30px;padding:0 7px;border-radius:9px;background:var(--maritime-blue);color:white;font-size:12px;font-weight:800}
 .maritime-line-top strong,.maritime-line-top small{display:block}
 .maritime-line-top strong{font-size:12px;color:var(--text)}
 .maritime-line-top small{margin-top:2px;color:var(--muted);font-size:10px}
 .maritime-direction-toggle{display:flex;gap:6px;flex-wrap:wrap}
 .maritime-direction-toggle button{min-height:30px;padding:5px 9px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface-raised);color:var(--muted);font:inherit;font-size:10px;font-weight:700}
-.maritime-direction-toggle button[aria-pressed=true]{border-color:var(--green-700);background:var(--green-100);color:var(--green-900)}
-.maritime-countdown{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 10px;border-radius:10px;background:var(--passage-green-tint);color:var(--green-900)}
-.maritime-countdown strong{font-size:17px;font-variant-numeric:tabular-nums;color:var(--passage-green)}
+.maritime-direction-toggle button[aria-pressed=true]{border-color:var(--maritime-blue-accent);background:var(--maritime-blue-soft);color:var(--maritime-blue)}
+.maritime-countdown{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 10px;border-radius:10px;background:var(--maritime-blue-tint);color:var(--maritime-blue)}
+.maritime-countdown strong{font-size:17px;font-variant-numeric:tabular-nums;color:var(--maritime-blue-accent)}
 .maritime-countdown span{font-size:10px;color:var(--muted)}
 .maritime-unverified{display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:10px;background:var(--surface-sunken);color:var(--muted);font-size:11px;line-height:1.4}
+.maritime-unverified svg{flex:none;color:var(--maritime-blue)}
 .maritime-source{margin:0;color:var(--muted);font-size:10px;line-height:1.45}
 .maritime-board-sources{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:10px}
-.maritime-board-sources a{display:inline-flex;align-items:center;gap:3px;color:var(--green-800);font-weight:700;text-decoration:none}
+.maritime-board-sources a{display:inline-flex;align-items:center;gap:3px;color:var(--maritime-blue);font-weight:700;text-decoration:none}
 .maritime-board-sources a:hover{text-decoration:underline}
 @media(prefers-reduced-motion:no-preference){.maritime-direction-toggle button{transition:background .15s ease,border-color .15s ease}}
