@@ -15,8 +15,9 @@
 .maritime-direction-toggle{display:flex;gap:6px;flex-wrap:wrap}
 .maritime-direction-toggle button{min-height:30px;padding:5px 9px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface-raised);color:var(--muted);font:inherit;font-size:10px;font-weight:700}
 .maritime-direction-toggle button[aria-pressed=true]{border-color:var(--maritime-blue-accent);background:var(--maritime-blue-soft);color:var(--maritime-blue)}
-.maritime-countdown{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 10px;border-radius:10px;background:var(--maritime-blue-tint);color:var(--maritime-blue)}
-.maritime-countdown strong{font-size:17px;font-variant-numeric:tabular-nums;color:var(--maritime-blue-accent)}
+.maritime-countdown{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 10px;border-radius:10px;background:var(--passage-green-tint);color:var(--passage-green)}
+.maritime-countdown strong{font-size:14.5px;font-weight:800;letter-spacing:-.015em;font-variant-numeric:tabular-nums;color:var(--passage-green)}
+.maritime-countdown .passage-remaining{font-size:11px;line-height:1.1;color:var(--passage-green)}
 .maritime-countdown span{font-size:10px;color:var(--muted)}
 .maritime-unverified{display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:10px;background:var(--surface-sunken);color:var(--muted);font-size:11px;line-height:1.4}
 .maritime-unverified svg{flex:none;color:var(--maritime-blue)}
