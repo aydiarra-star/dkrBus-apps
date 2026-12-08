@@ -161,7 +161,7 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F4 === 'outbound'} onClick={() => setDirection('F4', 'outbound')}>Île → Port</button>
           <button type="button" aria-pressed={directions.F4 === 'inbound'} onClick={() => setDirection('F4', 'inbound')}>Port → Île</button>
         </div>
-        <Clock departure={f4} now={now} />
+        {directions.F4 === 'outbound' ? <Clock departure={f4} now={now} /> : <div className="maritime-unverified"><Clock3 size={15} /> Fréquence du sens Port → Île non confirmée : compte à rebours désactivé.</div>}
         <p className="maritime-source">Départ Île → Port : amplitude Moovit et fréquence issue de la grille fournie. Pour Port → Île, l’amplitude est publiée (06:00–18:00), mais la fréquence n’est pas confirmée : aucun compte à rebours n’est affiché.</p>
       </article>
 
