@@ -69,6 +69,9 @@ try {
     for(const l of lines){
       t.identities++;const two=new Set(),twoWeekly=new Set()
       for(const [idx,d] of l.directions.entries()){
+        // A user-validated stop sequence without passage times is visible as a
+        // separate project direction, but is not part of the frozen M3 sign census.
+        if(d.projectValidated){assert.equal(d.clock,null);assert.equal(d.pointKind,'arrêts');continue}
         const id=`${l.key}/${idx+1}`,h=d.sourceHours, m=d.clock, n=d.points.length, label=d.label, side=label.split(' · ')[0]
         const matching=inv.find(r=>r.code===l.code).evidence.filter(e=>e.labels && JSON.stringify(e.labels)===JSON.stringify(d.points))
         const hit=matching.find(e=>e.source.endsWith('.json'))??matching[0]
