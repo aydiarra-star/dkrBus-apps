@@ -5,7 +5,6 @@ import './MaritimeFerryBoard.css'
 type Direction = 'outbound' | 'inbound'
 type Departure = { label: string; minutes: number; timestamp: number }
 
-const WEEKDAY = [1, 2, 3, 4, 5]
 const WEEKEND = [0, 6]
 const F1_DAKAR_WEEKDAY = ['06:15', '07:30', '10:00', '11:00', '12:30', '14:30', '16:00', '17:00', '18:30', '20:00', '22:30']
 const F1_GOREE_WEEKDAY = ['06:45', '08:00', '10:30', '12:00', '14:00', '15:00', '16:30', '18:00', '19:00', '20:30', '23:00']
