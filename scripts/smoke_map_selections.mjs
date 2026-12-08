@@ -52,7 +52,7 @@ async function verify(page, touch) {
       // The panel may already have been dismissed by a map-layout refresh.
       // Close it through its stable DOM selector when it is still mounted.
       const close = dialog.locator('header button[aria-label="Fermer les points"]')
-      if (await close.count()) await close.evaluate(el => el.click())
+      if (await close.count()) await close.evaluateAll(els => els[0]?.click())
       await dialog.waitFor({state:'detached'})
     }
     return rows
