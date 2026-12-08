@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import {
   AlertTriangle,
+  Anchor,
   ArrowDownUp,
   ArrowRight,
   Bell,
@@ -2482,6 +2483,12 @@ function ExploreNetworkLegend({
             </button>
           </div>
         ))}
+        <div className="explore-network-legend-item mobility-maritime" aria-label="Mobilité maritime">
+          <span className="route-coverage-item">
+            <span className="maritime-mobility-badge">MARITIME</span>
+            <span className="route-coverage-bar mobility-maritime" aria-hidden="true" />
+          </span>
+        </div>
       </div>
       
     </section>
@@ -2544,6 +2551,23 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
             </article>
           )
         })}
+        <article className="network-reference-card reference-maritime mobility-maritime">
+          <header className="network-reference-card-head">
+            <span className="network-reference-icon network-maritime mobility-tile mobility-maritime"><Anchor size={17} aria-hidden="true" /></span>
+            <span className="network-reference-title">
+              <strong><span className="maritime-mobility-badge">MARITIME</span> Mobilité maritime</strong>
+              <small>Dakar · Gorée · Rufisque · Île de Ngor</small>
+            </span>
+          </header>
+          <p className="network-reference-counts">4 lignes · 4 liaisons documentées</p>
+          <div className="network-reference-frequency">
+            <strong>Fréquences selon la ligne</strong>
+            <span>F1 à F4 · horaires détaillés dans Explorer</span>
+          </div>
+          <p className="network-reference-service">Amplitude variable selon la liaison, le jour et les rotations publiées.</p>
+          <p className="network-reference-source">Sources : <a href="https://www.portdakar.sn/nos-services/trafic-passager/dakar-goree" target="_blank" rel="noreferrer">Port Autonome de Dakar</a> · <a href="https://transitrun.com/fr/public-transit-lines_SONAPAD_12226" target="_blank" rel="noreferrer">TransitRun</a></p>
+          <p className="network-reference-validity">Les sens non confirmés restent sans compte à rebours.</p>
+        </article>
       </div>
     </section>
   )
