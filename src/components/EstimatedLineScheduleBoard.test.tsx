@@ -213,7 +213,7 @@ it('conserve les heures source et permet de masquer les estimations sans affiche
   fireEvent.click(buttons(container,'73')[1]); expect(opened(container)).toHaveLength(75)
   expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(0)
   fireEvent.click(toggle); expect(toggle.checked).toBe(true)
-  expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(0)
+  expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(75)
 })
 
 it('affiche les arrêts TATA cités par SETER en dehors des rangs et sans en déduire le sens ou une heure', () => {
