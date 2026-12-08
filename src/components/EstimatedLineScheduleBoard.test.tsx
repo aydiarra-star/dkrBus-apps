@@ -49,8 +49,17 @@ describe('panneaux voyageurs des bus', () => {
       expect(value(b)).toBe('—'); fireEvent.click(b); expect(opened(container)).toHaveLength(0)
       expect(container.querySelector('.bus-occurrences')!.textContent).not.toMatch(/Baye Ly Lac Rose|Terminus Fass Mbao/i)
     }
-    const variants = buttons(container,'58').slice(2); expect(variants).toHaveLength(2)
+    const variants = buttons(container,'58').slice(2); expect(variants).toHaveLength(3)
     for (const [i,b] of variants.entries()) {
+      if (i === 2) {
+        expect(value(b)).toBe('—')
+        fireEvent.click(b)
+        expect(opened(container)).toHaveLength(49)
+        expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(0)
+        expect(container.querySelector('.bus-occurrences')!.textContent).toContain('aucun compte à rebours')
+        expect(opened(container)[0].textContent).toContain('Sham Terminus 38 45 58')
+        continue
+      }
       expect(value(b)).toBe(i ? '15 min' : '2 min') // les prochaines origines imprimées à 07:40 sont 07:55 / 07:42
       fireEvent.click(b); expect(opened(container)).toHaveLength(i ? 43 : 39)
       expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(i ? 43 : 39)
