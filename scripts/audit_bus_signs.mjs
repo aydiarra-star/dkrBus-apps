@@ -176,7 +176,21 @@ try {
   assert.equal(quarantinedRanks,630,'Les fiches secondaires AFTU 68, 70, 71, 72 et 73 conservent 630 rangs en quarantaine')
   assert.equal(publicRanks,4276,'Le catalogue M3 public exclut les 630 rangs secondaires mis en quarantaine')
   assert.equal(publicRanks + quarantinedRanks,4906,'Le recensement M3 historique reste intégralement expliqué : rangs publics + rangs secondaires en quarantaine')
-  for(const folder of ['src/data/weekly-cells','src/data/bus-sheets']) for(const file of await readdir(folder)) if(file.endsWith('.json'))assert(attachments.has(`${folder}/${file}`),`${folder}/${file} : fichier sans raccordement de panneau`)
+  for(const folder of ['src/data/weekly-cells','src/data/bus-sheets']) for(const file of await readdir(folder)) if(file.endsWith('.json')) {
+    if (folder === 'src/data/weekly-cells') {
+      const grid = JSON.parse(await readFile(join(folder,file),'utf8'))
+      const sourceFile = join('src/data', `${grid.family}-${grid.code}-directions.json`)
+      try {
+        const source = JSON.parse(await readFile(sourceFile,'utf8'))
+        // Weekly cells belonging to a quarantined secondary corridor are kept
+        // as audit evidence, not attached to the public passenger board.
+        if (source.sourceStatus === 'quarantined-unverified-secondary-sheets') continue
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error
+      }
+    }
+    assert(attachments.has(`${folder}/${file}`),`${folder}/${file} : fichier sans raccordement de panneau`)
+  }
   if(root){
     await mkdir(root,{recursive:true}); const save=(file,text)=>writeFile(join(root,file),text)
     const md=['# Couverture des panneaux bus par occurrence','',
