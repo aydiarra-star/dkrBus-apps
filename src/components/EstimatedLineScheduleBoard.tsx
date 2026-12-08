@@ -60,7 +60,7 @@ export function BusDirectionPanel({ d, sign, estimates, countdownEstimates = fal
     <button type="button" className={`station-board-row station-board-direction-row station-board-direction-toggle${open ? ' is-expanded' : ''}`}
       aria-expanded={open} aria-controls={open ? id : undefined} onClick={toggle}>
       <span className="station-board-stop"><strong>{name}</strong><small>{heading}</small></span>
-      <span className="station-board-direction-action"><Passage now={now} passage={origin.passage} model={origin.kind === 'model'} countdownEstimate={countdownEstimates} hideSourceCountdown={name === 'AFTU 73' && Boolean(hours)} caption={origin.kind === 'model' ? 'Estimé' : scheduled || model || hours?.weekday ? d.pointKind === 'secteurs' ? 'Premier secteur' : 'Au départ' : undefined} />
+      <span className="station-board-direction-action"><Passage now={now} passage={origin.passage} model={origin.kind === 'model'} countdownEstimate={countdownEstimates} caption={origin.kind === 'model' ? 'Estimé' : scheduled || model || hours?.weekday ? d.pointKind === 'secteurs' ? 'Premier secteur' : 'Au départ' : undefined} />
         <span aria-hidden="true">{open ? '−' : '+'}</span></span>
     </button>
     {open && <div className="station-board-itinerary bus-occurrences" id={id} aria-label={`${name} · ${d.label}`}>
@@ -84,7 +84,7 @@ export function BusDirectionPanel({ d, sign, estimates, countdownEstimates = fal
               {missing && readingUrl && <small>Heure non renseignée ici · <a href={readingUrl} target="_blank" rel="noreferrer"
                 aria-label={`Consulter la fiche externe de ${name} vers ${d.to}, rang ${index+1} (nouvel onglet)`}>Voir la fiche du sens</a></small>}
             </span>
-            <Passage now={now} passage={row.passage} model={row.kind === 'model'} countdownEstimate={countdownEstimates} hideSourceCountdown={name === 'AFTU 73' && Boolean(hours)} caption={d.partialList && terminal ? 'Dernier arrêt documenté' : terminal ? d.pointKind === 'secteurs' ? (row.kind === 'model' ? 'Dernier secteur · estimé' : 'Dernier secteur') : row.kind === 'model' ? 'Arrivée au terminus · estimée' : 'Arrivée au terminus' : undefined} />
+            <Passage now={now} passage={row.passage} model={row.kind === 'model'} countdownEstimate={countdownEstimates} caption={d.partialList && terminal ? 'Dernier arrêt documenté' : terminal ? d.pointKind === 'secteurs' ? (row.kind === 'model' ? 'Dernier secteur · estimé' : 'Dernier secteur') : row.kind === 'model' ? 'Arrivée au terminus · estimée' : 'Arrivée au terminus' : undefined} />
           </li>
         })}</ol>
       </> : <span className="station-board-itinerary-pending">{d.reason}. Pas de fiche horaire externe vérifiée pour ce sens.</span>}
