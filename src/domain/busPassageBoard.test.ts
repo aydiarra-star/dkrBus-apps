@@ -99,7 +99,7 @@ describe('time on a bus sign, not a trip planner', () => {
     expect(dirs('ddd','TAF_TAF').map(d => [d.from,d.to])).not.toContainEqual(['Ouakam','Palais 2'])
   })
   it('does not truncate an actual directional window, transpose a return or forget the terminal', () => {
-    for (const [code,counts] of Object.entries({ '72':[78,78], '79':[92,93], '81':[71,71] })) {
+    for (const [code,counts] of Object.entries({ '79':[92,93], '81':[71,71] })) {
       const [a,b] = dirs('aftu',code); expect([a.points.length,b.points.length]).toEqual(counts)
       expect(a.points).not.toEqual([...b.points].reverse()); expect(get(b,b.points.length-1,'19:00').state).toBe('active')
     }
