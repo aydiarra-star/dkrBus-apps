@@ -62,19 +62,25 @@ function nextF1Departure(now: number, direction: Direction): Departure | null {
         ? times.filter((time) => time !== '17:00')
         : times
     const candidates = usable.map((time) => timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), time))
-    // Extra rotations listed by the Port Autonome: late Friday and early Saturday.
+
+    // Special overnight rotations published by the Port Autonome de Dakar:
+    // Friday 23:30 Dakar -> Saturday 00:00 Gorée; Saturday 00:45 Dakar -> 01:15 Gorée.
     if (weekday === 5 && direction === 'inbound') candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '23:30'))
-    if (weekday === 5 && direction === 'outbound') candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '00:00'))
+    if (weekday === 6 && direction === 'outbound') {
+      candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '00:00'))
+      candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '01:15'))
+    }
     if (weekday === 6 && direction === 'inbound') candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '00:45'))
-    if (weekday === 6 && direction === 'outbound') candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '01:15'))
+
+    // Sunday and the eve of public holidays: 23:30 from Dakar, 00:00 from Gorée next day.
     if (weekday === 0 && direction === 'inbound') candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '23:30'))
     if (weekday === 1 && direction === 'outbound') candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '00:00'))
+
     const candidate = candidates.filter((time) => time >= now).sort((a, b) => a - b)[0]
     if (candidate !== undefined) return { label: isSunday ? 'Dimanche / jour férié' : 'Semaine', timestamp: candidate, minutes: Math.max(0, (candidate - now) / 60_000) }
   }
   return null
 }
-
 function countdownLabel(departure: Departure | null, now: number) {
   if (!departure) return 'Départ non publié'
   const seconds = Math.max(0, Math.floor((departure.timestamp - now) / 1000))
@@ -108,8 +114,9 @@ export function MaritimeFerryBoard() {
   const f4 = useMemo(() => {
     const parts = dakarParts(now)
     const weekend = WEEKEND.includes(parts.weekday)
-    const start = directions.F4 === 'outbound' ? (weekend ? '06:15' : '06:10') : '06:00'
-    const end = directions.F4 === 'outbound' ? (weekend ? '17:45' : '17:50') : '18:00'
+    if (directions.F4 === 'inbound') return null
+    const start = weekend ? '06:15' : '06:10'
+    const end = weekend ? '17:45' : '17:50'
     return nextIntervalDeparture(now, start, end, weekend ? 15 : 10)
   }, [now, directions.F4])
   const setDirection = (line: string, direction: Direction) => setDirections((current) => ({ ...current, [line]: direction }))
@@ -129,7 +136,7 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F1 === 'inbound'} onClick={() => setDirection('F1', 'inbound')}>Dakar → Gorée</button>
         </div>
         <Clock departure={f1} now={now} />
-        <p className="maritime-source">Horaires de départ publiés par le Port Autonome de Dakar ; les rotations liées aux veilles de jours fériés restent à confirmer.</p>
+        <p className="maritime-source">Horaires de départ publiés par le Port Autonome de Dakar. Les départs spéciaux de vendredi, samedi et dimanche sont traités séparément.</p>
       </article>
 
       <article className="maritime-line">
@@ -155,7 +162,7 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F4 === 'inbound'} onClick={() => setDirection('F4', 'inbound')}>Port → Île</button>
         </div>
         <Clock departure={f4} now={now} />
-        <p className="maritime-source">Amplitude et fréquences semaine / week-end recoupées avec la grille Moovit de F4.</p>
+        <p className="maritime-source">Départ Île → Port : amplitude Moovit et fréquence issue de la grille fournie. Pour Port → Île, l’amplitude est publiée (06:00–18:00), mais la fréquence n’est pas confirmée : aucun compte à rebours n’est affiché.</p>
       </article>
 
       <footer className="maritime-board-sources">
