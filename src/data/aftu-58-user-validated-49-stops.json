@@ -1,0 +1,229 @@
+{
+  "network": "AFTU",
+  "line": "58",
+  "direction": "SAHM_TO_COMICO_YEUMBEUL",
+  "origin": "SAHM / Sham, Gueule Tapée",
+  "destination": "COMICO Yeumbeul / Terminus 43 Yeumbeul Nord",
+  "stopCount": 49,
+  "stops": [
+    {
+      "rank": 1,
+      "name": "Sham Terminus 38 45 58"
+    },
+    {
+      "rank": 2,
+      "name": "Sham"
+    },
+    {
+      "rank": 3,
+      "name": "Sham"
+    },
+    {
+      "rank": 4,
+      "name": "Eglise Saint Joseph"
+    },
+    {
+      "rank": 5,
+      "name": "Face École Manguiers II"
+    },
+    {
+      "rank": 6,
+      "name": "Tapis Rouge"
+    },
+    {
+      "rank": 7,
+      "name": "Paroisse Saint Dominique"
+    },
+    {
+      "rank": 8,
+      "name": "Pharmacie Ndoss"
+    },
+    {
+      "rank": 9,
+      "name": "Porte Camp Geremy Face UCAD"
+    },
+    {
+      "rank": 10,
+      "name": "En Face Grande Porte Hôpital Fann"
+    },
+    {
+      "rank": 11,
+      "name": "Fann Après Croisement"
+    },
+    {
+      "rank": 12,
+      "name": "Lycée Seidou Nourou Tall"
+    },
+    {
+      "rank": 13,
+      "name": "FASTEF"
+    },
+    {
+      "rank": 14,
+      "name": "Résidence Sérigne Abass Sall Alkhayria"
+    },
+    {
+      "rank": 15,
+      "name": "Face IPAM"
+    },
+    {
+      "rank": 16,
+      "name": "Atlantis Group Siège Office"
+    },
+    {
+      "rank": 17,
+      "name": "BICIS"
+    },
+    {
+      "rank": 18,
+      "name": "Casino à côté de Agence Free"
+    },
+    {
+      "rank": 19,
+      "name": "En Face Stade Demba Diop"
+    },
+    {
+      "rank": 20,
+      "name": "Rond-point Jet d'Eau en face CBAO"
+    },
+    {
+      "rank": 21,
+      "name": "Terrain Niarry Tally"
+    },
+    {
+      "rank": 22,
+      "name": "Biscuiterie"
+    },
+    {
+      "rank": 23,
+      "name": "Face Coris Bank"
+    },
+    {
+      "rank": 24,
+      "name": "IMTECH"
+    },
+    {
+      "rank": 25,
+      "name": "À côté de la SENELEC (Bourguiba)"
+    },
+    {
+      "rank": 26,
+      "name": "Auchan Castor"
+    },
+    {
+      "rank": 27,
+      "name": "En Face Dépôt SOBOA"
+    },
+    {
+      "rank": 28,
+      "name": "Cité des Eaux devant Sen'Eau"
+    },
+    {
+      "rank": 29,
+      "name": "Pont Hann près de la Maison du Saint Coran"
+    },
+    {
+      "rank": 30,
+      "name": "Devant Pharmacie Diamalaye"
+    },
+    {
+      "rank": 31,
+      "name": "Devant Tableau Tivaouane – Cimetière militaire"
+    },
+    {
+      "rank": 32,
+      "name": "En Face Diacksao Poste de Santé El Hadji Moustapha Gaïndé"
+    },
+    {
+      "rank": 33,
+      "name": "Diamaguène devant Station Shell"
+    },
+    {
+      "rank": 34,
+      "name": "Baye Fall de Diamaguène"
+    },
+    {
+      "rank": 35,
+      "name": "Rond-point Sicap"
+    },
+    {
+      "rank": 36,
+      "name": "En Face Camp LGI Mbao près de la Station Total"
+    },
+    {
+      "rank": 37,
+      "name": "Devant Ola Energie en face LGI Mbao"
+    },
+    {
+      "rank": 38,
+      "name": "Devant Lobou Gaz Mbao"
+    },
+    {
+      "rank": 39,
+      "name": "Fass Mbao Route de Yeumbeul, arrêt clando près de la Gendarmerie"
+    },
+    {
+      "rank": 40,
+      "name": "Fass Mbao en face Pharmacie LGI Mbao"
+    },
+    {
+      "rank": 41,
+      "name": "Fass Mbao devant Opéra Voyage"
+    },
+    {
+      "rank": 42,
+      "name": "Fass Mbao devant Salon de coiffure Sope Serigne Fallou près du pont"
+    },
+    {
+      "rank": 43,
+      "name": "Fass Mbao Tally Mame Diarra près du rond-point en face Charbonnerie"
+    },
+    {
+      "rank": 44,
+      "name": "Boune Tally Bou Bess Marché Bara Gaye en face Boutique Al Amine"
+    },
+    {
+      "rank": 45,
+      "name": "Boune Tally Bou Bess devant Sope Dabakh Couture"
+    },
+    {
+      "rank": 46,
+      "name": "Garage Comico"
+    },
+    {
+      "rank": 47,
+      "name": "Comico"
+    },
+    {
+      "rank": 48,
+      "name": "Diouma Dji"
+    },
+    {
+      "rank": 49,
+      "name": "Terminus 43 Yeumbeul Nord"
+    }
+  ],
+  "service": {
+    "headwayMinutes": 9,
+    "headwayStatus": "reported-by-user-not-independently-verified",
+    "operatingHours": null,
+    "departureTimes": null
+  },
+  "validation": {
+    "status": "user-confirmed",
+    "confirmedAt": "2026-12-08",
+    "scope": "The 49 stop names and their order in this direction only.",
+    "sourceAttribution": "User attributes the list to CETUD; original CETUD document was not attached in this session."
+  },
+  "otherDirection": {
+    "direction": "COMICO_YEUMBEUL_TO_SAHM",
+    "reportedStopCount": 41,
+    "completeStopListAvailable": false,
+    "headwayMinutes": 9,
+    "status": "partial-capture-only"
+  },
+  "integration": {
+    "status": "staged-not-yet-connected-to-public-catalogue",
+    "reason": "Preserve the current official map trace and existing Moovit schedule grids until a targeted integration and validation pass."
+  }
+}
