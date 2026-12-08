@@ -100,10 +100,10 @@ function countdownLabel(departure: Departure | null, now: number) {
 }
 
 function Clock({ departure, now }: { departure: Departure | null; now: number }) {
+  const withinActivationWindow = departure !== null && departure.timestamp - now <= 60 * 60 * 1000
   return (
     <div className="maritime-countdown" role="timer" aria-live="off">
-      <strong>{countdownLabel(departure, now)}</strong>
-      {departure && <span>Prochain départ · {new Intl.DateTimeFormat('fr-FR', { timeZone: 'Africa/Dakar', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(departure.timestamp)} (Dakar)</span>}
+      <strong>{!departure ? 'Départ non publié' : withinActivationWindow ? countdownLabel(departure, now) : 'Compte à rebours bientôt disponible'}</strong>
     </div>
   )
 }
@@ -166,7 +166,7 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F2 === 'inbound'} onClick={() => setDirection('F2', 'inbound')}>Dakar → Rufisque</button>
         </div>
         {directions.F2 === 'outbound' ? <Clock departure={f2} now={now} /> : <div className="maritime-unverified"><Clock3 size={15} /> Fréquence du sens Dakar → Rufisque non confirmée : compte à rebours désactivé.</div>}
-        <p className="maritime-source">TransitRun confirme Rufisque → Dakar : 05:00–19:00 toutes les 30 min en semaine ; 06:00–18:00 toutes les heures le week-end. Aucun compte à rebours n’est affiché pour le sens retour, faute de fiche horaire distincte confirmée.</p>
+        <p className="maritime-source">TransitRun confirme Rufisque → Dakar : toutes les 30 min en semaine et toutes les heures le week-end. Le sens retour reste sans compte à rebours, faute de fiche horaire distincte confirmée.</p>
       </article>
 
       <article className="maritime-line">
@@ -176,7 +176,7 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F3 === 'inbound'} onClick={() => setDirection('F3', 'inbound')}>Port → Île</button>
         </div>
         {directions.F3 === 'outbound' ? <Clock departure={f3} now={now} /> : <div className="maritime-unverified"><Clock3 size={15} /> Fréquence du sens Port → Île non confirmée : compte à rebours désactivé.</div>}
-        <p className="maritime-source">TransitRun confirme Île → Port : 15 min en semaine / 30 min le week-end. Moovit documente l’amplitude du sens retour, mais pas une fréquence distincte suffisamment établie pour calculer son compte à rebours.</p>
+        <p className="maritime-source">TransitRun confirme Île → Port : fréquence de 15 min en semaine et 30 min le week-end. La fréquence du sens retour n’est pas suffisamment établie pour calculer son compte à rebours.</p>
       </article>
 
       <article className="maritime-line">
@@ -186,7 +186,7 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F4 === 'inbound'} onClick={() => setDirection('F4', 'inbound')}>Port → Île</button>
         </div>
         {directions.F4 === 'outbound' ? <Clock departure={f4} now={now} /> : <div className="maritime-unverified"><Clock3 size={15} /> Fréquence du sens Port → Île non confirmée : compte à rebours désactivé.</div>}
-        <p className="maritime-source">TransitRun confirme Île → Port : 10 min en semaine / 15 min le week-end. Pour Port → Île, seule l’amplitude 06:00–18:00 est documentée : aucun compte à rebours n’est affiché.</p>
+        <p className="maritime-source">TransitRun confirme Île → Port : fréquence de 10 min en semaine et 15 min le week-end. La fréquence du sens retour n’est pas suffisamment établie pour calculer son compte à rebours.</p>
       </article>
 
       <footer className="maritime-board-sources">
