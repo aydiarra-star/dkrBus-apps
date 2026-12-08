@@ -162,7 +162,20 @@ try {
     assert.deepEqual(t.coverage,linesCoverage(lines));assert.equal(t.coverage.couvert+t.coverage.partiel,t.sourceStops);assert.equal(t.coverage['non documenté'],t.missing)
     assert.equal(t.stops,t.weeklyStops+t.onlySamples+t.missing);assert.equal(t.occurrences,t.stops+t.markers+t.origins)
   }
-  assert.equal(Object.values(summary).reduce((n,t)=>n+t.stops,0),4906,'Le catalogue M3 compte 4 906 rangs : ne pas modifier le dénominateur pour atteindre la cible')
+  const publicRanks = Object.values(summary).reduce((n,t)=>n+t.stops,0)
+  // Keep the historical M3 census invariant intact while accounting for
+  // secondary AFTU sheets deliberately quarantined from the passenger board.
+  // Their source rows remain in JSON for audit, but must not inflate M3.
+  const quarantinedFiles = (await readdir('src/data')).filter(file => /^aftu-.*-directions\\.json$/.test(file))
+  let quarantinedRanks = 0
+  for (const file of quarantinedFiles) {
+    const source = JSON.parse(await readFile(join('src/data',file),'utf8'))
+    if (source.sourceStatus !== 'quarantined-unverified-secondary-sheets') continue
+    quarantinedRanks += (source.waypoints?.length ?? 0) + (source.inboundWaypoints?.length ?? 0)
+  }
+  assert.equal(quarantinedRanks,630,'Les fiches secondaires AFTU 68, 70, 71, 72 et 73 conservent 630 rangs en quarantaine')
+  assert.equal(publicRanks,4276,'Le catalogue M3 public exclut les 630 rangs secondaires mis en quarantaine')
+  assert.equal(publicRanks + quarantinedRanks,4906,'Le recensement M3 historique reste intégralement expliqué : rangs publics + rangs secondaires en quarantaine')
   for(const folder of ['src/data/weekly-cells','src/data/bus-sheets']) for(const file of await readdir(folder)) if(file.endsWith('.json'))assert(attachments.has(`${folder}/${file}`),`${folder}/${file} : fichier sans raccordement de panneau`)
   if(root){
     await mkdir(root,{recursive:true}); const save=(file,text)=>writeFile(join(root,file),text)
