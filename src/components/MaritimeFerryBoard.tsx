@@ -116,7 +116,10 @@ export function MaritimeFerryBoard() {
     const weekend = WEEKEND.includes(parts.weekday)
     return nextIntervalDeparture(now, weekend ? '06:00' : '05:00', weekend ? '18:00' : '19:00', weekend ? 60 : 30)
   }, [now, directions.F2])
-  const f3 = useMemo(() => nextIntervalDeparture(now, directions.F3 === 'outbound' ? '06:15' : '06:00', directions.F3 === 'outbound' ? '18:15' : '18:00', (weekday) => WEEKEND.includes(weekday) ? 30 : 15), [now, directions.F3])
+  const f3 = useMemo(() => {
+    if (directions.F3 === 'inbound') return null
+    return nextIntervalDeparture(now, '06:15', '18:15', (weekday) => WEEKEND.includes(weekday) ? 30 : 15)
+  }, [now, directions.F3])
   const f4 = useMemo(() => {
     const parts = dakarParts(now)
     const weekend = WEEKEND.includes(parts.weekday)
@@ -161,8 +164,8 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F3 === 'outbound'} onClick={() => setDirection('F3', 'outbound')}>Île → Port</button>
           <button type="button" aria-pressed={directions.F3 === 'inbound'} onClick={() => setDirection('F3', 'inbound')}>Port → Île</button>
         </div>
-        <Clock departure={f3} now={now} />
-        <p className="maritime-source">TransitRun confirme Île → Port : 15 min en semaine / 30 min le week-end ; Moovit documente aussi l’amplitude du sens retour.</p>
+        {directions.F3 === 'outbound' ? <Clock departure={f3} now={now} /> : <div className="maritime-unverified"><Clock3 size={15} /> Fréquence du sens Port → Île non confirmée : compte à rebours désactivé.</div>}
+        <p className="maritime-source">TransitRun confirme Île → Port : 15 min en semaine / 30 min le week-end. Moovit documente l’amplitude du sens retour, mais pas une fréquence distincte suffisamment établie pour calculer son compte à rebours.</p>
       </article>
 
       <article className="maritime-line">
