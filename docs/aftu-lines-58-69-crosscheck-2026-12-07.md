@@ -86,3 +86,11 @@ Cette carte officielle ne reprend donc pas littéralement le libellé de l'index
 **Conclusion corrigée :** la ligne 58 présente une discordance interne entre les sources officielles elles-mêmes (index et guide JOJ d'un côté, carte officielle détaillée de l'autre), à laquelle s'ajoutent les libellés différents de TransitRun et Moovit. Ne pas privilégier automatiquement un seul intitulé ni remplacer le tracé existant. Garder les grilles secondaires hors catalogue public jusqu'à confirmation opérateur de l'identité, des terminus et du parcours exact.
 
 Source cartographique officielle : https://aftu-senegal.org/map/dakar-urbain-ligne-58/
+
+### Confirmation terrain utilisateur — ligne AFTU 58 (8 décembre 2026)
+
+L'utilisateur confirme explicitement que la ligne 58 **quitte SAHM, situé à Gueule Tapée, pour aller à COMICO Yeumbeul**. Cette précision rattache le libellé « SAHM » de l'index AFTU au pôle de Gueule Tapée et confirme COMICO Yeumbeul comme destination de ce trajet.
+
+Cette confirmation terrain résout l'ambiguïté de localisation du nom SAHM, mais ne valide pas à elle seule les 39/43 arrêts Moovit, leurs horaires, leur ordre, ni le tracé cartographique détaillé publié sous le numéro 58. Elle ne prouve pas non plus que le libellé « Mbao » de la fiche Moovit est strictement équivalent à « COMICO Yeumbeul ».
+
+**Décision mise à jour :** enregistrer SAHM (Gueule Tapée) → COMICO Yeumbeul comme paire de terminus confirmée par l'utilisateur. Conserver les listes et horaires Moovit hors catalogue public tant que la correspondance de leurs arrêts et de leur sens avec ces deux terminus n'est pas établie. Ne pas modifier le tracé cartographique officiel ni fabriquer un retour par inversion.
