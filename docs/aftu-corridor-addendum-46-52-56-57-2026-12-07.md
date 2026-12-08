@@ -369,3 +369,20 @@ Sources :
 - AFTU, index officiel, ligne 86 « Bambilor – Mosquée Massalikou Djinnane » et ligne 87 « MTOA – Liberté 5 » : https://aftu-senegal.org/infos-pratiques/
 - TransitRun, index AFTU (64 itinéraires, ligne 86/87 non répertoriée) : https://transitrun.com/fr/public-transit-lines_AFTU_12223
 - Moovit, index AFTU (64 lignes) : https://moovitapp.com/index/fr/transport_en_commun-lines-Dakar-5996-1618038
+
+### Correspondance constatée dans la tranche 83–89
+
+Pour éviter de réduire le problème à la seule ligne 86, voici la comparaison des libellés de l'index AFTU consulté le 8 décembre avec les entrées locales actuelles de `src/data/mobility-lines.json` :
+
+| Index officiel AFTU | Libellé de l'index | Entrée locale actuelle | Libellé local |
+|---:|---|---:|---|
+| 83 | UCAD – Jaxaay | 83 | Rufisque Arafat – Zone de Captage (fiche cartographique officielle 83 consultée précédemment) |
+| 83 | UCAD – Jaxaay | 84 | UCAD – Jaxaay |
+| 84 | Banoba – Liberté 5 | 85 | Banoba – Liberté 5 |
+| 85 | Tournalou Boune – Toubab Dialaw | 86 | Tournalou Boune – Toubab Dialaw |
+| 86 | Bambilor – Mosquée Massalikou Djinane | 87 | Bambilor – Mosquée Massalikou Djinane |
+| 87 | MTOA – Liberté 5 | 88 | MTOA – Liberté 5 |
+| 88 | Bargny – Croisement Niague (Cité SICAP) | 89 | Bargny – Croisement Niague (Cité SICAP) |
+| 89 | APIX – Dougar | 91 | APIX – Dougar |
+
+Cette comparaison met en évidence des libellés identiques mais portés par des numéros locaux supérieurs d'une unité, de 83 à 88, puis par le numéro 91 pour l'index 89. Elle coexiste avec la fiche cartographique officielle 83 Rufisque Arafat – Zone de Captage. **Il s'agit d'une anomalie de numérotation/correspondance entre l'index, la fiche cartographique et le catalogue local ; ce tableau n'est pas une instruction de renumérotation.** Les lignes publiques restent inchangées tant qu'une confirmation de l'opérateur ou une source cartographique officielle cohérente ne permet pas de trancher.
