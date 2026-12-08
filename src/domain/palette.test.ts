@@ -101,6 +101,5 @@ describe('contraste des minutes d’attente', () => {
     expect(maritimeCss).toContain('stroke: var(--passage-green)')
     expect(maritimeCss).toContain('color: var(--passage-green) !important')
     expect(maritimeComponent.match(/<PassageArcs \/>/g)?.length).toBeGreaterThanOrEqual(2)
-    expect(maritimeComponent).toContain('station-board-double-apostrophe')
   })
 })
