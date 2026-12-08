@@ -330,3 +330,21 @@ Sources :
 - AFTU, index officiel, entrée 85 « Tournalou Boune – Toubab Dialaw » : https://aftu-senegal.org/infos-pratiques/
 - TransitRun, index des lignes AFTU (ligne 85 absente de la liste de 64 itinéraires) : https://transitrun.com/fr/public-transit-lines_AFTU_12223
 - Guide officiel de mobilité JOJ Dakar 2026 (la ligne 85 n'est pas listée parmi les lignes retenues pour les sites JOJ) : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
+
+## AFTU 86 — corridor officiel différent des listes d'arrêts locales
+
+L'index officiel AFTU consulté le **8 décembre 2026** affiche **ligne 86 : Bambilor – Mosquée Massalikou Djinane**. L'entrée confirme les deux pôles mais ne fournit pas de fiche cartographique ni de grille horaire exploitable sur la page consultée.
+
+Le catalogue local `src/data/mobility-lines.json` associe actuellement le numéro **86** à **Tournalou Boune – Toubab Dialaw**. Le fichier `src/data/aftu-86-directions.json` contient, lui, une séquence de **68 arrêts aller** et **64 arrêts retour** entre **Yeumbeul** et **Terminus 86 / Touba Ngayame**, issue de captures transmises par l'utilisateur. Ces trois identités ne concordent pas. Le même fichier marque explicitement les heures transcrites comme `invalid-unverified` ; elles ne sont pas utilisées dans les calculs ni publiées.
+
+Le catalogue local porte aussi le numéro 87 pour Bambilor – Mosquée Massalikou Djinane, ce qui correspond au libellé de la ligne 86 dans l'index opérateur actuel. De même, le libellé officiel actuel de la 85 (Tournalou Boune – Toubab Dialaw) correspond au corridor actuellement numéroté 86 dans le dépôt. Cette répétition suggère un décalage d'un numéro dans la tranche locale 85–87, mais l'index officiel lui-même comporte une contradiction antérieure entre la fiche cartographique 83 et son index. Il ne faut donc pas renuméroter les lignes automatiquement.
+
+TransitRun et Moovit indiquent chacun 64 lignes dans leurs index AFTU consultés ; aucune fiche 86 correspondant à Bambilor – Mosquée Massalikou Djinane, ni grille de départs exploitable, n'a été retrouvée. Ces absences ne prouvent pas l'inexistence du service, mais elles ne permettent pas de corroborer le corridor ou les horaires.
+
+**Décision : aucune injection ni renumérotation.** Garder les 68/64 arrêts et les heures invalidées hors de tout calcul voyageur ; ne pas déplacer automatiquement le corridor du numéro local 87 vers 86 ; conserver le tracé officiel déjà présent sans le réécrire tant que l'opérateur n'a pas confirmé la correspondance. Aucun compte à rebours de départ ne doit être fabriqué à partir de ces données.
+
+Sources :
+- AFTU, index officiel, entrée 86 « Bambilor – Mosquée Massalikou Djinane » : https://aftu-senegal.org/infos-pratiques/
+- TransitRun, index AFTU (64 itinéraires, sans fiche 86) : https://transitrun.com/fr/public-transit-lines_AFTU_12223
+- Moovit, index AFTU (64 lignes) : https://moovitapp.com/index/fr/transport_en_commun-lines-Dakar-5996-1618038
+- CETUD, présentation AFTU : https://cetud.sn/reseaux-de-transport/aftu/
