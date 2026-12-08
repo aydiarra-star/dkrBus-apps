@@ -187,3 +187,41 @@ Conséquences pour la lecture des deux sens :
 Cette confirmation corrige les réserves précédentes portant uniquement sur l'équivalence des noms de terminus. Elle renforce le rapprochement d'identité de la ligne 58 entre Moovit, l'index AFTU et le guide JOJ. Elle ne prouve toutefois pas à elle seule que chaque arrêt des fiches Moovit est identique à chaque arrêt des listes transmises, ni que l'ordre complet, la longueur ou les horaires ont été certifiés par l'opérateur. Les listes directionnelles restent séparées : 41 arrêts annoncés pour COMICO → SAHM et 49 arrêts retranscrits pour SAHM → COMICO ; fréquence annoncée de 9 minutes dans les éléments utilisateur. Ne pas additionner les deux nombres ni fabriquer les arrêts manquants du sens à 41 arrêts.
 
 La contradiction avec la fiche cartographique AFTU détaillée (axe publié Fass Mbao–UCAD–Sham) reste à documenter séparément : l'équivalence des terminus est maintenant confirmée par l'utilisateur, mais elle ne suffit pas à valider tous les repères intermédiaires de cette carte. Aucune modification du catalogue public n'est effectuée par cette correction documentaire.
+
+
+### Recoupement directionnel des arrêts Moovit — 8 décembre 2026
+
+Les deux pages Moovit et leur PDF de ligne ont été rouverts et comparés aux éléments directionnels transmis par l'utilisateur. En appliquant la correspondance des terminus confirmée par l'utilisateur (Mbao = COMICO Yeumbeul ; Gueule Tapée = SAHM/Sham), les directions sont lues ainsi :
+
+| Sens réel | Fiche Moovit (libellé de destination) | Nombre Moovit | Élément utilisateur |
+|---|---|---:|---|
+| COMICO Yeumbeul → SAHM | Gueule Tapée | 39 | Capture « Terminus 43 Yeumbeul Nord → Sham Terminus 38/45/58 » : 41 arrêts annoncés |
+| SAHM/Sham → COMICO Yeumbeul | Mbao | 43 | Liste retranscrite : 49 arrêts |
+
+**Repères effectivement communs ou rapprochables dans le sens SAHM → COMICO :** Moovit cite notamment Paroisse Saint Dominique, Terrain Niary Tally, CBAO, UCAD / Université Dakar, plusieurs points du boulevard du Président Habib Bourguiba, Usine des Eaux, Collège Mariama Niasse, N1, SIPS, Poste de Santé Gueye, École Alioune Gaye, Centre de Santé, Brigade de Gendarmerie et Carrefour Mbao. La liste utilisateur comporte notamment Paroisse Saint Dominique, Terrain Niarry Tally, SENELEC Bourguiba, Auchan Castor, Cité des Eaux, Diamalaye, Diacksao, Diamaguène, Sicap, Camp LGI Mbao, Ola Energie, Lobou Gaz, plusieurs arrêts de Fass Mbao, Boune Tally Bou Bess, Garage Comico, Comico et Diouma Dji.
+
+Cette comparaison montre un **recoupement de corridor et de repères**, en particulier sur l'axe Gueule Tapée/UCAD – Bourguiba – Niarry Tally – secteur Mbao. Elle ne permet pas de faire une correspondance rang par rang : plusieurs libellés Moovit sont des adresses, des points d'intérêt ou « Arrêt De Bus », tandis que la liste utilisateur est plus détaillée dans les secteurs Fass Mbao / Boune / Comico. Les extraits Moovit consultés ne prouvent pas que chacun de ces arrêts correspond à une occurrence unique de la liste de 49.
+
+**Sens COMICO → SAHM :** la capture utilisateur confirme le départ Terminus 43 Yeumbeul Nord et l'arrivée Sham Terminus 38/45/58, annonce 41 arrêts, 21,3 km et 9 min. Les premiers arrêts visibles (Tally Boubess, Boune Tally Bou Bess, puis Fass Mbao) sont cohérents avec un départ du secteur Yeumbeul/Comico et la progression vers Mbao. La fiche Moovit « Gueule Tapée » compte 39 arrêts et commence par deux libellés génériques, puis Rue DSM 775, Brigade de Gendarmerie, Centre de Santé, École Alioune Gaye et Poste de Santé Gueye ; le PDF confirme 39 arrêts et une durée de trajet de 51 min. Les seuls éléments visibles de la capture ne suffisent pas à vérifier l'ordre complet des 41 arrêts.
+
+#### Horaires et fréquence : valeurs non interchangeables
+
+- Moovit, direction Gueule Tapée : semaine 04:30–21:54, intervalle 12 min ; samedi/dimanche 05:00–21:48, intervalle 18 min.
+- Moovit, direction Mbao : semaine 04:40–21:55, intervalle 15 min ; samedi/dimanche 05:10–21:50, intervalle 20 min.
+- Éléments utilisateur : fréquence annoncée 9 min sur les deux fiches directionnelles ; la capture aller affiche également 21,3 km.
+
+La fréquence de 9 min ne concorde donc pas avec les fréquences Moovit publiées (12/18 et 15/20 min). Elle doit rester une donnée utilisateur distincte, non fusionnée avec les grilles Moovit, tant que la date et le document source CETUD ou l'opérateur ne sont pas disponibles. Les amplitudes Moovit ne doivent pas être attribuées à la grille annoncée à 9 min.
+
+#### Décision d'intégration
+
+1. L'identité de la liaison et des deux terminus est désormais considérée comme rapprochée sur confirmation utilisateur : COMICO Yeumbeul ↔ SAHM/Gueule Tapée.
+2. Les deux sens sont conservés séparément avec leurs comptages respectifs : 41 arrêts annoncés par la capture utilisateur pour COMICO → SAHM ; 49 arrêts retranscrits par l'utilisateur pour SAHM → COMICO ; 39/43 occurrences dans les fiches Moovit correspondantes.
+3. Le recoupement des repères confirme un corridor commun, mais pas une correspondance complète de chaque arrêt ni une équivalence des fréquences.
+4. Ne pas compléter les 41 arrêts à partir de suppositions, ne pas supprimer les 49 arrêts détaillés et ne pas réduire les listes Moovit en raison de leurs libellés génériques.
+5. Aucune grille horaire par arrêt ne doit être injectée sur la seule base de la fréquence de 9 min : aucun premier/dernier départ fiable n'a été fourni pour cette grille et les horaires Moovit sont différents.
+6. Maintenir cette PR en audit documentaire ; aucune modification du catalogue voyageurs, du tracé officiel, des horaires ou de l'interface dans ce commit.
+
+Sources rouvertes :
+- Moovit, sens « Gueule Tapée » (39 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-0
+- Moovit, sens « Mbao » (43 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-1
+- PDF Moovit ligne 58, 4 pages, deux directions : https://appassets.mvtdev.com/map/48/l/5996/18051519.pdf
