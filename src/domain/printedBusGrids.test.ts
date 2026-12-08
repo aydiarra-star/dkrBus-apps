@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { AFTU73_SHEETS } from '../data/aftu73Checkpoints'
 import { hhmm } from './busSourceHours'
 import { clockMinutes } from './stopPassageCountdown'
 import { BUS_BOARD_LINES } from './busBoardCatalog'
@@ -122,22 +121,31 @@ describe('16B : les colonnes de minuit appartiennent à la veille',()=>{
   })
 })
 
-describe('73 : les grilles secondaires restent en quarantaine', () => {
+describe('73 : grilles directionnelles Moovit recoupées', () => {
   const dirs = BUS_BOARD_LINES.aftu.find(l=>l.code==='73')!.directions
-  it('conserve le tracé officiel sans publier les listes et horaires Moovit non confirmés', () => {
+  it('raccorde les 75 rangs de chaque sens aux cellules horaires correspondantes', () => {
     const [out,back]=dirs
-    expect(out.points).toEqual([])
-    expect(out.clock).toBeNull()
-    expect(back.points).toEqual([
+    expect([out.points.length,back.points.length]).toEqual([75,75])
+    for (const d of [out,back]) {
+      expect(d.sourceHours?.weekday?.ranks).toHaveLength(75)
+      expect(d.sourceHours?.saturday?.ranks).toHaveLength(75)
+      expect(d.sourceHours?.sunday?.ranks).toHaveLength(75)
+      expect(d.sourceHours?.weekday?.profiles.flatMap(p=>p.origins).length).toBeGreaterThan(0)
+      expect(d.sourceHours?.saturday?.profiles.flatMap(p=>p.origins).length).toBeGreaterThan(0)
+      expect(d.sourceHours?.sunday?.profiles.flatMap(p=>p.origins).length).toBeGreaterThan(0)
+    }
+    expect(out.source).toBe('https://moovitapp.com/index/fr/transport_en_commun-line-73-Dakar-5996-1618038-18051511-1')
+    expect(back.source).toBe('https://moovitapp.com/index/fr/transport_en_commun-line-73-Dakar-5996-1618038-18051511-0')
+    expect(out.sourceHours?.weekday?.profiles.flatMap(p=>p.origins)).toContain('05:55')
+    expect(back.sourceHours?.weekday?.profiles.flatMap(p=>p.origins)).toContain('05:50')
+  })
+  it('conserve séparément le tracé officiel à dix repères pour la carte', async () => {
+    const mobility = (await import('../data/mobility-lines.json')).default
+    const official = mobility.find(line=>line.network==='aftu' && line.code==='73')!
+    expect(official.waypoints).toEqual([
       'Terminus Poste Thiaroye','Yeumbeul','Boune','MTOA','Keur Massar',
       'Cité SAFCO','Niakourab','Darou Thioub','Croisement Niagues','Terminus Lac Rose',
     ])
-    expect(back.clock).toBeNull()
-    expect(back.source).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-73/')
-    expect(existingSheetHours('aftu','73',back)).toBeUndefined()
-    // The source transcription remains archived, but neither 75-stop Moovit
-    // sheet is exposed as a passenger direction or a public timetable.
-    expect(AFTU73_SHEETS).toHaveLength(2)
-    expect(AFTU73_SHEETS.every(sheet=>sheet.weekday.arrival.length>0 && sheet.weekend.arrival.length>0)).toBe(true)
+    expect(official.detailSourceUrl).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-73/')
   })
 })
