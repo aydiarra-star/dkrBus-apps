@@ -23,6 +23,17 @@ async function verify(page, touch) {
   const pins = page.locator('.map-point-marker'), dialog = page.getByRole('dialog', { name:'Points sur la carte' })
   const count = n => page.waitForFunction(n => [...document.querySelectorAll('.map-point-marker')]
     .reduce((sum, p) => sum + 1 + Number(p.querySelector('.map-point-count')?.textContent ?? 0), 0) === n, n)
+  // Leaflet can replace a marker during a responsive map-layout refresh.
+  // Retry the same stable-key click once instead of failing on a transient miss.
+  async function openDialog(marker) {
+    await marker.dispatchEvent('click')
+    try { await dialog.waitFor({ timeout:4000 }) }
+    catch {
+      await marker.waitFor({ state:'attached' })
+      await marker.dispatchEvent('click')
+      await dialog.waitFor({ timeout:10000 })
+    }
+  }
   async function readLists() {
     const rows = new Map()
     // Stable point keys survive Leaflet cluster replacement; titles can change
@@ -33,7 +44,7 @@ async function verify(page, touch) {
       if (rows.has(key)) continue
       const marker = page.locator(`.map-point-marker:has(.map-point-face[data-point-keys~="${key}"])`)
       if (await marker.count() === 0) continue
-      await marker.dispatchEvent('click'); await dialog.waitFor()
+      await openDialog(marker)
       const records = await dialog.locator('li').evaluateAll(es => es.map(e => ({ key:e.dataset.pointKey,
         name:e.querySelector('strong').lastChild.textContent, badges:[...e.querySelectorAll('.map-point-badge')].map(b => b.textContent) })))
       for (const row of records) {
@@ -52,7 +63,7 @@ async function verify(page, touch) {
       // The panel may already have been dismissed by a map-layout refresh.
       // Close it through its stable DOM selector when it is still mounted.
       const close = dialog.locator('header button[aria-label="Fermer les points"]')
-      if (await close.count()) await close.evaluate(el => el.click())
+      if (await close.count()) await close.evaluateAll(els => els[0]?.click())
       await dialog.waitFor({state:'detached'})
     }
     return rows
@@ -102,7 +113,7 @@ async function verify(page, touch) {
     // reference unreachable to the test itself.
     await page.locator(`.map-point-marker:has(.map-point-face[data-point-keys~="${id}"])`).dispatchEvent('click')
     if (grouped) {
-      await dialog.waitFor()
+      await openDialog(page.locator(`.map-point-marker:has(.map-point-face[data-point-keys~="${id}"])`))
       const search = dialog.getByRole('searchbox'); if (await search.count()) await search.fill(s.name)
       const row = dialog.locator(`[data-point-key="${id}"]`)
       await activate(row.getByRole('button', {name:`Choisir ce point : ${badge(s)} — ${s.name}`, exact:true}))
