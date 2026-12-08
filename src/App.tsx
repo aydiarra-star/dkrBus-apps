@@ -2098,6 +2098,7 @@ function ExplorerPanel({
 }) {
   const [proximityOpen, setProximityOpen] = useState(false)
   const [proximityDismissed, setProximityDismissed] = useState(false)
+  const [maritimeOpen, setMaritimeOpen] = useState(false)
 
   useEffect(() => {
     if (gpsState === 'ready' && !proximityDismissed) setProximityOpen(true)
@@ -2284,8 +2285,8 @@ function ExplorerPanel({
         </div>
       </div>
 
-      <ExploreNetworkLegend selectedNetwork={selectedNetwork} onSelectNetwork={onSelectNetwork} />
-      <ExploreMobilityCountdowns busEdition={busEdition} selectedNetwork={selectedNetwork} onSelectNetwork={onSelectNetwork} onFocusNearbyStop={onFocusNearbyStop} />
+      <ExploreNetworkLegend selectedNetwork={selectedNetwork} onSelectNetwork={onSelectNetwork} onSelectMaritime={() => setMaritimeOpen(true)} maritimeOpen={maritimeOpen} />
+      <ExploreMobilityCountdowns busEdition={busEdition} selectedNetwork={selectedNetwork} onSelectNetwork={onSelectNetwork} onFocusNearbyStop={onFocusNearbyStop} maritimeOpen={maritimeOpen} onToggleMaritime={() => setMaritimeOpen((open) => !open)} />
     </section>
   )
 }
@@ -2295,14 +2296,17 @@ function ExploreMobilityCountdowns({
   selectedNetwork,
   onSelectNetwork,
   onFocusNearbyStop,
+  maritimeOpen,
+  onToggleMaritime,
 }: {
   busEdition: ExplorerBusEdition
   selectedNetwork: NetworkId | null
   onSelectNetwork: (id: NetworkId) => void
   onFocusNearbyStop: (stop: CorridorStop) => void
+  maritimeOpen: boolean
+  onToggleMaritime: () => void
 }) {
   const now = usePassageClock()
-  const [maritimeOpen, setMaritimeOpen] = useState(false)
   return (
     <section className="network-summary-section" aria-label="Prochains passages des mobilités">
       <div className="network-summary-heading">
@@ -2358,8 +2362,9 @@ function ExploreMobilityCountdowns({
             type="button"
             className="network-summary-header"
             aria-pressed={maritimeOpen}
+            aria-expanded={maritimeOpen}
             aria-label="Afficher les horaires et comptes à rebours de la mobilité maritime"
-            onClick={() => setMaritimeOpen((open) => !open)}
+            onClick={onToggleMaritime}
           >
             <span className="network-summary-dot is-referenced" aria-hidden="true" />
             <span className="network-summary-name"><span className="maritime-mobility-badge">MARITIME</span></span>
@@ -2459,9 +2464,13 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
 function ExploreNetworkLegend({
   selectedNetwork,
   onSelectNetwork,
+  onSelectMaritime,
+  maritimeOpen,
 }: {
   selectedNetwork: NetworkId | null
   onSelectNetwork: (id: NetworkId) => void
+  onSelectMaritime: () => void
+  maritimeOpen: boolean
 }) {
   return (
     <section className="explore-network-legend" aria-label="Réseaux de référence">
@@ -2483,11 +2492,13 @@ function ExploreNetworkLegend({
             </button>
           </div>
         ))}
-        <div className="explore-network-legend-item mobility-maritime" aria-label="Mobilité maritime">
-          <span className="route-coverage-item">
-            <span className="maritime-mobility-badge">MARITIME</span>
-            <span className="route-coverage-bar mobility-maritime" aria-hidden="true" />
-          </span>
+        <div className="explore-network-legend-item mobility-maritime">
+          <button type="button" className="explore-network-legend-button" aria-pressed={maritimeOpen} aria-label="Afficher les horaires et comptes à rebours maritimes" onClick={onSelectMaritime}>
+            <span className="route-coverage-item">
+              <span className="maritime-mobility-badge">MARITIME</span>
+              <span className="route-coverage-bar mobility-maritime" aria-hidden="true" />
+            </span>
+          </button>
         </div>
       </div>
       
