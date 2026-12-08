@@ -109,12 +109,37 @@ function Clock({ departure, now }: { departure: Departure | null; now: number })
 }
 
 export function MaritimeFerrySummary({ now }: { now: number }) {
-  const departure = useMemo(() => nextF1Departure(now, 'outbound'), [now])
-  const withinActivationWindow = departure !== null && departure.timestamp - now <= 60 * 60 * 1000
+  const departures = useMemo(() => ({
+    F1: nextF1Departure(now, 'outbound'),
+    F2: nextIntervalDeparture(now,
+      (weekday) => WEEKEND.includes(weekday) ? '06:00' : '05:00',
+      (weekday) => WEEKEND.includes(weekday) ? '18:00' : '19:00',
+      (weekday) => WEEKEND.includes(weekday) ? 60 : 30),
+    F3: nextIntervalDeparture(now, '06:15', '18:15', (weekday) => WEEKEND.includes(weekday) ? 30 : 15),
+    F4: nextIntervalDeparture(now,
+      (weekday) => WEEKEND.includes(weekday) ? '06:15' : '06:10',
+      (weekday) => WEEKEND.includes(weekday) ? '17:45' : '17:50',
+      (weekday) => WEEKEND.includes(weekday) ? 15 : 10),
+  }), [now])
+  const lines = [
+    { id: 'F1', label: 'Gorée → Dakar', departure: departures.F1 },
+    { id: 'F2', label: 'Rufisque → Dakar', departure: departures.F2 },
+    { id: 'F3', label: 'Île → Port', departure: departures.F3 },
+    { id: 'F4', label: 'Île → Port', departure: departures.F4 },
+  ]
   return (
-    <span className="network-summary-passage maritime-summary-countdown" role={departure ? 'timer' : undefined} aria-live="off">
-      <strong>{!departure ? '—' : withinActivationWindow ? countdownLabel(departure, now) : 'Bientôt'}</strong>
-      <small>F1 · prochain ferry</small>
+    <span className="network-summary-passage network-summary-multi-lines maritime-summary-countdown" role="group" aria-label="Prochains départs maritimes" aria-live="off">
+      <span className="network-summary-lines">
+        {lines.map(({ id, label, departure }) => {
+          const withinActivationWindow = departure !== null && departure.timestamp - now <= 60 * 60 * 1000
+          return (
+            <span className="network-summary-line" key={id}>
+              <strong>{!departure ? '—' : withinActivationWindow ? countdownLabel(departure, now) : 'Bientôt'}</strong>
+              <small>{id} · {label}</small>
+            </span>
+          )
+        })}
+      </span>
     </span>
   )
 }
