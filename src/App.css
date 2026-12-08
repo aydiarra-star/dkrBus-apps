@@ -4539,7 +4539,7 @@ button:disabled { cursor: not-allowed; }
   background-color: #F0F9FF;
 }
 .network-summary-item.mobility-maritime .network-summary-passage > strong {
-  color: #0369A1;
+  color: var(--passage-green);
 }
 .network-summary-item.mobility-maritime .network-summary-passage > small {
   color: #64748B;
@@ -4578,7 +4578,7 @@ button:disabled { cursor: not-allowed; }
   color: #0369A1;
   box-shadow: inset 0 0 0 1.5px #0284C7;
 }
-.network-summary-item.mobility-maritime .network-summary-line > strong { color: #0369A1; }
+.network-summary-item.mobility-maritime .network-summary-line > strong { color: var(--passage-green); }
 .network-summary-item.mobility-maritime .network-summary-line > small { color: #64748B; }
 @media (max-width: 360px) {
   .explore-network-legend-row { gap: 4px; }
