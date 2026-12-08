@@ -157,8 +157,9 @@ for (const theme of ['light','dark']) {
       assert.equal(await side.locator('time').count(),0)
       assert.equal((await side.innerText()).includes('Moovit'),false)
       await side.click()
-      assert.equal(await wrapper.locator('.bus-occurrences li').count(),0)
-      assert.equal(await wrapper.locator('.bus-occurrences time').count(),0)
+      const referenceStops = wrapper.locator('.bus-occurrences li')
+      assert.equal(await referenceStops.count(),10)
+      assert.equal(await referenceStops.locator('time, [role="timer"]').count(),0)
     }
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
     await network('ddd').click(); await input.fill('218'); await wrapper.locator('.station-board-direction-toggle').nth(1).click()
