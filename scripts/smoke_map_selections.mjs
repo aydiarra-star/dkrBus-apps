@@ -23,6 +23,20 @@ async function verify(page, touch) {
   const pins = page.locator('.map-point-marker'), dialog = page.getByRole('dialog', { name:'Points sur la carte' })
   const count = n => page.waitForFunction(n => [...document.querySelectorAll('.map-point-marker')]
     .reduce((sum, p) => sum + 1 + Number(p.querySelector('.map-point-count')?.textContent ?? 0), 0) === n, n)
+  async function openList(marker, key) {
+    let lastError
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await marker.first().click({ force:true, noWaitAfter:true, timeout:5000 })
+        await dialog.waitFor({ timeout:5000 })
+        return
+      } catch (error) {
+        lastError = error
+        if (attempt < 2) await page.waitForTimeout(150)
+      }
+    }
+    throw new Error(`Impossible d’ouvrir la liste cartographique pour ${key}: ${lastError instanceof Error ? lastError.message : String(lastError)}`)
+  }
   async function readLists() {
     const rows = new Map()
     // Stable point keys survive Leaflet cluster replacement; titles can change
@@ -33,7 +47,7 @@ async function verify(page, touch) {
       if (rows.has(key)) continue
       const marker = page.locator(`.map-point-marker:has(.map-point-face[data-point-keys~="${key}"])`)
       if (await marker.count() === 0) continue
-      await marker.dispatchEvent('click'); await dialog.waitFor()
+      await openList(marker, key)
       const records = await dialog.locator('li').evaluateAll(es => es.map(e => ({ key:e.dataset.pointKey,
         name:e.querySelector('strong').lastChild.textContent, badges:[...e.querySelectorAll('.map-point-badge')].map(b => b.textContent) })))
       for (const row of records) {
@@ -100,9 +114,10 @@ async function verify(page, touch) {
     // including distant stops after the camera has followed the previous pick.
     // Dispatch the Leaflet marker click so camera position cannot make a valid
     // reference unreachable to the test itself.
-    await page.locator(`.map-point-marker:has(.map-point-face[data-point-keys~="${id}"])`).dispatchEvent('click')
+    const selectedMarker = page.locator(`.map-point-marker:has(.map-point-face[data-point-keys~="${id}"])`)
+    if (grouped) await openList(selectedMarker, id)
+    else await selectedMarker.first().click({ force:true, noWaitAfter:true }) 
     if (grouped) {
-      await dialog.waitFor()
       const search = dialog.getByRole('searchbox'); if (await search.count()) await search.fill(s.name)
       const row = dialog.locator(`[data-point-key="${id}"]`)
       await activate(row.getByRole('button', {name:`Choisir ce point : ${badge(s)} — ${s.name}`, exact:true}))
