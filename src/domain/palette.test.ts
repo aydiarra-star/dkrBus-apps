@@ -9,6 +9,8 @@ import { describe, expect, it } from 'vitest'
  */
 
 const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../App.css'), 'utf8')
+const maritimeCss = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../components/MaritimeFerryBoard.css'), 'utf8')
+const maritimeComponent = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../components/MaritimeFerryBoard.tsx'), 'utf8')
 
 const LIGHT_BACKGROUNDS = [
   'surface-panel',
@@ -92,5 +94,13 @@ describe('contraste des minutes d’attente', () => {
     expect(css.match(/color:\s*var\(--passage-green\)/g)?.length).toBeGreaterThanOrEqual(4)
     expect(css).not.toMatch(/color:\s*#00B140/i)
     expect(css).not.toMatch(/color:\s*#007A2D/i)
+  })
+  it('impose le même compte à rebours vert et les mêmes doubles demi-arcs dans la barre maritime', () => {
+    expect(maritimeCss).toContain('.maritime-summary-countdown .network-summary-line > strong')
+    expect(maritimeCss).toContain('.maritime-summary-countdown .network-summary-line > .passage-remaining')
+    expect(maritimeCss).toContain('stroke: var(--passage-green)')
+    expect(maritimeCss).toContain('color: var(--passage-green) !important')
+    expect(maritimeComponent.match(/<PassageArcs \/>/g)?.length).toBeGreaterThanOrEqual(2)
+    expect(maritimeComponent).toContain('station-board-double-apostrophe')
   })
 })
