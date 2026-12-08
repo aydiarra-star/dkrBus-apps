@@ -254,3 +254,27 @@ Sources consultées le 8 décembre 2026 :
 - Moovit, direction Gueule Tapée (39 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-0
 - Moovit, direction Mbao (43 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-1
 - AFTU, fiche officielle ligne 58 : https://aftu-senegal.org/map/dakar-urbain-ligne-58/
+
+
+### Sources publiques complémentaires — identité et corridor de la ligne 58 — 8 décembre 2026
+
+Une vérification complémentaire de sources publiques a été effectuée après la confirmation utilisateur des équivalences Mbao/COMICO Yeumbeul et Gueule Tapée/SAHM :
+
+- L'index officiel AFTU actuellement publié libelle explicitement la **ligne 58 : SAHM – COMICO**. Il confirme donc directement la paire de terminus retenue dans cet audit.
+- Le guide officiel de mobilité JOJ 2026 (CETUD) répertorie la **ligne 58 : COMICO YEUMBEUL – SAHM**, ce qui confirme indépendamment la même liaison et l'ordre inverse de présentation.
+- La carte publique Topatoma du réseau de mobilité Dakar 2026 indique **58 FassMbao (Rail-ba) → SAHM**. Elle corrobore le grand axe de la fiche cartographique AFTU, mais son contenu se présente comme une carte de réseau basée sur le guide et ne constitue pas un relevé opérateur de chaque arrêt.
+- Une publication de presse reproduisant une grille tarifaire Tata/AFTU décrit l'itinéraire **Fass Mbao (Rail-ba) – RN1 – Fass Mbao – Sicap Mbao – Diamaguène – Poste Thiaroye – Péage – Échangeur Hann – avenue Bourguiba – École normale – UCAD – SHAM**. Cette source secondaire ancienne recoupe les principaux repères du corridor officiel, mais n'établit pas l'actualité des arrêts ni des fréquences.
+
+#### Conclusion affinée
+
+L'identité de la liaison **AFTU 58 SAHM ↔ COMICO Yeumbeul** est désormais corroborée par l'index AFTU et le guide de mobilité JOJ 2026, en plus de la confirmation utilisateur. Le grand corridor Fass Mbao/Rail-Ba – Sicap Mbao – Diamaguène – Poste Thiaroye – Hann – Bourguiba – École normale – UCAD – SAHM est également recoupé par plusieurs représentations publiques.
+
+Cela renforce l'identité de la ligne et du corridor, mais ne résout pas l'écart de comptage des fiches directionnelles (41/49 éléments utilisateur contre 39/43 occurrences Moovit) ni la divergence de fréquence (9 min annoncées par l'utilisateur contre 12/18 et 15/20 min publiées par Moovit). Les sources publiques consultées ne donnent pas les 41 arrêts complets ni une grille CETUD détaillée de 49 arrêts. Aucun arrêt intermédiaire ne doit être fabriqué ou fusionné rang par rang.
+
+**Décision :** conserver la ligne 58 comme liaison identifiée SAHM–COMICO et maintenir les listes directionnelles séparées dans l'audit. Pas d'activation de grilles horaires publiques à 9 min et pas de remplacement des horaires Moovit sans une source de départ/fin de service et un contrôle de la liste complète. Le tracé voyageurs existant demeure inchangé.
+
+Sources consultées :
+- Index officiel AFTU (ligne 58 SAHM–COMICO) : https://aftu-senegal.org/infos-pratiques/
+- Guide officiel de mobilité JOJ 2026, CETUD (ligne 58 COMICO YEUMBEUL–SAHM) : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
+- Carte publique Topatoma, réseau de mobilité Dakar 2026 : https://topatoma.saccessa.com/reseau
+- Itinéraire et tarifs ligne 58 reproduits par Xibaaru : https://www.xibaaru.sn/bus-tata-voici-les-nouveaux-tarifs-document/
