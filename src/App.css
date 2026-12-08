@@ -4501,3 +4501,43 @@ button:disabled { cursor: not-allowed; }
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Mobilité maritime : cinquième réseau, placé après AFTU sans toucher aux quatre existants. */
+.network-summary-item.mobility-maritime .network-summary-dot {
+  background: #0369A1;
+  box-shadow: 0 0 0 3px rgba(3, 105, 161, .16);
+}
+.network-summary-item.mobility-maritime .maritime-mobility-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 3px 8px;
+  border: 1px solid rgba(3, 105, 161, .24);
+  border-radius: 999px;
+  background: #E0F2FE;
+  color: #075985;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .035em;
+}
+.network-summary-item.mobility-maritime.is-selected {
+  background-color: #F0F9FF;
+  box-shadow: inset 3px 0 0 #0369A1;
+}
+.network-summary-item.mobility-maritime .network-summary-header:hover {
+  background-color: #F0F9FF;
+}
+.network-summary-item.mobility-maritime .network-summary-passage > strong {
+  color: #0369A1;
+}
+.network-summary-item.mobility-maritime .network-summary-passage > small {
+  color: #64748B;
+  font-size: 9px;
+}
+.network-summary-item.mobility-maritime .network-summary-detail > .maritime-board {
+  margin-top: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .network-summary-item.mobility-maritime .network-summary-dot { animation: none; }
+}
