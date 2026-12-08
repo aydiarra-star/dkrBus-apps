@@ -108,6 +108,17 @@ function Clock({ departure, now }: { departure: Departure | null; now: number })
   )
 }
 
+export function MaritimeFerrySummary({ now }: { now: number }) {
+  const departure = useMemo(() => nextF1Departure(now, 'outbound'), [now])
+  const withinActivationWindow = departure !== null && departure.timestamp - now <= 60 * 60 * 1000
+  return (
+    <span className="network-summary-passage maritime-summary-countdown" role={departure ? 'timer' : undefined} aria-live="off">
+      <strong>{!departure ? '—' : withinActivationWindow ? countdownLabel(departure, now) : 'Bientôt'}</strong>
+      <small>F1 · prochain ferry</small>
+    </span>
+  )
+}
+
 export function MaritimeFerryBoard() {
   const [now, setNow] = useState(() => Date.now())
   const [directions, setDirections] = useState<Record<string, Direction>>({ F1: 'outbound', F2: 'outbound', F3: 'outbound', F4: 'outbound' })
