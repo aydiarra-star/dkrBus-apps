@@ -278,3 +278,16 @@ Sources consultées :
 - Guide officiel de mobilité JOJ 2026, CETUD (ligne 58 COMICO YEUMBEUL–SAHM) : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
 - Carte publique Topatoma, réseau de mobilité Dakar 2026 : https://topatoma.saccessa.com/reseau
 - Itinéraire et tarifs ligne 58 reproduits par Xibaaru : https://www.xibaaru.sn/bus-tata-voici-les-nouveaux-tarifs-document/
+
+
+### Validation utilisateur explicite des 49 arrêts — 8 décembre 2026
+
+L'utilisateur valide explicitement la séquence complète de **49 arrêts** du sens **SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43 Yeumbeul Nord**. Cette validation confirme le contenu et l'ordre des 49 arrêts retranscrits dans la section « Nouvel élément transmis — retour AFTU 58 » ci-dessus. Elle remplace le statut antérieur « liste en attente de validation utilisateur » : la séquence est désormais **validée par l'utilisateur** pour ce sens.
+
+La distinction avec l'autre direction est maintenue :
+- **SAHM → COMICO Yeumbeul : 49 arrêts**, liste complète retranscrite et maintenant validée par l'utilisateur.
+- **COMICO Yeumbeul → SAHM : 41 arrêts annoncés**, capture partielle ; la liste complète des 41 arrêts n'est pas encore disponible ni validée rang par rang.
+
+La fréquence de 9 minutes est conservée comme fréquence annoncée dans les éléments transmis ; cette validation des 49 arrêts ne vaut pas validation indépendante de la fréquence, des amplitudes journalières ou des heures de premier/dernier départ. Les grilles Moovit (39/43 arrêts et fréquences distinctes) restent des éléments secondaires de comparaison et ne remplacent pas les deux séquences utilisateur.
+
+**Décision de données :** considérer les 49 arrêts et leur ordre comme validés par l'utilisateur pour le sens SAHM → COMICO. Ne pas les déduire du sens opposé, ne pas les fusionner avec les 43 arrêts Moovit et ne pas compléter les 41 arrêts du sens COMICO → SAHM par supposition. Le tracé cartographique officiel, les horaires existants, les autres lignes et l'interface restent inchangés. L'intégration technique dans le catalogue voyageurs fera l'objet d'une modification ciblée et de tests dédiés, séparée de cet audit documentaire.
