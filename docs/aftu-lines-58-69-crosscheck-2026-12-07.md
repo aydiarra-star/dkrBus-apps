@@ -174,3 +174,16 @@ La différence 49/41 doit donc être lue comme deux comptages directionnels dist
 #### Lecture directionnelle consolidée
 
 En prenant comme sens aller celui explicitement affiché sur la capture (**Terminus 43 Yeumbeul Nord → Sham Terminus 38/45/58**), la liste de 49 arrêts qui commence à SAHM/Sham et se termine à Terminus 43 Yeumbeul Nord correspond au **retour** (**Sham → Yeumbeul Nord**), conformément à la précision de l'utilisateur. La fiche de 41 arrêts est donc l'aller, et la séquence de 49 arrêts est le retour. Les deux comptages ne doivent pas être fusionnés. Le fournisseur de la capture n'étant pas identifiable dans l'image seule, ses indicateurs (41 arrêts, 21,3 km, 9 min) sont consignés comme éléments visibles transmis par l'utilisateur, et non comme certification CETUD indépendante. Le nombre complet des 41 arrêts reste inconnu ; seuls les premiers arrêts visibles sont transcrits.
+
+
+### Correction de correspondance des terminus — confirmation utilisateur
+
+L'utilisateur confirme que, pour cette ligne 58, **Mbao correspond à COMICO Yeumbeul** et **Gueule Tapée correspond à SAHM/Sham**. Il s'agit des mêmes pôles désignés par des noms de secteur/terminus différents, et non de deux corridors distincts. La fiche Moovit « Mbao – Gueule Tapée » correspond donc bien, au niveau des terminus, à la liaison **COMICO Yeumbeul – SAHM** publiée dans l'index AFTU et le guide de mobilité JOJ.
+
+Conséquences pour la lecture des deux sens :
+- Moovit **Mbao → Gueule Tapée** = **COMICO Yeumbeul → SAHM** = capture utilisateur **Terminus 43 Yeumbeul Nord → Sham Terminus 38/45/58** (41 arrêts annoncés).
+- Moovit **Gueule Tapée → Mbao** = **SAHM/Sham → COMICO Yeumbeul** = séquence utilisateur de retour (49 arrêts retranscrits).
+
+Cette confirmation corrige les réserves précédentes portant uniquement sur l'équivalence des noms de terminus. Elle renforce le rapprochement d'identité de la ligne 58 entre Moovit, l'index AFTU et le guide JOJ. Elle ne prouve toutefois pas à elle seule que chaque arrêt des fiches Moovit est identique à chaque arrêt des listes transmises, ni que l'ordre complet, la longueur ou les horaires ont été certifiés par l'opérateur. Les listes directionnelles restent séparées : 41 arrêts annoncés pour COMICO → SAHM et 49 arrêts retranscrits pour SAHM → COMICO ; fréquence annoncée de 9 minutes dans les éléments utilisateur. Ne pas additionner les deux nombres ni fabriquer les arrêts manquants du sens à 41 arrêts.
+
+La contradiction avec la fiche cartographique AFTU détaillée (axe publié Fass Mbao–UCAD–Sham) reste à documenter séparément : l'équivalence des terminus est maintenant confirmée par l'utilisateur, mais elle ne suffit pas à valider tous les repères intermédiaires de cette carte. Aucune modification du catalogue public n'est effectuée par cette correction documentaire.
