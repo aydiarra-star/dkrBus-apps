@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Anchor, Clock3, ExternalLink, Info } from 'lucide-react'
+import { PassageArcs } from './PassageArcs'
+import { PassageClock, usePassageClock } from './PassageClock'
 import './MaritimeFerryBoard.css'
 
 type Direction = 'outbound' | 'inbound'
@@ -103,7 +105,8 @@ function Clock({ departure, now }: { departure: Departure | null; now: number })
   const withinActivationWindow = departure !== null && departure.timestamp - now <= 60 * 60 * 1000
   return (
     <div className="maritime-countdown" role="timer" aria-live="off">
-      <strong>{!departure ? 'Départ non publié' : withinActivationWindow ? countdownLabel(departure, now) : 'Compte à rebours bientôt disponible'}</strong>
+      <strong>{departure && withinActivationWindow && <PassageArcs />}{!departure ? 'Départ non publié' : withinActivationWindow ? countdownLabel(departure, now) : 'Compte à rebours bientôt disponible'}</strong>
+      {departure && withinActivationWindow && <PassageClock atMs={departure.timestamp} now={now} />}
     </div>
   )
 }
@@ -136,7 +139,8 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
           const withinActivationWindow = departure !== null && departure.timestamp - now <= 60 * 60 * 1000
           return (
             <span className="network-summary-line" key={`${id}-${label}`} role={departure ? 'timer' : undefined} aria-live="off">
-              <strong>{!departure ? '—' : withinActivationWindow ? countdownLabel(departure, now) : 'Bientôt'}</strong>
+              <strong>{departure && withinActivationWindow && <PassageArcs />}{!departure ? '—' : withinActivationWindow ? countdownLabel(departure, now) : 'Bientôt'}</strong>
+              {departure && withinActivationWindow && <PassageClock atMs={departure.timestamp} now={now} />}
               <small>{id} · {label}</small>
             </span>
           )
@@ -147,12 +151,8 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
 }
 
 export function MaritimeFerryBoard() {
-  const [now, setNow] = useState(() => Date.now())
+  const now = usePassageClock()
   const [directions, setDirections] = useState<Record<string, Direction>>({ F1: 'outbound', F2: 'outbound', F3: 'outbound', F4: 'outbound' })
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
-  }, [])
 
   const f1 = useMemo(() => nextF1Departure(now, directions.F1), [now, directions.F1])
   const f2 = useMemo(() => {
