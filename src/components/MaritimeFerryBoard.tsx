@@ -160,7 +160,8 @@ export function MaritimeFerryBoard() {
         <span>Sources consultées :</span>
         <a href="https://www.portdakar.sn/nos-services/trafic-passager/dakar-goree" target="_blank" rel="noreferrer">Port Autonome de Dakar <ExternalLink size={12} /></a>
         <a href="https://moovitapp.com/index/fr/transport_en_commun-lines-Dakar-5996-1618039" target="_blank" rel="noreferrer">SONAPAD / Moovit <ExternalLink size={12} /></a>
-        <a href="https://appassets.mvtdev.com/map/48/l/5996/18051493.pdf#page=1" target="_blank" rel="noreferrer">Fiche horaire F3 <ExternalLink size={12} /></a>\n        <a href="https://appassets.mvtdev.com/map/48/l/5996/18051524.pdf#page=1" target="_blank" rel="noreferrer">Fiche horaire F4 <ExternalLink size={12} /></a>
+        <a href="https://appassets.mvtdev.com/map/48/l/5996/18051493.pdf#page=1" target="_blank" rel="noreferrer">Fiche horaire F3 <ExternalLink size={12} /></a>
+        <a href="https://appassets.mvtdev.com/map/48/l/5996/18051524.pdf#page=1" target="_blank" rel="noreferrer">Fiche horaire F4 <ExternalLink size={12} /></a>
       </footer>
     </section>
   )
