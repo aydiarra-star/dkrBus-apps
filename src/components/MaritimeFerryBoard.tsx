@@ -135,7 +135,7 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
         {lines.map(({ id, label, departure }) => {
           const withinActivationWindow = departure !== null && departure.timestamp - now <= 60 * 60 * 1000
           return (
-            <span className="network-summary-line" key={`${id}-${label}`}>
+            <span className="network-summary-line" key={`${id}-${label}`} role={departure ? 'timer' : undefined} aria-live="off">
               <strong>{!departure ? '—' : withinActivationWindow ? countdownLabel(departure, now) : 'Bientôt'}</strong>
               <small>{id} · {label}</small>
             </span>
