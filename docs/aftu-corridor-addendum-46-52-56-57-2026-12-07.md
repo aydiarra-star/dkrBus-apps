@@ -386,3 +386,16 @@ Pour éviter de réduire le problème à la seule ligne 86, voici la comparaison
 | 89 | APIX – Dougar | 91 | APIX – Dougar |
 
 Cette comparaison met en évidence des libellés identiques mais portés par des numéros locaux supérieurs d'une unité, de 83 à 88, puis par le numéro 91 pour l'index 89. Elle coexiste avec la fiche cartographique officielle 83 Rufisque Arafat – Zone de Captage. **Il s'agit d'une anomalie de numérotation/correspondance entre l'index, la fiche cartographique et le catalogue local ; ce tableau n'est pas une instruction de renumérotation.** Les lignes publiques restent inchangées tant qu'une confirmation de l'opérateur ou une source cartographique officielle cohérente ne permet pas de trancher.
+
+## AFTU 88 et 89 — parcours conservés, aucune grille publique recoupable
+
+L'index officiel AFTU consulté le 8 décembre 2026 affiche **88 : Bargny – Croisement Niague (Cité SICAP)** et **89 : APIX – Dougar**. Le dépôt contient déjà deux séquences aller/retour distinctes pour chacune de ces lignes dans `src/data/aftu-88-directions.json` et `src/data/aftu-89-directions.json` ; leurs notes indiquent qu'elles ont été validées par le responsable du projet et qu'aucune fréquence, coordonnée ni heure n'a été ajoutée. Ces séquences ne sont donc pas réécrites dans cet audit.
+
+Les index TransitRun et Moovit AFTU consultés annoncent chacun 64 lignes et ne fournissent pas de fiche publique 88 ou 89 exploitable dans les recherches ciblées. Aucune grille détaillée, amplitude ou fréquence propre à ces deux lignes n'a été recoupée dans les sources consultées. La présence des deux libellés dans l'index opérateur confirme leur identité générale, mais ne permet pas de déduire les heures de passage ni une cadence.
+
+**Décision : conserver sans modification les deux sens déjà validés pour les lignes 88 et 89 ; ne pas créer de grille horaire, d'amplitude ou de fréquence par extrapolation.** Les comptes à rebours propres à ces lignes ne doivent pas être activés sur la base de suppositions. Toute future intégration horaire nécessitera une grille AFTU, Moovit ou TransitRun attribuable sans ambiguïté au bon corridor et à chaque direction.
+
+Sources :
+- AFTU, index officiel, lignes 88 « Bargny – Croisement Niague (Cité SICAP) » et 89 « APIX – Dougar » : https://aftu-senegal.org/infos-pratiques/
+- TransitRun, index AFTU (64 itinéraires, lignes 88/89 absentes de la liste) : https://transitrun.com/fr/public-transit-lines_AFTU_12223
+- Moovit, index AFTU (64 lignes, sans fiche 88/89 retrouvée dans les recherches ciblées) : https://moovitapp.com/index/fr/transport_en_commun-lines-Dakar-5996-1618038
