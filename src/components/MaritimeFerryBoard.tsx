@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Anchor, Clock3, ExternalLink, Info } from 'lucide-react'
 import { PassageArcs } from './PassageArcs'
 import { PassageClock, usePassageClock } from './PassageClock'
