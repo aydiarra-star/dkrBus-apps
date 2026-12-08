@@ -150,12 +150,8 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
 }
 
 export function MaritimeFerryBoard() {
-  const [now, setNow] = useState(() => Date.now())
+  const now = usePassageClock()
   const [directions, setDirections] = useState<Record<string, Direction>>({ F1: 'outbound', F2: 'outbound', F3: 'outbound', F4: 'outbound' })
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
-  }, [])
 
   const f1 = useMemo(() => nextF1Departure(now, directions.F1), [now, directions.F1])
   const f2 = useMemo(() => {
