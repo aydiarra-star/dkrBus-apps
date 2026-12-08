@@ -446,4 +446,3 @@ Empreinte de toutes les directions (ordre des appels, grilles hebdomadaires, pro
 | 84 | [Retour · UCAD → Jaxaay](https://momove.app/guide) | — | — | Sens non documenté | — |
 | 84 | [Aller · sections 2020 · JAXAAY → UCAD](https://www.xibaaru.sn/bus-tata-voici-les-nouveaux-tarifs-document/) | — | — | Sections tarifaires de 2020 · aucun horaire | — |
 | 84 | [Retour · sections 2020 · UCAD → JAXAAY](https://www.xibaaru.sn/bus-tata-voici-les-nouveaux-tarifs-document/) | — | — | Sections tarifaires de 2020 · aucun horaire | — |
-
