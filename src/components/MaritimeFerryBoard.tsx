@@ -101,7 +101,7 @@ export function MaritimeFerryBoard() {
   }, [])
 
   const f1 = useMemo(() => nextF1Departure(now, directions.F1), [now, directions.F1])
-  const f3 = useMemo(() => nextIntervalDeparture(now, directions.F3 === 'outbound' ? '06:15' : '06:00', directions.F3 === 'outbound' ? '18:15' : '18:00', 15), [now, directions.F3])
+  const f3 = useMemo(() => nextIntervalDeparture(now, directions.F3 === 'outbound' ? '06:15' : '06:00', directions.F3 === 'outbound' ? '18:15' : '18:00', (weekday) => WEEKEND.includes(weekday) ? 30 : 15), [now, directions.F3])
   const f4 = useMemo(() => {
     const parts = dakarParts(now)
     const weekend = WEEKEND.includes(parts.weekday)
