@@ -75,3 +75,14 @@ Sources consultées :
 - Moovit fiche ligne 58 Mbao : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-1
 - Moovit fiche ligne 58 Gueule Tapée : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-0
 - Moovit grille horaire ligne 58 : https://moovitapp.com/index/fr/transport_en_commun-time-58-Dakar-5996-1618038-18051519-4256359-0
+
+
+### Complément de vérification — carte officielle AFTU ligne 58
+
+L'ouverture de l'article officiel AFTU « Dakar-Urbain ligne 58 », daté du 7 juillet 2026, apporte une troisième description : **Terminus Fass Mbao (Rail-Ba) – Route nationale 1 – Fass Mbao – Sicap Mbao – Diamaguène – Poste Thiaroye – Péage – Échangeur Hann – avenue Bourguiba – École normale – UCAD – Terminus SHAM**.
+
+Cette carte officielle ne reprend donc pas littéralement le libellé de l'index AFTU **SAHM – COMICO**, ni celui du guide JOJ **COMICO YEUMBEUL – SAHM**. Elle partage certains pôles avec la fiche Moovit « Mbao – Gueule Tapée » (secteur Mbao et UCAD), mais ses extrémités et son corridor publié ne suffisent pas à démontrer que les deux fiches décrivent exactement le même service.
+
+**Conclusion corrigée :** la ligne 58 présente une discordance interne entre les sources officielles elles-mêmes (index et guide JOJ d'un côté, carte officielle détaillée de l'autre), à laquelle s'ajoutent les libellés différents de TransitRun et Moovit. Ne pas privilégier automatiquement un seul intitulé ni remplacer le tracé existant. Garder les grilles secondaires hors catalogue public jusqu'à confirmation opérateur de l'identité, des terminus et du parcours exact.
+
+Source cartographique officielle : https://aftu-senegal.org/map/dakar-urbain-ligne-58/
