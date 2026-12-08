@@ -141,7 +141,7 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
             <span className="network-summary-line" key={`${id}-${label}`} role={departure ? 'timer' : undefined} aria-live="off">
               <strong>{departure && withinActivationWindow && <PassageArcs />}{!departure ? '—' : withinActivationWindow ? countdownLabel(departure, now) : 'Bientôt'}</strong>
               {departure && withinActivationWindow && <PassageClock atMs={departure.timestamp} now={now} />}
-              <small>{id} · ${label}</small>
+              <small>{id} · {label}</small>
             </span>
           )
         })}
