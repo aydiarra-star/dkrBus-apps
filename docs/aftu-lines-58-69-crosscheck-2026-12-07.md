@@ -52,3 +52,26 @@ Pour la **69**, TransitRun publie une fiche « Arrêt De Bus → Terminus 39 - 6
 - TransitRun AFTU 69 : https://transitrun.com/fr/public-transit-line_69_226970
 
 TransitRun devient la source de référence prioritaire pour la collecte AFTU ; en l'absence de fiche trouvée pour 58, aucune donnée ne doit être extrapolée.
+
+
+## Mise à jour du 8 décembre 2026 — conflit d'identité de la ligne 58 confirmé
+
+Le recoupement élargi des sources fait apparaître une contradiction explicite qui interdit d'activer la fiche secondaire sous le numéro 58 :
+
+- **Index officiel AFTU** : ligne 58 = **SAHM – COMICO**. La page AFTU affiche aussi une archive intitulée « Dakar-Urbain ligne 58 » datée du 7 juillet 2026.
+- **Guide officiel de mobilité JOJ Dakar 2026** : ligne 58 = **COMICO YEUMBEUL – SAHM**, cohérent avec les deux pôles de l'index opérateur.
+- **Moovit** : fiche 58 = **Mbao – Gueule Tapée**. Elle fournit deux directions (39 et 43 arrêts), avec des horaires publiés : Gueule Tapée 04:30–21:54 en semaine et 05:00–21:48 le week-end ; Mbao 04:40–21:55 en semaine et 05:10–21:50 le week-end. La fiche de grille affiche aussi de nombreux arrêts génériques.
+- **Index TransitRun AFTU** : entrée 58 = **Mbao – Gueule Tapée**, en désaccord avec l'index officiel AFTU et le guide JOJ. Aucune fiche TransitRun individuelle 58 n'a été retrouvée dans la recherche effectuée.
+
+Le fichier de couverture de l'audit contient bien deux séquences Moovit de 39 et 43 arrêts et deux grilles horaires, mais cela ne résout pas le conflit d'identité. Le croisement de noms avec les données DDD ne constitue pas une preuve de géolocalisation : l'audit relève 0 waypoint géolocalisé pour les sources AFTU détaillées et 19 libellés génériques pour cette fiche 58.
+
+**Décision renforcée : maintenir la fiche Moovit Mbao–Gueule Tapée hors du catalogue public de la ligne AFTU 58. Ne pas injecter ses horaires, ses arrêts ou ses deux directions sous le numéro 58. Conserver le corridor officiel SAHM–COMICO et son tracé existant sans le modifier.** Une fiche opérateur détaillée ou une confirmation formelle est nécessaire pour réconcilier la discordance.
+
+Sources consultées :
+- Index officiel AFTU : https://aftu-senegal.org/infos-pratiques/
+- Archive officielle AFTU ligne 58 : https://aftu-senegal.org/collection/ligne-58/
+- Guide officiel de mobilité JOJ Dakar 2026 : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
+- Index TransitRun AFTU : https://transitrun.com/fr/public-transit-lines_AFTU_12223
+- Moovit fiche ligne 58 Mbao : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-1
+- Moovit fiche ligne 58 Gueule Tapée : https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-0
+- Moovit grille horaire ligne 58 : https://moovitapp.com/index/fr/transport_en_commun-time-58-Dakar-5996-1618038-18051519-4256359-0
