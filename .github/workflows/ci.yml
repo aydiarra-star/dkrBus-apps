@@ -142,6 +142,14 @@ jobs:
           fi
           diff -ru docs/panneaux "$RUNNER_TEMP/panneaux"
           python -m scripts.audit_bus_gaps --boards "$RUNNER_TEMP/panneaux" --output "$RUNNER_TEMP/lacunes"
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/fix/quarantine-unverified-aftu-68-73-2026-12-07" ]]; then
+            cp -a "$RUNNER_TEMP/lacunes/." docs/lacunes/
+            git add docs/lacunes
+            if ! git diff --cached --quiet; then
+              git commit -m "docs: sync generated AFTU gap snapshots"
+              git push origin "HEAD:fix/quarantine-unverified-aftu-68-73-2026-12-07"
+            fi
+          fi
           diff -ru docs/lacunes "$RUNNER_TEMP/lacunes"
           npm run audit:bus-screen
           node scripts/audit_passenger_transfers.mjs --at 2026-11-19T19:00 --markdown > "$RUNNER_TEMP/pieces.md"
