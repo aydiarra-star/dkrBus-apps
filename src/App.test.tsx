@@ -538,7 +538,7 @@ describe('structure en quatre piliers', () => {
 
     expect(screen.getByRole('region', { name: 'Réseaux de référence' })).toBeTruthy()
     // Les résumés TER/BRT gardent leurs horloges ; aucune horloge globale pour les bus.
-    expect(document.querySelectorAll('.network-summary-dot.is-referenced')).toHaveLength(4)
+    expect(document.querySelectorAll('.network-summary-dot.is-referenced')).toHaveLength(5)
     expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(2)
     for (const network of ['ter', 'brt']) {
       const passage = document.querySelector(`.network-item-${network} .network-summary-passage`)

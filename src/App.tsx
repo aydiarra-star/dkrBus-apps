@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import {
   AlertTriangle,
+  Anchor,
   ArrowDownUp,
   ArrowRight,
   Bell,
@@ -50,7 +51,7 @@ import { PassageClock, usePassageClock } from './components/PassageClock'
 import { PassBiCountdownBoard, PassBiNetworkCountdown } from './components/PassBiCountdownBoard'
 import { PassageArcs } from './components/PassageArcs'
 import { BusLineScheduleBoard, type ExplorerBusEdition } from './components/EstimatedLineScheduleBoard'
-import { MaritimeFerryBoard } from './components/MaritimeFerryBoard'
+import { MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'
 import { ExternalDirections } from './components/ExternalDirections'
 import { VerifiedJourneys, type ChooseSection } from './components/VerifiedJourneys'
 import { calculateRoadRoute, parseRoadRouteQuery } from './domain/roadRouting'
@@ -2097,6 +2098,7 @@ function ExplorerPanel({
 }) {
   const [proximityOpen, setProximityOpen] = useState(false)
   const [proximityDismissed, setProximityDismissed] = useState(false)
+  const [maritimeOpen, setMaritimeOpen] = useState(false)
 
   useEffect(() => {
     if (gpsState === 'ready' && !proximityDismissed) setProximityOpen(true)
@@ -2283,9 +2285,8 @@ function ExplorerPanel({
         </div>
       </div>
 
-      <ExploreNetworkLegend selectedNetwork={selectedNetwork} onSelectNetwork={onSelectNetwork} />
-      <ExploreMobilityCountdowns busEdition={busEdition} selectedNetwork={selectedNetwork} onSelectNetwork={onSelectNetwork} onFocusNearbyStop={onFocusNearbyStop} />
-      <MaritimeFerryBoard />
+      <ExploreNetworkLegend selectedNetwork={selectedNetwork} onSelectNetwork={onSelectNetwork} onSelectMaritime={() => setMaritimeOpen(true)} maritimeOpen={maritimeOpen} />
+      <ExploreMobilityCountdowns busEdition={busEdition} selectedNetwork={selectedNetwork} onSelectNetwork={onSelectNetwork} onFocusNearbyStop={onFocusNearbyStop} maritimeOpen={maritimeOpen} onToggleMaritime={() => setMaritimeOpen((open) => !open)} />
     </section>
   )
 }
@@ -2295,11 +2296,15 @@ function ExploreMobilityCountdowns({
   selectedNetwork,
   onSelectNetwork,
   onFocusNearbyStop,
+  maritimeOpen,
+  onToggleMaritime,
 }: {
   busEdition: ExplorerBusEdition
   selectedNetwork: NetworkId | null
   onSelectNetwork: (id: NetworkId) => void
   onFocusNearbyStop: (stop: CorridorStop) => void
+  maritimeOpen: boolean
+  onToggleMaritime: () => void
 }) {
   const now = usePassageClock()
   return (
@@ -2352,6 +2357,25 @@ function ExploreMobilityCountdowns({
             </li>
           )
         })}
+        <li className={`network-summary-item network-item-maritime mobility-maritime${maritimeOpen ? ' is-selected' : ''}`}>
+          <button
+            type="button"
+            className="network-summary-header"
+            aria-pressed={maritimeOpen}
+            aria-expanded={maritimeOpen}
+            aria-label="Afficher les horaires et comptes à rebours de la mobilité maritime"
+            onClick={onToggleMaritime}
+          >
+            <span className="network-summary-dot is-referenced" aria-hidden="true" />
+            <span className="network-summary-name"><span className="maritime-mobility-badge">MARITIME</span></span>
+            <MaritimeFerrySummary now={now} />
+          </button>
+          {maritimeOpen && (
+            <div className="network-summary-detail">
+              <MaritimeFerryBoard />
+            </div>
+          )}
+        </li>
       </ul>
     </section>
   )
@@ -2440,9 +2464,13 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
 function ExploreNetworkLegend({
   selectedNetwork,
   onSelectNetwork,
+  onSelectMaritime,
+  maritimeOpen,
 }: {
   selectedNetwork: NetworkId | null
   onSelectNetwork: (id: NetworkId) => void
+  onSelectMaritime: () => void
+  maritimeOpen: boolean
 }) {
   return (
     <section className="explore-network-legend" aria-label="Réseaux de référence">
@@ -2464,6 +2492,14 @@ function ExploreNetworkLegend({
             </button>
           </div>
         ))}
+        <div className="explore-network-legend-item mobility-maritime">
+          <button type="button" className="explore-network-legend-button" aria-pressed={maritimeOpen} aria-label="Afficher les horaires et comptes à rebours maritimes" onClick={onSelectMaritime}>
+            <span className="route-coverage-item">
+              <span className="maritime-mobility-badge">MARITIME</span>
+              <span className="route-coverage-bar mobility-maritime" aria-hidden="true" />
+            </span>
+          </button>
+        </div>
       </div>
       
     </section>
@@ -2526,6 +2562,23 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
             </article>
           )
         })}
+        <article className="network-reference-card reference-maritime mobility-maritime">
+          <header className="network-reference-card-head">
+            <span className="network-reference-icon network-maritime mobility-tile mobility-maritime"><Anchor size={17} aria-hidden="true" /></span>
+            <span className="network-reference-title">
+              <strong><span className="maritime-mobility-badge">MARITIME</span> Mobilité maritime</strong>
+              <small>Dakar · Gorée · Rufisque · Île de Ngor</small>
+            </span>
+          </header>
+          <p className="network-reference-counts">4 lignes · 4 liaisons documentées</p>
+          <div className="network-reference-frequency">
+            <strong>Fréquences selon la ligne</strong>
+            <span>F1 à F4 · horaires détaillés dans Explorer</span>
+          </div>
+          <p className="network-reference-service">Amplitude variable selon la liaison, le jour et les rotations publiées.</p>
+          <p className="network-reference-source">Sources : <a href="https://www.portdakar.sn/nos-services/trafic-passager/dakar-goree" target="_blank" rel="noreferrer">Port Autonome de Dakar</a> · <a href="https://transitrun.com/fr/public-transit-lines_SONAPAD_12226" target="_blank" rel="noreferrer">TransitRun</a></p>
+          <p className="network-reference-validity">Les sens non confirmés restent sans compte à rebours.</p>
+        </article>
       </div>
     </section>
   )

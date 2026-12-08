@@ -1428,7 +1428,7 @@ button:disabled { cursor: not-allowed; }
 }
 .explore-network-legend-row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: stretch;
   gap: 6px;
 }
@@ -4500,4 +4500,87 @@ button:disabled { cursor: not-allowed; }
   .bus-board .station-board-stop {
     overflow-wrap: anywhere;
   }
+}
+
+
+/* Mobilité maritime : cinquième réseau, placé après AFTU sans toucher aux quatre existants. */
+.network-summary-item.mobility-maritime .network-summary-dot {
+  background: #0369A1;
+  box-shadow: 0 0 0 3px rgba(3, 105, 161, .16);
+}
+.network-summary-item.mobility-maritime .maritime-mobility-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 3px 8px;
+  border: 1px solid rgba(3, 105, 161, .24);
+  border-radius: 999px;
+  background: #E0F2FE;
+  color: #075985;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .035em;
+}
+.network-summary-item.mobility-maritime.is-selected {
+  background-color: #F0F9FF;
+  box-shadow: inset 3px 0 0 #0369A1;
+}
+.network-summary-item.mobility-maritime .network-summary-header:hover {
+  background-color: #F0F9FF;
+}
+.network-summary-item.mobility-maritime .network-summary-passage > strong {
+  color: #0369A1;
+}
+.network-summary-item.mobility-maritime .network-summary-passage > small {
+  color: #64748B;
+  font-size: 9px;
+}
+.network-summary-item.mobility-maritime .network-summary-detail > .maritime-board {
+  margin-top: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .network-summary-item.mobility-maritime .network-summary-dot { animation: none; }
+}
+
+
+/* Déclinaison maritime dans la légende et les fiches de référence. */
+.explore-network-legend-item .maritime-mobility-badge,
+.network-reference-card.reference-maritime .maritime-mobility-badge {
+  display: inline-flex;
+  width: 100%;
+  min-height: 25px;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 3px;
+  border: 1px solid #0284C7;
+  border-radius: 8px;
+  background: #0369A1;
+  color: #FFFFFF;
+  font-size: 9px;
+  font-weight: 850;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.explore-network-legend-item .route-coverage-bar.mobility-maritime { background: #0284C7; }
+.network-reference-card.reference-maritime .network-reference-icon.network-maritime {
+  background: #E0F2FE;
+  color: #0369A1;
+  box-shadow: inset 0 0 0 1.5px #0284C7;
+}
+.network-summary-item.mobility-maritime .network-summary-line > strong { color: #0369A1; }
+.network-summary-item.mobility-maritime .network-summary-line > small { color: #64748B; }
+@media (max-width: 360px) {
+  .explore-network-legend-row { gap: 4px; }
+  .explore-network-legend-item .maritime-mobility-badge { font-size: 8px; }
+}
+
+.network-reference-card.reference-maritime .network-reference-frequency {
+  background: #F0F9FF;
+}
+.network-reference-card.reference-maritime .network-reference-frequency strong {
+  color: #075985;
+}
+.network-reference-card.reference-maritime .network-reference-source a {
+  color: #0369A1;
 }
