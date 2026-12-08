@@ -37,7 +37,8 @@ function nextIntervalDeparture(now: number, start: string, end: string, interval
     const weekday = date.getUTCDay()
     const first = timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), start)
     const last = timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), end)
-    const intervalMinutes = typeof interval === 'function' ? interval(weekday) : interval\n    const candidate = Math.max(first, now <= first ? first : first + Math.ceil((now - first) / (intervalMinutes * 60_000)) * intervalMinutes * 60_000)
+    const intervalMinutes = typeof interval === 'function' ? interval(weekday) : interval
+    const candidate = Math.max(first, now <= first ? first : first + Math.ceil((now - first) / (intervalMinutes * 60_000)) * intervalMinutes * 60_000)
     if (candidate <= last && candidate >= now) {
       const seconds = Math.max(0, Math.floor((candidate - now) / 1000))
       return { label: weekday === 0 || weekday === 6 ? 'Week-end' : 'Semaine', timestamp: candidate, minutes: seconds / 60 }
