@@ -137,6 +137,17 @@ jobs:
           node scripts/audit_passenger_transfers.mjs --at 2026-11-19T19:00 --markdown > "$RUNNER_TEMP/pieces.md"
           cmp docs/pieces-par-sens.md "$RUNNER_TEMP/pieces.md"
 
+      - name: Upload generated bus sign and gap reports for exact snapshot review
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/quarantine-unverified-aftu-68-73-2026-12-07'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aftu-68-73-generated-report-snapshots
+          path: |
+            ${{ runner.temp }}/panneaux/
+            ${{ runner.temp }}/lacunes/
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Check AFTU/TATA source coverage audit
         run: node --check scripts/audit_aftu_tata_directional_coverage.mjs
 
