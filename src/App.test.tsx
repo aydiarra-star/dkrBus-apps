@@ -2461,7 +2461,7 @@ describe('accordéon maritime compact', () => {
     render(<App />)
     const maritime = document.querySelector('.network-item-maritime') as HTMLElement
     expect(maritime).toBeTruthy()
-    const summary = within(maritime).getByRole('group', { name: 'Prochain départ maritime' })
+    const summary = within(maritime).getByRole('timer', { name: 'Prochain départ maritime' })
     expect(summary.className).toContain('network-summary-passage')
     expect(summary.querySelectorAll('.network-summary-line')).toHaveLength(0)
     expect(summary.textContent).not.toContain('Voir départs et retours')
