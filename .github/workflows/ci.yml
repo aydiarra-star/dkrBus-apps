@@ -127,14 +127,32 @@ jobs:
             node scripts/audit_timetable_advice.mjs --at "2026-11-19T$time" > "$RUNNER_TEMP/hours.json"
             cmp "data/bus-review/horaires-maristes-2026-11-19-${time/:/}.json" "$RUNNER_TEMP/hours.json"
           done
+      - name: Generate bus-board audit outputs
+        run: |
           node scripts/audit_bus_boards.mjs --markdown "$RUNNER_TEMP/bus-boards.md"
-          cmp docs/passages-bus-par-ligne.md "$RUNNER_TEMP/bus-boards.md"
           node scripts/audit_bus_signs.mjs --dir "$RUNNER_TEMP/panneaux"
-          diff -ru docs/panneaux "$RUNNER_TEMP/panneaux"
           python -m scripts.audit_bus_gaps --boards "$RUNNER_TEMP/panneaux" --output "$RUNNER_TEMP/lacunes"
-          diff -ru docs/lacunes "$RUNNER_TEMP/lacunes"
           npm run audit:bus-screen
           node scripts/audit_passenger_transfers.mjs --at 2026-11-19T19:00 --markdown > "$RUNNER_TEMP/pieces.md"
+
+      - name: Upload generated bus-board audit outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: bus-board-audit-outputs
+          path: |
+            ${{ runner.temp }}/bus-boards.md
+            ${{ runner.temp }}/panneaux/**
+            ${{ runner.temp }}/lacunes/**
+            ${{ runner.temp }}/pieces.md
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Compare generated bus-board audit outputs
+        run: |
+          cmp docs/passages-bus-par-ligne.md "$RUNNER_TEMP/bus-boards.md"
+          diff -ru docs/panneaux "$RUNNER_TEMP/panneaux"
+          diff -ru docs/lacunes "$RUNNER_TEMP/lacunes"
           cmp docs/pieces-par-sens.md "$RUNNER_TEMP/pieces.md"
 
       - name: Check AFTU/TATA source coverage audit
