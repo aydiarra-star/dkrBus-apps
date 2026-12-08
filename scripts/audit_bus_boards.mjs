@@ -91,5 +91,5 @@ try {
   }
   if (values.json) await writeFile(values.json, JSON.stringify(report, null, 2) + '\n')
   if (values.markdown) await writeFile(values.markdown, md.join('\n'))
-  console.log(JSON.stringify(report.totals, null, 2))
+  console.log(JSON.stringify({ totals: report.totals, digest: report.digest, aftu58: report.lines.find(line => line.family === 'aftu' && line.code === '58')?.directions }, null, 2))
 } finally { await app.close() }
