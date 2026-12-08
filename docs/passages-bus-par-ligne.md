@@ -5,12 +5,12 @@ Modèle `dakar-bus-board/v1`. [Hypothèses, sources et reproduction](modeles-pas
 | Famille | Codes | Au moins un modèle | Deux listes d’arrêts | Deux listes, repères inclus | Sens/variantes modélisés | Rangs d’arrêt | Rangs de repère | Origines seules | Rangs actifs à 19 h |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | DDD | 48 | 47 | 8 | 10 | 103 | 1176 | 600 | 53 | 1829 |
-| AFTU | 73 | 70 | 23 | 25 | 95 | 3077 | 736 | 0 | 3813 |
+| AFTU | 73 | 65 | 18 | 20 | 85 | 2447 | 736 | 0 | 3183 |
 | TATA | 65 | 64 | 0 | 56 | 120 | 0 | 1308 | 0 | 1308 |
 
 Une liste de repères peut décrire des rues ou des secteurs historiques, et non des arrêts de montée. « Deux listes » exige des rangs au-delà de l’origine dans chacun des deux sens documentaires. Ils peuvent relever d’éditions différentes ; cela ne certifie ni un aller-retour actuel ni l’identité physique des terminus. Une boucle n’est comptée qu’une fois. Un même numéro dans deux familles ne constitue pas deux services physiques.
 
-Empreinte de toutes les directions (ordre des appels, grilles hebdomadaires, profils et refus) : `d692e899475f078d9a1f055075095fbc3757de465253cf0537724e0ccc678a9f`. Les bornes du tableau sont le premier et le dernier **créneau calculé à l’origine** le jeudi testé, pas des départs constatés.
+Empreinte de toutes les directions (ordre des appels, grilles hebdomadaires, profils et refus) : `d52cf4b0c138c9a2e4f28e36dc478938907447bf7d3a0ee93741562469439303`. Les bornes du tableau sont le premier et le dernier **créneau calculé à l’origine** le jeudi testé, pas des départs constatés.
 
 ## DDD
 
@@ -243,19 +243,19 @@ Empreinte de toutes les directions (ordre des appels, grilles hebdomadaires, pro
 | 66 | [Retour · Gorom → Yoff](https://moovitapp.com/index/fr/transport_en_commun-line-66-Dakar-5996-1618038-18051499-1) | 77 arrêts | 04:45–20:45 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-66-Dakar-5996-1618038-18051499-1) | 84.4 min · rang · calibration 84 (80/72) | 1: 9 ; 39: 4 ; 77: 14 |
 | 67 | [Aller · Rufisque → Ouakam](https://moovitapp.com/index/fr/transport_en_commun-line-67-Dakar-5996-1618038-18051510-0) | 71 arrêts | 05:10–22:52 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-67-Dakar-5996-1618038-18051510-0) | 77.8 min · rang · calibration 84 (80/72) | 1: 7 ; 36: 1 ; 71: 4 |
 | 67 | [Retour · Ouakam → Rufisque](https://moovitapp.com/index/fr/transport_en_commun-line-67-Dakar-5996-1618038-18051510-1) | 71 arrêts | 05:20–22:56 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-67-Dakar-5996-1618038-18051510-1) | 77.8 min · rang · calibration 84 (80/72) | 1: 8 ; 36: 11 ; 71: 2 |
-| 68 | [Aller · Bargny → Yeumbeul](https://moovitapp.com/index/fr/transport_en_commun-line-68-Dakar-5996-1618038-18051494-1) | 50 arrêts | 05:00–20:45 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-68-Dakar-5996-1618038-18051494-1) | 54.4 min · rang · calibration 84 (80/72) | 1: 24 ; 26: 25 ; 50: 25 |
-| 68 | [Retour · Yeumbeul → Bargny](https://moovitapp.com/index/fr/transport_en_commun-line-68-Dakar-5996-1618038-18051494-0) | 50 arrêts | 05:30–21:00 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-68-Dakar-5996-1618038-18051494-0) | 54.4 min · rang · calibration 84 (80/72) | 1: 30 ; 26: 28 ; 50: 25 |
+| 68 | [Aller · Yeumbeul → SébiKotane](https://aftu-senegal.org/infos-pratiques/) | — | — | Sens non documenté | — |
+| 68 | [Sens cartographique publié · Terminus Sébikotane → Terminus Station Yeumbeul](https://aftu-senegal.org/map/dakar-urbain-ligne-68/) | — | — | Horaires opérateur non confirmés | — |
 | 69 | [Aller · Diamalaye → Terminus Tivaouane Peul](https://aftu-senegal.org/infos-pratiques/) | — | — | Sens non documenté | — |
 | 69 | [Retour · Terminus Tivaouane Peul → Diamalaye](https://aftu-senegal.org/infos-pratiques/) | — | — | Sens non documenté | — |
 | 69 | [Aller · fiche détaillée · Terminus Diamalaye → Terminus Namora](https://aftu-senegal.org/map/dakar-urbain-ligne-69/) | 15 repères | 05:30–21:37 · CETUD · modèle réseau AFTU/TATA | 92.9 min · longueur du corridor · vitesse modèle · rang | 1: 5 ; 8: 2 ; 15: 11 |
-| 70 | [Aller · Guédiawaye → Jaxaay](https://moovitapp.com/index/fr/transport_en_commun-line-70-Dakar-5996-1618038-18051478-1) | 58 arrêts | 04:55–21:55 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-70-Dakar-5996-1618038-18051478-1) | 53 min · durée du sens · interpolation par rang | 1: 5 ; 30: 2 ; 58: 8 |
-| 70 | [Retour · Jaxaay → Guédiawaye](https://moovitapp.com/index/fr/transport_en_commun-line-70-Dakar-5996-1618038-18051478-0) | 57 arrêts | 04:50–21:56 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-70-Dakar-5996-1618038-18051478-0) | 53 min · durée du sens · interpolation par rang | 1: 2 ; 29: 5 ; 57: 1 |
-| 71 | [Aller · Keur Massar → Fann Hock / Claudel](https://moovitapp.com/index/fr/transport_en_commun-line-71-Dakar-5996-1618038-18051517-0) | 54 arrêts | 05:20–22:30 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-71-Dakar-5996-1618038-18051517-0) | 58.9 min · rang · calibration 84 (80/72) | 1: 10 ; 28: 10 ; 54: 9 |
-| 71 | [Retour · Fann Hock / Claudel → Keur Massar](https://moovitapp.com/index/fr/transport_en_commun-line-71-Dakar-5996-1618038-18051517-1) | 55 arrêts | 05:25–22:25 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-71-Dakar-5996-1618038-18051517-1) | 60 min · rang · calibration 84 (80/72) | 1: 1 ; 28: 7 ; 55: 1 |
-| 72 | [Aller · Guédiawaye → Kounoune](https://moovitapp.com/index/fr/transport_en_commun-line-72-Dakar-5996-1618038-18051433-1) | 78 arrêts | 05:55–21:55 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-72-Dakar-5996-1618038-18051433-1) | 78 min · durée du sens · interpolation par rang | 1: 7 ; 40: 23 ; 78: 13 |
-| 72 | [Retour · Kounoune → Guédiawaye](https://moovitapp.com/index/fr/transport_en_commun-line-72-Dakar-5996-1618038-18051433-0) | 78 arrêts | 05:50–21:50 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-72-Dakar-5996-1618038-18051433-0) | 77 min · durée du sens · interpolation par rang | 1: 10 ; 40: 9 ; 78: 7 |
-| 73 | [Aller · Lac Rose → Thiaroye](https://moovitapp.com/index/fr/transport_en_commun-line-73-Dakar-5996-1618038-18051511-1) | 75 arrêts | 05:55–22:43 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-time-73-Dakar-5996-1618038-18051511-4256342-0) | 55–77 min · Moovit · origine, CEM Thiaroye et arrivée par départ ; autres rangs interpolés | 1: 27 ; 38: 10 ; 75: 20 |
-| 73 | [Retour · Thiaroye → Lac Rose](https://moovitapp.com/index/fr/transport_en_commun-line-73-Dakar-5996-1618038-18051511-0) | 75 arrêts | 05:50–22:55 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-time-73-Dakar-5996-1618038-18051511-4256343-0) | 55–77 min · Moovit · origine, CEM Thiaroye et arrivée par départ ; autres rangs interpolés | 1: 10 ; 38: 23 ; 75: 12 |
+| 70 | [Aller · Terminus Daroukhane (Keur Serigne Assane) → Terminus Jaxaay 2](https://aftu-senegal.org/map/dakar-urbain-ligne-70/) | — | — | Horaires opérateur non confirmés | — |
+| 70 | [Retour · Jaxaay 2 → Daroukhane](https://aftu-senegal.org/infos-pratiques/) | — | — | Sens non documenté | — |
+| 71 | [Aller · Terminus Keur Massar Extension → Terminus Claudel](https://aftu-senegal.org/map/dakar-urbain-ligne-71/) | — | — | Horaires opérateur non confirmés | — |
+| 71 | [Retour · Claudel → Keur Massar](https://aftu-senegal.org/infos-pratiques/) | — | — | Sens non documenté | — |
+| 72 | [Aller · Terminus Guédiawaye (Cité des Enseignants) → Terminus Kounoune (Cité Cardinal Thiandoum)](https://aftu-senegal.org/map/dakar-urbain-ligne-72/) | — | — | Horaires opérateur non confirmés | — |
+| 72 | [Retour · Kounoune → Guédiawaye](https://aftu-senegal.org/infos-pratiques/) | — | — | Sens non documenté | — |
+| 73 | [Aller · Lac Rose → Poste Thiaroye](https://aftu-senegal.org/infos-pratiques/) | — | — | Sens non documenté | — |
+| 73 | [Retour · Terminus Poste Thiaroye → Terminus Lac Rose](https://aftu-senegal.org/map/dakar-urbain-ligne-73/) | — | — | Horaires opérateur non confirmés | — |
 | 74 | [Aller · Terminus Bargny (Gare ferroviaire) → Terminus Cité COCEHAS](https://aftu-senegal.org/map/dakar-urbain-ligne-74/) | 14 repères | 05:30–21:37 · CETUD · modèle réseau AFTU/TATA | 103 min · longueur du corridor · vitesse modèle · rang | 1: 5 ; 8: 11 ; 14: 8 |
 | 74 | [Retour · Terminus Cité COCEHAS → Terminus Bargny (Gare ferroviaire)](https://aftu-senegal.org/map/dakar-urbain-ligne-74/) | — | — | Retour non confirmé | — |
 | 75 | [Aller · Yeumbeul → Gare de Colobane](https://moovitapp.com/index/fr/transport_en_commun-line-75-Dakar-5996-1618038-18051476-0) | 52 arrêts | 03:50–22:58 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-75-Dakar-5996-1618038-18051476-0) | 56.7 min · rang · calibration 84 (80/72) | 1: 7 ; 27: 1 ; 52: 1 |
@@ -446,3 +446,4 @@ Empreinte de toutes les directions (ordre des appels, grilles hebdomadaires, pro
 | 84 | [Retour · UCAD → Jaxaay](https://momove.app/guide) | — | — | Sens non documenté | — |
 | 84 | [Aller · sections 2020 · JAXAAY → UCAD](https://www.xibaaru.sn/bus-tata-voici-les-nouveaux-tarifs-document/) | — | — | Sections tarifaires de 2020 · aucun horaire | — |
 | 84 | [Retour · sections 2020 · UCAD → JAXAAY](https://www.xibaaru.sn/bus-tata-voici-les-nouveaux-tarifs-document/) | — | — | Sections tarifaires de 2020 · aucun horaire | — |
+
