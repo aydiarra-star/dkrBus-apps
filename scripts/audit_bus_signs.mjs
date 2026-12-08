@@ -162,8 +162,8 @@ try {
     assert.deepEqual(t.coverage,linesCoverage(lines));assert.equal(t.coverage.couvert+t.coverage.partiel,t.sourceStops);assert.equal(t.coverage['non documenté'],t.missing)
     assert.equal(t.stops,t.weeklyStops+t.onlySamples+t.missing);assert.equal(t.occurrences,t.stops+t.markers+t.origins)
   }
-  // The 150 Moovit AFTU 73 occurrences (75 per direction) remain archived in quarantine, not in the passenger catalogue denominator.
-  assert.equal(Object.values(summary).reduce((n,t)=>n+t.stops,0),4756,'Le catalogue passagers compte 4 756 rangs ; les 150 occurrences secondaires AFTU 73 sont exclues et restent archivées')
+  // The 150 Moovit AFTU 73 occurrences are now attached to two separate direction-specific sheets; the official ten-landmark map trace remains in mobility-lines.json.
+  assert.equal(Object.values(summary).reduce((n,t)=>n+t.stops,0),4906,'Le catalogue passagers compte 4 906 rangs, dont les 150 occurrences secondaires AFTU 73 recoupées')
   for(const folder of ['src/data/weekly-cells','src/data/bus-sheets']) for(const file of await readdir(folder)) if(file.endsWith('.json')) {
     const path=`${folder}/${file}`
     if (attachments.has(path)) continue
