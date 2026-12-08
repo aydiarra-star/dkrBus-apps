@@ -149,45 +149,30 @@ for (const theme of ['light','dark']) {
       await tick(rows.last().locator('time'),green)
     }
     await input.fill('73')
-    // The undated summary is not a service-day board. Its two possible
-    // starts must not replace the independent Lac Rose weekly sheet.
-    await page.clock.pauseAt(new Date('2026-11-20T05:30:59Z')); await page.clock.runFor(1000)
+    // The secondary 75-occurrence Moovit sheets are quarantined. Keep the
+    // public operator corridor visible only as un-timed reference data.
     assert.equal(await sides.count(),2)
     for (const side of await sides.all()) {
-      const passage = side.locator('[role="timer"]')
-      assert.equal(await passage.count(),1)
-      assert.match(await passage.innerText(),/\d+ min/); assert.doesNotMatch(await passage.innerText(),/\bDans\b/)
-      assert.match(await passage.locator('time').innerText(),/^\d+:\d{2}$/)
-      // Exclude the live countdown's mm:ss text; only reject static clock labels.
-      const labels = await side.evaluate(el => { const copy = el.cloneNode(true); copy.querySelectorAll('[role="timer"]').forEach(timer => timer.remove()); return copy.innerText })
-      assert.doesNotMatch(labels,/\b(?:[01]\d|2[0-3]):[0-5]\d\b/)
+      assert.equal(await side.locator('[role="timer"]').count(),0)
+      assert.equal(await side.locator('time').count(),0)
+      assert.equal((await side.innerText()).includes('Moovit'),false)
+      await side.click()
+      assert.equal(await wrapper.locator('.bus-occurrences li').count(),0)
+      assert.equal(await wrapper.locator('.bus-occurrences time').count(),0)
     }
-    assert.equal(await sides.locator('time').count(),2)
-    await page.clock.pauseAt(new Date('2026-11-20T06:51:59Z')); await page.clock.runFor(1000)
-    for (const [side, wording] of [/après Cem Thiaroye/, /Le même quai n’est pas confirmé/].entries()) {
-      await wrapper.locator('.station-board-direction-toggle').nth(side).click(); await note.locator('summary').click()
-      assert.match(await note.innerText(), wording); assert.equal(await note.locator('time, [role=timer]').count(),0)
-      assert.match(await note.getByRole('link', {name:/Grille de la 73 vers/}).getAttribute('href'),side ? /4256343-0$/ : /4256342-0$/)
-      const rows=wrapper.locator('.bus-occurrences li'); assert.equal(await rows.count(),75)
-      const remaining = i => rows.nth(i).locator('time.passage-remaining').textContent()
-      assert.equal(await rows.locator('time.passage-remaining').count(),75)
-      assert.equal(await remaining(side ? 68 : 6), side ? '18:00' : '5:00') // Marché De Niaga at r69 / r7; 07:10 / 06:57, not a terminus
-      if (side === 0) { assert.equal(await remaining(73),'1:00'); assert.equal(await remaining(74),'2:00') }
-      else { assert.equal(await remaining(0),'13:00'); assert.equal(await remaining(1),'14:00') }
-      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
-    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
     await network('ddd').click(); await input.fill('218'); await wrapper.locator('.station-board-direction-toggle').nth(1).click()
     await note.locator('summary').click(); assert.match(await note.innerText(),/pas son arrivée au dépôt/)
     assert.equal(await wrapper.locator('.bus-occurrences li').count(),1); assert.equal(await note.locator('time').count(),0)
     assert.equal(await sides.count(),3); assert.doesNotMatch((await sides.allTextContents()).join(' '),/7218|05:28/)
     await network('aftu_tata').click(); await input.fill('73')
-    await sides.nth(0).click()
-    await page.clock.pauseAt(new Date('2026-11-20T23:37:58Z')); await page.clock.runFor(1000)
-    assert.equal(await clock.textContent(),'0:01'); assert.match(await terminal.innerText(),/1 min/)
-    await page.clock.runFor(1000); assert.equal(await clock.count(),0); assert.match(await terminal.innerText(), /Fin de service/)
-    await sides.nth(1).click()
-    await page.clock.pauseAt(new Date('2026-11-20T23:49:58Z')); await page.clock.runFor(1000)
-    assert.equal(await clock.textContent(),'0:01'); await page.clock.runFor(1000); assert.match(await terminal.innerText(), /Fin de service/)
+    // Quarantined secondary sheets must not resurrect public countdowns
+    // later in the day or borrow their 75-stop lists for the official trace.
+    assert.equal(await sides.count(),2)
+    for (const side of await sides.all()) {
+      assert.equal(await side.locator('[role="timer"]').count(),0)
+      assert.equal(await side.locator('time').count(),0)
+    }
     // Friday's final Palais arrival is 00:53 on Saturday.
     await network('ddd').click(); await estimates.check(); await input.fill('16B'); await sides.nth(2).click()
     await page.clock.pauseAt(new Date('2026-11-20T23:59:58Z')); await page.clock.runFor(1000)
