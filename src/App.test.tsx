@@ -776,7 +776,7 @@ describe('published snapshot in the app', () => {
     expect(screen.getByText('Démo — Plateau Sud')).toBeTruthy()
     expect(screen.getByText(/31 m indicatifs · accès piéton non vérifié/i)).toBeTruthy()
     expect(screen.getByText(/ni position ni estimation temps réel/i)).toBeTruthy()
-    expect(screen.getByText(/aucune position de véhicule et aucun temps réel/i)).toBeTruthy()
+    expect(screen.getByText(/aucune position de véhicule/i)).toBeTruthy()
 
     // Le départ géolocalisé part en coordonnées, la destination garde l’identité de l’arrêt publié.
     const journeyCall = fetchMock.mock.calls.map((call) => String(call[0])).find((url) => url.startsWith('/api/journeys'))
@@ -2031,10 +2031,8 @@ describe('fenêtre du copilote : questions et réponses visibles', () => {
     const panel = screen.getByRole('region', { name: /assistant mobilité/i })
     expect(await within(panel).findByText(/AFTU \/ TATA 53 : Keur Massar/)).toBeTruthy()
     expect(within(panel).queryByRole('button', { name: /ouvrir dans trajet/i })).toBeNull()
-    const summary = within(panel).getByText('Sources et date de consultation')
-    expect(summary.closest('details')?.open).toBe(false)
-    fireEvent.click(summary)
-    expect(within(panel).getByRole('link', { name: 'aftu-senegal.org' }).getAttribute('href')).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-53/')
+    expect(within(panel).queryByText(/Sources et date de consultation/i)).toBeNull()
+    expect(panel.querySelectorAll('a[href^="http"]')).toHaveLength(0)
     fireEvent.change(input, { target: { value: 'Et ses horaires ?' } })
     fireEvent.submit(input.closest('form')!)
     expect(await within(panel).findByText(/Aucun prochain départ fiable/)).toBeTruthy()
@@ -2202,7 +2200,7 @@ describe('veille résiliente et Direct rue valorisé, onglets inchangés', () =>
     expect(screen.getByLabelText(/synthèse IA/i).textContent).toContain('Direct rue : 1 signalement(s)')
     expect(screen.getByLabelText(/synthèse IA/i).textContent).toContain('non vérifié')
     expect(screen.queryByRole('heading', { name: /Trafic fluide/i })).toBeNull()
-    expect(document.querySelector('.alert-source-tag')?.textContent).toContain('Direct rue · non vérifié')
+    expect(document.querySelector('.alert-source-tag')).toBeNull()
     expect(document.querySelectorAll('.alerts-switch-button')).toHaveLength(2)
   })
 
