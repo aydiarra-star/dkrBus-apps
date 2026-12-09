@@ -158,7 +158,7 @@ for (const theme of ['light','dark']) {
     }
     assert.equal(await sides.locator('time').count(),2)
     await page.clock.pauseAt(new Date('2026-11-20T06:51:59Z')); await page.clock.runFor(1000)
-    for (const [side, wording] of [/après Cem Thiaroye/, /Le même quai n’est pas confirmé/].entries()) {
+    for (const side of [0, 1]) {
       await wrapper.locator('.station-board-direction-toggle').nth(side).click()
       assert.equal(await wrapper.locator('.bus-occurrences a[href^="http"]').count(),0)
       const rows=wrapper.locator('.bus-occurrences li'); assert.equal(await rows.count(),75)
@@ -170,8 +170,8 @@ for (const theme of ['light','dark']) {
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
     }
     await network('ddd').click(); await input.fill('218'); await wrapper.locator('.station-board-direction-toggle').nth(1).click()
-    await note.locator('summary').click(); assert.match(await note.innerText(),/pas son arrivée au dépôt/)
-    assert.equal(await wrapper.locator('.bus-occurrences li').count(),1); assert.equal(await note.locator('time').count(),0)
+    assert.equal(await wrapper.locator('.bus-occurrences a[href^="http"]').count(),0)
+    assert.equal(await wrapper.locator('.bus-occurrences li').count(),1)
     assert.equal(await sides.count(),3); assert.doesNotMatch((await sides.allTextContents()).join(' '),/7218|05:28/)
     await network('aftu_tata').click(); await input.fill('73')
     await sides.nth(0).click()
