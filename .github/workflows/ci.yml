@@ -140,10 +140,22 @@ jobs:
       - name: Verify versioned bus-board inventory
         run: cmp docs/passages-bus-par-ligne.md "$RUNNER_TEMP/bus-boards.md"
 
-      - name: Audit generated bus signs, gaps and passenger transfers
+      - name: Generate bus sign coverage files
+        run: node scripts/audit_bus_signs.mjs --dir "$RUNNER_TEMP/panneaux"
+
+      - name: Upload generated bus sign coverage for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bus-sign-coverage
+          path: ${{ runner.temp }}/panneaux
+          if-no-files-found: error
+
+      - name: Verify versioned bus sign coverage
+        run: diff -ru docs/panneaux "$RUNNER_TEMP/panneaux"
+
+      - name: Audit generated gaps and passenger transfers
         run: |
-          node scripts/audit_bus_signs.mjs --dir "$RUNNER_TEMP/panneaux"
-          diff -ru docs/panneaux "$RUNNER_TEMP/panneaux"
           python -m scripts.audit_bus_gaps --boards "$RUNNER_TEMP/panneaux" --output "$RUNNER_TEMP/lacunes"
           diff -ru docs/lacunes "$RUNNER_TEMP/lacunes"
           npm run audit:bus-screen
