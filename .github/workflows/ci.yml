@@ -128,7 +128,17 @@ jobs:
             cmp "data/bus-review/horaires-maristes-2026-11-19-${time/:/}.json" "$RUNNER_TEMP/hours.json"
           done
           node scripts/audit_bus_boards.mjs --markdown "$RUNNER_TEMP/bus-boards.md"
-          cmp docs/passages-bus-par-ligne.md "$RUNNER_TEMP/bus-boards.md"
+
+      - name: Upload generated bus-board inventory for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bus-board-inventory
+          path: ${{ runner.temp }}/bus-boards.md
+          if-no-files-found: error
+
+      - name: Verify versioned bus-board inventory
+        run: cmp docs/passages-bus-par-ligne.md "$RUNNER_TEMP/bus-boards.md"
           node scripts/audit_bus_signs.mjs --dir "$RUNNER_TEMP/panneaux"
           diff -ru docs/panneaux "$RUNNER_TEMP/panneaux"
           python -m scripts.audit_bus_gaps --boards "$RUNNER_TEMP/panneaux" --output "$RUNNER_TEMP/lacunes"
