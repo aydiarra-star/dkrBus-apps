@@ -18,7 +18,7 @@ describe('affiches horaires estimatives des réseaux', () => {
   })
 
   it('recense les 9 lignes DDD dont l’identifiant concorde avec le catalogue et conserve la ligne 1 sans fréquence', () => {
-    expect(DDD_ESTIMATED_LINE_SCHEDULES).toHaveLength(10)
+    expect(DDD_ESTIMATED_LINE_SCHEDULES).toHaveLength(11)
     expect(DDD_ESTIMATED_LINE_SCHEDULES.find((line) => line.line === '1')).toMatchObject({
       weekday: null,
       saturday: null,
@@ -28,6 +28,12 @@ describe('affiches horaires estimatives des réseaux', () => {
       note: expect.stringContaining('Parcelles Assainies, premier départ 05:30 et dernier 20:30'),
     })
     expect(DDD_ESTIMATED_LINE_SCHEDULES.find((line) => line.line === '218')?.sunday).toBeNull()
+    expect(DDD_ESTIMATED_LINE_SCHEDULES.find((line) => line.line === '233')).toMatchObject({
+      weekday: { start: '07:00', end: '21:00', interval: '15 min' },
+      saturday: { start: '07:30', end: '20:50', interval: '20 min' },
+      sunday: { start: '08:00', end: '20:55', interval: '25 min' },
+      sourceLabel: 'Moovit · grille par arrêt, Palais vers Baux Maraîchers',
+    })
     expect(DDD_ESTIMATED_LINE_SCHEDULES.find((line) => line.line === '319')).toMatchObject({
       weekday: { start: '06:55', end: '21:48', interval: '19 min' },
       saturday: { start: '07:05', end: '21:35', interval: '29 min' },
