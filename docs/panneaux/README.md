@@ -4,11 +4,11 @@ Recette hors ligne, heure de Dakar : jeudi 19 novembre 2026, vendredi 20 (grille
 
 | Famille | Identités | Fiches hors alias (vides incluses) | Sans liste | Rangs d’arrêt | Avec heure fournie¹ | Décomptables en semaine² | % des rangs d’arrêt | Actifs à 19 h | Repères / secteurs exclus | Origines seules exclues |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| DDD | 48 | 111 | 4 | 1322 | 752 | 690 | 52,19 % | 374 | 600 | 53 |
+| DDD | 48 | 113 | 4 | 1402 | 752 | 690 | 49,22 % | 374 | 600 | 53 |
 | AFTU | 73 | 159 | 56 | 3584 | 1175 | 1102 | 30,75 % | 487 | 736 | 0 |
 | TATA | 65 | 149 | 9 | 0 | 0 | 0 | non défini | 0 | 1458 | 0 |
 
-**1792 / 4906 = 36,53 %** des occurrences classées « arrêts » ont au moins un décompte de semaine vérifiable. Tous types de rangs affichables inclus, le dénominateur est **7753**. Un même nom ou un même arrêt dans deux fiches conserve ses rangs. Les listes inconnues ne sont pas des arrêts de dénominateur zéro : les sens sans liste figurent ci-dessous. Un alias n’est pas une deuxième fiche. Une liste partielle n’est pas un trajet complet.
+**1792 / 4986 = 35,94 %** des occurrences classées « arrêts » ont au moins un décompte de semaine vérifiable. Tous types de rangs affichables inclus, le dénominateur est **7833**. Un même nom ou un même arrêt dans deux fiches conserve ses rangs. Les listes inconnues ne sont pas des arrêts de dénominateur zéro : les sens sans liste figurent ci-dessous. Un alias n’est pas une deuxième fiche. Une liste partielle n’est pas un trajet complet.
 
 ¹ Au moins une cellule sur fiche, y compris un échantillon non récurrent. ² Au moins un instant après ouverture auquel le panneau peut compter jusqu’à une cellule du rang sans franchir de lacune. Ce n’est pas une couverture de toute la journée. À 19 h, la colonne compte uniquement les temporisations actives par défaut. Une cadence ou le temps interpolé d’un rang ne satisfont pas ce critère. Pour TATA le pourcentage sur les seuls arrêts est indéfini, pas 100 %.
 
@@ -20,10 +20,10 @@ Reproduire sans réseau : `node scripts/audit_bus_signs.mjs --dir /tmp/panneaux`
 
 | Réseau | Rangs d’arrêt | Couverts | Partiels | Non documentés | Décomptables lun–jeu | Ven | Sam | Dim |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| DDD | 1322 | 305 | 447 | 570 | 690 | 690 | 305 | 221 |
+| DDD | 1402 | 305 | 447 | 650 | 690 | 690 | 305 | 221 |
 | AFTU | 3584 | 487 | 688 | 2409 | 1102 | 1102 | 487 | 487 |
 | TATA | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | 4906 | 792 | 1135 | 2979 | 1792 | 1792 | 792 | 708 |
+| **Total** | 4986 | 792 | 1135 | 3059 | 1792 | 1792 | 792 | 708 |
 
 **Couvert** : au moins une cellule au rang et toutes les colonnes de ses jours réguliers présentes, y compris un vendredi distinct si publié. Un jour explicitement sans service est connu, pas manquant. **Partiel** : au moins une heure fournie, sans cette continuité sur toute la semaine type (extrait, jour absent, référence isolée). **Non documenté** : aucune heure fournie au rang. Les trois catégories totalisent les rangs d’arrêt, sans compter les secteurs, origines isolées, bornes théoriques ni liens de consultation. « Décomptable » est une autre mesure : une série courte peut suffire pendant quelques minutes, une date n’est pas garantie.
 
@@ -33,7 +33,7 @@ Reproduire sans réseau : `node scripts/audit_bus_signs.mjs --dir /tmp/panneaux`
 
 | Famille | Grille semaine | Samedi | Dimanche | Vendredi distinct³ | Références isolées¹ | Observations véhicule | Courses datées | Cellules du modèle jeudi² | Dont proposées avec l’option |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| DDD | 23507 | 11312 | 9608 | 1872 | 262 | 0 | 0 | 145608 | 86508 |
+| DDD | 23507 | 11312 | 9608 | 1872 | 262 | 0 | 0 | 145424 | 86324 |
 | AFTU | 38429 | 21142 | 21142 | 0 | 91 | 0 | 0 | 253767 | 186981 |
 | TATA | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 65400 | 65400 |
 
@@ -45,9 +45,9 @@ Les 68 heures de la transcription invalidée AFTU 86 ne sont ni des heures fourn
 
 ## DDD
 
-Deux listes avec au moins deux appels (inclut variantes et listes partielles) : **1, 6, 7, 12, 16A, 16B, 23, 311, 319, 501**. Deux sens avec au moins un rang décomptable en semaine : **6, 7, 12, 16A, 16B, 23, 311, 319**.
+Deux listes avec au moins deux appels (inclut variantes et listes partielles) : **1, 6, 7, 12, 16A, 16B, 23, 233, 311, 319, 501**. Deux sens avec au moins un rang décomptable en semaine : **6, 7, 12, 16A, 16B, 23, 311, 319**.
 
-Rangs d’arrêt exclus : Liste de l’opérateur · aucune heure par arrêt : 47 ; Extrait après Leclerc · terminus et heures non renseignés : 43 ; heures isolées sans continuité : 62 ; rang non transcrit : 118 ; aucune heure source au rang : 362.
+Rangs d’arrêt exclus : Liste de l’opérateur · aucune heure par arrêt : 47 ; Extrait après Leclerc · terminus et heures non renseignés : 43 ; heures isolées sans continuité : 62 ; rang non transcrit : 118 ; aucune heure source au rang : 362 ; Grilles complètes par jour et par course non transcrites : 80.
 
 | Fiche | Sens / variante | De → vers | Rangs | Avec heure | Décompte semaine | Modèle séparé | Portée / manque |
 |---|---|---|---|---:|---:|---:|---|
@@ -129,8 +129,10 @@ Rangs d’arrêt exclus : Liste de l’opérateur · aucune heure par arrêt : 4
 | ddd:228/2 | Retour | Yenne → Rufisque | 1 départ seul | 0 | 0 | 1 | origine seule |
 | ddd:232/1 | Aller | Baux Maraîchers → Terminus Aéroport LSS | 15 repères | 0 | 0 | 15 | repères / secteurs |
 | ddd:232/2 | Retour | Aéroport LSS → Baux Maraîchers | 1 départ seul | 0 | 0 | 1 | origine seule |
-| ddd:233/1 | Aller | Baux Maraîchers → Palais 1 | 1 départ seul | 0 | 0 | 1 | origine seule |
-| ddd:233/2 | Retour | Palais 1 → Baux Maraîchers | 1 départ seul | 0 | 0 | 1 | origine seule |
+| ddd:233/1 | Aller | Baux Maraîchers → Palais 1 | 1 départ seul | 0 | 0 | 0 | origine seule · Grilles complètes par jour et par course non transcrites |
+| ddd:233/2 | Retour | Palais 1 → Baux Maraîchers | 1 départ seul | 0 | 0 | 0 | origine seule · Grilles complètes par jour et par course non transcrites |
+| ddd:233/3 | Aller · fiche détaillée | Gare Baux Maraichers → Gare Palais | 41 arrêts | 0 | 0 | 0 | liste de la fiche · Grilles complètes par jour et par course non transcrites |
+| ddd:233/4 | Retour · fiche détaillée | Gare Palais → Gare Baux Maraichers | 39 arrêts | 0 | 0 | 0 | liste de la fiche · Grilles complètes par jour et par course non transcrites |
 | ddd:234/1 | Aller | Terminus Jaxaay (Mosquée Niakoul Rab) → Leclerc | 13 repères | 0 | 0 | 13 | repères / secteurs |
 | ddd:234/2 | Retour | Leclerc → Jaxaay | 1 départ seul | 0 | 0 | 1 | origine seule |
 | ddd:311/1 | Aller | Lac Rose / Croisement Niague → Croisement Keur Massar | 0 arrêts | 0 | 0 | 0 | sans liste · Circuit incomplet |
