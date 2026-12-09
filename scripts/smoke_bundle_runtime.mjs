@@ -51,6 +51,12 @@ const dom = new JSDOM(indexHtml, {
 })
 const { window } = dom
 
+// Keep the runtime smoke deterministic and exercise the documented one-hour
+// pre-opening countdown window for DDD and AFTU. The production UI must not
+// display a timer earlier than that window.
+const smokeNow = Date.parse('2026-12-09T05:15:00Z')
+Date.now = () => smokeNow
+
 if (typeof window.matchMedia !== 'function') {
   window.matchMedia = (query) => ({
     matches: false, media: query,
