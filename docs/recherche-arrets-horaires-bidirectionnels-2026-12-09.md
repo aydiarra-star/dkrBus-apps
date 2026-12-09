@@ -324,6 +324,21 @@ Statuts opérationnels :
 - DDD 210 : **TRANSCRIPTION PARTIELLE SEULEMENT** (matrice 51 arrêts disponible ; sens 54 arrêts limité à la liste de départs terminus).
 Aucun horaire n'est activé tant que la transcription, les validations de séquence et les tests de cohérence n'ont pas réussi.
 
+
+## Accélération : piste prioritaire GTFS officiel CETUD
+
+La page officielle « Système de données » du CETUD confirme l'existence de fichiers GTFS pour le réseau de transport collectif de Dakar. Le CETUD indique que ces fichiers contiennent notamment les arrêts, itinéraires, trajets, horaires et services. La page précise aussi que les données d'exploitation hors SAE pour DDD/AFTU proviennent de plateformes dédiées (CAPTRANS) et/ou d'enquêtes auprès des opérateurs.
+
+- Page institutionnelle : https://cetud.sn/observatoire/systeme-de-donnees/
+- Contact de l'Observatoire indiqué sur cette page : observatoire@cetud.sn
+- Téléphone indiqué : +221 33 859 47 20
+
+**Action accélératrice :** obtenir auprès du CETUD la version GTFS exploitable et sa date de validité, puis filtrer directement les trips de la ligne 233, comparer les deux stop_sequences et extraire les heures d'arrivée/départ par rang. Cela peut remplacer une transcription manuelle de plusieurs centaines de cellules.
+
+**Limite actuelle :** la page publique confirme l'existence du GTFS, mais ne fournit pas sur cette page de lien de téléchargement direct ni de version téléchargeable vérifiée. Le GTFS n'est donc pas considéré comme acquis ou intégré. Tant qu'un fichier n'est pas obtenu et validé, les pages horaires détaillées Moovit restent une preuve secondaire de transcription, et aucune donnée n'est activée par simple supposition.
+
+La documentation API publique de Moovit confirme également l'existence d'API de consultation des arrêts et horaires statiques, mais leur authentification exige une clé API et une signature HMAC partagée. Cette API n'est pas un raccourci public utilisable sans identifiants autorisés ; ne pas tenter de contourner cette authentification.
+
 ## Suite de recherche
 
 1. Priorité DDD 233 : intégrer les deux séquences et les deux grilles par rang dans des fichiers directionnels distincts, puis valider automatiquement les tableaux avant activation.
