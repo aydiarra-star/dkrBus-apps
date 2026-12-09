@@ -3422,11 +3422,6 @@ function AlertsPanel({
             </ul>
           )}
 
-          <button
-            type="button"
-            className="quiet-action"
-          >
-          </button>
         </>
       )}
     </section>
@@ -3527,7 +3522,7 @@ function LegalSection() {
   const clauses: { title: string; text: string }[] = [
     {
       title: 'Objet',
-      text: 'Dakar Bus est une application d’information sur les mobilités de la région de Dakar. Elle affiche des données publiées de manière traçable (snapshot GTFS daté) et un réseau de référence TER/BRT explicitement étiqueté comme tel.',
+      text: 'Dakar Bus est une application d’information sur les mobilités de la région de Dakar. Elle présente les réseaux, les trajets et les horaires disponibles.',
     },
     {
       title: 'Nature des données',
@@ -3540,7 +3535,7 @@ function LegalSection() {
     {
     {
       title: 'Limites et responsabilité',
-      text: 'Les informations sont fournies en l’état, sans garantie d’exactitude ni de disponibilité. Il appartient à l’usager de vérifier l’information auprès du canal officiel de l’exploitant (SunuBRT, Sen TER, CETUD) avant un déplacement.',
+      text: 'Les informations sont fournies en l’état, sans garantie d’exactitude ni de disponibilité. L’usager doit tenir compte des éventuelles évolutions du service avant un déplacement.',
     },
     {
       title: 'Gouvernance des données',
@@ -3601,7 +3596,6 @@ function ChangelogSection() {
         'Heure de Dakar (UTC+0) : l’état de service est calculé exclusivement sur l’horloge locale de Dakar (Africa/Dakar), quel que soit le fuseau du téléphone.',
         'Codes hexadécimaux masqués : les codes couleur techniques (#003366, #00A859, etc.) ne sont plus affichés dans les textes de l’assistant, les réponses de recherche, ni la légende de la carte. Ils restent utilisés en interne pour le rendu visuel.',
         'Interactivité : les pastilles de la légende carte sont maintenant cliquables et ouvrent le détail du réseau correspondant.',
-        '',
       ],
     },
     {
