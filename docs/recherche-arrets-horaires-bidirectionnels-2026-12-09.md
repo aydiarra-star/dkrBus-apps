@@ -309,16 +309,14 @@ Pages détaillées :
 - Palais (41 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256293-0
 - Baux Maraîchers (39 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256292-0
 
-### DDD 210 — matrices détaillées consultables dans les deux sens
+### DDD 210 — une seule matrice détaillée confirmée à ce stade
 
-Nouvelle vérification des pages horaires :
-- **Gare Baux Maraîchers → Tivaouane Peul** : la page horaire contient un tableau « Station × Départ » avec 31 colonnes de semaine et 27 colonnes week-end ; les lignes donnent les passages par arrêt (54 arrêts annoncés par la fiche d'itinéraire).
-- **Arrêt De Bus → Gare Baux Maraîchers** : la page inverse précédemment ouverte contient une matrice par arrêt avec 34 départs en semaine et 29 le week-end (51 arrêts annoncés).
-
-Cela fait de la DDD 210 un deuxième candidat de transcription bidirectionnelle, au même titre que la 233. Les matrices doivent être extraites intégralement, puis alignées sur les listes d'arrêts des pages itinéraires. Les intitulés génériques « Arrêt De Bus » ne doivent pas être fusionnés ni géolocalisés par supposition.
+Après ouverture directe des deux pages (et non seulement des extraits de recherche) :
+- **Arrêt De Bus → Gare Baux Maraîchers** : la page inverse contient une vraie matrice « Station × Départ », avec 34 colonnes en semaine et 29 le week-end ; la séquence de ligne annonce 51 arrêts. C'est un candidat à transcription.
+- **Gare Baux Maraîchers → Arrêt De Bus / Tivaouane Peul** : la page horaire ouverte expose uniquement les départs au terminus (31 départs en semaine et 27 le week-end), puis décrit le trajet global ; elle ne fournit pas de matrice des passages pour les 54 arrêts. L'extrait de recherche qui semblait montrer une matrice était trompeur : l'ouverture de la page révèle la liste de départs terminus seulement.
 
 Pages détaillées :
 - Tivaouane Peul : https://moovitapp.com/index/fr/transport_en_commun-time-210-Dakar-5996-1618037-18051469-4256259-0
 - Baux Maraîchers : https://moovitapp.com/index/fr/transport_en_commun-time-210-Dakar-5996-1618037-18051469-4256258-0
 
-Statut : **TRANSCRIPTION BIDIRECTIONNELLE À FAIRE**. Les grilles secondaires sont consultables, mais aucune intégration ne doit être activée avant extraction et validation des 54/51 rangs et des colonnes par jour.
+Statut : **TRANSCRIPTION PARTIELLE SEULEMENT**. La matrice de 51 rangs est à transcrire et à aligner sur sa séquence. Le sens 54 arrêts reste sans horaires intermédiaires ; aucun compte à rebours bidirectionnel ne peut être activé.
