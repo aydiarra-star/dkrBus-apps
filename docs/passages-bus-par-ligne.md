@@ -4,7 +4,7 @@ Modèle `dakar-bus-board/v1`. [Hypothèses, sources et reproduction](modeles-pas
 
 | Famille | Codes | Au moins un modèle | Deux listes d’arrêts | Deux listes, repères inclus | Sens/variantes modélisés | Rangs d’arrêt | Rangs de repère | Origines seules | Rangs actifs à 19 h |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| DDD | 48 | 47 | 8 | 10 | 103 | 1176 | 600 | 53 | 1829 |
+| DDD | 48 | 46 | 8 | 10 | 101 | 1176 | 600 | 51 | 1827 |
 | AFTU | 73 | 70 | 23 | 25 | 95 | 3077 | 736 | 0 | 3813 |
 | TATA | 65 | 64 | 0 | 56 | 120 | 0 | 1308 | 0 | 1308 |
 
