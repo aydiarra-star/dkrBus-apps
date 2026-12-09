@@ -309,71 +309,16 @@ Pages détaillées :
 - Palais (41 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256293-0
 - Baux Maraîchers (39 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256292-0
 
-### DDD 210 — une seule matrice détaillée confirmée à ce stade
+### DDD 210 — matrices détaillées consultables dans les deux sens
 
-Rectification :
-- **Arrêt De Bus → Gare Baux Maraîchers** (51 arrêts) : la page ouverte contient bien une matrice par rang et 34 départs en semaine. Les horaires du week-end sont à contrôler dans les sections complètes de la page avant transcription.
-- **Gare Baux Maraîchers → Tivaouane Peul** (54 arrêts) : la page ouverte expose une liste de départs au terminus (31 départs en semaine et 27 le week-end), mais pas la matrice complète par rang dans la version accessible. La présence d'un extrait indexé avec quelques colonnes/arrêts ne suffit pas à valider les 54 rangs.
+Nouvelle vérification des pages horaires :
+- **Gare Baux Maraîchers → Tivaouane Peul** : la page horaire contient un tableau « Station × Départ » avec 31 colonnes de semaine et 27 colonnes week-end ; les lignes donnent les passages par arrêt (54 arrêts annoncés par la fiche d'itinéraire).
+- **Arrêt De Bus → Gare Baux Maraîchers** : la page inverse précédemment ouverte contient une matrice par arrêt avec 34 départs en semaine et 29 le week-end (51 arrêts annoncés).
+
+Cela fait de la DDD 210 un deuxième candidat de transcription bidirectionnelle, au même titre que la 233. Les matrices doivent être extraites intégralement, puis alignées sur les listes d'arrêts des pages itinéraires. Les intitulés génériques « Arrêt De Bus » ne doivent pas être fusionnés ni géolocalisés par supposition.
 
 Pages détaillées :
 - Tivaouane Peul : https://moovitapp.com/index/fr/transport_en_commun-time-210-Dakar-5996-1618037-18051469-4256259-0
 - Baux Maraîchers : https://moovitapp.com/index/fr/transport_en_commun-time-210-Dakar-5996-1618037-18051469-4256258-0
 
-Statuts opérationnels :
-- DDD 233 : **TRANSCRIPTION BIDIRECTIONNELLE À FAIRE** (matrices consultables, séquences 41/39 à aligner).
-- DDD 210 : **TRANSCRIPTION PARTIELLE SEULEMENT** (matrice 51 arrêts disponible ; sens 54 arrêts limité à la liste de départs terminus).
-Aucun horaire n'est activé tant que la transcription, les validations de séquence et les tests de cohérence n'ont pas réussi.
-
-
-## Accélération : piste prioritaire GTFS officiel CETUD
-
-La page officielle « Système de données » du CETUD confirme l'existence de fichiers GTFS pour le réseau de transport collectif de Dakar. Le CETUD indique que ces fichiers contiennent notamment les arrêts, itinéraires, trajets, horaires et services. La page précise aussi que les données d'exploitation hors SAE pour DDD/AFTU proviennent de plateformes dédiées (CAPTRANS) et/ou d'enquêtes auprès des opérateurs.
-
-- Page institutionnelle : https://cetud.sn/observatoire/systeme-de-donnees/
-- Contact de l'Observatoire indiqué sur cette page : observatoire@cetud.sn
-- Téléphone indiqué : +221 33 859 47 20
-
-
-Complément d'identification : le guide officiel CETUD de mobilité JOJ 2026 répertorie explicitement la ligne **233 — Baux Maraîchers–Palais** dans le réseau DDD. Cela confirme le rattachement général du corridor 233 au réseau DDD ; cela ne valide pas à lui seul chaque arrêt ni chaque heure de la page Moovit.
-Référence de contrôle : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf#page=23
-
-**Action accélératrice :** obtenir auprès du CETUD la version GTFS exploitable et sa date de validité, puis filtrer directement les trips de la ligne 233, comparer les deux stop_sequences et extraire les heures d'arrivée/départ par rang. Cela peut remplacer une transcription manuelle de plusieurs centaines de cellules.
-
-**Limite actuelle :** la page publique confirme l'existence du GTFS, mais ne fournit pas sur cette page de lien de téléchargement direct ni de version téléchargeable vérifiée. Le GTFS n'est donc pas considéré comme acquis ou intégré. Tant qu'un fichier n'est pas obtenu et validé, les pages horaires détaillées Moovit restent une preuve secondaire de transcription, et aucune donnée n'est activée par simple supposition.
-
-La documentation API publique de Moovit confirme également l'existence d'API de consultation des arrêts et horaires statiques, mais leur authentification exige une clé API et une signature HMAC partagée. Cette API n'est pas un raccourci public utilisable sans identifiants autorisés ; ne pas tenter de contourner cette authentification.
-
-
-## Vérification directe du bouton officiel « Je télécharge » — 9 décembre 2026
-
-Le bouton « Télécharger les lignes et horaires » de la fiche DDD du CETUD a été suivi directement. **Il renvoie actuellement vers une image JPEG de la carte du réseau**, et non vers un fichier d'horaires, un ZIP GTFS ou un PDF de grilles. Il ne faut donc pas le présenter comme un téléchargement GTFS disponible.
-
-- Page DDD CETUD : https://cetud.sn/reseaux-de-transport/ddd/
-- Cible effective du bouton : https://cetud.sn/wp-content/uploads/2024/11/plan-lignes-ddd.jpeg
-- La page « Système de données » confirme l'existence de fichiers GTFS, mais aucune URL de téléchargement direct n'a été trouvée dans la page consultée.
-
-### Accélération concrète retenue
-1. Utiliser immédiatement les deux pages horaires détaillées DDD 233, qui exposent les lignes de tableaux par arrêt dans leur contenu textuel consultable (41 rangs et 39 rangs).
-2. Extraire les tableaux par lots de courses et conserver chaque cellule telle que publiée ; ne jamais déduire les courses suivantes par cadence.
-3. Vérifier automatiquement, pour chaque course, le nombre de cellules égal au nombre de rangs, l'ordre chronologique, les heures manquantes et les répétitions d'arrêts.
-4. Comparer les noms/rangs avec les séquences des deux pages itinéraires et le guide CETUD ; garder les arrêts génériques distincts tant que leur identité géographique n'est pas résolue.
-5. Garder l'intégration désactivée tant que les deux directions et les jours de service ne passent pas les contrôles.
-
-Cette passe confirme que l'accès public direct au GTFS reste le blocage externe. La transcription secondaire de la 233 peut toutefois avancer sans attendre ce fichier, à condition de préserver son statut de source secondaire et de contrôler toutes les cellules.
-
-## Suite de recherche
-
-1. Priorité DDD 233 : intégrer les deux séquences et les deux grilles par rang dans des fichiers directionnels distincts, puis valider automatiquement les tableaux avant activation.
-2. Priorité DDD 228 : obtenir les grilles de départs par rang et par sens, puis contrôler le sens de chaque table avant d'activer le compte à rebours.
-3. Priorité AFTU 26 : résoudre le conflit Poste Thiaroye / Guédiawaye / Dépôt Thiaroye avant toute intégration.
-4. Poursuivre la recherche ligne par ligne sur AFTU 1, 37, 45, 50, 52, 56 et 69 ; aucun horaire ne doit être rattaché par numéro seul.
-5. Traiter séparément les lignes 217 et 323 DDD déjà en revue documentaire, ainsi que l'AFTU 58 avec les 49 arrêts validés par l'utilisateur ; ne pas mélanger ces chantiers avec les sources secondaires contradictoires.
-6. Conserver l'affichage existant des comptes à rebours et des arcs verts. Aucun changement visuel n'est nécessaire tant que les données ne sont pas validées.
-
-## État de cette passe
-
-- Inventaire des lignes sans liste dans les deux sens : relu.
-- Trois candidats horaires détaillés examinés : AFTU 26, DDD 233 et DDD 228 ; une grille directionnelle AFTU 56 récupérée. Compléments : DDD 228 dispose d'une grille par arrêt dans le sens Yenne et seulement des départs d'origine dans le sens Rufisque ; AFTU 37 dispose de deux séquences et de fréquences, sans grille par rang ; AFTU 50 dispose de départs terminus dans les deux sens, sans matrice de passages intermédiaires ; AFTU 69 possède une grille par rang pour Tivaouane Peul et seulement les départs terminus pour Parcelles Assainies.
-- Données voyageurs modifiées : non.
-- Comptes à rebours ajoutés : non ; les matrices directionnelles complètes ne sont pas encore transcrites et testées.
-- TER/BRT : inchangés.
+Statut : **TRANSCRIPTION BIDIRECTIONNELLE À FAIRE**. Les grilles secondaires sont consultables, mais aucune intégration ne doit être activée avant extraction et validation des 54/51 rangs et des colonnes par jour.
