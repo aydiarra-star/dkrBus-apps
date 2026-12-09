@@ -2,12 +2,10 @@ import { Fragment, useMemo, useState } from 'react'
 import tataStops from '../data/tataNamedStops.json'
 import { DDD_TERMINUS_NOTICES } from '../data/dddTerminusNotices'
 import { DddVariantNote, AftuReferenceNote } from './BusTerminusNotes'
-import { BusSurveyNote } from './BusSurveyNote'
 import { BUS_BOARD_LINES } from '../domain/busBoardCatalog'
 import { datedBusBoards, type BusBoardDirection, type BusFamily, type BusPassage } from '../domain/busPassageBoard'
 import { BusGridExtent } from './BusGridExtent'
 import { BusCoverageNote } from './BusCoverageNote'
-import { consultationPage } from '../domain/busReadingCoverage'
 import { compileSign } from '../domain/busSignReading'
 import { midnight } from '../domain/stopPassageCountdown'
 import type { Network } from '../routing/model'
@@ -50,7 +48,6 @@ export function BusDirectionPanel({ d, sign, estimates, countdownEstimates = fal
   const scheduled = d.clock?.kind === 'timetable', model = estimates && d.clock?.kind === 'model'
   const origin = sign.at(1,now), hours = d.sourceHours
   const basis = scheduled ? 'Horaire du jour' : hours?.weekday ? 'Fiche hebdomadaire' : model ? 'Passages estimés' : hours?.samples ? 'Heures de référence · jour non confirmé' : d.reason ?? 'Heures non renseignées'
-  const readingUrl = consultationPage(d)
   const heading = `${d.label} · ${d.from} → ${d.to}`
   return <div className="station-board-direction-detail">
     <button type="button" className={`station-board-row station-board-direction-row station-board-direction-toggle${open ? ' is-expanded' : ''}`}
@@ -65,9 +62,6 @@ export function BusDirectionPanel({ d, sign, estimates, countdownEstimates = fal
           <small>{basis}</small></div>
         {hours && sign.reading && <BusGridExtent hours={hours} day={midnight(now)} ranks={d.points.length} />}
         {hours?.friday && <small>Grilles distinctes : lundi à jeudi, vendredi, samedi et dimanche. Les derniers passages peuvent tomber après minuit.</small>}
-        {!scheduled && !readingUrl && <small className="station-board-itinerary-pending">Pas de fiche horaire externe vérifiée pour ce sens.</small>}
-        {d.sourceDirectionNote && <details className="bus-survey-note"><summary>Réserve sur la séquence publiée</summary><p>{d.sourceDirectionNote}</p></details>}
-        <BusSurveyNote name={name} d={d} />
         <AftuReferenceNote name={name} d={d} />
         <ol className="station-board-itinerary-list bus-occurrences-list">{d.points.map((point, index) => {
           const terminal = d.points.length > 1 && index === d.points.length - 1
@@ -76,17 +70,12 @@ export function BusDirectionPanel({ d, sign, estimates, countdownEstimates = fal
           const printed = hours?.printedLabels?.[index+1]
           return <li className="station-board-row station-board-row-static" key={index}>
             <span className="station-board-stop"><small className="bus-rank">{index + 1}.</small> <strong>{printed ?? point}</strong>
-              {printed && <small>Libellé local : {point} · non repris sur la fiche horaire</small>}
-              {missing && readingUrl && <small>Heure non renseignée ici · <a href={readingUrl} target="_blank" rel="noreferrer"
-                aria-label={`Consulter la fiche externe de ${name} vers ${d.to}, rang ${index+1} (nouvel onglet)`}>Voir la fiche du sens</a></small>}
+              {printed && <small>Libellé local : {point}</small>}
             </span>
             <Passage now={now} passage={row.passage} model={row.kind === 'model'} countdownEstimate={countdownEstimates} caption={d.partialList && terminal ? 'Dernier arrêt documenté' : terminal ? d.pointKind === 'secteurs' ? (row.kind === 'model' ? 'Dernier secteur · estimé' : 'Dernier secteur') : row.kind === 'model' ? 'Arrivée au terminus · estimée' : 'Arrivée au terminus' : undefined} />
           </li>
         })}</ol>
       </> : <span className="station-board-itinerary-pending">{d.reason}. Pas de fiche horaire externe vérifiée pour ce sens.</span>}
-      {d.indexSource && <a className="station-board-itinerary-source" href={d.indexSource} target="_blank" rel="noreferrer">Index de la ligne</a>}
-      {hours?.source.startsWith('https://') && hours.source !== d.source && <a className="station-board-itinerary-source" href={hours.source} target="_blank" rel="noreferrer">{hours.weekday ? 'Tableau horaire du sens' : 'Source des heures de référence'}</a>}
-      {/^https:\/\//.test(d.source) && <a className="station-board-itinerary-source" href={d.source} target="_blank" rel="noreferrer">Fiche du parcours</a>}
     </div>}
   </div>
 }
@@ -98,15 +87,13 @@ export function EstimatedLineScheduleBoard(props: BoardProps) {
 }
 
 // An interchange mention or a passenger waiting for a bus is not a ranked
-// boarding call. Keep source and scope attached even when codes coincide.
-const mentionSources: Readonly<Record<string, { label: string; url: string }>> = tataStops.sources
+// boarding call. Keep route identity and scope attached even when codes coincide.
 function TataStopMentions({code}: {code: string}) {
   const axis = (tataStops.axes as Readonly<Record<string, { listed: string; note: string }>>)[code]
   return <>{tataStops.mentions.filter(m => m.lines.includes(code)).map(m =>
     <details key={m.stop} className="bus-survey-note"><summary>{m.title} : {m.stop}</summary>
       <p>{m.note ?? `La fiche de gare cite la ligne TATA ${code}. Le sens, le quai et les heures du bus ne sont pas précisés.`}</p>
-      <p>{m.sources.map((id,i) => <Fragment key={id}>{i > 0 && ' · '}<a href={mentionSources[id].url} target="_blank" rel="noreferrer">{mentionSources[id].label}</a></Fragment>)}</p>
-      {axis && <p>Autre description de la ligne : {axis.listed} (<a href={tataStops.axisSource.url} target="_blank" rel="noreferrer">{tataStops.axisSource.label}</a>). {axis.note}</p>}
+      {axis && <p>Autre description de la ligne : {axis.listed}. {axis.note}</p>}
     </details>)}</>
 }
 
