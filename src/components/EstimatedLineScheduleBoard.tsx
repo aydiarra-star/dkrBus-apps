@@ -85,15 +85,10 @@ export function EstimatedLineScheduleBoard(props: BoardProps) {
   return <BusLineScheduleBoard {...props} now={now} />
 }
 
-// An interchange mention or a passenger waiting for a bus is not a ranked
-// boarding call. Keep route identity and scope attached even when codes coincide.
-function TataStopMentions({code}: {code: string}) {
-  const axis = (tataStops.axes as Readonly<Record<string, { listed: string; note: string }>>)[code]
-  return <>{tataStops.mentions.filter(m => m.lines.includes(code)).map(m =>
-    <details key={m.stop} className="bus-survey-note"><summary>{m.title} : {m.stop}</summary>
-      <p>{m.note ?? `La fiche de gare cite la ligne TATA ${code}. Le sens, le quai et les heures du bus ne sont pas précisés.`}</p>
-      {axis && <p>Autre description de la ligne : {axis.listed}. {axis.note}</p>}
-    </details>)}</>
+/** Source-specific interchange annotations stay internal, not in passenger UI. */
+function TataStopMentions({ code }: { code: string }) {
+  void code
+  return null
 }
 
 export function BusLineScheduleBoard({ network, published, now }: BoardProps & { now: number }) {
