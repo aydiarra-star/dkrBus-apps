@@ -313,7 +313,7 @@ describe('Dakar Bus experience safety', () => {
     expect(screen.getByTestId('highlighted-lines').textContent).toBe('')
   })
 
-  it('Yoff → Keur Massar, 18 novembre à 19 h : conserve les lieux et documente la lacune sans tracer de trajet', async () => {
+  it('Yoff → Keur Massar, 18 novembre à 19 h : ne trace aucun trajet sans correspondance vérifiée', async () => {
     const fetch = stubApi([{ match: '/api/journeys', respond: () => errorResponse(404, 'NOT_PUBLISHED') }])
     render(<App />)
     fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
@@ -324,7 +324,8 @@ describe('Dakar Bus experience safety', () => {
     const panel = screen.getByRole('region', { name: /itinéraires sur tracés vérifiés/i })
     expect(panel.textContent).toContain('Accès à pied non vérifié entre Yoff')
     expect(panel.textContent).toContain('Marche finale non vérifiée')
-    expect(panel.textContent).toContain('Carrefour Keur Massar'); expect(panel.textContent).toContain('04:50–20:50')
+    expect(panel.textContent).toContain('Keur Massar')
+    expect(panel.textContent).not.toContain('Carrefour Keur Massar'); expect(panel.textContent).not.toContain('04:50–20:50')
     expect(panel.textContent).toContain('Cela ne signifie pas qu’aucun bus ne circule')
     expect(panel.querySelectorAll('a[href^="http"]')).toHaveLength(0)
     expect(within(panel).queryByText(/vérifier auprès du réseau AFTU/i)).toBeNull()
@@ -776,7 +777,7 @@ describe('published snapshot in the app', () => {
     expect(screen.getByText('Démo — Plateau Sud')).toBeTruthy()
     expect(screen.getByText(/31 m indicatifs · accès piéton non vérifié/i)).toBeTruthy()
     expect(screen.getByText(/ni position ni estimation temps réel/i)).toBeTruthy()
-    expect(screen.getByText(/aucune position de véhicule/i)).toBeTruthy()
+    expect(screen.queryByText(/position de véhicule/i)).toBeNull()
 
     // Le départ géolocalisé part en coordonnées, la destination garde l’identité de l’arrêt publié.
     const journeyCall = fetchMock.mock.calls.map((call) => String(call[0])).find((url) => url.startsWith('/api/journeys'))
