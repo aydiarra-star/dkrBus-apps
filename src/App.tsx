@@ -2620,7 +2620,6 @@ function RoutePanel({
   onClearPoint,
   onSubmit,
   onToggleNetwork,
-  dataAvailable,
   journey,
   preferences,
   maxChanges, onMaxChanges, editionNotice, journeyPlan, shownPortion, onShowPortion, departureInput, onDepartureChange, selectedId, onSelectTrip, stepFreeOnly, onStepFreeChange, onChooseSection,
@@ -2639,7 +2638,6 @@ function RoutePanel({
   onClearPoint: (key: RoutePointKey) => void
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
   onToggleNetwork: (id: MobilityId) => void
-  dataAvailable: boolean
   journey: JourneyState
   preferences: Preferences
   onChooseSection: ChooseSection
