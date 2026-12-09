@@ -229,7 +229,7 @@ function dddDirections(r: PublicBusLineReference): BusBoardDirection[] {
     const d = direction('ddd', c, sides[i], g.points, 'arrêts', source, { week: { weekday: [{ start: g.start, end: g.end, every: 10 }], saturday: weekend, sunday: weekend }, duration: 48, originBasis: source })
     pair.push({ ...d, label: `${d.label} · Gare Palais` })
   }
-  if (!pub) return pair
+  if (!pub) return c === '233' ? pair.map(d => unavailable(d, 'Grilles complètes par jour et par course non transcrites')) : pair
   if (c === '1') for (const [i, w] of DDD_PUBLISHED_DEPARTURE_WINDOWS.filter(w => w.service === 'Ligne 1').entries()) {
     const d = direction('ddd', c, sides[i], i ? [w.origin] : pub.stops, i ? 'départ seul' : 'repères', pub.sourceUrl, {
       week: publishedBounds(w.firstDeparture, w.lastDeparture), originBasis: `${w.sourceUrl} · bornes du terminus + cadence modèle`, dddPublished: !i })
@@ -252,7 +252,7 @@ function dddDirections(r: PublicBusLineReference): BusBoardDirection[] {
     if (d.clock?.kind === 'model') d.clock = { ...d.clock, peakOffsetsMs: s.peakMinutes.map(m => m*MINUTE) }
     pair.push({ ...d, label: `${d.label} · Maristes` })
   }
-  return pair
+  return c === '233' ? pair.map(d => unavailable(d, 'Grilles complètes par jour et par course non transcrites')) : pair
 }
 function sheetsFor(family: BusFamily, r: PublicBusLineReference) {
   const base = {ddd:dddDirections, aftu:aftuDirections, tata:tataDirections}[family](r)
