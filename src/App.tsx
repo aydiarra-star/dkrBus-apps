@@ -1878,7 +1878,6 @@ function App() {
                     void runJourneySearch(routePoints.origin, routePoints.destination, nextPreferences)
                   }
                 }}
-                dataAvailable={dataAvailable}
                 journey={journey}
                 preferences={preferences}
                 onChooseSection={({ from, to, tripId }) => {
