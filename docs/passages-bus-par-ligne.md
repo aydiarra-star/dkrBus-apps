@@ -94,8 +94,8 @@ Empreinte de toutes les directions (ordre des appels, grilles hebdomadaires, pro
 | 228 | [Retour · Yenne → Rufisque](https://demdikk.sn/info-voyageurs/) | 1 départ seul | 05:30–20:57 · DDD · modèle 8/13 | origine seule | 1: 13 |
 | 232 | [Aller · Baux Maraîchers → Terminus Aéroport LSS](https://demdikk.sn/reseau-urbain-dakar/) | 15 repères | 05:30–20:57 · DDD · modèle 8/13 | 52.2 min · longueur du corridor · vitesse modèle · rang | 1: 13 ; 8: 7 ; 15: 1 |
 | 232 | [Retour · Aéroport LSS → Baux Maraîchers](https://demdikk.sn/info-voyageurs/) | 1 départ seul | 05:30–20:57 · DDD · modèle 8/13 | origine seule | 1: 13 |
-| 233 | [Aller · Baux Maraîchers → Palais 1](https://demdikk.sn/info-voyageurs/) | 1 départ seul | 05:30–20:57 · DDD · modèle 8/13 | origine seule | 1: 13 |
-| 233 | [Retour · Palais 1 → Baux Maraîchers](https://demdikk.sn/info-voyageurs/) | 1 départ seul | 05:30–20:57 · DDD · modèle 8/13 | origine seule | 1: 13 |
+| 233 | [Aller · Baux Maraîchers → Palais 1](https://demdikk.sn/info-voyageurs/) | — | — | Grilles complètes par jour et par course non transcrites | — |
+| 233 | [Retour · Palais 1 → Baux Maraîchers](https://demdikk.sn/info-voyageurs/) | — | — | Grilles complètes par jour et par course non transcrites | — |
 | 233 | [Aller · fiche détaillée · Gare Baux Maraichers → Gare Palais](https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256293-0) | — | — | Grilles complètes par jour et par course non transcrites | — |
 | 233 | [Retour · fiche détaillée · Gare Palais → Gare Baux Maraichers](https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256292-0) | — | — | Grilles complètes par jour et par course non transcrites | — |
 | 234 | [Aller · Terminus Jaxaay (Mosquée Niakoul Rab) → Leclerc](https://demdikk.sn/reseau-urbain-dakar/) | 13 repères | 05:30–20:57 · DDD · modèle 8/13 | 62.8 min · longueur médiane de référence · vitesse modèle · rang | 1: 13 ; 7: 4 ; 13: 3 |
