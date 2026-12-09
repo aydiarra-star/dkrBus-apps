@@ -49,8 +49,10 @@ for (const same of [false,true]) {
       await page.clock.runFor(1000); assert.deepEqual(await clocks.allTextContents(),same?['0:59','10:59']:['0:59','5:59','10:59']); assert.equal(requests,atStart)
       const onward=steps.last(); assert.match(await onward.innerText(),same?/Marge incluse dans l’attente : 300 s/:/Marge incluse dans l’attente : 180 s/)
       assert.match(await onward.innerText(),same?/Temps restant après cette marge : 0 s/:/Temps restant après cette marge : 65 s/)
-      if (!same) assert.match(await steps.nth(1).textContent(),/Temps relevé dans ce sens : 55 s/)
-      if (!same) assert.match(await onward.innerText(), /08:25:55[^]*08:28:55[^]*08:30:00/)
+      if (!same) {
+        assert.match(await steps.nth(1).innerText(),/60 m · < 1 min/)
+        assert.match(await steps.nth(1).innerText(),/Début de marche prévu dans 6 min/)
+      }
       const mapRows=await journeyMapRows(page), walk=page.locator('path[stroke-dasharray="4 6"]')
       assert.equal(mapRows.filter(p=>p.kind.startsWith('Montée · ')).length,2);
       assert.equal(mapRows.filter(p=>p.kind==='Correspondance du trajet sélectionné').length,same?1:2); assert.equal(await walk.count(),same?0:1)
