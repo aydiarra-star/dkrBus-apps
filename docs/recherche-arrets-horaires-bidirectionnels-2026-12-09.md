@@ -260,6 +260,20 @@ Conséquence d'accélération : suspendre l'analyse des fréquences Moovit par n
 Référence de l'index officiel AFTU (corridors lignes 1 à 91) : https://aftu-senegal.org/infos-pratiques/
 Référence du résultat Moovit 45 (opérateur DDD) : https://moovitapp.com/index/fr/transport_en_commun-line-45-Dakar-5996-1618037-18051512-0
 Référence du résultat Moovit 52 : https://moovitapp.com/index/fr/transport_en_commun-line-52-Dakar-5996-1618038-18051438-0
+
+
+## DDD 228 — avancée vérifiée sur la matrice du sens Yenne
+
+La page « Yenne Prévu » est maintenant ouverte jusqu'aux lignes de fin du tableau. Elle fournit une matrice par arrêt pour le sens Terminus Rufisque → Toubab Dialaw : rangs 1 à 53, avec 33 départs en semaine, 43 le samedi et 35 le dimanche. Les horaires ne sont pas une simple cadence : les départs varient, notamment autour des plages de pointe. Les colonnes de semaine, samedi et dimanche sont bien présentes. Cette direction passe de « grille non récupérée » à « matrice consultable à transcrire ».
+
+Page de la grille Yenne : https://moovitapp.com/index/fr/transport_en_commun-time-228-Dakar-5996-1618037-18051444-4730608-0
+Page d'itinéraire Yenne (53 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-228-Dakar-5996-1618037-18051444-1
+
+Le sens Toubab Dialaw → Terminus Rufisque reste limité à une liste de départs du terminus (semaine, samedi, dimanche), sans tableau par arrêt. Il ne faut donc pas activer les deux sens dans l'application pour le moment. La séquence du sens Rufisque → Yenne est établie sur 53 arrêts, mais le retour reste à compléter avec sa propre matrice.
+
+Page des départs terminus Toubab Dialaw : https://moovitapp.com/index/fr/transport_en_commun-time-228-Dakar-5996-1618037-18051444-4256209-0
+
+**Action accélérée suivante :** transcrire la matrice complète de 53 arrêts du sens Yenne dans une source versionnée, avec profils séparés semaine/samedi/dimanche et courses individuelles ; puis rechercher une vraie matrice par rang pour le sens Toubab Dialaw → Rufisque. Ne pas convertir la seule liste de départs du terminus en horaires intermédiaires.
 ## Suite de recherche
 
 1. Priorité DDD 233 : intégrer les deux séquences et les deux grilles par rang dans des fichiers directionnels distincts, puis valider automatiquement les tableaux avant activation.
