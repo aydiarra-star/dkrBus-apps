@@ -36,6 +36,11 @@ interface ChatMessage extends AssistantMessage {
   trafficQuestion?: string
 }
 
+function stripPublicSourceTail(text: string) {
+  return text.split(/\\r?\\n(?:Sources?|Références?)\\s*:/i)[0]
+    .split(/\\\\n(?:Sources?|Références?)\\s*:/i)[0]
+}
+
 function AssistantBubble({ message }: { message: ChatMessage }) {
   const className = message.failed
     ? 'assistant-bubble assistant-bubble-assistant assistant-bubble-error'
@@ -43,7 +48,7 @@ function AssistantBubble({ message }: { message: ChatMessage }) {
   if (message.role !== 'assistant') return <p className={className}>{message.text}</p>
   const countdown = message.countdownMinutes
   const mark = countdown !== undefined && countdown >= 1 ? `${countdown} min` : undefined
-  const publicText = message.text.split('\\nSource : ')[0]
+  const publicText = stripPublicSourceTail(message.text)
   return <div className={className}><MobilityText text={publicText} mark={mark} /></div>
 }
 
