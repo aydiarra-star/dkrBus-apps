@@ -236,6 +236,30 @@ Références :
 - Tivaouane Peul : https://moovitapp.com/index/fr/transport_en_commun-line-69-Dakar-5996-1618038-18051442-1
 - Parcelles Assainies : https://moovitapp.com/index/fr/transport_en_commun-line-69-Dakar-5996-1618038-18051442-0
 
+
+
+## Contrôle croisé prioritaire — index officiel AFTU vs numéros Moovit
+
+La comparaison systématique avec l'index officiel AFTU montre que plusieurs résultats Moovit précédemment rangés sous un même numéro ne correspondent pas au corridor commercial AFTU. Ces données doivent être sorties de la file d'intégration AFTU tant qu'un identifiant d'opérateur ou une concordance géographique indépendante n'est pas prouvée.
+
+| Numéro | Corridor publié par AFTU | Corridor du résultat Moovit utilisé dans la recherche | Décision |
+|---|---|---|---|
+| 37 | Cité des Enseignants — Sham | Guédiawaye — Rebeuss | CONFLICTING — ne pas rattacher |
+| 45 | SDE Serigne Assane — Lat Dior | Résultat Moovit 45 : Mbao — Palais, opérateur Dakar Dem Dikk | CONFLICTING — autre réseau |
+| 50 | Jaxaay — Gare des Baux Maraîchers | Avenue Petersen — Malika | CONFLICTING — ne pas rattacher |
+| 52 | Keur Massar — Sébikotane | Garage Keur Massar — Rufisque | CONFLICTING — ne pas rattacher |
+| 56 | Liberté 6 — Rufisque | Keur Massar — Rebeuss | CONFLICTING — ne pas rattacher |
+| 69 | Daroukhane — Jaxaay 2 | Terminus 39–69 — Tivaouane Peul / Parcelles Assainies | CONFLICTING — ne pas rattacher |
+
+Le numéro seul n'est pas une clé de jointure entre opérateurs. Les horaires et séquences des résultats Moovit 37/45/50/52/56/69 ne doivent pas être intégrés à l'AFTU sous ces numéros sans une fiche qui prouve le même exploitant et les mêmes terminus. La ligne 45 Moovit trouvée est explicitement Dakar Dem Dikk, ce qui exclut son usage comme ligne AFTU 45.
+
+La ligne 26 AFTU reste elle aussi en conflit : l'index AFTU indique Parcelles Assainies — Poste Thiaroye, tandis que le résultat Moovit 26 consulté indique Dépôt Thiaroye — Terminus Parcelles Assainies. Le fait qu'un terminus soit proche ne suffit pas à valider l'identité.
+
+Conséquence d'accélération : suspendre l'analyse des fréquences Moovit par numéro pour les lignes AFTU listées ci-dessus et consacrer la recherche aux itinéraires officiels AFTU (liens « Voir itinéraire » de l'index) ou à des fiches de corridor qui concordent exactement. Cela évite de perdre du temps à transcrire des tableaux inutilisables pour le réseau demandé.
+
+Référence de l'index officiel AFTU (corridors lignes 1 à 91) : https://aftu-senegal.org/infos-pratiques/
+Référence du résultat Moovit 45 (opérateur DDD) : https://moovitapp.com/index/fr/transport_en_commun-line-45-Dakar-5996-1618037-18051512-0
+Référence du résultat Moovit 52 : https://moovitapp.com/index/fr/transport_en_commun-line-52-Dakar-5996-1618038-18051438-0
 ## Suite de recherche
 
 1. Priorité DDD 233 : intégrer les deux séquences et les deux grilles par rang dans des fichiers directionnels distincts, puis valider automatiquement les tableaux avant activation.
