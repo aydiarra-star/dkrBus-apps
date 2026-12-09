@@ -343,6 +343,24 @@ Référence de contrôle : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9
 
 La documentation API publique de Moovit confirme également l'existence d'API de consultation des arrêts et horaires statiques, mais leur authentification exige une clé API et une signature HMAC partagée. Cette API n'est pas un raccourci public utilisable sans identifiants autorisés ; ne pas tenter de contourner cette authentification.
 
+
+## Vérification directe du bouton officiel « Je télécharge » — 9 décembre 2026
+
+Le bouton « Télécharger les lignes et horaires » de la fiche DDD du CETUD a été suivi directement. **Il renvoie actuellement vers une image JPEG de la carte du réseau**, et non vers un fichier d'horaires, un ZIP GTFS ou un PDF de grilles. Il ne faut donc pas le présenter comme un téléchargement GTFS disponible.
+
+- Page DDD CETUD : https://cetud.sn/reseaux-de-transport/ddd/
+- Cible effective du bouton : https://cetud.sn/wp-content/uploads/2024/11/plan-lignes-ddd.jpeg
+- La page « Système de données » confirme l'existence de fichiers GTFS, mais aucune URL de téléchargement direct n'a été trouvée dans la page consultée.
+
+### Accélération concrète retenue
+1. Utiliser immédiatement les deux pages horaires détaillées DDD 233, qui exposent les lignes de tableaux par arrêt dans leur contenu textuel consultable (41 rangs et 39 rangs).
+2. Extraire les tableaux par lots de courses et conserver chaque cellule telle que publiée ; ne jamais déduire les courses suivantes par cadence.
+3. Vérifier automatiquement, pour chaque course, le nombre de cellules égal au nombre de rangs, l'ordre chronologique, les heures manquantes et les répétitions d'arrêts.
+4. Comparer les noms/rangs avec les séquences des deux pages itinéraires et le guide CETUD ; garder les arrêts génériques distincts tant que leur identité géographique n'est pas résolue.
+5. Garder l'intégration désactivée tant que les deux directions et les jours de service ne passent pas les contrôles.
+
+Cette passe confirme que l'accès public direct au GTFS reste le blocage externe. La transcription secondaire de la 233 peut toutefois avancer sans attendre ce fichier, à condition de préserver son statut de source secondaire et de contrôler toutes les cellules.
+
 ## Suite de recherche
 
 1. Priorité DDD 233 : intégrer les deux séquences et les deux grilles par rang dans des fichiers directionnels distincts, puis valider automatiquement les tableaux avant activation.
