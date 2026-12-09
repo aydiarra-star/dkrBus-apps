@@ -1561,7 +1561,7 @@ function App() {
     transferBufferSeconds: preferences.mobility.transferBufferMin * 60, stepFreeOnly, maxChanges,
   }), [departAt, preferences.mobility, stepFreeOnly, maxChanges])
   const lookup = useMemo(() => passengerLookup(routingOptions, edition.network), [routingOptions, edition.network])
-  // The selected itinerary is the single source for the list, speech and map.
+  // The selected itinerary is the single canonical input for the list, speech and map.
   const journeyPlan = useMemo(() => !hoursOnly && routePoints.origin && routePoints.destination && !searchRoute
     ? planDakarJourney(routePoints.origin, routePoints.destination, routingOptions, edition.network) : null, [hoursOnly, routePoints, routingOptions, searchRoute, edition.network])
   const selectedTrip = journeyPlan?.ok ? (selectedTripId ? journeyPlan.options.find(t => t.id === selectedTripId) : journeyPlan.options[0]) : undefined
@@ -1942,7 +1942,8 @@ function App() {
                 />
               </SettingsDisclosure>
               <SettingsDisclosure title="Conditions d’utilisation"><LegalSection /></SettingsDisclosure>
-                    <LocalConsoleSection
+              <SettingsDisclosure title="Mises à jour"><ChangelogSection /></SettingsDisclosure>
+              <LocalConsoleSection
                 open={consoleOpen}
                 onToggle={() => setConsoleOpen((current) => !current)}
                 state={governance}
@@ -2018,7 +2019,7 @@ function ReadApiCard({
                 {publishedValidityLabel(network.snapshot?.validityStatus ?? 'UNKNOWN')}
               </p>
               <p className="honesty-meta">
-                Snapshot {network.snapshot?.snapshotId} · publié le {formatTimestamp(network.publishedAt)} · horaires théoriques, aucune position de véhicule.
+                Snapshot {network.snapshot?.snapshotId} · publié le {formatTimestamp(network.publishedAt)} · aucune position de véhicule.
               </p>
               <button type="button" className="honesty-link" onClick={onRefresh}>Actualiser l’état de publication</button>
             </>
@@ -2031,7 +2032,7 @@ function ReadApiCard({
               rien n’est affiché comme actuel.
             </p>
           ) : (
-            <p>Aucune source de transport n’est encore reliée. Aucun arrêt, horaire ou tracé n’est simulé.</p>
+            <p>Aucun réseau de transport n’est actuellement disponible. Aucun arrêt, horaire ou tracé n’est simulé.</p>
           )}
         </div>
       </div>
@@ -3201,10 +3202,6 @@ function DataCatalogSection({
             <span>RÉSEAU DE RÉFÉRENCE {filter === 'all' ? '· TER + BRT' : `· ${filter.toUpperCase()}`}</span>
             <span className="source-count">{referenceStops.length} arrêts</span>
           </div>
-          <p className="reference-provenance">
-            {(filter === 'ter' || filter === 'all') && CORRIDOR_NETWORKS.ter.provenance}{' '}
-            {(filter === 'brt' || filter === 'all') && CORRIDOR_NETWORKS.brt.provenance}
-          </p>
           <ul className="reference-stop-list">
             {referenceStops.map((stop) => {
               const serving = linesServingStop(stop.id)
@@ -3236,7 +3233,7 @@ function DataCatalogSection({
         ))}
       </div>
 
-      <div className="source-list-heading"><span>CATÉGORIES À RELIER</span><span className="source-count">{sources.length} proposées</span></div>
+      <div className="source-list-heading"><span>RÉSEAUX</span><span className="source-count">{sources.length} suivis</span></div>
       <div className="network-source-list">
         {sources.map((network) => {
           const Icon = NETWORK_ICONS[network.id]
@@ -3583,7 +3580,7 @@ function ChangelogSection() {
         'Correspondances : les pôles d’échange entre TER, BRT, DDD, AFTU et TATA sont déduits des positions déclarées (distance à vol d’oiseau portée à la marche, moins de 120 m entre deux arrêts d’un même pôle) et étiquetés « déclarée » ou « estimée ».',
         'Incertitude assumée : quand une ligne n’a pas de grille de fréquences publiée, le calcul bascule sur une fréquence estimée et la durée annoncée porte une marge plus large, affichée à côté du chiffre.',
         'Assistant : réponses en wolof aux questions en wolof, y compris transcrites phonétiquement (« naka laay def ngir dem garu ndakaaru »), trajet, arrêt le plus proche, où monter, correspondances, tarif, cadence et dernier départ. Le wolof produit est une base de phrases en attente de validation par des locuteurs, et cela reste dit.',
-        'Paramètres : huit sections actives — mobilité, langue, accessibilité, unités, confidentialité et position, sources, conditions d’utilisation, hors ligne. Chaque choix filtre réellement le calcul, change les unités affichées, pose l’échelle de texte et le contraste, autorise ou refuse la position et le micro.',
+        'Paramètres : sections actives — mobilité, langue, accessibilité, unités, confidentialité et position, conditions d’utilisation, hors ligne. Chaque choix filtre réellement le calcul, change les unités affichées, pose l’échelle de texte et le contraste, autorise ou refuse la position et le micro.',
         'Mode hors ligne : le référentiel (arrêts, lignes, correspondances, tarifs publiés) est préparé sur l’appareil et vérifié par empreinte ; le fond de carte et le temps réel exigent toujours une connexion, et le panneau le dit.',
       ],
     },
@@ -3604,7 +3601,7 @@ function ChangelogSection() {
         'Heure de Dakar (UTC+0) : l’état de service est calculé exclusivement sur l’horloge locale de Dakar (Africa/Dakar), quel que soit le fuseau du téléphone.',
         'Codes hexadécimaux masqués : les codes couleur techniques (#003366, #00A859, etc.) ne sont plus affichés dans les textes de l’assistant, les réponses de recherche, ni la légende de la carte. Ils restent utilisés en interne pour le rendu visuel.',
         'Interactivité : les pastilles de la légende carte sont maintenant cliquables et ouvrent le détail du réseau correspondant.',
-        'Amplitudes de référence : TER 05:30–22:00, BRT 06:00–21:00, DDD 06:00–21:00, AFTU 06:00–21:00, TATA 06:00–21:00 (sources CETUD, SETER, TER Dakar).',
+        '',
       ],
     },
     {
@@ -3622,8 +3619,8 @@ function ChangelogSection() {
       title: 'Alertes : GPS, arrêts à proximité et synthèse IA temps réel',
       items: [
         'Géolocalisation : à l’ouverture de l’onglet Alertes, le GPS est activé automatiquement (avec votre accord) pour détecter les arrêts TER/BRT/DDD/TATA dans un rayon de 1,5 km autour de vous ; un bandeau indique l’état du GPS (localisé, en cours, refusé).',
-        'Collecte multisource : la logique croise les flux autorisés CETUD, SENTER/SETER (TER), SunuBRT, Dakar Dem Dikk et le trafic routier géolocalisé, lorsqu’ils sont configurés sur le serveur. Seules les alertes confirmées de moins d’une heure sont affichées ; Direct rue est partagé si l’API est disponible et reste un témoignage non vérifié, traité par l’Assistant.',
-        'Synthèse IA : l’assistant résume les incidents confirmés en français et en wolof (modèle de base), sans créer de retard ni d’incident fictif. Les retards et conseils affichés proviennent des sources.',
+        'Collecte des alertes : seules les perturbations actives et récentes sont affichées ; Direct rue reste un témoignage non vérifié, traité par l’Assistant.',
+        'Synthèse IA : l’assistant résume les incidents confirmés en français et en wolof (modèle de base), sans créer de retard ni d’incident fictif.',
         'Classement : les alertes impactant les arrêts et lignes à proximité du voyageur s’affichent en premier (géofencing), avec pastille « À proximité » ; les alertes critiques (accident, route coupée) sont priorisées.',
         'Assistant : la question « Y a-t-il des bouchons sur mon trajet actuel ? » reçoit une réponse contextualisée à partir du résumé IA au lieu du message « pas de flux connecté » ; le wolof est joint comme seconde langue.',
       ],
@@ -3669,7 +3666,7 @@ function ChangelogSection() {
       title: 'Audit de sécurité et fiabilité',
       items: [
         'Réseau : les requêtes lentes sont annulées au bout de 12 secondes et l’application signale l’indisponibilité au lieu de rester figée.',
-        'Sécurité : liens de source limités aux adresses http(s), coordonnées sauvegardées validées, en-têtes de sécurité et politique de contenu au déploiement.',
+        'Sécurité : coordonnées sauvegardées validées, en-têtes de sécurité et politique de contenu au déploiement.',
         'Horaires : « service en cours » tient compte du jour courant, et non du jour recherché.',
         'Trajet : le résultat affiché correspond toujours aux points choisis ; une recherche plus récente remplace une recherche encore en cours.',
         'Accessibilité : listes et champs de recherche annoncés correctement aux lecteurs d’écran ; une erreur inattendue affiche un message de reprise.',
@@ -3783,7 +3780,7 @@ function GovernancePanel({
     <div className="governance-body" aria-label="Gouvernance des données">
       <div className="panel-heading-row">
         <div>
-          <span className="eyebrow">PROVENANCE ET REVUE</span>
+          <span className="eyebrow">SUIVI ET REVUE</span>
           <h3>Catalogue local.</h3>
           <p>Du staging à la publication, chaque étape laisse une trace vérifiable.</p>
         </div>
@@ -3845,7 +3842,7 @@ function GovernancePanel({
           <span className="governance-empty-icon"><FileCheck2 size={18} /></span>
           <div>
             <strong>Aucune version stagée</strong>
-            <span>Le staging s’effectue avec <code>npm run stage:gtfs</code> sur une archive obtenue auprès d’une source vérifiable.</span>
+            <span>Le staging s’effectue avec <code>npm run stage:gtfs</code> sur une archive de données contrôlée.</span>
           </div>
         </div>
       )}
@@ -3863,8 +3860,7 @@ function GovernancePanel({
               <span className="governance-dataset-id">{dataset.datasetId}</span>
               <dl className="governance-dataset-meta">
                 <div><dt>Version</dt><dd>{dataset.datasetVersion ?? 'inconnue'}</dd></div>
-                <div><dt>Source</dt><dd>{dataset.sourceType ?? 'inconnue'}{dataset.serviceStatus ? ` · ${dataset.serviceStatus}` : ''}</dd></div>
-                <div><dt>Validité</dt><dd>{validityStatusLabel(dataset.validityStatus)}</dd></div>
+                                <div><dt>Validité</dt><dd>{validityStatusLabel(dataset.validityStatus)}</dd></div>
                 <div><dt>Intégrité</dt><dd>{integrityLabel(dataset)}</dd></div>
                 <div><dt>Décision</dt><dd>{dataset.reviewerId ? `${dataset.reviewerId} · ${formatTimestamp(dataset.reviewedAt)}` : 'aucune décision'}</dd></div>
                 <div><dt>Publication</dt><dd>{dataset.publicationStatus}</dd></div>
