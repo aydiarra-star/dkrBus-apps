@@ -213,7 +213,7 @@ function dddDirections(r: PublicBusLineReference): BusBoardDirection[] {
     const backSource = sheet?.timeFromPalaisUrl ?? g.sourceUrl
     const d = direction('ddd', c, ['217','218'].includes(c) ? 'outbound' : 'inbound', DDD_NUMBERED_VARIANTS[c as keyof typeof DDD_NUMBERED_VARIANTS], 'arrêts', backSource, {
       week: c === '218' ? { ...week, sunday: [] } : week, originBasis: backSource,
-      ...(sheet && { duration: sheet.durationFromPalais, offsetBasis:`Durée Moovit du sens · ${backSource} · interpolation par rang` }),
+      ...(sheet && { duration: sheet.durationFromPalais, offsetBasis:`Durée Moovit du sens · ${sheet.timeFromPalaisUrl ?? `${moovit}-0`} · interpolation par rang` }),
       ...(sheet?.offsetsFromPalais && { offsets: sheet.offsetsFromPalais.map(m => m * MINUTE), offsetBasis: 'Moovit · première course de la grille, écarts par rang' }),
     })
     pair.push({ ...d, directionPage:backSource, label: `${d.label} · fiche détaillée` })
