@@ -44,12 +44,8 @@ try {
           assert.equal(el.querySelector('.bus-rank').textContent,`${i+1}.`,id);assert.equal(el.querySelector('.station-board-stop strong').textContent,d.sourceHours?.printedLabels?.[i+1]??d.points[i],id)
           if(d.sourceHours?.printedLabels?.[i+1]) assert(el.textContent.includes('Libellé local : '+d.points[i]),id)
           const r=check(el,i+1);occurrences++;timers+=Number(r.active);projections+=Number(r.estimate);timersByFamily[family]+=Number(r.active)
-          // An external page is a way out of an unknown cell, never a
-          // replacement countdown. The browser must open the existing href.
-          const {kind,passage}=sign.at(i+1,now), absent=kind==='model' || ['calendar','unknown'].includes(passage.state)
-          const url = d.pointKind==='arrêts' && (d.sourceHours?.weekday ? d.sourceHours.source : d.directionPage)
-          const link=el.querySelector('a');assert.equal(!!link,!!url && absent,id)
-          if(link){assert.equal(link.href,url,id);assert.equal(link.target,'_blank',id);assert(!r.active,id);readingLinks++}
+          // Passenger panels never expose external source links.
+          const link=el.querySelector('a');assert.equal(link,null,id)
         }
       }
     }

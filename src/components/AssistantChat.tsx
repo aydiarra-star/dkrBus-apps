@@ -4,7 +4,6 @@ import { Bot, Mic, MicOff, Send, Sparkles, Square, Volume2, X } from 'lucide-rea
 import { extractJourneyRequest, getAssistantCountdownMinutes, type AssistantContext, type AssistantMessage } from '../domain/assistant'
 import { MobilityText } from './MobilityBadge'
 import { assistantBounds } from './assistantBounds'
-import { safeHttpUrl } from '../domain/http'
 import { copilotAnswer } from '../domain/copilot'
 import { createConversationMemory, detectFollowUp, type ConversationMemory } from '../domain/conversation'
 import { type AssistantLanguagePreference } from '../domain/language'
@@ -37,31 +36,20 @@ interface ChatMessage extends AssistantMessage {
   trafficQuestion?: string
 }
 
+function stripPublicSourceTail(text: string) {
+  return text.split(/\r?\n(?:Sources?|Références?)\s*:/i)[0]
+    .split(/\\n(?:Sources?|Références?)\s*:/i)[0]
+}
+
 function AssistantBubble({ message }: { message: ChatMessage }) {
   const className = message.failed
     ? 'assistant-bubble assistant-bubble-assistant assistant-bubble-error'
     : `assistant-bubble assistant-bubble-${message.role}`
   if (message.role !== 'assistant') return <p className={className}>{message.text}</p>
-  const sourceParts = message.text.split('\nSource : ')
   const countdown = message.countdownMinutes
   const mark = countdown !== undefined && countdown >= 1 ? `${countdown} min` : undefined
-  const reply = <MobilityText text={sourceParts[0]} mark={mark} />
-  if (sourceParts.length > 1) {
-    return (
-      <div className={className}>
-        <div className="assistant-reply-text">{reply}</div>
-        <details className="assistant-sources">
-          <summary>Sources et date de consultation</summary>
-          {sourceParts.slice(1).map((part, index) => {
-            const [url, ...notes] = part.split('\n')
-            const safeUrl = safeHttpUrl(url)
-            return <p key={index}>{safeUrl ? <a href={safeUrl} target="_blank" rel="noopener noreferrer">{new URL(safeUrl).hostname}</a> : 'Source non disponible'}<br />{notes.join('\n')}</p>
-          })}
-        </details>
-      </div>
-    )
-  }
-  return <div className={className}>{reply}</div>
+  const publicText = stripPublicSourceTail(message.text)
+  return <div className={className}><MobilityText text={publicText} mark={mark} /></div>
 }
 
 /**
@@ -244,7 +232,7 @@ export function AssistantChat({ context, onOpenJourney }: { context: AssistantCo
       // dans la langue de la réponse. Sans voix installée, rien n'est annoncé.
       const accessibility = getPreferences().accessibility
       if (accessibility.voiceGuidance && !failed && speechSynthesisSupported()) {
-        const spoken = text.split('\nSource : ')[0].slice(0, 420)
+        const spoken = stripPublicSourceTail(text).slice(0, 420)
         const started = speak({ text: spoken, lang: reply?.language ?? 'fr' })
         if (started) setSpeakingId(nextMessageId - 1)
       }
@@ -312,7 +300,7 @@ export function AssistantChat({ context, onOpenJourney }: { context: AssistantCo
       return
     }
     const lang = message.lang ?? 'fr'
-    const started = speak({ text: message.text.split('\nSource : ')[0], lang, onEnd: () => setSpeakingId(null) })
+    const started = speak({ text: stripPublicSourceTail(message.text), lang, onEnd: () => setSpeakingId(null) })
     if (!started) {
       setNotice(lang === 'wo'
         ? 'La lecture audio en wolof n’est pas disponible : aucune voix wolof dans ce navigateur. Le texte reste affiché.'

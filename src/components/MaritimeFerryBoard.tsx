@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Anchor, Clock3, ExternalLink, Info } from 'lucide-react'
+import { Anchor } from 'lucide-react'
 import { PassageArcs } from './PassageArcs'
 import { PassageClock, usePassageClock } from './PassageClock'
 import './MaritimeFerryBoard.css'
@@ -103,10 +103,11 @@ function countdownLabel(departure: Departure | null, now: number) {
 
 function Clock({ departure, now }: { departure: Departure | null; now: number }) {
   const withinActivationWindow = departure !== null && departure.timestamp - now <= 60 * 60 * 1000
+  if (!departure || !withinActivationWindow) return null
   return (
     <div className="maritime-countdown" role="timer" aria-live="off">
-      <strong>{departure && withinActivationWindow && <PassageArcs />}{!departure ? 'Départ non publié' : withinActivationWindow ? countdownLabel(departure, now) : 'Compte à rebours bientôt disponible'}</strong>
-      {departure && withinActivationWindow && <PassageClock atMs={departure.timestamp} now={now} />}
+      <strong><PassageArcs />{countdownLabel(departure, now)}</strong>
+      <PassageClock atMs={departure.timestamp} now={now} />
     </div>
   )
 }
@@ -136,7 +137,7 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
       aria-label="Prochain départ maritime"
       aria-live="off"
     >
-      <strong>{nextDeparture && withinActivationWindow && <PassageArcs />}{!nextDeparture ? '—' : withinActivationWindow ? countdownLabel(nextDeparture, now) : 'Bientôt'}</strong>
+      <strong>{nextDeparture && withinActivationWindow && <PassageArcs />}{withinActivationWindow && nextDeparture ? countdownLabel(nextDeparture, now) : ''}</strong>
       {nextDeparture && withinActivationWindow && <PassageClock atMs={nextDeparture.timestamp} now={now} />}
     </span>
   )
@@ -177,7 +178,6 @@ export function MaritimeFerryBoard() {
         <span className="maritime-board-icon"><Anchor size={17} /></span>
         <div><strong>Mobilité maritime</strong><small>Presqu’île de Dakar · Gorée · Rufisque · Ngor</small></div>
       </header>
-      <p className="maritime-board-note"><Info size={14} /> Horaires théoriques, heure de Dakar (UTC+0). Les rotations peuvent varier selon la météo et les consignes de sécurité.</p>
 
       <article className="maritime-line maritime-line-f1">
         <div className="maritime-line-top"><span className="maritime-line-code">F1</span><div><strong>Dakar ↔ Gorée</strong><small>Gare Maritime de Dakar · Gare Maritime de Gorée</small></div></div>
@@ -186,7 +186,6 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F1 === 'inbound'} onClick={() => setDirection('F1', 'inbound')}>Dakar → Gorée</button>
         </div>
         <Clock departure={f1} now={now} />
-        <p className="maritime-source">Horaires de départ publiés par le Port Autonome de Dakar. Les départs spéciaux de vendredi, samedi et dimanche sont traités séparément.</p>
       </article>
 
       <article className="maritime-line">
@@ -195,8 +194,7 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F2 === 'outbound'} onClick={() => setDirection('F2', 'outbound')}>Rufisque → Dakar</button>
           <button type="button" aria-pressed={directions.F2 === 'inbound'} onClick={() => setDirection('F2', 'inbound')}>Dakar → Rufisque</button>
         </div>
-        {directions.F2 === 'outbound' ? <Clock departure={f2} now={now} /> : <div className="maritime-unverified"><Clock3 size={15} /> Fréquence du sens Dakar → Rufisque non confirmée : compte à rebours désactivé.</div>}
-        <p className="maritime-source">TransitRun confirme Rufisque → Dakar : toutes les 30 min en semaine et toutes les heures le week-end. Le sens retour reste sans compte à rebours, faute de fiche horaire distincte confirmée.</p>
+        {directions.F2 === 'outbound' && <Clock departure={f2} now={now} />}
       </article>
 
       <article className="maritime-line">
@@ -205,8 +203,7 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F3 === 'outbound'} onClick={() => setDirection('F3', 'outbound')}>Île → Port</button>
           <button type="button" aria-pressed={directions.F3 === 'inbound'} onClick={() => setDirection('F3', 'inbound')}>Port → Île</button>
         </div>
-        {directions.F3 === 'outbound' ? <Clock departure={f3} now={now} /> : <div className="maritime-unverified"><Clock3 size={15} /> Fréquence du sens Port → Île non confirmée : compte à rebours désactivé.</div>}
-        <p className="maritime-source">TransitRun confirme Île → Port : fréquence de 15 min en semaine et 30 min le week-end. La fréquence du sens retour n’est pas suffisamment établie pour calculer son compte à rebours.</p>
+        {directions.F3 === 'outbound' && <Clock departure={f3} now={now} />}
       </article>
 
       <article className="maritime-line">
@@ -215,21 +212,9 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.F4 === 'outbound'} onClick={() => setDirection('F4', 'outbound')}>Île → Port</button>
           <button type="button" aria-pressed={directions.F4 === 'inbound'} onClick={() => setDirection('F4', 'inbound')}>Port → Île</button>
         </div>
-        {directions.F4 === 'outbound' ? <Clock departure={f4} now={now} /> : <div className="maritime-unverified"><Clock3 size={15} /> Fréquence du sens Port → Île non confirmée : compte à rebours désactivé.</div>}
-        <p className="maritime-source">TransitRun confirme Île → Port : fréquence de 10 min en semaine et 15 min le week-end. La fréquence du sens retour n’est pas suffisamment établie pour calculer son compte à rebours.</p>
+        {directions.F4 === 'outbound' && <Clock departure={f4} now={now} />}
       </article>
 
-      <footer className="maritime-board-sources">
-        <span>Sources consultées :</span>
-        <a href="https://www.portdakar.sn/nos-services/trafic-passager/dakar-goree" target="_blank" rel="noreferrer">Port Autonome de Dakar <ExternalLink size={12} /></a>
-        <a href="https://moovitapp.com/index/fr/transport_en_commun-lines-Dakar-5996-1618039" target="_blank" rel="noreferrer">SONAPAD / Moovit <ExternalLink size={12} /></a>
-        <a href="https://transitrun.com/fr/public-transit-line_F1_226978" target="_blank" rel="noreferrer">TransitRun F1 <ExternalLink size={12} /></a>
-        <a href="https://transitrun.com/fr/public-transit-line_F2_226979" target="_blank" rel="noreferrer">TransitRun F2 <ExternalLink size={12} /></a>
-        <a href="https://transitrun.com/fr/public-transit-line_F3_226981" target="_blank" rel="noreferrer">TransitRun F3 <ExternalLink size={12} /></a>
-        <a href="https://transitrun.com/fr/public-transit-line_F4_226980" target="_blank" rel="noreferrer">TransitRun F4 <ExternalLink size={12} /></a>
-        <a href="https://appassets.mvtdev.com/map/48/l/5996/18051493.pdf#page=1" target="_blank" rel="noreferrer">Fiche horaire F3 <ExternalLink size={12} /></a>
-        <a href="https://appassets.mvtdev.com/map/48/l/5996/18051524.pdf#page=1" target="_blank" rel="noreferrer">Fiche horaire F4 <ExternalLink size={12} /></a>
-      </footer>
     </section>
   )
 }

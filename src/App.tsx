@@ -52,7 +52,6 @@ import { PassBiCountdownBoard, PassBiNetworkCountdown } from './components/PassB
 import { PassageArcs } from './components/PassageArcs'
 import { BusLineScheduleBoard, type ExplorerBusEdition } from './components/EstimatedLineScheduleBoard'
 import { MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'
-import { ExternalDirections } from './components/ExternalDirections'
 import { VerifiedJourneys, type ChooseSection } from './components/VerifiedJourneys'
 import { calculateRoadRoute, parseRoadRouteQuery } from './domain/roadRouting'
 import { TimetablePlanner } from './components/TimetablePlanner'
@@ -106,7 +105,7 @@ import {
 import type { PlannerEndpoint } from './domain/planner'
 import { NETWORK_SOURCES, type NetworkId, type NetworkSource } from './domain/network'
 import { MOBILITY_IDS, isMobilityId, mobilityFromLabel, mobilityFromStopId, type MobilityId } from './domain/mobilityColors'
-import { NETWORK_REFERENCE_DATA, formatFrequencyPeriod, formatSourceVerification } from './domain/frequencies'
+import { NETWORK_REFERENCE_DATA, formatFrequencyPeriod } from './domain/frequencies'
 import { formatPassageCountdown, nextCountdownTickDelay, nextReferencePassage, type NextPassage } from './domain/headways'
 import { getServiceDisplayState, serviceWindowForDay, type ServiceDisplayStatus } from './domain/serviceStatus'
 import { estimatedFrequencyReference, estimatedWaitMinutes } from './domain/estimatedWaits'
@@ -130,14 +129,12 @@ import {
   rankAlerts,
   relevantAlerts,
   trafficCheckedAtLabel,
-  sourceLabel,
-  OFFICIAL_ALERT_CHANNELS,
   ALERT_PROXIMITY_RADIUS_M,
   type RankedAlert,
   type TrafficSummaryContext,
 } from './domain/trafficAlerts'
 import { getRemainingMinutes } from './domain/truth'
-import { isValidLatLng, readJsonBody, safeHttpUrl, timedRequest } from './domain/http'
+import { isValidLatLng, readJsonBody, timedRequest } from './domain/http'
 import { ConsolePanel } from './Console'
 import {
   describeRouteType,
@@ -513,7 +510,6 @@ function App() {
   const [exploreFilter, setExploreFilter] = useState<NetworkId | 'all'>('all')
   const [selectedExploreNetwork, setSelectedExploreNetwork] = useState<NetworkId | null>(null)
   const [theme, setTheme] = useState<ThemeMode>(() => readInitialTheme())
-  const [alertInfoOpen, setAlertInfoOpen] = useState(false)
   /** Section technique de l’onglet Paramètres : console d’administration locale. */
   const [consoleOpen, setConsoleOpen] = useState(false)
   /** Réponse de l’assistant à la dernière recherche universelle. */
@@ -1565,7 +1561,7 @@ function App() {
     transferBufferSeconds: preferences.mobility.transferBufferMin * 60, stepFreeOnly, maxChanges,
   }), [departAt, preferences.mobility, stepFreeOnly, maxChanges])
   const lookup = useMemo(() => passengerLookup(routingOptions, edition.network), [routingOptions, edition.network])
-  // The selected itinerary is the single source for the list, speech and map.
+  // The selected itinerary is the single canonical input for the list, speech and map.
   const journeyPlan = useMemo(() => !hoursOnly && routePoints.origin && routePoints.destination && !searchRoute
     ? planDakarJourney(routePoints.origin, routePoints.destination, routingOptions, edition.network) : null, [hoursOnly, routePoints, routingOptions, searchRoute, edition.network])
   const selectedTrip = journeyPlan?.ok ? (selectedTripId ? journeyPlan.options.find(t => t.id === selectedTripId) : journeyPlan.options[0]) : undefined
@@ -1758,8 +1754,8 @@ function App() {
               <button
                 type="button"
                 className="profile-button"
-                aria-label="À propos de Dakar Bus : mode d’emploi et sources"
-                onClick={() => { triggerHaptic(8); setActiveTab('settings'); setConsoleOpen(false); announce('Mode d’emploi, sources et CGU dans Paramètres.') }}
+                aria-label="À propos de Dakar Bus : mode d’emploi"
+                onClick={() => { triggerHaptic(8); setActiveTab('settings'); setConsoleOpen(false); announce('Mode d’emploi et conditions d’utilisation dans Paramètres.') }}
               >
                 <span>DB</span>
               </button>
@@ -1882,7 +1878,6 @@ function App() {
                     void runJourneySearch(routePoints.origin, routePoints.destination, nextPreferences)
                   }
                 }}
-                dataAvailable={dataAvailable}
                 journey={journey}
                 preferences={preferences}
                 onChooseSection={({ from, to, tripId }) => {
@@ -1905,8 +1900,6 @@ function App() {
 
           {activeTab === 'alerts' && (
             <AlertsPanel
-              infoOpen={alertInfoOpen}
-              onToggleInfo={() => setAlertInfoOpen((open) => !open)}
               view={alertsView}
               onViewChange={setAlertsView}
               streetReports={activeStreetReports}
@@ -1961,7 +1954,7 @@ function App() {
 
         <footer className="sidebar-footer">
           <div className="footer-truth-mark"><ShieldCheck size={15} /><span>Pas de donnée, pas d’affirmation.</span></div>
-          <button type="button" className="footer-link" onClick={() => { setActiveTab('settings'); setConsoleOpen(false) }}>Aide, CGU & sources <ArrowRight size={13} /></button>
+          <button type="button" className="footer-link" onClick={() => { setActiveTab('settings'); setConsoleOpen(false) }}>Aide & CGU <ArrowRight size={13} /></button>
         </footer>
       </aside>
 
@@ -2025,7 +2018,7 @@ function ReadApiCard({
                 {publishedValidityLabel(network.snapshot?.validityStatus ?? 'UNKNOWN')}
               </p>
               <p className="honesty-meta">
-                Snapshot {network.snapshot?.snapshotId} · publié le {formatTimestamp(network.publishedAt)} · horaires théoriques, aucune position de véhicule.
+                Snapshot {network.snapshot?.snapshotId} · publié le {formatTimestamp(network.publishedAt)} · aucune position de véhicule.
               </p>
               <button type="button" className="honesty-link" onClick={onRefresh}>Actualiser l’état de publication</button>
             </>
@@ -2038,7 +2031,7 @@ function ReadApiCard({
               rien n’est affiché comme actuel.
             </p>
           ) : (
-            <p>Aucune source de transport n’est encore reliée. Aucun arrêt, horaire ou tracé n’est simulé.</p>
+            <p>Aucun réseau de transport n’est actuellement disponible. Aucun arrêt, horaire ou tracé n’est simulé.</p>
           )}
         </div>
       </div>
@@ -2525,8 +2518,6 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
             network.vehicleCount === null ? null : `${network.vehicleCount.toLocaleString('fr-FR')} bus`,
             network.gieCount === null ? null : `${network.gieCount} GIE`,
           ].filter((value): value is string => value !== null)
-          const sourceLabel = id === 'brt' ? 'CETUD / SunuBRT' : id === 'ter' ? 'TER / SETER' : 'CETUD'
-          const sourceHref = safeHttpUrl(network.source.sourceUrl)
           return (
             <article className={`network-reference-card reference-${id} mobility-${id}`} key={id}>
               <header className="network-reference-card-head">
@@ -2554,11 +2545,6 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
                   ))}
                 </ul>
               )}
-              <p className="network-reference-source">
-                Source : {sourceHref ? <a href={sourceHref} target="_blank" rel="noreferrer">{sourceLabel}</a> : sourceLabel}
-                {' · '}{formatSourceVerification(network.source)}
-              </p>
-              <p className="network-reference-validity">Validité calendaire : dates non précisées dans la référence locale.</p>
             </article>
           )
         })}
@@ -2576,8 +2562,6 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
             <span>F1 à F4 · horaires détaillés dans Explorer</span>
           </div>
           <p className="network-reference-service">Amplitude variable selon la liaison, le jour et les rotations publiées.</p>
-          <p className="network-reference-source">Sources : <a href="https://www.portdakar.sn/nos-services/trafic-passager/dakar-goree" target="_blank" rel="noreferrer">Port Autonome de Dakar</a> · <a href="https://transitrun.com/fr/public-transit-lines_SONAPAD_12226" target="_blank" rel="noreferrer">TransitRun</a></p>
-          <p className="network-reference-validity">Les sens non confirmés restent sans compte à rebours.</p>
         </article>
       </div>
     </section>
@@ -2635,7 +2619,6 @@ function RoutePanel({
   onClearPoint,
   onSubmit,
   onToggleNetwork,
-  dataAvailable,
   journey,
   preferences,
   maxChanges, onMaxChanges, editionNotice, journeyPlan, shownPortion, onShowPortion, departureInput, onDepartureChange, selectedId, onSelectTrip, stepFreeOnly, onStepFreeChange, onChooseSection,
@@ -2654,7 +2637,6 @@ function RoutePanel({
   onClearPoint: (key: RoutePointKey) => void
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
   onToggleNetwork: (id: MobilityId) => void
-  dataAvailable: boolean
   journey: JourneyState
   preferences: Preferences
   onChooseSection: ChooseSection
@@ -2773,10 +2755,9 @@ function RoutePanel({
 
       {editionNotice && <p className="verified-hint" role="status">{editionNotice}</p>}
       {journeyPlan && <VerifiedJourneys result={journeyPlan} shownPortion={shownPortion} onShowPortion={onShowPortion} selectedId={selectedId} onSelect={onSelectTrip} onChooseSection={onChooseSection} preferences={preferences} />}
-      {journeyPlan && !journeyPlan.ok && ['NO_SERVICE', 'NO_PATH', 'UNVERIFIED_ACCESS', 'DOCUMENTED_SECTION_ONLY'].includes(journeyPlan.code) && !stepFreeOnly && routePoints.origin && routePoints.destination && <ExternalDirections from={routePoints.origin} to={routePoints.destination} />}
       {routeAttempted ? (
         stepFreeOnly ? <p className="verified-hint">Les horaires directs sans preuve d’accessibilité ne sont pas proposés avec le filtre sans marches.</p>
-          : <RouteOutcome journey={journey} dataAvailable={dataAvailable} />
+          : <RouteOutcome journey={journey} />
       ) : !journeyPlan && (
         <div className="route-truth-card"><div className="route-truth-icon"><ShieldCheck size={17} /></div>
           <div><strong>Choisissez un départ et une destination.</strong></div>
@@ -2788,9 +2769,8 @@ function RoutePanel({
 }
 
 
-function RouteOutcome({ journey, dataAvailable }: {
+function RouteOutcome({ journey }: {
   journey: JourneyState
-  dataAvailable: boolean
 }) {
   const now = usePassageClock(journey.status === 'ready' && journey.search?.results.some(r => r.departureStatus === 'SCHEDULED') === true)
   if (journey.status === 'loading') {
@@ -2877,19 +2857,6 @@ function RouteOutcome({ journey, dataAvailable }: {
         ))}
       </ul>
 
-      {/* Les détails de provenance restent accessibles sans alourdir l’écran :
-          ils sont repliés, jamais supprimés. */}
-      <details className="journey-sources">
-        <summary>Détails et sources</summary>
-        <p className="journey-footnote">
-          {search.limitations ?? 'Courses directes déclarées uniquement : aucune correspondance n’est proposée.'}
-        </p>
-        <p className="journey-footnote journey-footnote-strong">
-          {dataAvailable
-            ? 'Aucune position de véhicule et aucun temps réel : ces heures sont celles déclarées dans le flux publié.'
-            : 'Ces heures proviennent de la réponse du service horaires ; l’état du réseau publié n’est pas confirmé.'}
-        </p>
-      </details>
     </section>
   )
 }
@@ -3231,10 +3198,6 @@ function DataCatalogSection({
             <span>RÉSEAU DE RÉFÉRENCE {filter === 'all' ? '· TER + BRT' : `· ${filter.toUpperCase()}`}</span>
             <span className="source-count">{referenceStops.length} arrêts</span>
           </div>
-          <p className="reference-provenance">
-            {(filter === 'ter' || filter === 'all') && CORRIDOR_NETWORKS.ter.provenance}{' '}
-            {(filter === 'brt' || filter === 'all') && CORRIDOR_NETWORKS.brt.provenance}
-          </p>
           <ul className="reference-stop-list">
             {referenceStops.map((stop) => {
               const serving = linesServingStop(stop.id)
@@ -3266,7 +3229,7 @@ function DataCatalogSection({
         ))}
       </div>
 
-      <div className="source-list-heading"><span>CATÉGORIES À RELIER</span><span className="source-count">{sources.length} proposées</span></div>
+      <div className="source-list-heading"><span>RÉSEAUX</span><span className="source-count">{sources.length} suivis</span></div>
       <div className="network-source-list">
         {sources.map((network) => {
           const Icon = NETWORK_ICONS[network.id]
@@ -3290,8 +3253,6 @@ function DataCatalogSection({
   )
 }
 function AlertsPanel({
-  infoOpen,
-  onToggleInfo,
   view,
   onViewChange,
   streetReports,
@@ -3308,8 +3269,6 @@ function AlertsPanel({
   onSubmitStreetReport,
   onRemoveStreetReport,
 }: {
-  infoOpen: boolean
-  onToggleInfo: () => void
   view: 'official' | 'street'
   onViewChange: (view: 'official' | 'street') => void
   streetReports: readonly StreetReport[]
@@ -3437,7 +3396,6 @@ function AlertsPanel({
                     <p className="alert-card-reco"><strong>Conseil :</strong> {alert.recommendationFr}</p>
                   )}
                   <div className="alert-card-meta">
-                    <span className="alert-source-tag">{sourceLabel(alert.source)}{alert.corroboratingSources?.length ? ` · Croisé avec ${alert.corroboratingSources.map((source) => source.label).join(', ')}` : ''}</span>
                     {alert.delayMinutes !== null && (
                       <span className="alert-delay-tag">~{alert.delayMinutes} min de retard</span>
                     )}
@@ -3460,32 +3418,6 @@ function AlertsPanel({
             </ul>
           )}
 
-          <button
-            type="button"
-            className="quiet-action"
-            aria-expanded={infoOpen}
-            onClick={onToggleInfo}
-          >
-            {infoOpen ? 'Masquer les canaux officiels' : 'Voir les canaux officiels et sources'}
-            <ChevronDown size={16} className={infoOpen ? 'rotate-icon' : ''} />
-          </button>
-          {infoOpen && (
-            <div className="alert-channels-card">
-              <p className="alert-channels-intro">L’IA croise les sources officielles (CETUD, SENTER/SETER, SunuBRT, Dakar Dem Dikk) et le trafic routier géolocalisé via les flux autorisés configurés sur le serveur. Seuls les incidents actifs et confirmés depuis moins d’une heure sont affichés. Les bulletins publics sont extraits seulement s’ils sont datés et annoncent un incident actuel. Direct rue enrichit la synthèse et la proximité, mais reste un témoignage non vérifié : l’IA contrôle la forme, pas la véracité. Les sites ci-dessous ne garantissent pas une couverture temps réel complète.</p>
-              <ul className="alert-channels-list">
-                {OFFICIAL_ALERT_CHANNELS.map((channel) => (
-                  <li key={channel.label}>
-                    <strong>{channel.label}</strong>
-                    {channel.url ? (
-                      <a href={channel.url} target="_blank" rel="noreferrer">{channel.url.replace(/^https?:\/\//, '')}</a>
-                    ) : null}
-                  </li>
-                ))}
-                <li><strong>Trafic routier</strong><span>Flux géolocalisé autorisé · actualisation horaire</span></li>
-                <li><strong>Direct rue</strong><span>{communitySharing ? 'Signalements partagés et locaux · moins de 60 minutes' : 'Signalements locaux · partage actuellement indisponible'}</span></li>
-              </ul>
-            </div>
-          )}
         </>
       )}
     </section>
@@ -3541,7 +3473,7 @@ function SettingsHelpSection() {
     {
       id: 'settings',
       label: 'Paramètres',
-      text: 'Retrouvez les réseaux, les sources et les informations de l’application.'
+      text: 'Retrouvez les réseaux et les informations de l’application.'
     },
   ]
   return (
@@ -3586,7 +3518,7 @@ function LegalSection() {
   const clauses: { title: string; text: string }[] = [
     {
       title: 'Objet',
-      text: 'Dakar Bus est une application d’information sur les mobilités de la région de Dakar. Elle affiche des données publiées de manière traçable (snapshot GTFS daté) et un réseau de référence TER/BRT explicitement étiqueté comme tel.',
+      text: 'Dakar Bus est une application d’information sur les mobilités de la région de Dakar. Elle présente les réseaux, les trajets et les horaires disponibles.',
     },
     {
       title: 'Nature des données',
@@ -3597,12 +3529,8 @@ function LegalSection() {
       text: 'La position est demandée avec votre accord, utilisée uniquement dans l’appareil pour afficher les environs et n’est jamais transmise à un tiers. L’application ne conserve aucun compte, aucune trace de déplacement et aucun identifiant publicitaire.',
     },
     {
-      title: 'Sources et licences',
-      text: 'Fond cartographique © OpenStreetMap contributors (ODbL). Listes et positions TER/BRT issues de sources publiques (Sen TER, CETUD/SunuBRT, OpenStreetMap). Toute réutilisation doit conserver ces attributions.',
-    },
-    {
       title: 'Limites et responsabilité',
-      text: 'Les informations sont fournies en l’état, sans garantie d’exactitude ni de disponibilité. Il appartient à l’usager de vérifier l’information auprès du canal officiel de l’exploitant (SunuBRT, Sen TER, CETUD) avant un déplacement.',
+      text: 'Les informations sont fournies en l’état, sans garantie d’exactitude ni de disponibilité. L’usager doit tenir compte des éventuelles évolutions du service avant un déplacement.',
     },
     {
       title: 'Gouvernance des données',
@@ -3642,7 +3570,7 @@ function ChangelogSection() {
         'Correspondances : les pôles d’échange entre TER, BRT, DDD, AFTU et TATA sont déduits des positions déclarées (distance à vol d’oiseau portée à la marche, moins de 120 m entre deux arrêts d’un même pôle) et étiquetés « déclarée » ou « estimée ».',
         'Incertitude assumée : quand une ligne n’a pas de grille de fréquences publiée, le calcul bascule sur une fréquence estimée et la durée annoncée porte une marge plus large, affichée à côté du chiffre.',
         'Assistant : réponses en wolof aux questions en wolof, y compris transcrites phonétiquement (« naka laay def ngir dem garu ndakaaru »), trajet, arrêt le plus proche, où monter, correspondances, tarif, cadence et dernier départ. Le wolof produit est une base de phrases en attente de validation par des locuteurs, et cela reste dit.',
-        'Paramètres : huit sections actives — mobilité, langue, accessibilité, unités, confidentialité et position, sources, conditions d’utilisation, hors ligne. Chaque choix filtre réellement le calcul, change les unités affichées, pose l’échelle de texte et le contraste, autorise ou refuse la position et le micro.',
+        'Paramètres : sections actives — mobilité, langue, accessibilité, unités, confidentialité et position, conditions d’utilisation, hors ligne. Chaque choix filtre réellement le calcul, change les unités affichées, pose l’échelle de texte et le contraste, autorise ou refuse la position et le micro.',
         'Mode hors ligne : le référentiel (arrêts, lignes, correspondances, tarifs publiés) est préparé sur l’appareil et vérifié par empreinte ; le fond de carte et le temps réel exigent toujours une connexion, et le panneau le dit.',
       ],
     },
@@ -3663,7 +3591,6 @@ function ChangelogSection() {
         'Heure de Dakar (UTC+0) : l’état de service est calculé exclusivement sur l’horloge locale de Dakar (Africa/Dakar), quel que soit le fuseau du téléphone.',
         'Codes hexadécimaux masqués : les codes couleur techniques (#003366, #00A859, etc.) ne sont plus affichés dans les textes de l’assistant, les réponses de recherche, ni la légende de la carte. Ils restent utilisés en interne pour le rendu visuel.',
         'Interactivité : les pastilles de la légende carte sont maintenant cliquables et ouvrent le détail du réseau correspondant.',
-        'Amplitudes de référence : TER 05:30–22:00, BRT 06:00–21:00, DDD 06:00–21:00, AFTU 06:00–21:00, TATA 06:00–21:00 (sources CETUD, SETER, TER Dakar).',
       ],
     },
     {
@@ -3681,8 +3608,8 @@ function ChangelogSection() {
       title: 'Alertes : GPS, arrêts à proximité et synthèse IA temps réel',
       items: [
         'Géolocalisation : à l’ouverture de l’onglet Alertes, le GPS est activé automatiquement (avec votre accord) pour détecter les arrêts TER/BRT/DDD/TATA dans un rayon de 1,5 km autour de vous ; un bandeau indique l’état du GPS (localisé, en cours, refusé).',
-        'Collecte multisource : la logique croise les flux autorisés CETUD, SENTER/SETER (TER), SunuBRT, Dakar Dem Dikk et le trafic routier géolocalisé, lorsqu’ils sont configurés sur le serveur. Seules les alertes confirmées de moins d’une heure sont affichées ; Direct rue est partagé si l’API est disponible et reste un témoignage non vérifié, traité par l’Assistant.',
-        'Synthèse IA : l’assistant résume les incidents confirmés en français et en wolof (modèle de base), sans créer de retard ni d’incident fictif. Les retards et conseils affichés proviennent des sources.',
+        'Collecte des alertes : seules les perturbations actives et récentes sont affichées ; Direct rue reste un témoignage non vérifié, traité par l’Assistant.',
+        'Synthèse IA : l’assistant résume les incidents confirmés en français et en wolof (modèle de base), sans créer de retard ni d’incident fictif.',
         'Classement : les alertes impactant les arrêts et lignes à proximité du voyageur s’affichent en premier (géofencing), avec pastille « À proximité » ; les alertes critiques (accident, route coupée) sont priorisées.',
         'Assistant : la question « Y a-t-il des bouchons sur mon trajet actuel ? » reçoit une réponse contextualisée à partir du résumé IA au lieu du message « pas de flux connecté » ; le wolof est joint comme seconde langue.',
       ],
@@ -3728,7 +3655,7 @@ function ChangelogSection() {
       title: 'Audit de sécurité et fiabilité',
       items: [
         'Réseau : les requêtes lentes sont annulées au bout de 12 secondes et l’application signale l’indisponibilité au lieu de rester figée.',
-        'Sécurité : liens de source limités aux adresses http(s), coordonnées sauvegardées validées, en-têtes de sécurité et politique de contenu au déploiement.',
+        'Sécurité : coordonnées sauvegardées validées, en-têtes de sécurité et politique de contenu au déploiement.',
         'Horaires : « service en cours » tient compte du jour courant, et non du jour recherché.',
         'Trajet : le résultat affiché correspond toujours aux points choisis ; une recherche plus récente remplace une recherche encore en cours.',
         'Accessibilité : listes et champs de recherche annoncés correctement aux lecteurs d’écran ; une erreur inattendue affiche un message de reprise.',
@@ -3754,7 +3681,7 @@ function ChangelogSection() {
         'Alertes : nouvelle vue « Direct rue » — les usagers signalent embouteillages, incidents, travaux et routes coupées. Signalements partagés si le serveur est disponible, sinon locaux, non vérifiés et retirés après 60 minutes.',
         'Trajet : titre « Planifier un trajet », couverture TER · BRT · DDD · TATA · AFTU, deux encadrés Départ/Destination avec inversion, et bouton « Rechercher mon itinéraire ».',
         'Trajet : la barre de recherche couvre les cinq mobilités et tous les arrêts déclarés (gares TER/SETER, stations BRT/SunuBRT, arrêts du snapshot). Un réseau sans arrêt déclaré l’explique au lieu d’être inventé.',
-        'Résultats : durée, correspondances, ligne empruntée et prochain départ avec son point vert. Les détails de provenance sont repliés dans « Détails et sources ».',
+        'Résultats : durée, correspondances, ligne empruntée et prochain départ avec son point vert.',
         'Charte : vert signature renforcé sur les bordures, puces actives et boutons principaux ; les textes longs sont relégués dans Paramètres → État des données.',
       ],
     },
@@ -3842,7 +3769,7 @@ function GovernancePanel({
     <div className="governance-body" aria-label="Gouvernance des données">
       <div className="panel-heading-row">
         <div>
-          <span className="eyebrow">PROVENANCE ET REVUE</span>
+          <span className="eyebrow">SUIVI ET REVUE</span>
           <h3>Catalogue local.</h3>
           <p>Du staging à la publication, chaque étape laisse une trace vérifiable.</p>
         </div>
@@ -3904,7 +3831,7 @@ function GovernancePanel({
           <span className="governance-empty-icon"><FileCheck2 size={18} /></span>
           <div>
             <strong>Aucune version stagée</strong>
-            <span>Le staging s’effectue avec <code>npm run stage:gtfs</code> sur une archive obtenue auprès d’une source vérifiable.</span>
+            <span>Le staging s’effectue avec <code>npm run stage:gtfs</code> sur une archive de données contrôlée.</span>
           </div>
         </div>
       )}
@@ -3922,8 +3849,7 @@ function GovernancePanel({
               <span className="governance-dataset-id">{dataset.datasetId}</span>
               <dl className="governance-dataset-meta">
                 <div><dt>Version</dt><dd>{dataset.datasetVersion ?? 'inconnue'}</dd></div>
-                <div><dt>Source</dt><dd>{dataset.sourceType ?? 'inconnue'}{dataset.serviceStatus ? ` · ${dataset.serviceStatus}` : ''}</dd></div>
-                <div><dt>Validité</dt><dd>{validityStatusLabel(dataset.validityStatus)}</dd></div>
+                                <div><dt>Validité</dt><dd>{validityStatusLabel(dataset.validityStatus)}</dd></div>
                 <div><dt>Intégrité</dt><dd>{integrityLabel(dataset)}</dd></div>
                 <div><dt>Décision</dt><dd>{dataset.reviewerId ? `${dataset.reviewerId} · ${formatTimestamp(dataset.reviewedAt)}` : 'aucune décision'}</dd></div>
                 <div><dt>Publication</dt><dd>{dataset.publicationStatus}</dd></div>

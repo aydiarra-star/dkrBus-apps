@@ -3,8 +3,8 @@ import type { FitBoundsOptions } from 'leaflet'
 import { Circle, MapContainer, Polyline, Rectangle, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import type { PublishedStop, SnapshotBounds } from '../domain/published'
 import { type CorridorLine, type CorridorStop } from '../domain/corridors'
-import { formatFrequencyPeriod, formatSourceVerification } from '../domain/frequencies'
-import { isValidLatLng, safeHttpUrl } from '../domain/http'
+import { formatFrequencyPeriod } from '../domain/frequencies'
+import { isValidLatLng } from '../domain/http'
 import { mobilityPaint } from '../domain/mobilityColors'
 import { trackPositionsForLine } from '../domain/terTrackGeometry'
 import { brtTrackPositionsForLine } from '../domain/brtTrackGeometry'
@@ -415,7 +415,7 @@ function TransitMapView({
       aria-label="Carte interactive de l’agglomération de Dakar et de ses dessertes périphériques"
     >
       <TileLayer
-        attribution={`<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>${searchRoutePositions.length > 1 ? ' · Itinéraire routier : OSRM' : ''}`}
+        attribution={`© OpenStreetMap${searchRoutePositions.length > 1 ? ' · Itinéraire routier : OSRM' : ''}`}
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         maxZoom={19}
       />
@@ -506,13 +506,7 @@ function TransitMapView({
                   ))}
                   <small>
                     {line.frequencyStatus === 'OFFICIAL_REFERENCE' ? 'Fréquence officielle de référence' : 'Fréquence inconnue'}
-                    {' · '}{formatSourceVerification(line.frequencySource)}
                   </small>
-                  {safeHttpUrl(line.frequencySource.sourceUrl) && (
-                    <a className="map-frequency-source" href={safeHttpUrl(line.frequencySource.sourceUrl) ?? undefined} target="_blank" rel="noreferrer">
-                      Source : {line.frequencySource.authority}
-                    </a>
-                  )}
                   <span className="map-frequency-disclaimer">Fréquence de service uniquement · pas un prochain passage.</span>
                 </div>
               </Tooltip>

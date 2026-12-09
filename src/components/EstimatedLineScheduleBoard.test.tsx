@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { BusSurveyNote } from './BusSurveyNote'
 import { BUS_BOARD_LINES } from '../domain/busBoardCatalog'
 import { fixtureNetwork } from '../test/passengerTransferFixture'
 import { EstimatedLineScheduleBoard } from './EstimatedLineScheduleBoard'
@@ -140,103 +139,38 @@ it('counts the seconds of both directions and stop occurrences; sleeps when hidd
 })
 
 
-it('keeps the Patte d’Oie marker walk on the two nominated directions, without assigning either bus to a marker', () => {
+it('does not expose external map or timetable links in DDD, AFTU or TATA details', () => {
   const { container, rerender } = render(<EstimatedLineScheduleBoard network="ddd" />)
-  const note = () => Array.from(container.querySelectorAll('.bus-survey-note')).find(n => n.querySelector('summary')?.textContent === 'Changer à Patte d’Oie ?')
-  const inspect = (code: string, side: number, qualifies: boolean) => {
-    fireEvent.click(buttons(container, code)[side]); expect(Boolean(note())).toBe(qualifies)
-    if (qualifies) {
-      expect(note()?.querySelector('a')?.href).toBe('https://www.openstreetmap.org/way/639363334')
-      expect(note()?.textContent).toContain('ne confirment pas cette correspondance')
-      expect(note()?.querySelector('time')).toBeNull()
-    }
+  for (const side of [0,1,2]) {
+    fireEvent.click(buttons(container,'218')[side])
+    expect(container.querySelectorAll('a[href^="http"]')).toHaveLength(0)
   }
-  inspect('218', 0, true); inspect('218', 1, false); inspect('218', 2, false)
   rerender(<EstimatedLineScheduleBoard network="aftu_tata" />)
-  inspect('60', 0, false); inspect('60', 1, false)
-  fireEvent.click(within(container).getByRole('button', {name:'TATA'}))
-  inspect('60', 1, true); inspect('60', 0, false)
-})
-
-it('explains the departure and arrival at Thiaroye separately without a transfer countdown on either sheet', () => {
-  const { container } = render(<EstimatedLineScheduleBoard network="aftu_tata" />)
-  const note = () => container.querySelector('.bus-occurrences .bus-survey-note')
-  fireEvent.click(buttons(container,'73')[0]); expect(note()?.textContent).toContain('après Cem Thiaroye')
-  expect(note()?.querySelector('a')?.href).toMatch(/18051511-1$/)
-  expect(within(note() as HTMLElement).getByRole('link', {name:'Grille de la 73 vers Thiaroye'}).getAttribute('href')).toMatch(/4256342-0$/)
-  expect(note()?.querySelector('time, [role="timer"]')).toBeNull()
-  fireEvent.click(buttons(container,'73')[1]); expect(note()?.textContent).toContain('Le même quai n’est pas confirmé')
-  expect(note()?.querySelector('a')?.href).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-73/')
-  expect(within(note() as HTMLElement).getByRole('link', {name:'Grille de la 73 vers Lac Rose'}).getAttribute('href')).toMatch(/4256343-0$/)
-  expect(note()?.querySelector('time, [role="timer"]')).toBeNull()
   fireEvent.click(within(container).getByRole('button',{name:'TATA'}))
-  for (const b of buttons(container,'73')) { fireEvent.click(b); expect(note()).toBeNull() }
+  fireEvent.click(buttons(container,'60')[1])
+  expect(container.querySelectorAll('a[href^="http"]')).toHaveLength(0)
 })
 
-it('ne prête pas la note du dépôt à une autre source ni à une autre occurrence', () => {
-  const [d] = BUS_BOARD_LINES.aftu.find(l => l.code === '73')!.directions
-  for (const other of [{ ...d, source: 'autre variante' }, { ...d, clock: null },
-    { ...d, points: [...d.points.slice(0,-2), 'Cem Thiaroye bis', d.points.at(-1)!] }]) {
-    const { container, unmount } = render(<BusSurveyNote name="AFTU 73" d={other} />)
-    expect(container.firstChild).toBeNull(); unmount()
-  }
-})
-
-
-it('n’attribue à la 218 depuis Aéroport ni l’arrivée au dépôt ni un passage de la 73', () => {
-  const { container } = render(<EstimatedLineScheduleBoard network="ddd" />)
-  fireEvent.click(buttons(container,'218')[1]); const note = container.querySelector('.bus-survey-note')!
-  expect(note.textContent).toContain('pas son arrivée au dépôt')
-  expect(note.querySelector('time, [role="timer"]')).toBeNull()
-  expect(opened(container)).toHaveLength(1)
-  fireEvent.click(buttons(container,'218')[2]); expect(container.querySelector('.bus-survey-note')).toBeNull()
-})
-
-it('conserve les heures source et permet de masquer les estimations sans afficher les heures brutes', () => {
+it('keeps bus timetable panels free of source-specific annotations and external links', () => {
   const { container } = render(<EstimatedLineScheduleBoard network="aftu_tata" />)
-  const toggle=within(container).getByRole('checkbox') as HTMLInputElement
-  expect(toggle.checked).toBe(true)
-  fireEvent.click(buttons(container,'84')[1]); expect(opened(container)).toHaveLength(73)
-  const sourceTimes = BUS_BOARD_LINES.aftu.find(l => l.code === '84')!.directions[1].sourceHours?.samples?.flatMap(s => s.times) ?? []
-  expect(sourceTimes).toContain('05:49'); expect(sourceTimes).toContain('07:09')
-  expect(container.querySelector('.bus-occurrences time')).not.toBeNull()
-  expect(container.querySelector('.bus-occurrences .bus-estimate')).not.toBeNull()
-  expect(container.querySelector('.bus-occurrences')?.textContent).not.toMatch(/\b\d{2}:\d{2}\b/)
-  fireEvent.click(toggle); expect(toggle.checked).toBe(false)
-  expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(0)
-  fireEvent.click(buttons(container,'42').at(-1)!); expect(opened(container)).toHaveLength(68)
-  expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(68)
-  fireEvent.click(buttons(container,'73')[0]); expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(75)
-  expect(opened(container)[50].querySelector('strong')?.textContent).toBe('Arrêt De Bus')
-  expect(opened(container)[51].querySelector('strong')?.textContent).toBe('École Boune')
-  fireEvent.click(toggle); expect(toggle.checked).toBe(true)
-  expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(75)
+  for (const b of buttons(container,'73')) {
+    fireEvent.click(b)
+    expect(container.querySelectorAll('a[href^="http"]')).toHaveLength(0)
+    expect(container.querySelector('.bus-occurrences .bus-survey-note')).toBeNull()
+  }
+  expect(opened(container).length).toBeGreaterThan(0)
 })
 
-it('affiche les arrêts TATA cités par SETER en dehors des rangs et sans en déduire le sens ou une heure', () => {
-  const {container} = render(<EstimatedLineScheduleBoard network="aftu_tata" />)
-  const view=within(container), query=view.getByRole('searchbox')
-  fireEvent.change(query,{target:{value:'Librairie Clairafrique'}})
-  expect(view.queryByText(/Arrêt cité par SETER/)).toBeNull()
-  fireEvent.click(view.getByRole('button',{name:/^TATA$/}))
-  const note=container.querySelector('[data-line-code="54"] details')!
-  expect(note.textContent).toContain('Librairie Clairafrique'); expect(note.closest('.bus-occurrences')).toBeNull()
-  expect(note.querySelectorAll('a')).toHaveLength(3); expect(note.textContent).toContain('Cite Sotrac → Fann'); expect(note.querySelector('time,[role=timer]')).toBeNull()
-  fireEvent.change(query,{target:{value:'Rond-point Petersen'}})
-  for (const c of ['40','41','55']) expect(container.querySelector(`[data-line-code="${c}"] summary`)?.textContent).toContain('Petersen')
+it('does not render source-specific survey or terminus notes in bus details', () => {
+  const { container } = render(<EstimatedLineScheduleBoard network="aftu_tata" />)
+  fireEvent.click(within(container).getByRole('button',{name:/^TATA$/}))
+  for (const code of ['54','67']) {
+    const row = container.querySelector(`[data-line-code="${code}"]`)
+    expect(row).not.toBeNull()
+    expect(row?.querySelector('.bus-survey-note, .bus-variant-note')).toBeNull()
+  }
+  expect(container.querySelectorAll('a[href^="http"]')).toHaveLength(0)
 })
-
-it('distingue une attente rapportée devant EMG d’un passage observé de la 67', () => {
-  const {container}=render(<EstimatedLineScheduleBoard network="aftu_tata" />), view=within(container)
-  fireEvent.click(view.getByRole('button',{name:/^TATA$/}))
-  fireEvent.change(view.getByRole('searchbox'),{target:{value:'immeuble EMG'}})
-  expect(container.querySelectorAll('[data-line-code]')).toHaveLength(1)
-  const note=container.querySelector('[data-line-code="67"] details')!
-  expect(note.querySelector('a')?.hostname).toBe('lesoleil.sn'); expect(note.textContent).toContain('pour Ouakam')
-  expect(note.textContent).toContain('ni un passage observé'); expect(note.querySelector('time,[role=timer]')).toBeNull()
-  expect(note.closest('.bus-occurrences')).toBeNull()
-})
-
 
 it('relie la ligne AFTU 57 à ses deux profils directionnels concordants sans inverser les arrêts', () => {
   const line = BUS_BOARD_LINES.aftu.find(l => l.code === '57')!

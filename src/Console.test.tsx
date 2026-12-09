@@ -171,7 +171,7 @@ describe('console with a reviewer session', () => {
     const evidenceFields = screen.getAllByLabelText('Preuve constatée')
     expect(evidenceFields).toHaveLength(REQUIRED_ATTESTATIONS.length)
     evidenceFields.forEach((field, index) => fireEvent.change(field, { target: { value: `Preuve constatée ${index}` } }))
-    fireEvent.change(screen.getAllByLabelText('URL de preuve (facultative hors source_identity)')[0], {
+    fireEvent.change(screen.getAllByLabelText('Référence de contrôle (facultative hors identité)')[0], {
       target: { value: 'https://example.invalid/feed' },
     })
     fireEvent.change(screen.getByLabelText('Note de revue (facultative)'), { target: { value: 'Dossier vérifié.' } })

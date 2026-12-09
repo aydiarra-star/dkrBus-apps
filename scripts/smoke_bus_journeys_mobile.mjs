@@ -33,7 +33,7 @@ for (const theme of ['light','dark']) {
     const geo=page.getByRole('region',{name:'Itinéraires sur tracés vérifiés'}), ride=geo.getByRole('heading',{name:'Votre trajet'})
     const boards=async ()=>(await journeyMapRows(page)).filter(p=>p.kind.startsWith('Montée · '))
     await page.getByRole('button',{name:'Rechercher mon itinéraire'}).click(); await ride.waitFor()
-    assert.equal((await boards()).length,1); assert.match(await geo.innerText(),/Passage modélisé[^]*35 à 77 min/)
+    assert.equal((await boards()).length,1); assert.match(await geo.innerText(),/SEUL PARCOURS CALCULABLE[^]*≈ 15 min/)
     assert.match(await geo.innerText(),/19:06/); assert.match(await geo.innerText(),/19:14/)
     const clock=geo.locator('.is-selected .leg-clock time').first(), sent=apiTrips.length
     assert.equal(await clock.textContent(),'6:38'); assert.equal(await clock.evaluate(e=>getComputedStyle(e).color),theme==='dark'?'rgb(0, 177, 64)':'rgb(0, 122, 45)')

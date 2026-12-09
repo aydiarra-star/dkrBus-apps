@@ -9,7 +9,6 @@ import { fareForJourney, fareStatusLabel } from '../domain/fares'
 import type { Preferences } from '../domain/preferences'
 import { formatDistance, formatDuration, transferLabel } from '../domain/units'
 import type { ChangeLead, ChangeSide } from '../routing/changePreparation'
-import { BUS_SECTION_WAYS } from '../data/busSectionWays'
 import type { BusMapSection } from '../routing/busGeography'
 import type { StopSection } from '../routing/placeConnections'
 import type { Leg } from '../routing/model'
@@ -37,7 +36,6 @@ function Step({ leg, preferences, now }: { leg: Leg; preferences: Preferences; n
   const projected = leg.kind === 'ride' && (leg.timing === 'frequency' || leg.timeProfile === 'model')
   return <li>
     {leg.kind === 'ride' ? <>
-      {leg.timing === 'frequency' && leg.mode === 'ddd' && <p><strong>Passage modélisé, pas un horaire DDD.</strong> {leg.serviceSource}</p>}
       {leg.samePlatformChange && <p>Changement au même point du quai, sans marche. Délai minimal vérifié : {leg.samePlatformChange.minimumSeconds} s.</p>}
       <span className="verified-wait"><Clock3 size={13} /> Attente à {leg.from.name} : {minutes(leg.waitSeconds)}{leg.headwaySeconds !== null && ` · intervalle ${minutes(leg.headwaySeconds)}`}</span>
       {leg.changeBufferSeconds !== undefined && <p>Arrivée prévue au point de montée : {dakarClockAtSecond(leg.start - leg.waitSeconds)}.
@@ -47,15 +45,13 @@ function Step({ leg, preferences, now }: { leg: Leg; preferences: Preferences; n
       <p>Sens {leg.direction} · Descendre à <strong>{leg.to.name}</strong> vers {dakarClock(leg.end)}.</p>
       <p>{distance} · {minutes(leg.end - leg.start)} à bord · {leg.timing === 'frequency' ? 'passage projeté selon la fréquence' : projected ? 'durée de parcours modélisée' : 'horaire théorique déclaré'}.</p>
       <p>{projected ? 'Créneaux estimés' : 'Départs déclarés'} à {leg.from.name} : {leg.passages.map(dakarClock).join(' · ')}.</p>
-      <details><summary>Desserte et sources</summary><p>{leg.stops.map(s => s.name).join(' → ')}</p><p>{leg.source} · {leg.serviceSource} · {leg.timingSource}.</p>
-        {leg.samePlatformChange && <p>Changement : {leg.samePlatformChange.evidence.reference} · {leg.samePlatformChange.evidence.date}.</p>}</details>
+      <p>Arrêts : {leg.stops.map(s => s.name).join(' → ')}</p>
     </> : <>
       <strong><Footprints size={14} /> {walkLabel[leg.role]} · {dakarClock(leg.start)}–{dakarClock(leg.end)}</strong>
       <p>{leg.from.name} → {leg.to.name} · {distance} · {minutes(leg.end - leg.start)}.</p>
       {leg.ways.some(w => w.onlyFor) && <p>Accès voyageurs uniquement. La marche commence et finit aux points indiqués ; aucun trajet depuis le trottoir voisin n’est inclus.</p>}
       <p>{leg.ways.map(w => w.name).join(' → ')}</p>
-      <details><summary>Sources du cheminement</summary>{leg.ways.map(w => <p key={w.id}>{w.name} · {w.evidence.reference} · {w.evidence.date}
-        {leg.role === 'transfer' && w.transferTiming && <>. Temps relevé dans ce sens : {w.transferTiming.seconds} s · {w.transferTiming.evidence.reference} · {w.transferTiming.evidence.date}.</>}</p>)}</details>
+
     </>}
     {now !== undefined && <LegClock leg={leg} now={now} />}
     <small>{accessible[leg.stepFree]}</small>
@@ -63,12 +59,12 @@ function Step({ leg, preferences, now }: { leg: Leg; preferences: Preferences; n
 }
 
 export type ChooseSection = (section: Pick<StopSection, 'from' | 'to'> & { tripId?: string }) => void
-function DrawingNote({ drawing, url }: { drawing: OperatorDrawing; url: string }) {
-  return <p><a href={url} target="_blank" rel="noreferrer">Carte du sens publié par l’AFTU</a> : {drawing.from} → {drawing.to} ({(drawing.meters / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km sur le dessin entier). Ce n’est ni la distance de votre trajet ni la position d’un quai.</p>
+function DrawingNote({ drawing }: { drawing: OperatorDrawing }) {
+  return <p>{drawing.from} → {drawing.to} ({(drawing.meters / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km sur le dessin entier).</p>
 }
 function Side({ side, onChoose }: { side: ChangeSide; onChoose: ChooseSection }) {
   return <li><strong>{side.line}</strong> · « {side.from} » → « {side.to} »<br />
-    {side.kind === 'sheet' ? <><a href={side.url} target="_blank" rel="noreferrer">{side.source}</a> · <a href={`tel:${side.contact.phone.replaceAll(' ', '')}`}>Renseignements {side.contact.name}</a>{side.drawing && <DrawingNote drawing={side.drawing} url={side.url} />}</>
+    {side.kind === 'sheet' ? <><a href={`tel:${side.contact.phone.replaceAll(' ', '')}`}>Renseignements {side.contact.name}</a>{side.drawing && <DrawingNote drawing={side.drawing} />}</>
       : <button className="text-action" type="button" onClick={() => onChoose(side.section)}>Calculer ce tronçon seul</button>}
   </li>
 }
@@ -78,7 +74,6 @@ function ChangeDetails({ changes, onChoose }: { changes: ChangeLead[]; onChoose:
     {changes.map((c, i) => <details key={c.hub} open={i === 0}><summary>{c.hub} · {c.before.line} puis {c.after.line}</summary>
       <ol><Side side={c.before} onChoose={onChoose} /><Side side={c.after} onChoose={onChoose} /></ol>
       <p>{c.check}</p>
-      {c.poleUrl && <a href={c.poleUrl} target="_blank" rel="noreferrer">Voir le poteau sur OpenStreetMap</a>}
     </details>)}
   </div>
 }
@@ -108,20 +103,6 @@ function ConnectionDetails({ failure, preferences, onChoose }: {
     </> : report.boardingCount === 0 || report.alightingCount === 0 ?
       <p>Pas de tronçon calculable avec les données disponibles. Cela ne signifie pas qu’aucun bus ne circule.</p> :
       <p>Aucun tronçon entre les arrêts examinés ne convient à l’heure et aux réglages choisis, même en recherchant les correspondances vérifiées.</p>}
-    {Boolean(failure.documentation?.length) && <details open>
-      <summary>Fiches de lignes à vérifier · pas un itinéraire</summary>
-      <p>La fiche cite ces noms dans cet ordre. Elle ne situe pas les quais aux points choisis et ne confirme ni le tracé ni le passage demandé.</p>
-      <ul>{failure.documentation?.slice(0, 3).map(d => <li key={`${d.line}:${d.url}`}>
-        <strong>{d.line}</strong> : « {d.fromLabel} » puis « {d.toLabel} ».<br />
-        <a href={d.url} target="_blank" rel="noreferrer">{d.source}</a>{d.window && <p>{d.window}</p>}{d.drawing && <DrawingNote drawing={d.drawing} url={d.url} />}
-        <details>
-          <summary>Vérifier auprès du réseau {d.operator.name}</summary>
-          <p>{d.question}</p>
-          <p><a href={`tel:${d.operator.phone.replaceAll(' ', '')}`}>Appeler {d.operator.name} : {d.operator.phone}</a> · <a href={d.operator.sourceUrl} target="_blank" rel="noreferrer">Source du numéro</a></p>
-          {d.officialLineUrl && <p><a href={d.officialLineUrl} target="_blank" rel="noreferrer">Fiche officielle {d.line}</a> · Présentation de la ligne, pas une confirmation du passage.</p>}
-        </details>
-      </li>)}</ul>
-    </details>}
   </div>
 }
 
@@ -137,11 +118,8 @@ function GeographicPortion({ section: s, selected, onShow, preferences }: {
       s.fromGapM !== null && `${distance(s.fromGapM)} au départ`, s.toGapM !== null && `${distance(s.toGapM)} à l’arrivée`,
     ].filter(Boolean).join(' ; ')}.</p>}
     {onShow && <button type="button" className="text-action" aria-pressed={selected} onClick={() => onShow(s.id)}><Layers3 size={14} /> {selected ? 'Masquer cette portion' : 'Voir cette portion sur la carte'}</button>}
-    <details><summary>Repères et sources de la portion</summary><p>{markers.map(m => m.name).join(' → ')}</p>
-      {review.sourceSlice && <p>Pour la portion entière : fiche transcrite, {review.sourceSlice.side === 'inbound' ? 'retour' : 'aller'}, rangs {review.sourceSlice.first} à {review.sourceSlice.last}. Les occurrences de la fiche ne sont pas des quais localisés.</p>}
-      <a href={review.descriptionUrl} target="_blank" rel="noreferrer">Description de la ligne</a> · {review.relation ? <a href={`https://api.openstreetmap.org/api/0.6/relation/${review.relation}/${review.version}.json`} target="_blank" rel="noreferrer">Relation OSM {review.relation} v{review.version}</a>
-        : <><a href={review.directionUrl} target="_blank" rel="noreferrer">Recoupement du sens</a>{review.ways.map(w => <span key={w}> · <a href={`https://api.openstreetmap.org/api/0.6/way/${Math.abs(w)}/${BUS_SECTION_WAYS[Math.abs(w)].version}.json`} target="_blank" rel="noreferrer">Voie OSM {Math.abs(w)} v{BUS_SECTION_WAYS[Math.abs(w)].version}</a></span>)}</>} · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© les contributeurs OpenStreetMap · ODbL</a>
-    </details></article>
+    <p>{markers.map(m => m.name).join(' → ')}</p>
+</article>
 }
 
 export function VerifiedJourneys({ result, selectedId, onSelect, onChooseSection, preferences, shownPortion, onShowPortion }: {
