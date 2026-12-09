@@ -274,6 +274,24 @@ Le sens Toubab Dialaw → Terminus Rufisque reste limité à une liste de dépar
 Page des départs terminus Toubab Dialaw : https://moovitapp.com/index/fr/transport_en_commun-time-228-Dakar-5996-1618037-18051444-4256209-0
 
 **Action accélérée suivante :** transcrire la matrice complète de 53 arrêts du sens Yenne dans une source versionnée, avec profils séparés semaine/samedi/dimanche et courses individuelles ; puis rechercher une vraie matrice par rang pour le sens Toubab Dialaw → Rufisque. Ne pas convertir la seule liste de départs du terminus en horaires intermédiaires.
+
+## Nouveau candidat DDD 210 — deux matrices horaires disponibles, identité à rattacher au catalogue
+
+Une recherche parallèle a trouvé deux pages horaires distinctes pour la ligne 210 de Dakar Dem Dikk :
+
+- **Tivaouane Peul** : 54 arrêts, départ Gare Baux Maraîchers, matrice horaire par arrêt avec 31 départs en semaine et 27 le week-end ; service annoncé 05:25–21:55 en semaine et 05:35–21:37 le week-end.
+- **Baux Maraîchers** : 51 arrêts, départ Arrêt De Bus, matrice horaire par arrêt avec 34 départs en semaine et 29 le week-end ; service annoncé 05:20–21:50 en semaine et 05:30–21:50 le week-end.
+
+Les deux pages présentent des horaires individualisés par rang et des colonnes distinctes selon les jours. Il s'agit donc d'un candidat plus avancé que les lignes dont on ne possède qu'une amplitude ou une fréquence. Les nombres d'arrêts diffèrent entre les deux sens (54 contre 51) : ne pas inverser artificiellement la séquence et ne pas supposer une correspondance rang à rang.
+
+Sources horaires :
+- Tivaouane Peul : https://moovitapp.com/index/fr/transport_en_commun-time-210-Dakar-5996-1618037-18051469-4256259-0
+- Baux Maraîchers : https://moovitapp.com/index/fr/transport_en_commun-time-210-Dakar-5996-1618037-18051469-4256258-0
+- Fiche Tivaouane Peul (54 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-210-Dakar-5996-1618037-18051469-1
+- Fiche Baux Maraîchers (51 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-line-210-Dakar-5996-1618037-18051469-0
+
+**Statut : CANDIDAT À TRANSCRIRE / RATTACHEMENT À CONFIRMER.** La ligne 210 n'est pas présente dans le catalogue mobility-lines.json actuel de l'application. Avant intégration, vérifier que ce service DDD 210 est bien dans le périmètre commercial de Dakar Bus et récupérer les séquences ordonnées complètes des deux sens. La matrice seule ne suffit pas à construire les 54 et 51 points sans associer chaque ligne horaire au bon arrêt.
+
 ## Suite de recherche
 
 1. Priorité DDD 233 : intégrer les deux séquences et les deux grilles par rang dans des fichiers directionnels distincts, puis valider automatiquement les tableaux avant activation.
