@@ -232,7 +232,7 @@ export function AssistantChat({ context, onOpenJourney }: { context: AssistantCo
       // dans la langue de la réponse. Sans voix installée, rien n'est annoncé.
       const accessibility = getPreferences().accessibility
       if (accessibility.voiceGuidance && !failed && speechSynthesisSupported()) {
-        const spoken = text.split('\nSource : ')[0].slice(0, 420)
+        const spoken = stripPublicSourceTail(text).slice(0, 420)
         const started = speak({ text: spoken, lang: reply?.language ?? 'fr' })
         if (started) setSpeakingId(nextMessageId - 1)
       }
@@ -300,7 +300,7 @@ export function AssistantChat({ context, onOpenJourney }: { context: AssistantCo
       return
     }
     const lang = message.lang ?? 'fr'
-    const started = speak({ text: message.text.split('\nSource : ')[0], lang, onEnd: () => setSpeakingId(null) })
+    const started = speak({ text: stripPublicSourceTail(message.text), lang, onEnd: () => setSpeakingId(null) })
     if (!started) {
       setNotice(lang === 'wo'
         ? 'La lecture audio en wolof n’est pas disponible : aucune voix wolof dans ce navigateur. Le texte reste affiché.'
