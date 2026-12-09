@@ -162,7 +162,7 @@ try {
     assert.deepEqual(t.coverage,linesCoverage(lines));assert.equal(t.coverage.couvert+t.coverage.partiel,t.sourceStops);assert.equal(t.coverage['non documenté'],t.missing)
     assert.equal(t.stops,t.weeklyStops+t.onlySamples+t.missing);assert.equal(t.occurrences,t.stops+t.markers+t.origins)
   }
-  assert.equal(Object.values(summary).reduce((n,t)=>n+t.stops,0),4906,'Le catalogue M3 compte 4 906 rangs : ne pas modifier le dénominateur pour atteindre la cible')
+  assert.equal(Object.values(summary).reduce((n,t)=>n+t.stops,0),4986,'Le catalogue M3 compte 4 986 rangs après intégration DDD 233 : ne pas modifier le dénominateur pour atteindre la cible')
   for(const folder of ['src/data/weekly-cells','src/data/bus-sheets']) for(const file of await readdir(folder)) if(file.endsWith('.json'))assert(attachments.has(`${folder}/${file}`),`${folder}/${file} : fichier sans raccordement de panneau`)
   if(root){
     await mkdir(root,{recursive:true}); const save=(file,text)=>writeFile(join(root,file),text)
