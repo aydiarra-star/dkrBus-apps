@@ -195,9 +195,8 @@ for (const theme of ['light','dark']) {
     assert.equal(await wrapper.locator('.bus-occurrences li').count(),74); assert.equal(await clock.textContent(),'0:01')
     await page.clock.runFor(1000); assert.equal(await clock.count(),0); assert.match(await terminal.innerText(),/Fin de service/)
     await wrapper.getByRole('button',{name:'TATA',exact:true}).click(); await input.fill('immeuble EMG')
-    const report = wrapper.locator('details').filter({has:page.locator('summary',{hasText:'Attente rapportée'})})
-    await report.locator('summary').click(); assert.match(await report.innerText(),/pour Ouakam/)
-    assert.equal(await report.locator('time,[role=timer]').count(),0)
+    assert.equal(await wrapper.locator('.bus-survey-note, .bus-variant-note').count(),0)
+    assert.equal(await wrapper.locator('a[href^="http"]').count(),0)
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
     // Check the rendered cascade, not just the status attribute: a mobility
     // badge must not recolour the service light. The bus header is never a clock.
