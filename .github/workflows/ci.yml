@@ -139,6 +139,9 @@ jobs:
 
       - name: Verify versioned bus-board inventory
         run: cmp docs/passages-bus-par-ligne.md "$RUNNER_TEMP/bus-boards.md"
+
+      - name: Audit generated bus signs, gaps and passenger transfers
+        run: |
           node scripts/audit_bus_signs.mjs --dir "$RUNNER_TEMP/panneaux"
           diff -ru docs/panneaux "$RUNNER_TEMP/panneaux"
           python -m scripts.audit_bus_gaps --boards "$RUNNER_TEMP/panneaux" --output "$RUNNER_TEMP/lacunes"
