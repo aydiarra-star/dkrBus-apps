@@ -2760,7 +2760,7 @@ function RoutePanel({
       {journeyPlan && <VerifiedJourneys result={journeyPlan} shownPortion={shownPortion} onShowPortion={onShowPortion} selectedId={selectedId} onSelect={onSelectTrip} onChooseSection={onChooseSection} preferences={preferences} />}
       {routeAttempted ? (
         stepFreeOnly ? <p className="verified-hint">Les horaires directs sans preuve d’accessibilité ne sont pas proposés avec le filtre sans marches.</p>
-          : <RouteOutcome journey={journey} dataAvailable={dataAvailable} />
+          : <RouteOutcome journey={journey} />
       ) : !journeyPlan && (
         <div className="route-truth-card"><div className="route-truth-icon"><ShieldCheck size={17} /></div>
           <div><strong>Choisissez un départ et une destination.</strong></div>
@@ -2772,9 +2772,8 @@ function RoutePanel({
 }
 
 
-function RouteOutcome({ journey, dataAvailable }: {
+function RouteOutcome({ journey }: {
   journey: JourneyState
-  dataAvailable: boolean
 }) {
   const now = usePassageClock(journey.status === 'ready' && journey.search?.results.some(r => r.departureStatus === 'SCHEDULED') === true)
   if (journey.status === 'loading') {
