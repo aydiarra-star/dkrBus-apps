@@ -144,6 +144,33 @@ Références de recherche :
 - Moovit, itinéraire Rebeuss (43 rangs) : https://moovitapp.com/index/fr/transport_en_commun-line-56-Dakar-5996-1618038-18051483-1
 - Moovit, grille Rebeuss identifiée mais non accessible pendant cette passe : https://moovitapp.com/index/fr/transport_en_commun-time-56-Dakar-5996-1618038-18051483-4256287-0
 
+
+
+## Complément DDD 228 — clarification des deux grilles
+
+La récupération des pages horaires permet de préciser le statut documentaire :
+
+- **Terminus Rufisque → Toubab Dialaw (direction Yenne)** : la page « Yenne Prévu » fournit une matrice horaire par rang d'arrêt et par course, avec tableaux distincts en semaine, samedi et dimanche. L'origine affichée est Terminus Rufisque ; les 53 rangs de la séquence Moovit sont dans le même sens. Cette direction est donc candidate à transcription complète, après contrôle rang par rang.
+- **Toubab Dialaw → Terminus Rufisque (direction Rufisque)** : la page « Rufisque Prévu » fournit les départs à l'origine Toubab Dialaw, avec listes distinctes semaine/samedi/dimanche, mais pas la matrice des passages aux 53 arrêts. Cela ne permet pas de calculer des comptes à rebours intermédiaires fiables.
+
+Décision inchangée : **REVIEW_ONLY** pour l'activation bidirectionnelle. Il faut récupérer la grille par arrêt du sens Toubab Dialaw → Rufisque ; on peut préparer séparément la transcription de la grille Yenne sans publier un seul sens prématurément.
+
+Références :
+- Grille détaillée Yenne, Terminus Rufisque → Toubab Dialaw : https://moovitapp.com/index/fr/transport_en_commun-time-228-Dakar-5996-1618037-18051444-4730608-0
+- Départs à l'origine Rufisque (Toubab Dialaw → Terminus Rufisque) : https://moovitapp.com/index/fr/transport_en_commun-time-228-Dakar-5996-1618037-18051444-4256209-0
+- Séquence Toubab Dialaw → Terminus Rufisque, 53 arrêts : https://moovitapp.com/index/fr/transport_en_commun-line-228-Dakar-5996-1618037-18051444-0
+- Séquence Terminus Rufisque → Toubab Dialaw, 53 arrêts : https://moovitapp.com/index/fr/transport_en_commun-line-228-Dakar-5996-1618037-18051444-1
+
+## AFTU 37 — deux séquences identifiées, pas de grille horaire par rang
+
+Moovit expose deux directions distinctes de 53 arrêts : Avenue Petersen, 15 → Arrêt De Bus (Guédiawaye), et Arrêt De Bus → Avenue Petersen, 15 (Rebeuss). Les horaires publics actuellement récupérés sont des plages de service et des fréquences, qui diffèrent selon le sens et le jour : Guédiawaye 04:50–21:57 en semaine (13 min affichées), 05:00–21:52 le week-end (23 min) ; Rebeuss 04:45–21:55 en semaine (10 min), 05:10–21:57 le week-end (19 min).
+
+Ces données confirment les deux séquences et les amplitudes, mais ne constituent pas une grille de passage par arrêt. **REVIEW_ONLY** : ne pas transformer ces fréquences en horaires précis pour les 53 arrêts.
+
+Références :
+- Séquence Guédiawaye : https://moovitapp.com/index/fr/transport_en_commun-line-37-Dakar-5996-1618038-18051492-0
+- Séquence Rebeuss : https://moovitapp.com/index/fr/transport_en_commun-line-37-Dakar-5996-1618038-18051492-1
+
 ## Suite de recherche
 
 1. Priorité DDD 233 : intégrer les deux séquences et les deux grilles par rang dans des fichiers directionnels distincts, puis valider automatiquement les tableaux avant activation.
@@ -156,7 +183,7 @@ Références de recherche :
 ## État de cette passe
 
 - Inventaire des lignes sans liste dans les deux sens : relu.
-- Trois candidats horaires détaillés examinés : AFTU 26, DDD 233 et DDD 228 ; une grille directionnelle AFTU 56 récupérée.
+- Trois candidats horaires détaillés examinés : AFTU 26, DDD 233 et DDD 228 ; une grille directionnelle AFTU 56 récupérée. Compléments : DDD 228 dispose d'une grille par arrêt dans le sens Yenne et seulement des départs d'origine dans le sens Rufisque ; AFTU 37 dispose de deux séquences et de fréquences, sans grille par rang.
 - Données voyageurs modifiées : non.
 - Comptes à rebours ajoutés : non, faute de concordance complète pour AFTU 26 et faute de grilles directionnelles sûres pour DDD 228.
 - TER/BRT : inchangés.
