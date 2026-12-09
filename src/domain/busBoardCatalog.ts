@@ -199,19 +199,24 @@ function dddDirections(r: PublicBusLineReference): BusBoardDirection[] {
     const sheet = DDD_PALAIS_PAIRS[c]
     const moovit = sheet && `https://moovitapp.com/index/fr/transport_en_commun-line-${c.toLowerCase()}-Dakar-5996-1618037-${sheet.moovitId}`
     if (sheet) {
-      const url = `${moovit}-1`
-      const go = direction('ddd', c, 'outbound', sheet.toPalais, 'arrêts', url, { week: sheet.weekToPalais, duration: sheet.durationToPalais, originBasis: url })
+      const url = sheet.timeToPalaisUrl ?? `${moovit}-1`
+      const go = direction('ddd', c, 'outbound', sheet.toPalais, 'arrêts', url, {
+        week: sheet.weekToPalais, duration: sheet.durationToPalais, originBasis: url,
+        ...(sheet.offsetsToPalais && { offsets: sheet.offsetsToPalais.map(m => m * MINUTE), offsetBasis: 'Moovit · première course de la grille, écarts par rang' }),
+      })
       if (c === '16B' && go.clock?.kind === 'model') {
         const profiles = checkpointProfiles(go.points, DDD16B_CHECKPOINTS)
         go.clock = profiles ? { ...go.clock, offsetsMs:profiles[0], peakOffsetsMs:profiles[1], offsetBasis:'Moovit · points horodatés 00:00 / 07:00 et interpolation' } : null
       }
       pair.push({ ...go, label:'Aller · fiche détaillée' })
     }
-    const d = direction('ddd', c, ['217','218'].includes(c) ? 'outbound' : 'inbound', DDD_NUMBERED_VARIANTS[c as keyof typeof DDD_NUMBERED_VARIANTS], 'arrêts', g.sourceUrl, {
-      week: c === '218' ? { ...week, sunday: [] } : week, originBasis: g.sourceUrl,
-      ...(sheet && { duration: sheet.durationFromPalais, offsetBasis:`Durée Moovit du sens · ${moovit}-0 · interpolation par rang` }),
+    const backSource = sheet?.timeFromPalaisUrl ?? g.sourceUrl
+    const d = direction('ddd', c, ['217','218'].includes(c) ? 'outbound' : 'inbound', DDD_NUMBERED_VARIANTS[c as keyof typeof DDD_NUMBERED_VARIANTS], 'arrêts', backSource, {
+      week: c === '218' ? { ...week, sunday: [] } : week, originBasis: backSource,
+      ...(sheet && { duration: sheet.durationFromPalais, offsetBasis:`Durée Moovit du sens · ${backSource} · interpolation par rang` }),
+      ...(sheet?.offsetsFromPalais && { offsets: sheet.offsetsFromPalais.map(m => m * MINUTE), offsetBasis: 'Moovit · première course de la grille, écarts par rang' }),
     })
-    pair.push({ ...d, directionPage:g.sourceUrl, label: `${d.label} · fiche détaillée` })
+    pair.push({ ...d, directionPage:backSource, label: `${d.label} · fiche détaillée` })
   }
   if (c === '23') for (const [i,g] of DDD23_DIRECTIONS.entries()) {
     const source = `https://moovitapp.com/index/fr/transport_en_commun-line-23-Dakar-5996-1618037-18051449-${i}`
