@@ -3533,7 +3533,6 @@ function LegalSection() {
       text: 'La position est demandée avec votre accord, utilisée uniquement dans l’appareil pour afficher les environs et n’est jamais transmise à un tiers. L’application ne conserve aucun compte, aucune trace de déplacement et aucun identifiant publicitaire.',
     },
     {
-    {
       title: 'Limites et responsabilité',
       text: 'Les informations sont fournies en l’état, sans garantie d’exactitude ni de disponibilité. L’usager doit tenir compte des éventuelles évolutions du service avant un déplacement.',
     },
