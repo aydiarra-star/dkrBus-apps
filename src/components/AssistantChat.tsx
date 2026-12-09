@@ -37,8 +37,8 @@ interface ChatMessage extends AssistantMessage {
 }
 
 function stripPublicSourceTail(text: string) {
-  return text.split(/\\r?\\n(?:Sources?|Références?)\\s*:/i)[0]
-    .split(/\\\\n(?:Sources?|Références?)\\s*:/i)[0]
+  return text.split(/\r?\n(?:Sources?|Références?)\s*:/i)[0]
+    .split(/\\n(?:Sources?|Références?)\s*:/i)[0]
 }
 
 function AssistantBubble({ message }: { message: ChatMessage }) {
