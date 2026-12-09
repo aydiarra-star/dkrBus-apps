@@ -292,6 +292,38 @@ Sources horaires :
 
 **Statut : CANDIDAT À TRANSCRIRE / RATTACHEMENT À CONFIRMER.** La ligne 210 n'est pas présente dans le catalogue mobility-lines.json actuel de l'application. Avant intégration, vérifier que ce service DDD 210 est bien dans le périmètre commercial de Dakar Bus et récupérer les séquences ordonnées complètes des deux sens. La matrice seule ne suffit pas à construire les 54 et 51 points sans associer chaque ligne horaire au bon arrêt.
 
+
+## Rectification après ouverture des pages complètes — DDD 210 et DDD 233
+
+Cette section remplace toute formulation antérieure qui laissait entendre que les deux directions DDD 210 disposent déjà de matrices par arrêt complètes.
+
+### DDD 233 — matrices consultables dans les deux sens
+
+Les deux pages horaires ont maintenant été ouvertes sur leurs tableaux détaillés :
+- **Gare Baux Maraîchers → Gare Palais** : matrice par arrêt de 41 colonnes, avec les horaires de semaine, samedi et dimanche.
+- **Gare Palais → Gare Baux Maraîchers** : matrice par arrêt de 39 colonnes, avec les horaires de semaine, samedi et dimanche.
+
+Les pages comprennent des courses individualisées. Les horaires ne doivent pas être reconstruits par cadence ou par simple décalage d'une première course. Les deux sens peuvent passer à la phase de transcription structurée, sous réserve d'un contrôle des 41/39 rangs avec les séquences correspondantes et d'un contrôle automatique des cellules manquantes/duplicatives.
+
+Pages détaillées :
+- Palais (41 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256293-0
+- Baux Maraîchers (39 arrêts) : https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256292-0
+
+### DDD 210 — une seule matrice détaillée confirmée à ce stade
+
+Rectification :
+- **Arrêt De Bus → Gare Baux Maraîchers** (51 arrêts) : la page ouverte contient bien une matrice par rang et 34 départs en semaine. Les horaires du week-end sont à contrôler dans les sections complètes de la page avant transcription.
+- **Gare Baux Maraîchers → Tivaouane Peul** (54 arrêts) : la page ouverte expose une liste de départs au terminus (31 départs en semaine et 27 le week-end), mais pas la matrice complète par rang dans la version accessible. La présence d'un extrait indexé avec quelques colonnes/arrêts ne suffit pas à valider les 54 rangs.
+
+Pages détaillées :
+- Tivaouane Peul : https://moovitapp.com/index/fr/transport_en_commun-time-210-Dakar-5996-1618037-18051469-4256259-0
+- Baux Maraîchers : https://moovitapp.com/index/fr/transport_en_commun-time-210-Dakar-5996-1618037-18051469-4256258-0
+
+Statuts opérationnels :
+- DDD 233 : **TRANSCRIPTION BIDIRECTIONNELLE À FAIRE** (matrices consultables, séquences 41/39 à aligner).
+- DDD 210 : **TRANSCRIPTION PARTIELLE SEULEMENT** (matrice 51 arrêts disponible ; sens 54 arrêts limité à la liste de départs terminus).
+Aucun horaire n'est activé tant que la transcription, les validations de séquence et les tests de cohérence n'ont pas réussi.
+
 ## Suite de recherche
 
 1. Priorité DDD 233 : intégrer les deux séquences et les deux grilles par rang dans des fichiers directionnels distincts, puis valider automatiquement les tableaux avant activation.
