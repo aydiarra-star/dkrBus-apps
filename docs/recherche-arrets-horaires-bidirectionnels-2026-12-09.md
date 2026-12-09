@@ -333,6 +333,10 @@ La page officielle « Système de données » du CETUD confirme l'existence de f
 - Contact de l'Observatoire indiqué sur cette page : observatoire@cetud.sn
 - Téléphone indiqué : +221 33 859 47 20
 
+
+Complément d'identification : le guide officiel CETUD de mobilité JOJ 2026 répertorie explicitement la ligne **233 — Baux Maraîchers–Palais** dans le réseau DDD. Cela confirme le rattachement général du corridor 233 au réseau DDD ; cela ne valide pas à lui seul chaque arrêt ni chaque heure de la page Moovit.
+Référence de contrôle : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf#page=23
+
 **Action accélératrice :** obtenir auprès du CETUD la version GTFS exploitable et sa date de validité, puis filtrer directement les trips de la ligne 233, comparer les deux stop_sequences et extraire les heures d'arrivée/départ par rang. Cela peut remplacer une transcription manuelle de plusieurs centaines de cellules.
 
 **Limite actuelle :** la page publique confirme l'existence du GTFS, mais ne fournit pas sur cette page de lien de téléchargement direct ni de version téléchargeable vérifiée. Le GTFS n'est donc pas considéré comme acquis ou intégré. Tant qu'un fichier n'est pas obtenu et validé, les pages horaires détaillées Moovit restent une preuve secondaire de transcription, et aucune donnée n'est activée par simple supposition.
