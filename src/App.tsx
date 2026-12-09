@@ -52,7 +52,6 @@ import { PassBiCountdownBoard, PassBiNetworkCountdown } from './components/PassB
 import { PassageArcs } from './components/PassageArcs'
 import { BusLineScheduleBoard, type ExplorerBusEdition } from './components/EstimatedLineScheduleBoard'
 import { MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'
-import { ExternalDirections } from './components/ExternalDirections'
 import { VerifiedJourneys, type ChooseSection } from './components/VerifiedJourneys'
 import { calculateRoadRoute, parseRoadRouteQuery } from './domain/roadRouting'
 import { TimetablePlanner } from './components/TimetablePlanner'
@@ -106,7 +105,7 @@ import {
 import type { PlannerEndpoint } from './domain/planner'
 import { NETWORK_SOURCES, type NetworkId, type NetworkSource } from './domain/network'
 import { MOBILITY_IDS, isMobilityId, mobilityFromLabel, mobilityFromStopId, type MobilityId } from './domain/mobilityColors'
-import { NETWORK_REFERENCE_DATA, formatFrequencyPeriod, formatSourceVerification } from './domain/frequencies'
+import { NETWORK_REFERENCE_DATA, formatFrequencyPeriod } from './domain/frequencies'
 import { formatPassageCountdown, nextCountdownTickDelay, nextReferencePassage, type NextPassage } from './domain/headways'
 import { getServiceDisplayState, serviceWindowForDay, type ServiceDisplayStatus } from './domain/serviceStatus'
 import { estimatedFrequencyReference, estimatedWaitMinutes } from './domain/estimatedWaits'
@@ -130,14 +129,12 @@ import {
   rankAlerts,
   relevantAlerts,
   trafficCheckedAtLabel,
-  sourceLabel,
-  OFFICIAL_ALERT_CHANNELS,
   ALERT_PROXIMITY_RADIUS_M,
   type RankedAlert,
   type TrafficSummaryContext,
 } from './domain/trafficAlerts'
 import { getRemainingMinutes } from './domain/truth'
-import { isValidLatLng, readJsonBody, safeHttpUrl, timedRequest } from './domain/http'
+import { isValidLatLng, readJsonBody, timedRequest } from './domain/http'
 import { ConsolePanel } from './Console'
 import {
   describeRouteType,
@@ -513,7 +510,6 @@ function App() {
   const [exploreFilter, setExploreFilter] = useState<NetworkId | 'all'>('all')
   const [selectedExploreNetwork, setSelectedExploreNetwork] = useState<NetworkId | null>(null)
   const [theme, setTheme] = useState<ThemeMode>(() => readInitialTheme())
-  const [alertInfoOpen, setAlertInfoOpen] = useState(false)
   /** Section technique de l’onglet Paramètres : console d’administration locale. */
   const [consoleOpen, setConsoleOpen] = useState(false)
   /** Réponse de l’assistant à la dernière recherche universelle. */
@@ -1758,8 +1754,8 @@ function App() {
               <button
                 type="button"
                 className="profile-button"
-                aria-label="À propos de Dakar Bus : mode d’emploi et sources"
-                onClick={() => { triggerHaptic(8); setActiveTab('settings'); setConsoleOpen(false); announce('Mode d’emploi, sources et CGU dans Paramètres.') }}
+                aria-label="À propos de Dakar Bus : mode d’emploi"
+                onClick={() => { triggerHaptic(8); setActiveTab('settings'); setConsoleOpen(false); announce('Mode d’emploi et conditions d’utilisation dans Paramètres.') }}
               >
                 <span>DB</span>
               </button>
@@ -1905,8 +1901,6 @@ function App() {
 
           {activeTab === 'alerts' && (
             <AlertsPanel
-              infoOpen={alertInfoOpen}
-              onToggleInfo={() => setAlertInfoOpen((open) => !open)}
               view={alertsView}
               onViewChange={setAlertsView}
               streetReports={activeStreetReports}
@@ -1948,8 +1942,7 @@ function App() {
                 />
               </SettingsDisclosure>
               <SettingsDisclosure title="Conditions d’utilisation"><LegalSection /></SettingsDisclosure>
-              <SettingsDisclosure title="Mises à jour"><ChangelogSection /></SettingsDisclosure>
-              <LocalConsoleSection
+                    <LocalConsoleSection
                 open={consoleOpen}
                 onToggle={() => setConsoleOpen((current) => !current)}
                 state={governance}
@@ -1961,7 +1954,7 @@ function App() {
 
         <footer className="sidebar-footer">
           <div className="footer-truth-mark"><ShieldCheck size={15} /><span>Pas de donnée, pas d’affirmation.</span></div>
-          <button type="button" className="footer-link" onClick={() => { setActiveTab('settings'); setConsoleOpen(false) }}>Aide, CGU & sources <ArrowRight size={13} /></button>
+          <button type="button" className="footer-link" onClick={() => { setActiveTab('settings'); setConsoleOpen(false) }}>Aide & CGU <ArrowRight size={13} /></button>
         </footer>
       </aside>
 
@@ -2525,8 +2518,6 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
             network.vehicleCount === null ? null : `${network.vehicleCount.toLocaleString('fr-FR')} bus`,
             network.gieCount === null ? null : `${network.gieCount} GIE`,
           ].filter((value): value is string => value !== null)
-          const sourceLabel = id === 'brt' ? 'CETUD / SunuBRT' : id === 'ter' ? 'TER / SETER' : 'CETUD'
-          const sourceHref = safeHttpUrl(network.source.sourceUrl)
           return (
             <article className={`network-reference-card reference-${id} mobility-${id}`} key={id}>
               <header className="network-reference-card-head">
@@ -2554,11 +2545,6 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
                   ))}
                 </ul>
               )}
-              <p className="network-reference-source">
-                Source : {sourceHref ? <a href={sourceHref} target="_blank" rel="noreferrer">{sourceLabel}</a> : sourceLabel}
-                {' · '}{formatSourceVerification(network.source)}
-              </p>
-              <p className="network-reference-validity">Validité calendaire : dates non précisées dans la référence locale.</p>
             </article>
           )
         })}
@@ -2576,8 +2562,6 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
             <span>F1 à F4 · horaires détaillés dans Explorer</span>
           </div>
           <p className="network-reference-service">Amplitude variable selon la liaison, le jour et les rotations publiées.</p>
-          <p className="network-reference-source">Sources : <a href="https://www.portdakar.sn/nos-services/trafic-passager/dakar-goree" target="_blank" rel="noreferrer">Port Autonome de Dakar</a> · <a href="https://transitrun.com/fr/public-transit-lines_SONAPAD_12226" target="_blank" rel="noreferrer">TransitRun</a></p>
-          <p className="network-reference-validity">Les sens non confirmés restent sans compte à rebours.</p>
         </article>
       </div>
     </section>
@@ -2773,7 +2757,6 @@ function RoutePanel({
 
       {editionNotice && <p className="verified-hint" role="status">{editionNotice}</p>}
       {journeyPlan && <VerifiedJourneys result={journeyPlan} shownPortion={shownPortion} onShowPortion={onShowPortion} selectedId={selectedId} onSelect={onSelectTrip} onChooseSection={onChooseSection} preferences={preferences} />}
-      {journeyPlan && !journeyPlan.ok && ['NO_SERVICE', 'NO_PATH', 'UNVERIFIED_ACCESS', 'DOCUMENTED_SECTION_ONLY'].includes(journeyPlan.code) && !stepFreeOnly && routePoints.origin && routePoints.destination && <ExternalDirections from={routePoints.origin} to={routePoints.destination} />}
       {routeAttempted ? (
         stepFreeOnly ? <p className="verified-hint">Les horaires directs sans preuve d’accessibilité ne sont pas proposés avec le filtre sans marches.</p>
           : <RouteOutcome journey={journey} dataAvailable={dataAvailable} />
@@ -2877,19 +2860,6 @@ function RouteOutcome({ journey, dataAvailable }: {
         ))}
       </ul>
 
-      {/* Les détails de provenance restent accessibles sans alourdir l’écran :
-          ils sont repliés, jamais supprimés. */}
-      <details className="journey-sources">
-        <summary>Détails et sources</summary>
-        <p className="journey-footnote">
-          {search.limitations ?? 'Courses directes déclarées uniquement : aucune correspondance n’est proposée.'}
-        </p>
-        <p className="journey-footnote journey-footnote-strong">
-          {dataAvailable
-            ? 'Aucune position de véhicule et aucun temps réel : ces heures sont celles déclarées dans le flux publié.'
-            : 'Ces heures proviennent de la réponse du service horaires ; l’état du réseau publié n’est pas confirmé.'}
-        </p>
-      </details>
     </section>
   )
 }
@@ -3290,8 +3260,6 @@ function DataCatalogSection({
   )
 }
 function AlertsPanel({
-  infoOpen,
-  onToggleInfo,
   view,
   onViewChange,
   streetReports,
@@ -3308,8 +3276,6 @@ function AlertsPanel({
   onSubmitStreetReport,
   onRemoveStreetReport,
 }: {
-  infoOpen: boolean
-  onToggleInfo: () => void
   view: 'official' | 'street'
   onViewChange: (view: 'official' | 'street') => void
   streetReports: readonly StreetReport[]
@@ -3437,7 +3403,6 @@ function AlertsPanel({
                     <p className="alert-card-reco"><strong>Conseil :</strong> {alert.recommendationFr}</p>
                   )}
                   <div className="alert-card-meta">
-                    <span className="alert-source-tag">{sourceLabel(alert.source)}{alert.corroboratingSources?.length ? ` · Croisé avec ${alert.corroboratingSources.map((source) => source.label).join(', ')}` : ''}</span>
                     {alert.delayMinutes !== null && (
                       <span className="alert-delay-tag">~{alert.delayMinutes} min de retard</span>
                     )}
@@ -3463,29 +3428,8 @@ function AlertsPanel({
           <button
             type="button"
             className="quiet-action"
-            aria-expanded={infoOpen}
-            onClick={onToggleInfo}
           >
-            {infoOpen ? 'Masquer les canaux officiels' : 'Voir les canaux officiels et sources'}
-            <ChevronDown size={16} className={infoOpen ? 'rotate-icon' : ''} />
           </button>
-          {infoOpen && (
-            <div className="alert-channels-card">
-              <p className="alert-channels-intro">L’IA croise les sources officielles (CETUD, SENTER/SETER, SunuBRT, Dakar Dem Dikk) et le trafic routier géolocalisé via les flux autorisés configurés sur le serveur. Seuls les incidents actifs et confirmés depuis moins d’une heure sont affichés. Les bulletins publics sont extraits seulement s’ils sont datés et annoncent un incident actuel. Direct rue enrichit la synthèse et la proximité, mais reste un témoignage non vérifié : l’IA contrôle la forme, pas la véracité. Les sites ci-dessous ne garantissent pas une couverture temps réel complète.</p>
-              <ul className="alert-channels-list">
-                {OFFICIAL_ALERT_CHANNELS.map((channel) => (
-                  <li key={channel.label}>
-                    <strong>{channel.label}</strong>
-                    {channel.url ? (
-                      <a href={channel.url} target="_blank" rel="noreferrer">{channel.url.replace(/^https?:\/\//, '')}</a>
-                    ) : null}
-                  </li>
-                ))}
-                <li><strong>Trafic routier</strong><span>Flux géolocalisé autorisé · actualisation horaire</span></li>
-                <li><strong>Direct rue</strong><span>{communitySharing ? 'Signalements partagés et locaux · moins de 60 minutes' : 'Signalements locaux · partage actuellement indisponible'}</span></li>
-              </ul>
-            </div>
-          )}
         </>
       )}
     </section>
@@ -3541,7 +3485,7 @@ function SettingsHelpSection() {
     {
       id: 'settings',
       label: 'Paramètres',
-      text: 'Retrouvez les réseaux, les sources et les informations de l’application.'
+      text: 'Retrouvez les réseaux et les informations de l’application.'
     },
   ]
   return (
@@ -3597,9 +3541,6 @@ function LegalSection() {
       text: 'La position est demandée avec votre accord, utilisée uniquement dans l’appareil pour afficher les environs et n’est jamais transmise à un tiers. L’application ne conserve aucun compte, aucune trace de déplacement et aucun identifiant publicitaire.',
     },
     {
-      title: 'Sources et licences',
-      text: 'Fond cartographique © OpenStreetMap contributors (ODbL). Listes et positions TER/BRT issues de sources publiques (Sen TER, CETUD/SunuBRT, OpenStreetMap). Toute réutilisation doit conserver ces attributions.',
-    },
     {
       title: 'Limites et responsabilité',
       text: 'Les informations sont fournies en l’état, sans garantie d’exactitude ni de disponibilité. Il appartient à l’usager de vérifier l’information auprès du canal officiel de l’exploitant (SunuBRT, Sen TER, CETUD) avant un déplacement.',
@@ -3754,7 +3695,7 @@ function ChangelogSection() {
         'Alertes : nouvelle vue « Direct rue » — les usagers signalent embouteillages, incidents, travaux et routes coupées. Signalements partagés si le serveur est disponible, sinon locaux, non vérifiés et retirés après 60 minutes.',
         'Trajet : titre « Planifier un trajet », couverture TER · BRT · DDD · TATA · AFTU, deux encadrés Départ/Destination avec inversion, et bouton « Rechercher mon itinéraire ».',
         'Trajet : la barre de recherche couvre les cinq mobilités et tous les arrêts déclarés (gares TER/SETER, stations BRT/SunuBRT, arrêts du snapshot). Un réseau sans arrêt déclaré l’explique au lieu d’être inventé.',
-        'Résultats : durée, correspondances, ligne empruntée et prochain départ avec son point vert. Les détails de provenance sont repliés dans « Détails et sources ».',
+        'Résultats : durée, correspondances, ligne empruntée et prochain départ avec son point vert.',
         'Charte : vert signature renforcé sur les bordures, puces actives et boutons principaux ; les textes longs sont relégués dans Paramètres → État des données.',
       ],
     },
