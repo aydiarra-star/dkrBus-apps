@@ -50,6 +50,45 @@ Références de recherche :
 - Moovit, PDF des deux directions : https://appassets.mvtdev.com/map/48/l/5996/18051462.pdf
 - TransitRun, fiche AFTU 26 : https://transitrun.com/fr/public-transit-line_26_226955
 
+## DDD 233 — candidat prioritaire pour intégration
+
+### Concordance du corridor
+
+- Le guide CETUD des mobilités JOJ répertorie explicitement la ligne DDD 233 comme **Baux Maraîchers — Palais**.
+- Le référentiel applicatif utilise le même couple de terminus, mais porte encore une note de conflit parce que le détail de la page DDD consultée semblait dupliquer la ligne 232.
+- Les deux fiches Moovit 233 présentent bien un parcours dédié Baux Maraîchers ↔ Palais, avec deux séquences distinctes :
+  - Gare Baux Maraîchers → Gare Palais : 41 arrêts (fiche « Palais »).
+  - Gare Palais → Gare Baux Maraîchers : 39 arrêts (fiche « Baux Maraîchers »).
+- TransitRun recense aussi 39 arrêts entre Gare Palais et Gare Baux Maraîchers et une fréquence affichée de 15 min en semaine, 20 min le samedi et 25 min le dimanche.
+
+### Grilles horaires disponibles
+
+Les deux pages Moovit de temps fournissent des tableaux de passage horodatés par arrêt, avec des jours ouvrés, samedi et dimanche distincts.
+
+- **Baux Maraîchers → Palais** (page Moovit « Palais Prévu », départ depuis Gare Baux Maraîchers) : lun–ven 06:30–21:00 ; samedi 07:00–21:00 ; dimanche 07:30–20:50.
+- **Palais → Baux Maraîchers** (page Moovit « Baux Maraichers Prévu », départ depuis Gare Palais) : lun–ven 07:00–21:00 ; samedi 07:30–20:50 ; dimanche 08:00–20:55.
+
+Les tables sont disponibles dans les pages de temps, et non uniquement sous forme d'amplitude ou de fréquence. Elles constituent la meilleure base trouvée pour reconstruire les horaires par rang et produire un compte à rebours directionnel.
+
+### Décision
+
+**PRIORITÉ 1 — préparer l'intégration DDD 233.**
+
+Le guide CETUD confirme le couple de terminus et les fiches Moovit distinguent les deux séquences ainsi que les deux grilles. Avant activation :
+1. recopier séparément les 41 rangs et la grille de l'aller Baux Maraîchers → Palais ;
+2. recopier séparément les 39 rangs et la grille du retour Palais → Baux Maraîchers ;
+3. vérifier automatiquement que chaque colonne horaire correspond au rang d'arrêt et au départ de la même course ;
+4. conserver les libellés génériques « Arrêt De Bus » sans les transformer en noms ou coordonnées ;
+5. exécuter les validateurs de séquences et de grilles puis les tests de rendu des deux arcs verts.
+
+Références de recherche :
+- Guide CETUD / mobilité JOJ, page réseau AFTU et DDD : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
+- Moovit, grille Palais (Gare Baux Maraîchers → Gare Palais) : https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256293-0
+- Moovit, grille Baux Maraîchers (Gare Palais → Gare Baux Maraîchers) : https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256292-0
+- Moovit, séquence Palais : https://moovitapp.com/index/fr/transport_en_commun-line-233-Dakar-5996-1618037-18051486-1
+- Moovit, séquence Baux Maraîchers : https://moovitapp.com/index/fr/transport_en_commun-line-233-Dakar-5996-1618037-18051486-0
+- TransitRun, fiche 233 : https://transitrun.com/fr/public-transit-line_233_226860
+
 ## DDD 228 — deux séquences de 53 rangs, horaires de service distincts
 
 ### Concordance du corridor
@@ -79,11 +118,12 @@ Références de recherche :
 
 ## Suite de recherche
 
-1. Priorité DDD 228 : obtenir les grilles de départs par rang et par sens, puis contrôler le sens de chaque table avant d'activer le compte à rebours.
-2. Priorité AFTU 26 : résoudre le conflit Poste Thiaroye / Guédiawaye / Dépôt Thiaroye avant toute intégration.
-3. Poursuivre la recherche ligne par ligne sur AFTU 1, 37, 45, 50, 52, 56 et 69 ; aucun horaire ne doit être rattaché par numéro seul.
-4. Traiter séparément les lignes 217 et 323 DDD déjà en revue documentaire, ainsi que l'AFTU 58 avec les 49 arrêts validés par l'utilisateur ; ne pas mélanger ces chantiers avec les sources secondaires contradictoires.
-5. Conserver l'affichage existant des comptes à rebours et des arcs verts. Aucun changement visuel n'est nécessaire tant que les données ne sont pas validées.
+1. Priorité DDD 233 : intégrer les deux séquences et les deux grilles par rang dans des fichiers directionnels distincts, puis valider automatiquement les tableaux avant activation.
+2. Priorité DDD 228 : obtenir les grilles de départs par rang et par sens, puis contrôler le sens de chaque table avant d'activer le compte à rebours.
+3. Priorité AFTU 26 : résoudre le conflit Poste Thiaroye / Guédiawaye / Dépôt Thiaroye avant toute intégration.
+4. Poursuivre la recherche ligne par ligne sur AFTU 1, 37, 45, 50, 52, 56 et 69 ; aucun horaire ne doit être rattaché par numéro seul.
+5. Traiter séparément les lignes 217 et 323 DDD déjà en revue documentaire, ainsi que l'AFTU 58 avec les 49 arrêts validés par l'utilisateur ; ne pas mélanger ces chantiers avec les sources secondaires contradictoires.
+6. Conserver l'affichage existant des comptes à rebours et des arcs verts. Aucun changement visuel n'est nécessaire tant que les données ne sont pas validées.
 
 ## État de cette passe
 
