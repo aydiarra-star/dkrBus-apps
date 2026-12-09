@@ -4,7 +4,6 @@ import { Bot, Mic, MicOff, Send, Sparkles, Square, Volume2, X } from 'lucide-rea
 import { extractJourneyRequest, getAssistantCountdownMinutes, type AssistantContext, type AssistantMessage } from '../domain/assistant'
 import { MobilityText } from './MobilityBadge'
 import { assistantBounds } from './assistantBounds'
-import { safeHttpUrl } from '../domain/http'
 import { copilotAnswer } from '../domain/copilot'
 import { createConversationMemory, detectFollowUp, type ConversationMemory } from '../domain/conversation'
 import { type AssistantLanguagePreference } from '../domain/language'
@@ -42,26 +41,10 @@ function AssistantBubble({ message }: { message: ChatMessage }) {
     ? 'assistant-bubble assistant-bubble-assistant assistant-bubble-error'
     : `assistant-bubble assistant-bubble-${message.role}`
   if (message.role !== 'assistant') return <p className={className}>{message.text}</p>
-  const sourceParts = message.text.split('\nSource : ')
   const countdown = message.countdownMinutes
   const mark = countdown !== undefined && countdown >= 1 ? `${countdown} min` : undefined
-  const reply = <MobilityText text={sourceParts[0]} mark={mark} />
-  if (sourceParts.length > 1) {
-    return (
-      <div className={className}>
-        <div className="assistant-reply-text">{reply}</div>
-        <details className="assistant-sources">
-          <summary>Sources et date de consultation</summary>
-          {sourceParts.slice(1).map((part, index) => {
-            const [url, ...notes] = part.split('\n')
-            const safeUrl = safeHttpUrl(url)
-            return <p key={index}>{safeUrl ? <a href={safeUrl} target="_blank" rel="noopener noreferrer">{new URL(safeUrl).hostname}</a> : 'Source non disponible'}<br />{notes.join('\n')}</p>
-          })}
-        </details>
-      </div>
-    )
-  }
-  return <div className={className}>{reply}</div>
+  const publicText = message.text.split('\\nSource : ')[0]
+  return <div className={className}><MobilityText text={publicText} mark={mark} /></div>
 }
 
 /**
