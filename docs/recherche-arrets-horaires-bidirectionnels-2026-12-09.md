@@ -202,6 +202,40 @@ Références :
 - Départs au terminus Arrêt De Bus, direction Parcelles Assainies : https://moovitapp.com/index/fr/transport_en_commun-time-69-Dakar-5996-1618038-18051442-4256204-0
 - Séquence Tivaouane Peul, 57 arrêts : https://moovitapp.com/index/fr/transport_en_commun-line-69-Dakar-5996-1618038-18051442-1
 
+
+
+## Passe accélérée — contrôle des grilles et corrections de périmètre
+
+### DDD 233 — grille aller directement lisible, retour à recontrôler
+
+La page Moovit « Palais Prévu » a été rouverte et son tableau expose les 41 colonnes de la séquence Gare Baux Maraîchers → Gare Palais, ainsi que des lignes de courses successives en semaine. Les horaires de service sont 06:30–21:00 en semaine, 07:00–21:00 le samedi et 07:30–20:50 le dimanche. Cette page constitue une vraie matrice par rang et par course pour l'aller. La page inverse identifiée précédemment n'a pas pu être ouverte pendant cette passe : ne pas considérer la paire de grilles comme techniquement relue tant que cette page n'est pas récupérée.
+
+Conséquence technique : les offsets de première course actuellement codés ne sont pas la grille complète. Les valeurs des rangs changent entre certaines courses ; il ne faut donc pas reconstruire toutes les courses en ajoutant simplement 10 minutes à la première. Il faut transcrire les colonnes de chaque course dans les profils horaires, ou garder l'intégration inactive.
+
+Référence de contrôle : https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256293-0
+
+### AFTU 56 — le retour a bien 43 arrêts et une cadence différente
+
+La fiche directionnelle actuellement indexée confirme : Avenue Petersen, 15 → Arrêt De Bus : 44 arrêts, 05:20–21:50 en semaine à 15 min, 05:40–22:00 le week-end à 20 min ; Arrêt De Bus → Avenue Petersen, 15 : 43 arrêts, 05:00–22:00 en semaine à 10 min, 05:20–21:50 le week-end à 15 min. La page horaire par rang du retour reste inaccessible. Ces plages et fréquences ne sont pas une matrice de passage par arrêt.
+
+Références :
+- Aller : https://moovitapp.com/index/fr/transport_en_commun-line-56-Dakar-5996-1618038-18051483-0
+- Retour : https://moovitapp.com/index/fr/transport_en_commun-line-56-Dakar-5996-1618038-18051483-1
+
+### AFTU 52 — séquence aller identifiée, pas de grille par rang
+
+La fiche Keur Massar présente 49 arrêts depuis Gare Baux Maraîchers jusqu'à Garage Keur Massar. Elle donne une fréquence de 13 min en semaine et 17 min le week-end, avec amplitudes 05:50–21:00 et 06:00–20:44. Ces données ne sont pas des horaires horodatés à chaque arrêt. La séquence et la grille de la direction Rufisque doivent être récupérées et vérifiées avant d'ajouter un aller-retour.
+
+Référence : https://moovitapp.com/index/fr/transport_en_commun-line-52-Dakar-5996-1618038-18051438-0
+
+### AFTU 69 — corriger le compte des arrêts par sens
+
+La fiche Tivaouane Peul confirme 57 arrêts depuis Terminus 39–69 vers Arrêt De Bus, amplitude 04:55–22:47 en semaine (16 min) et 05:05–22:56 le week-end (21 min). La fiche Parcelles Assainies inverse confirme 56 arrêts depuis Arrêt De Bus vers Terminus 39–69, amplitude 04:50–22:49 en semaine (13 min) et 05:00–22:51 le week-end (17 min). Les amplitudes/fréquences des fiches de ligne ne remplacent pas les grilles horaires détaillées. La grille par rang précédemment identifiée pour le sens Tivaouane Peul est à transcrire ; aucune grille retour par rang n'est encore confirmée.
+
+Références :
+- Tivaouane Peul : https://moovitapp.com/index/fr/transport_en_commun-line-69-Dakar-5996-1618038-18051442-1
+- Parcelles Assainies : https://moovitapp.com/index/fr/transport_en_commun-line-69-Dakar-5996-1618038-18051442-0
+
 ## Suite de recherche
 
 1. Priorité DDD 233 : intégrer les deux séquences et les deux grilles par rang dans des fichiers directionnels distincts, puis valider automatiquement les tableaux avant activation.
@@ -216,5 +250,5 @@ Références :
 - Inventaire des lignes sans liste dans les deux sens : relu.
 - Trois candidats horaires détaillés examinés : AFTU 26, DDD 233 et DDD 228 ; une grille directionnelle AFTU 56 récupérée. Compléments : DDD 228 dispose d'une grille par arrêt dans le sens Yenne et seulement des départs d'origine dans le sens Rufisque ; AFTU 37 dispose de deux séquences et de fréquences, sans grille par rang ; AFTU 50 dispose de départs terminus dans les deux sens, sans matrice de passages intermédiaires ; AFTU 69 possède une grille par rang pour Tivaouane Peul et seulement les départs terminus pour Parcelles Assainies.
 - Données voyageurs modifiées : non.
-- Comptes à rebours ajoutés : non, faute de concordance complète pour AFTU 26 et faute de grilles directionnelles sûres pour DDD 228.
+- Comptes à rebours ajoutés : non ; les matrices directionnelles complètes ne sont pas encore transcrites et testées.
 - TER/BRT : inchangés.
