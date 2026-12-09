@@ -187,6 +187,21 @@ Références :
 - Horaires terminus Malika → Avenue Petersen : https://moovitapp.com/index/fr/transport_en_commun-time-50-Dakar-5996-1618038-18051480-4256280-0
 - Séquence Malika : https://moovitapp.com/index/fr/transport_en_commun-line-50-Dakar-5996-1618038-18051480-0
 
+
+
+## AFTU 69 — grille complète dans un sens, départs terminus dans l'autre
+
+La fiche de ligne identifie 57 arrêts pour Terminus 39–69 → Arrêt De Bus (direction Tivaouane Peul). La page « Tivaouane Peul Prévu » fournit une matrice de passage par rang, avec colonnes de courses et horaires de semaine/week-end : c'est une vraie grille exploitable pour transcription de ce sens.
+
+La direction inverse (Arrêt De Bus → Terminus 39–69, Parcelles Assainies) possède une page d'horaires, mais celle-ci ne publie que les départs au terminus, pas les horaires intermédiaires des 57 arrêts. Le nombre et l'ordre des arrêts du retour doivent être vérifiés sur sa fiche de direction avant tout raccordement.
+
+**REVIEW_ONLY** pour l'activation bidirectionnelle. Le sens Tivaouane Peul est candidat à transcription ; le retour exige une matrice par arrêt.
+
+Références :
+- Grille Tivaouane Peul (passages par rang) : https://moovitapp.com/index/fr/transport_en_commun-time-69-Dakar-5996-1618038-18051442-4256205-0
+- Départs au terminus Arrêt De Bus, direction Parcelles Assainies : https://moovitapp.com/index/fr/transport_en_commun-time-69-Dakar-5996-1618038-18051442-4256204-0
+- Séquence Tivaouane Peul, 57 arrêts : https://moovitapp.com/index/fr/transport_en_commun-line-69-Dakar-5996-1618038-18051442-1
+
 ## Suite de recherche
 
 1. Priorité DDD 233 : intégrer les deux séquences et les deux grilles par rang dans des fichiers directionnels distincts, puis valider automatiquement les tableaux avant activation.
@@ -199,7 +214,7 @@ Références :
 ## État de cette passe
 
 - Inventaire des lignes sans liste dans les deux sens : relu.
-- Trois candidats horaires détaillés examinés : AFTU 26, DDD 233 et DDD 228 ; une grille directionnelle AFTU 56 récupérée. Compléments : DDD 228 dispose d'une grille par arrêt dans le sens Yenne et seulement des départs d'origine dans le sens Rufisque ; AFTU 37 dispose de deux séquences et de fréquences, sans grille par rang ; AFTU 50 dispose de départs terminus dans les deux sens, sans matrice de passages intermédiaires.
+- Trois candidats horaires détaillés examinés : AFTU 26, DDD 233 et DDD 228 ; une grille directionnelle AFTU 56 récupérée. Compléments : DDD 228 dispose d'une grille par arrêt dans le sens Yenne et seulement des départs d'origine dans le sens Rufisque ; AFTU 37 dispose de deux séquences et de fréquences, sans grille par rang ; AFTU 50 dispose de départs terminus dans les deux sens, sans matrice de passages intermédiaires ; AFTU 69 possède une grille par rang pour Tivaouane Peul et seulement les départs terminus pour Parcelles Assainies.
 - Données voyageurs modifiées : non.
 - Comptes à rebours ajoutés : non, faute de concordance complète pour AFTU 26 et faute de grilles directionnelles sûres pour DDD 228.
 - TER/BRT : inchangés.
