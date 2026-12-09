@@ -339,7 +339,7 @@ export function ConsolePanel({ datasets, onChanged }: { datasets: readonly Catal
                   {form === 'approve' && (
                     <div className="console-form">
                       <strong>Approbation nominative</strong>
-                      <p className="console-hint">Les cinq attestations sont obligatoires ; une preuve URL est exigée pour l’identité de la source.</p>
+                      <p className="console-hint">Les cinq attestations sont obligatoires pour valider la fiche.</p>
                       {REQUIRED_ATTESTATIONS.map((item) => (
                         <fieldset key={item.id}>
                           <legend>{item.label}</legend>
@@ -355,7 +355,7 @@ export function ConsolePanel({ datasets, onChanged }: { datasets: readonly Catal
                               }))
                             }
                           />
-                          <label htmlFor={`reference-${dataset.datasetId}-${item.id}`}>URL de preuve (facultative hors source_identity)</label>
+                          <label htmlFor={`reference-${dataset.datasetId}-${item.id}`}>Référence de contrôle (facultative hors identité)</label>
                           <input
                             id={`reference-${dataset.datasetId}-${item.id}`}
                             type="url"
