@@ -171,6 +171,22 @@ Références :
 - Séquence Guédiawaye : https://moovitapp.com/index/fr/transport_en_commun-line-37-Dakar-5996-1618038-18051492-0
 - Séquence Rebeuss : https://moovitapp.com/index/fr/transport_en_commun-line-37-Dakar-5996-1618038-18051492-1
 
+
+
+## AFTU 50 — horaires de départ aux terminus retrouvés dans les deux sens
+
+Deux pages horaires distinctes sont maintenant récupérées :
+
+- **Avenue Petersen, 15 → Malika** : départs au terminus publiés en semaine à partir de 03:50, puis le week-end à partir de 04:05 ; séquence Moovit de 42 arrêts.
+- **Malika / Arrêt De Bus → Avenue Petersen, 15 (Rebeuss)** : départs au terminus publiés en semaine à partir de 03:45, puis le week-end à partir de 04:00.
+
+Les pages contiennent des listes de départs au terminus, pas une matrice de passage pour chacun des 42 rangs. Le parcours retour exact et son nombre de rangs doivent aussi être relus sur la fiche directionnelle avant raccordement au catalogue. **REVIEW_ONLY** : ces horaires peuvent documenter les départs terminus, mais ils ne permettent pas de calculer des comptes à rebours pour tous les arrêts.
+
+Références :
+- Horaires terminus Avenue Petersen → Malika : https://moovitapp.com/index/fr/transport_en_commun-time-50-Dakar-5996-1618038-18051480-4256281-0
+- Horaires terminus Malika → Avenue Petersen : https://moovitapp.com/index/fr/transport_en_commun-time-50-Dakar-5996-1618038-18051480-4256280-0
+- Séquence Malika : https://moovitapp.com/index/fr/transport_en_commun-line-50-Dakar-5996-1618038-18051480-0
+
 ## Suite de recherche
 
 1. Priorité DDD 233 : intégrer les deux séquences et les deux grilles par rang dans des fichiers directionnels distincts, puis valider automatiquement les tableaux avant activation.
@@ -183,7 +199,7 @@ Références :
 ## État de cette passe
 
 - Inventaire des lignes sans liste dans les deux sens : relu.
-- Trois candidats horaires détaillés examinés : AFTU 26, DDD 233 et DDD 228 ; une grille directionnelle AFTU 56 récupérée. Compléments : DDD 228 dispose d'une grille par arrêt dans le sens Yenne et seulement des départs d'origine dans le sens Rufisque ; AFTU 37 dispose de deux séquences et de fréquences, sans grille par rang.
+- Trois candidats horaires détaillés examinés : AFTU 26, DDD 233 et DDD 228 ; une grille directionnelle AFTU 56 récupérée. Compléments : DDD 228 dispose d'une grille par arrêt dans le sens Yenne et seulement des départs d'origine dans le sens Rufisque ; AFTU 37 dispose de deux séquences et de fréquences, sans grille par rang ; AFTU 50 dispose de départs terminus dans les deux sens, sans matrice de passages intermédiaires.
 - Données voyageurs modifiées : non.
 - Comptes à rebours ajoutés : non, faute de concordance complète pour AFTU 26 et faute de grilles directionnelles sûres pour DDD 228.
 - TER/BRT : inchangés.
