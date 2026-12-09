@@ -66,7 +66,6 @@ export function BusDirectionPanel({ d, sign, estimates, countdownEstimates = fal
         <ol className="station-board-itinerary-list bus-occurrences-list">{d.points.map((point, index) => {
           const terminal = d.points.length > 1 && index === d.points.length - 1
           const row = sign.at(index+1,now)
-          const missing = row.kind === 'model' || row.passage.state === 'unknown' || row.passage.state === 'calendar'
           const printed = hours?.printedLabels?.[index+1]
           return <li className="station-board-row station-board-row-static" key={index}>
             <span className="station-board-stop"><small className="bus-rank">{index + 1}.</small> <strong>{printed ?? point}</strong>
