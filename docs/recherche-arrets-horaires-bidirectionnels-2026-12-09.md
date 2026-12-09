@@ -116,6 +116,34 @@ Références de recherche :
 - Moovit, grille distincte 228 : https://moovitapp.com/index/fr/transport_en_commun-time-228-Dakar-5996-1618037-18051444-4730608-0
 - Destination Sénégal, repères de départ : https://www.visitezlesenegal.com/explorer/transport/
 
+
+
+## AFTU 56 — une grille détaillée confirmée, retour à récupérer
+
+### Séquences
+
+- La fiche Moovit « Keur Massar » décrit 44 rangs, depuis Avenue Petersen, 15 vers Arrêt de Bus / Keur Massar.
+- La fiche « Rebeuss » décrit le sens opposé avec 43 rangs, depuis Arrêt De Bus vers Avenue Petersen, 15.
+- Les deux directions sont distinctes et ne doivent pas être forcées à avoir le même nombre de rangs.
+
+### Grille horaire exploitable
+
+La page horaire détaillée du sens Avenue Petersen → Keur Massar expose une matrice complète par rang, avec une succession de courses espacées de 15 minutes en semaine dans les colonnes affichées, et les plages annoncées : lun–ven 05:20–21:50 ; samedi et dimanche 05:40–22:00. La page affiche les 44 colonnes d'arrêts et les horaires de passage par course ; il s'agit d'une vraie grille par rang, pas seulement d'une fréquence générique.
+
+Pour le sens retour Keur Massar → Avenue Petersen, la fiche d'itinéraire confirme 43 rangs et une amplitude de service 05:00–22:00 en semaine, 05:20–21:50 le week-end, avec fréquence annoncée 10 min en semaine et 15 min le week-end. Le lien vers la grille complète est identifié, mais la page horaire correspondante n'a pas pu être ouverte lors de cette passe. L'amplitude et la fréquence ne remplacent pas cette grille.
+
+### Décision
+
+**REVIEW_ONLY — ne pas activer encore les comptes à rebours bidirectionnels AFTU 56.**
+
+Le sens Avenue Petersen → Keur Massar est candidat à transcription à partir de la grille détaillée. Le sens inverse reste incomplet tant que sa table par rang n'est pas récupérée et alignée sur les 43 arrêts. Conserver les noms génériques et vérifier l'ordre de la séquence avant d'ajouter la donnée.
+
+Références de recherche :
+- Moovit, itinéraire Keur Massar (44 rangs) : https://moovitapp.com/index/fr/transport_en_commun-line-56-Dakar-5996-1618038-18051483-0
+- Moovit, grille Keur Massar (44 rangs) : https://moovitapp.com/index/fr/transport_en_commun-time-56-Dakar-5996-1618038-18051483-4256286-0
+- Moovit, itinéraire Rebeuss (43 rangs) : https://moovitapp.com/index/fr/transport_en_commun-line-56-Dakar-5996-1618038-18051483-1
+- Moovit, grille Rebeuss identifiée mais non accessible pendant cette passe : https://moovitapp.com/index/fr/transport_en_commun-time-56-Dakar-5996-1618038-18051483-4256287-0
+
 ## Suite de recherche
 
 1. Priorité DDD 233 : intégrer les deux séquences et les deux grilles par rang dans des fichiers directionnels distincts, puis valider automatiquement les tableaux avant activation.
@@ -128,7 +156,7 @@ Références de recherche :
 ## État de cette passe
 
 - Inventaire des lignes sans liste dans les deux sens : relu.
-- Deux candidats horaires détaillés examinés : AFTU 26 et DDD 228.
+- Trois candidats horaires détaillés examinés : AFTU 26, DDD 233 et DDD 228 ; une grille directionnelle AFTU 56 récupérée.
 - Données voyageurs modifiées : non.
 - Comptes à rebours ajoutés : non, faute de concordance complète pour AFTU 26 et faute de grilles directionnelles sûres pour DDD 228.
 - TER/BRT : inchangés.
