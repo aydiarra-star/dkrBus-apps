@@ -200,10 +200,14 @@ function dddDirections(r: PublicBusLineReference): BusBoardDirection[] {
     const moovit = sheet && `https://moovitapp.com/index/fr/transport_en_commun-line-${c.toLowerCase()}-Dakar-5996-1618037-${sheet.moovitId}`
     if (sheet) {
       const url = sheet.timeToPalaisUrl ?? `${moovit}-1`
-      const go = direction('ddd', c, 'outbound', sheet.toPalais, 'arrêts', url, {
+      const goModel = direction('ddd', c, 'outbound', sheet.toPalais, 'arrêts', url, {
         week: sheet.weekToPalais, duration: sheet.durationToPalais, originBasis: url,
         ...(sheet.offsetsToPalais && { offsets: sheet.offsetsToPalais.map(m => m * MINUTE), offsetBasis: 'Moovit · première course de la grille, écarts par rang' }),
       })
+      // 233 has published multi-course matrices, but they are not yet
+      // transcribed into SourceHours. Never publish a first-course + headway
+      // approximation as a per-stop countdown.
+      const go = c === '233' ? unavailable(goModel, 'Grilles complètes par jour et par course non transcrites') : goModel
       if (c === '16B' && go.clock?.kind === 'model') {
         const profiles = checkpointProfiles(go.points, DDD16B_CHECKPOINTS)
         go.clock = profiles ? { ...go.clock, offsetsMs:profiles[0], peakOffsetsMs:profiles[1], offsetBasis:'Moovit · points horodatés 00:00 / 07:00 et interpolation' } : null
@@ -211,11 +215,12 @@ function dddDirections(r: PublicBusLineReference): BusBoardDirection[] {
       pair.push({ ...go, label:'Aller · fiche détaillée' })
     }
     const backSource = sheet?.timeFromPalaisUrl ?? g.sourceUrl
-    const d = direction('ddd', c, ['217','218'].includes(c) ? 'outbound' : 'inbound', DDD_NUMBERED_VARIANTS[c as keyof typeof DDD_NUMBERED_VARIANTS], 'arrêts', backSource, {
+    const backModel = direction('ddd', c, ['217','218'].includes(c) ? 'outbound' : 'inbound', DDD_NUMBERED_VARIANTS[c as keyof typeof DDD_NUMBERED_VARIANTS], 'arrêts', backSource, {
       week: c === '218' ? { ...week, sunday: [] } : week, originBasis: backSource,
       ...(sheet && { duration: sheet.durationFromPalais, offsetBasis:`Durée Moovit du sens · ${sheet.timeFromPalaisUrl ?? `${moovit}-0`} · interpolation par rang` }),
       ...(sheet?.offsetsFromPalais && { offsets: sheet.offsetsFromPalais.map(m => m * MINUTE), offsetBasis: 'Moovit · première course de la grille, écarts par rang' }),
     })
+    const d = c === '233' ? unavailable(backModel, 'Grilles complètes par jour et par course non transcrites') : backModel
     pair.push({ ...d, directionPage:backSource, label: `${d.label} · fiche détaillée` })
   }
   if (c === '23') for (const [i,g] of DDD23_DIRECTIONS.entries()) {
