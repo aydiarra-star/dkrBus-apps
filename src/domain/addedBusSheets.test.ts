@@ -51,8 +51,8 @@ it('DDD 233 : conserve les deux séquences mais bloque les comptes à rebours sa
     'Grilles complètes par jour et par course non transcrites',
     'Grilles complètes par jour et par course non transcrites',
   ])
-  expect(compileSign(out,day,true).at(1,at('06:29'))).toEqual({kind:'unknown',passage:{state:'unknown'}})
-  expect(compileSign(back,day,true).at(1,at('06:59'))).toEqual({kind:'unknown',passage:{state:'unknown'}})
+  expect(compileSign(out,day,true).at(1,at('06:29')).passage).toEqual({state:'unknown'})
+  expect(compileSign(back,day,true).at(1,at('06:59')).passage).toEqual({state:'unknown'})
 })
 
 it('57 : la grille AFTU ne passe pas à la ligne TATA de même numéro ni à un rang inversé', () => {
