@@ -2456,13 +2456,15 @@ describe('réglages appliqués réellement à l’application', () => {
 
 
 describe('accordéon maritime compact', () => {
-  it('garde tous les comptes à rebours dans le panneau ouvert et affiche les sens au clic', async () => {
+  it('affiche un seul compte à rebours compact dans la barre et conserve les sens dans le panneau', async () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
     const maritime = document.querySelector('.network-item-maritime') as HTMLElement
     expect(maritime).toBeTruthy()
-    expect(within(maritime).getByText(/F1 · Gorée → Dakar/)).toBeTruthy()
-    expect(within(maritime).getByText(/F2 · Rufisque → Dakar/)).toBeTruthy()
+    const summary = within(maritime).getByRole('timer', { name: 'Prochain départ maritime' })
+    expect(summary.className).toContain('network-summary-passage')
+    expect(summary.querySelectorAll('.network-summary-line')).toHaveLength(0)
+    expect(summary.textContent).not.toContain('Voir départs et retours')
     const toggle = within(maritime).getByRole('button', { name: /Afficher les horaires et comptes à rebours de la mobilité maritime/i })
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(toggle)
