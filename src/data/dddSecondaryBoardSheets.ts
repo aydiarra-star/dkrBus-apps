@@ -46,7 +46,7 @@ export const DDD_PALAIS_PAIRS: Readonly<Record<string, PalaisPair>> = {
     weekToPalais: { weekday:w('04:30','24:00',15),friday:w('04:30','23:45',15),saturday:w('05:30','23:25',25),sunday:w('05:30','24:00',30) },
     toPalais: calls("Terminus Malika|.|.|.|.|Cimetiére De Malika|Marché De Malika|.|.|.|.|.|Route De Malika / Route De Mtoa|.|.|.|.|.|.|.|.|.|.|École Boune|.|.|.|.|.|.|.|.|.|.|.|.|.|Route De Malika / Av. Ndiaye|.|.|.|.|Route De Malika / Route De Niaye|Centre Commerciale De Thiaroye|École Camp Thiaroye|Cem Thiaroye|.|.|Sips|N1, 2632|Pikine Rue 10, 1858|N1, 1798|.|.|.|.|Collège Mariama Niasse|Cité Tp Som, 10|.|.|Route De Rufisque, 8|Cercle De L'Etrier|.|Ecolé Marítime|Camp Lemonier|Gendarmerie Du Port|Grands Moulins|Camp Militaire|Route De Rufisque, 2|Avenue Malick Sy, 10|Allees Papa Gueye Fall, 36005|Avenue Faidherbe, 39|Avenue Faidherbe, 7|Boulevard El Hadj Djily Mbaye, 55|Allees Delmas, 1|Rue Malenfant, 17|Avenue Du Pr. L. Sedar Senghor 17|Avenue Du Pr. L. Sedar Senghor, 33|Avenue Nelson Mandela, 12|Avenue Pasteur, 16|Avenue Pasteur, 32|Avenue Pasteur, 43|Gare Palais") },
   '233': {
-    moovitId: 18051486, durationToPalais: 46, durationFromPalais: 49,
+    moovitId: 18051486, durationToPalais: 41, durationFromPalais: 49,
     weekToPalais: { weekday:w('06:30','21:00',10),saturday:w('07:00','21:00',15),sunday:w('07:30','20:50',20) },
     timeToPalaisUrl: 'https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256293-0',
     timeFromPalaisUrl: 'https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256292-0',
