@@ -255,12 +255,12 @@ async function openLocalConsole() {
 }
 
 describe('Dakar Bus experience safety', () => {
-  it('states that transit sources are not connected while nothing is published', async () => {
+  it('states that no transport network is available while nothing is published', async () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
 
     await openReadApiState()
-    expect(screen.getByText(/aucune source de transport n’est encore reliée/i)).toBeTruthy()
+    expect(screen.getByText(/aucun réseau de transport n’est actuellement disponible/i)).toBeTruthy()
     expect(screen.getByText(/aucun arrêt, horaire ou tracé n’est simulé/i)).toBeTruthy()
     expect(screen.getByText(/^en attente$/i)).toBeTruthy()
     expect(screen.queryByText(/\bLIVE\b/i)).toBeNull()
@@ -325,17 +325,9 @@ describe('Dakar Bus experience safety', () => {
     expect(panel.textContent).toContain('Accès à pied non vérifié entre Yoff')
     expect(panel.textContent).toContain('Marche finale non vérifiée')
     expect(panel.textContent).toContain('Carrefour Keur Massar'); expect(panel.textContent).toContain('04:50–20:50')
-    expect(within(panel).getByRole('link', { name: /sens Yoff vers Gorom/ }).getAttribute('href')).toMatch(/18051499-0$/)
     expect(panel.textContent).toContain('Cela ne signifie pas qu’aucun bus ne circule')
-    // Two distinct readings of the 66: the aggregator window is not the
-    // source or the timetable of the operator's Terminus Yoff → Gorom drawing.
-    const aggregator = within(within(panel).getByRole('link', { name: /sens Yoff vers Gorom/ }).closest('li')!)
-    expect(within(panel).getByRole('link', { name: 'Carte du sens publié par l’AFTU' }).getAttribute('href')).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-66/')
-    fireEvent.click(aggregator.getByText('Vérifier auprès du réseau AFTU'))
-    expect(aggregator.getByText(/le 18 novembre 2026 vers 19:00.*ligne 66.*Marche De Yoff.*puis « Carrefour Keur Massar »/i)).toBeTruthy()
-    expect(aggregator.getByRole('link', { name: /appeler AFTU/i }).getAttribute('href')).toBe('tel:+221338590288')
-    expect(aggregator.getByRole('link', { name: /fiche officielle AFTU 66/i }).getAttribute('href')).toBe('https://aftu-senegal.org/map/dakar-urbain-ligne-66/')
-    expect(aggregator.getByRole('link', { name: /source du numéro/i }).getAttribute('href')).toBe('https://aftu-senegal.org/infos-pratiques/')
+    expect(panel.querySelectorAll('a[href^="http"]')).toHaveLength(0)
+    expect(within(panel).queryByText(/vérifier auprès du réseau AFTU/i)).toBeNull()
     expect(within(panel).queryByRole('button', { name: /choisir ce tronçon/i })).toBeNull()
     expect(screen.getByTestId('highlighted-lines').textContent).toBe('')
     const url = new URL(String(fetch.mock.calls.find(([u]) => String(u).startsWith('/api/journeys'))![0]), 'https://example.invalid')
@@ -410,10 +402,9 @@ describe('Dakar Bus experience safety', () => {
     const count = screen.getByLabelText(/correspondances autorisées/i)
     fireEvent.change(count, { target: { value: '0' } }); expect(panel.textContent).not.toContain('Préparer un changement')
     fireEvent.change(count, { target: { value: '1' } }); expect(panel.textContent).toContain('Préparer un changement')
-    const link = screen.getByText('Transports en commun', { selector: 'a' }) as HTMLAnchorElement
-    expect(new URL(link.href).searchParams.get('destination')).toBe('14.79000,-17.31000')
+    expect(document.querySelectorAll('a[href^="http"]')).toHaveLength(0)
     fireEvent.click(screen.getByLabelText(/uniquement les parcours sans marches/i)); expect(panel.textContent).not.toContain('Préparer un changement')
-    expect(screen.queryByText('Transports en commun', { selector: 'a' })).toBeNull()
+    expect(document.querySelectorAll('a[href^="http"]')).toHaveLength(0)
     fireEvent.click(screen.getByLabelText(/uniquement les parcours sans marches/i))
     fireEvent.click(within(panel).getByRole('button', { name: /calculer ce tronçon seul/i }))
     expect(panel.textContent).toMatch(/Votre trajet.*Descendre à Bargny/); expect(panel.textContent).not.toContain('AFTU 74')
@@ -430,7 +421,7 @@ describe('Dakar Bus experience safety', () => {
     expect(screen.queryByText(/démo — yoff aéroport/i)).toBeNull()
   })
 
-  it('keeps alert details tucked away and does not claim normal service', async () => {
+  it('shows alert information without source lists or external links', async () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
     fireEvent.click(screen.getByRole('tab', { name: /alertes/i }))
@@ -439,9 +430,8 @@ describe('Dakar Bus experience safety', () => {
     // ne remplace désormais un flux absent.
     expect(screen.getByText(/assistant ia/i)).toBeTruthy()
     expect(screen.queryByText(/l’ia croise les sources officielles/i)).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /voir les canaux officiels/i }))
-    expect(screen.getByText(/l’ia croise les sources officielles/i)).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'sentersa.sn' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /voir les canaux officiels/i })).toBeNull()
+    expect(document.querySelectorAll('a[href^="http"]')).toHaveLength(0)
     expect(await screen.findByRole('heading', { name: /aucune perturbation récente signalée/i })).toBeTruthy()
     expect(screen.queryByRole('heading', { name: /Trafic fluide/i })).toBeNull()
   })
@@ -571,9 +561,8 @@ describe('structure en quatre piliers', () => {
     expect(screen.getByText(/05:30–21:00 · amplitude réseau/)).toBeTruthy()
     expect(screen.getByText(/38 lignes · 400 bus/)).toBeTruthy()
     expect(screen.getByText(/72 lignes · 2\s?300 bus · 14 GIE/)).toBeTruthy()
-    expect(screen.getAllByText(/vérification en ligne non documentée/).length).toBeGreaterThanOrEqual(1)
-    expect(screen.getByRole('link', { name: 'TER / SETER' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'CETUD / SunuBRT' })).toBeTruthy()
+    expect(screen.queryByText(/vérification en ligne non documentée/)).toBeNull()
+    expect(document.querySelectorAll('a[href^="http"]')).toHaveLength(0)
     vi.useRealTimers()
   })
 
@@ -715,8 +704,8 @@ describe('published snapshot in the app', () => {
     expect(screen.getByText(/^snapshot publié servi$/i)).toBeTruthy()
     expect(screen.getByText(/^publié$/i)).toBeTruthy()
     expect(screen.getByText(/démonstration locale · version demo-2026-10/i)).toBeTruthy()
-    expect(screen.getByText(/horaires théoriques, aucune position de véhicule/i)).toBeTruthy()
-    expect(screen.queryByText(/aucune source de transport n’est encore reliée/i)).toBeNull()
+    expect(screen.getByText(/aucune position de véhicule/i)).toBeTruthy()
+    expect(screen.queryByText(/aucun réseau de transport n’est actuellement disponible/i)).toBeNull()
 
     fireEvent.click(screen.getByRole('tab', { name: /^explorer$/i }))
     expect(screen.getByPlaceholderText('On va où ?')).toBeTruthy()
@@ -1009,7 +998,7 @@ describe('published snapshot in the app', () => {
     fireEvent.click(screen.getByText(/^état des données$/i))
     fireEvent.click(screen.getByRole('button', { name: /actualiser l’état de publication/i }))
 
-    expect(await screen.findByText(/aucune source de transport n’est encore reliée/i)).toBeTruthy()
+    expect(await screen.findByText(/aucun réseau de transport n’est actuellement disponible/i)).toBeTruthy()
     expect(screen.queryByRole('region', { name: /arrêt démo — yoff aéroport/i })).toBeNull()
     fireEvent.click(screen.getByRole('tab', { name: /^explorer$/i }))
     expect(screen.getByTestId('mapped-stops').textContent).toBe('')
