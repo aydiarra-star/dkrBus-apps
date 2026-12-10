@@ -38,6 +38,7 @@ export function inspectPublicTrackingScript(script, baseUrl) {
     } catch {}
   }
   const supabaseUrls = [...source.matchAll(/https:\/\/[a-z0-9-]+\.supabase\.co/gi)].map(m => m[0]).filter((v, i, a) => a.indexOf(v) === i);
+  const supabaseHosts = supabaseUrls.map(value => new URL(value).host);
   const supabaseClientInitCount = (lower.match(/createclient/g) ?? []).length;
   const supabaseKeyLikeCount = (source.match(/["'][A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}["']/g) ?? []).length;
   const supabaseTables = [...source.matchAll(/\.from\(["']([^"']+)["']\)/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i);
@@ -55,6 +56,7 @@ export function inspectPublicTrackingScript(script, baseUrl) {
     keywordHits,
     endpoints: endpoints.slice(0, 50),
     supabaseUrls,
+    supabaseHosts,
     supabaseClientInitCount,
     supabaseKeyLikeCount,
     supabaseTables,
