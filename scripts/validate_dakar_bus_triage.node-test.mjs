@@ -91,3 +91,22 @@ test('candidate schedule notes keep 67 and 71 in research-only scope', () => {
   assert.match(note, /Pas encore intégré/);
   assert.match(note, /week-end/);
 });
+
+test('AFTU 67 and 71 source sequences match candidate grid column counts', () => {
+  const line67 = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/aftu-67-directions.json'), 'utf8'));
+  const line71 = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/aftu-71-directions.json'), 'utf8'));
+
+  assert.equal(line67.waypoints.length, 71);
+  assert.equal(line67.inboundWaypoints.length, 71);
+  assert.equal(line67.waypoints[0], 'Espi');
+  assert.equal(line67.waypoints.at(-1), 'Poste De Sante');
+  assert.equal(line67.inboundWaypoints[0], 'École 6');
+  assert.equal(line67.inboundWaypoints.at(-1), 'Espi');
+
+  assert.equal(line71.waypoints.length, 54);
+  assert.equal(line71.inboundWaypoints.length, 55);
+  assert.equal(line71.waypoints[0], 'Terminus 71');
+  assert.equal(line71.waypoints.at(-1), 'Bvard. Canal 4 / Rue Fn-32');
+  assert.equal(line71.inboundWaypoints[0], 'Rocade Bel Air / Route De Fann');
+  assert.equal(line71.inboundWaypoints.at(-1), 'Terminus 71');
+});
