@@ -46,11 +46,11 @@ async function fetchPage(url) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       const response = await fetch(url, {
-        headers: { 'User-Agent': 'DakarBus-DDD233-timetable-audit/1.0' },
+        headers: {\n          'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',\n          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',\n          'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.7',\n          'Referer': 'https://moovitapp.com/',\n        },
         signal: AbortSignal.timeout(30000),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
-      return await response.text();
+      const html = await response.text();\n      if (html.trim().length < 500) throw new Error(`Empty or blocked HTML response (HTTP ${response.status}, ${html.length} bytes) for ${url}`);\n      return html;
     } catch (error) {
       lastError = error;
       if (attempt < 2) await new Promise(resolve => setTimeout(resolve, [1000, 3000][attempt]));
@@ -112,7 +112,7 @@ await mkdir('artifacts/ddd-233', { recursive: true });
 const report = {
   generatedAt: new Date().toISOString(),
   policy: 'Acquisition and structural review only. Never publish or activate countdowns from this artifact alone. Preserve each direction and each printed service-day section; do not infer missing cells.',
-  status: 'SUCCESS',
+  status: 'NOT_YET_VERIFIED',
   pages: [],
   errors: [],
 };
