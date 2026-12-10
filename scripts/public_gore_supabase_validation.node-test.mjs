@@ -15,6 +15,10 @@ test('accepts a fresh, timestamped public GPS position and keeps safe fields', (
   assert.equal('user_id' in result.sanitizedRows[0], false);
   assert.equal('email' in result.sanitizedRows[0], false);
   assert.equal('phone' in result.sanitizedRows[0], false);
+  assert.equal('lat' in result.sanitizedRows[0], false);
+  assert.equal('lng' in result.sanitizedRows[0], false);
+  assert.equal('latitude' in result.sanitizedRows[0], false);
+  assert.equal('longitude' in result.sanitizedRows[0], false);
 });
 
 test('rejects stale positions and invalid coordinates', () => {
