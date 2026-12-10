@@ -41,7 +41,7 @@ Le rapprochement de noms/terminus avec l'inventaire actuel donne :
 
 **Décision :** utile pour repérer les variantes et les noms manquants, mais pas pour remplacer une seule séquence. Le taux de correspondance exact des séquences est faible. Les 84 points estimés, 28 douteux et 145 absents sont exclus des rapprochements forts. Les obligations ODbL et l'attribution doivent être conservées si une base dérivée est un jour produite.
 
-Un rapprochement spatial exploratoire entre les 303 points « bonne » et les arrêts ponctuels DDD ArcGIS trouve 53 noms avec au moins un point DDD dans un rayon de 100 m. Seulement 3 ont à la fois un écart inférieur ou égal à 25 m et une similarité normalisée de nom supérieure ou égale à 0,75. Cela reste une preuve de lieu physique, pas une preuve d'appartenance à une ligne ni d'identité d'arrêt : les points DDD sont dupliqués par ligne et plusieurs arrêts proches peuvent être distincts.
+Un rapprochement spatial exploratoire entre les 303 points « bonne » et les arrêts ponctuels DDD ArcGIS trouve 53 noms avec au moins un point DDD dans un rayon de 100 m. Le rapport reproductible retient 2 candidats physiques forts (Marché Tilène et Hôtel de Ville), 2 zones ambiguës (UCAD et Palais 1) et 49 rapprochements à examiner manuellement. Cela reste une preuve de lieu physique, pas une preuve d'appartenance à une ligne ni d'identité d'arrêt : les points DDD sont dupliqués par ligne et plusieurs arrêts proches peuvent être distincts.
 
 ### Jeu 221 — TER et BRT
 
@@ -164,3 +164,89 @@ Aucun affichage « en direct » ne sera activé sur la base d'un point AIS quelc
 | GPS | Tests automatiques verts ; collecte réelle documentée dans les exécutions push antérieures | Nouvelle collecte push et flux autorisé, frais, associé à une course | Aucun changement |
 
 **Prochaine exécution :** pousser cet addendum de recherche pour déclencher les collectes publiques GPS, puis archiver les nouveaux résultats et vérifier les étapes réseau réellement exécutées. Le PR 350 reste ouvert, en brouillon et non fusionné.
+
+
+## Addendum de validation — 10 décembre 2026, 12:25 UTC
+
+### Couverture — précisions officielles TER et BRT
+
+**TER — deux pages officielles SENTER divergent.**
+- La page « Gares et Haltes » énumère 10 haltes : Colobane, Hann, Dalifort, Baux Maraîchers, Pikine, Thiaroye, Yeumbeul, KMF, PNR et Bargny. Elle décrit aussi les gares de Dakar et Rufisque.
+- La page « Schéma de la ligne » indique 13 gares et haltes entre Dakar et Diamniadio, mais cite Keur Massar à la place de Dalifort et ne cite pas KMF sous ce nom.
+- La page SENTER « Phase II » décrit le prolongement Diamniadio–AIBD comme deuxième phase. AIBD ne doit donc pas être compté dans les 13 points de la phase 1.
+- Le référentiel actuel du dépôt contient 13 points phase 1 et AIBD en quatorzième point. Il reprend Dalifort et KMF, en cohérence avec la page « Gares et Haltes », mais la divergence officielle avec « Schéma de la ligne » doit rester signalée.
+- Le jeu 221 de 51 lignes reproduit la liste du « Schéma de la ligne » (Keur Massar, sans Dalifort) et n'est pas une source indépendante. Sa licence est non précisée.
+
+**Décision TER :** aucune gare/halte existante n'est déplacée, renommée ou supprimée. Les deux listes SENTER sont conservées comme variantes de source à arbitrer ; AIBD reste identifié phase 2 dans l'audit.
+
+**BRT — les services sont distincts et le sous-ensemble codé est celui de B3.**
+- SunuBRT indique B1 à 23 stations à terme, mais sa page de service actuelle indique 21 stations desservies. La fréquence B1 publiée est 6 min du lundi au samedi, 10 min le dimanche/jour férié de 6h à 11h, puis 7 min de 11h à 21h.
+- SunuBRT décrit B2 comme semi-express sur 7 stations, du lundi au samedi, 6h–21h, avec 6 min de fréquence.
+- SunuBRT décrit B3 comme un autre semi-express de 7 stations, sans Grand Médine, en semaine aux heures de pointe.
+- La présentation CETUD/ITDP d'octobre 2025 fournit la liste de stations par ligne. Le sous-ensemble actuellement encodé dans `expressStopIds` correspond à B3 : Petersen, Place de la Nation, Khar Yalla, Croisement 22, Parcelles, Gueule Tapée, Préfecture de Guédiawaye.
+- Le sous-ensemble B2 de 7 stations indiqué par le schéma CETUD est : Petersen/Papa Gueye Fall, Place de la Nation, Grand Dakar, Sacré Cœur, Grand Médine, Dalal Jam, Préfecture de Guédiawaye.
+
+**Décision BRT :** aucun identifiant ni écran n'est modifié dans ce chantier. Le dépôt possède bien le corridor B1 à 23 stations, mais son sous-ensemble express actuel est B3 et ne doit pas être présenté comme B2. Le B2 est conservé comme candidat de correction distinct à valider avant toute modification.
+
+### Horaires — état exact des grilles par arrêt
+
+- AFTU 71 : le fichier `aftu-71-directions.json` contient 54 et 55 rangs, et des résumés de service. Aucun fichier `weekly-cells/aftu-71-*.json` n'existe. Les tableaux par arrêt visibles chez Moovit ne sont donc pas intégrés dans le panneau voyageur ; la licence de réutilisation n'est pas confirmée.
+- AFTU 62 : le fichier directionnel contient 72 et 68 rangs, mais aucun fichier hebdomadaire par arrêt n'existe. Le résumé tiers 15 min semaine / 25 min week-end ne remplace pas une grille de passages.
+- AFTU 64 et 67 restent en quarantaine à cause des conflits de terminus/corridor décrits dans le présent audit.
+- DDD 6 et 7 gardent leurs données semaine existantes ; les grilles week-end par arrêt restent manquantes.
+
+Aucune cellule de grille horaire n'a été ajoutée au référentiel voyageur.
+
+### GPS/AIS — collecte push réelle et contrôles de page
+
+Exécution push `48543882203`, commit `1c7f2e387a1edf14dbdf42b55cf88d44ed5c0df8` :
+- job `Public GPS and AIS source checks` : succès ;
+- job de tests/build et smoke Chromium : succès ;
+- migrations et fonction d'ingestion GTFS privées : succès ;
+- inspection du suivi public Gorée dans Chromium, géolocalisation refusée, aucun bouton GPS activé.
+
+**Open Waters AIS** (snapshot 2026-12-10 12:16 UTC) :
+- 76 entités AIS dans la boîte Dakar/Gorée ;
+- quatre entités de type AIS 60–69, mais aucune position utilisable pour la ligne Gorée ;
+- `IB ATLANTIC III`, MMSI 341926001, destination AIS Lomé, position fraîche : pas une navette Gorée ;
+- `PELICAN PRIDE`, MMSI 572741220, destination AIS Dakar–Sangomar, position fraîche ; les fiches navire l'identifient comme PSV/service pétrolier, pas comme ferry public Gorée ;
+- `AGUENE`, MMSI 663096000, identifié COSAMA/Dakar–Ziguinchor, dernière position environ 38 minutes avant le contrôle : trop ancienne pour le seuil de 15 minutes et mauvais itinéraire ;
+- `ALINE SITOE DIATTA`, MMSI 663036000, Dakar–Ziguinchor, dernière position environ 88 minutes avant le contrôle ;
+- `B. JOSEPH NDIAYE`, MMSI candidat 663334000 : profil 404.
+- La position AIS brute n'est pas conservée dans le rapport. La provenance AISHub et l'absence de licence de redistribution sont enregistrées ; aucune position ne va dans l'application.
+
+**VesselTrack** :
+- flux global déclaré actif ;
+- carte de la boîte de Dakar : zéro navire ;
+- recherche « GOREE » : zéro résultat ;
+- recherche exacte « COUMBA CASTEL » et « B. JOSEPH NDIAYE » : zéro correspondance ;
+- recherche « BEER » : 19 résultats homonymes sans identité exacte ;
+- le filtre destination=Dakar a retourné un faux positif géographique (BERRIZ SAN FRANCISCO vers 28,15°N / 15,42°W), hors Sénégal. Ce résultat est exclu.
+
+**VisiteGorée / gaalgoree.sn** :
+- page publique `/live` HTTP 200 ;
+- table `positions_gps` lisible en anonyme mais vide (0 ligne) ;
+- les requêtes de page vers `positions_gps` et `departs` ont retourné 0 ligne dans ce rendu ;
+- l'écran montre 0 position, sans erreur console ni requête échouée ; aucune géolocalisation du navigateur n'a été autorisée.
+- Le contrôle HEAD antérieur comptait 158 lignes dans la table `departs`, mais aucune de ces lignes n'est une position GPS.
+
+**Mobility Database** :
+- CSV public téléchargé anonymement : 8 137 lignes de catalogue ;
+- aucun flux sénégalais GTFS-Realtime avec entités de position véhicule ;
+- l'ancienne recherche ne classait que le temps réel ; l'audit suivant étend le parseur aux flux GTFS statiques, sans les télécharger avant contrôle de licence.
+
+**BRT / DDD** :
+- les systèmes SAEIV internes BRT (NAVINEO) et DDD (centre de contrôle DDD) sont documentés ;
+- les conditions d'utilisation SunuBRT indiquent Navitia pour le calculateur d'itinéraires, mais ne publient pas d'API anonyme de positions de véhicules ;
+- aucune source publique consultée ne fournit encore un flux de positions GPS de bus ou de trains réutilisable.
+
+**Conclusion GPS :** aucune position fraîche, identifiée et autorisée n'est disponible pour les chaloupes de Gorée, les bus BRT/DDD/AFTU/TATA ou les trains TER. Les navires AIS proches ne sont pas assimilés à la flotte Gorée.
+
+### Tests et intégrité
+
+- 6 tests dédiés du rapprochement géospatial HF/ArcGIS : succès.
+- Les tests GPS/AIS valident fraîcheur, coordonnées, identité et exclusion des navires hors itinéraire.
+- Smoke Chromium : succès sur 70 choix de référence, couches cartographiques, arrêts et panneaux.
+- Contrôles de page Gorée : succès, sans partage de géolocalisation.
+- Aucun changement des horaires, arrêts, tracés, compte-à-rebours, couleurs ou interface voyageur.
+- PR 350 reste brouillon, ouverte et non fusionnée.
