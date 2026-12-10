@@ -58,6 +58,33 @@ function featuresFrom(body) {
   if (body?.type === 'Feature') return [body];
   return [];
 }
+export function summarizeOpenWatersVesselDetails(body) {
+  const feature = body?.type === 'Feature' ? body : null;
+  const properties = feature?.properties ?? {};
+  const particulars = properties.particulars ?? {};
+  const provenance = properties.provenance ?? {};
+  const sources = Array.isArray(properties.sources) ? properties.sources.map(source => ({
+    name: source?.name ?? source?.source ?? null,
+    license: source?.license ?? null,
+    url: source?.url ?? null,
+  })) : [];
+  return {
+    name: properties.name ?? particulars.name ?? null,
+    mmsi: String(properties.mmsi ?? feature?.id ?? ''),
+    imo: properties.imo ?? particulars.imo ?? null,
+    callSign: properties.call_sign ?? particulars.call_sign ?? null,
+    aisShipTypeCode: properties.type ?? null,
+    destination: properties.destination ?? particulars.destination ?? null,
+    flag: properties.flag ?? particulars.flag ?? null,
+    seen: properties.seen ?? null,
+    source: properties.source ?? null,
+    attribution: body?.attribution ?? null,
+    provenance,
+    sources,
+    geometryPresent: Boolean(feature?.geometry),
+    rawCoordinatesOmitted: true,
+  };
+}
 
 async function requestJson(url) {
   const response = await fetch(url, {
@@ -110,9 +137,27 @@ async function main() {
     }
     await new Promise(resolve => setTimeout(resolve, 700));
   }
+  manifest.freshAisPassengerTypeCandidatesInDakarBox = manifest.candidates.filter(row =>
+    row.shipType >= 60 && row.shipType <= 69 && row.coordinatesValid && row.withinDakarGoreeBox && row.fresh).length;
+  manifest.freshCandidateProfiles = [];
+  const profileIds = [...new Set(manifest.candidates
+    .filter(row => row.shipType >= 60 && row.shipType <= 69 && row.coordinatesValid && row.withinDakarGoreeBox && row.fresh && /^\\d{9}$/.test(row.mmsi ?? ''))
+    .map(row => row.mmsi))].slice(0, 10);
+  for (const mmsi of profileIds) {
+    try {
+      const result = await requestJson(`${BASE}/vessels/${mmsi}`);
+      manifest.freshCandidateProfiles.push({
+        requestedMmsi: mmsi,
+        status: result.status,
+        ok: result.ok,
+        ...(result.ok && result.body ? summarizeOpenWatersVesselDetails(result.body) : { error: result.error }),
+      });
+    } catch (error) {
+      manifest.freshCandidateProfiles.push({ requestedMmsi: mmsi, error: String(error?.message ?? error) });
+    }
+    await new Promise(resolve => setTimeout(resolve, 700));
+  }
   manifest.verifiedFreshDakarGoreePositions = manifest.candidates.filter(row => row.usableAsLiveDakarGoreePosition).length;
-  manifest.freshPassengerVesselPositionsInDakarBox = manifest.candidates.filter(row =>
-    row.shipType >= 60 && row.shipType <= 69 && row.coordinatesValid && row.fresh).length;
   await writeFile(`${out}/manifest.json`, JSON.stringify(manifest, null, 2) + '\n');
   await writeFile(`${out}/README.md`, [
     '# Public Open Waters AIS snapshot — Dakar/Gorée',
@@ -130,7 +175,7 @@ async function main() {
     checkedAt: manifest.checkedAt,
     responses: Object.fromEntries(Object.entries(manifest.responses).map(([key, value]) => [key, { status: value.status, ok: value.ok, featureCount: value.featureCount, error: value.error }])),
     verifiedFreshDakarGoreePositions: manifest.verifiedFreshDakarGoreePositions,
-    freshPassengerVesselPositionsInDakarBox: manifest.freshPassengerVesselPositionsInDakarBox,
+    freshAisPassengerTypeCandidatesInDakarBox: manifest.freshAisPassengerTypeCandidatesInDakarBox,\n    freshCandidateProfiles: manifest.freshCandidateProfiles,
     candidates: manifest.candidates,
   }, null, 2));
 }
