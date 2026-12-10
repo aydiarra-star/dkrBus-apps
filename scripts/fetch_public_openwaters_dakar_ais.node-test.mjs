@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assessOpenWatersFeature, normalizeAisName } from './fetch_public_openwaters_dakar_ais.mjs';
+import { assessOpenWatersFeature, normalizeAisName, summarizeOpenWatersVesselDetails } from './fetch_public_openwaters_dakar_ais.mjs';
 
 const now = Date.parse('2026-12-10T12:00:00Z');
 function feature(name, mmsi, seen, coords = [-17.42, 14.67]) {
@@ -45,4 +45,33 @@ test('rejects unknown vessel names even when coordinates are fresh', () => {
   const result = assessOpenWatersFeature(feature('UNKNOWN VESSEL', '123456789', '2026-12-10T11:58:00Z'), now);
   assert.equal(result.identityVerified, false);
   assert.equal(result.usableAsLiveDakarGoreePosition, false);
+});
+
+test('summarizes fresh vessel profile identity and provenance without exposing coordinates', () => {
+  const summary = summarizeOpenWatersVesselDetails({
+    type: 'Feature',
+    id: 572741220,
+    geometry: { type: 'Point', coordinates: [-17.43, 14.67] },
+    attribution: { aishub: 'Open Waters AIS' },
+    properties: {
+      mmsi: 572741220,
+      name: 'PELICAN PRIDE',
+      type: 60,
+      seen: '2026-12-10T11:58:00Z',
+      destination: 'DAKAR',
+      particulars: { imo: 9992048, call_sign: 'T2CY6', flag: 'Tuvalu' },
+      provenance: { destination: 'AIS broadcast' },
+      sources: [{ name: 'AIS', license: 'source-specific' }],
+    },
+  });
+  assert.equal(summary.name, 'PELICAN PRIDE');
+  assert.equal(summary.mmsi, '572741220');
+  assert.equal(summary.imo, 9992048);
+  assert.equal(summary.destination, 'DAKAR');
+  assert.equal(summary.attribution.aishub, 'Open Waters AIS');
+  assert.equal(summary.sources[0].license, 'source-specific');
+  assert.equal(summary.rawCoordinatesOmitted, true);
+  assert.equal('coordinates' in summary, false);
+  assert.equal('latitude' in summary, false);
+  assert.equal('longitude' in summary, false);
 });
