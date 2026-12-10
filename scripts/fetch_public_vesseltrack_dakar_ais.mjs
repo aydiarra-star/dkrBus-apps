@@ -8,9 +8,12 @@ const base = 'https://www.vesseltrack.net/api';
 const requests = [
   { key: 'stats', url: `${base}/stats` },
   { key: 'map_dakar', url: `${base}/vessels/map?bbox=-17.55,14.55,-17.25,14.85&limit=500&show_unknown=1` },
+  { key: 'map_destination_dakar', url: `${base}/vessels/map?destination=Dakar&limit=100&show_unknown=1` },
   { key: 'search_coumba_castel', url: `${base}/vessels/search?q=COUMBA%20CASTEL&limit=20` },
   { key: 'search_beer', url: `${base}/vessels/search?q=BEER&limit=20` },
-  { key: 'search_b_joseph_ndiaye', url: `${base}/vessels/search?q=BOUBACAR%20JOSEPH%20NDIAYE&limit=20` },
+  { key: 'search_b_joseph_ndiaye', url: `${base}/vessels/search?q=JOSEPH%20NDIAYE&limit=20` },
+  { key: 'search_dakar', url: `${base}/vessels/search?q=DAKAR&limit=50` },
+  { key: 'search_goree', url: `${base}/vessels/search?q=GOREE&limit=50` },
 ];
 const evidence = {
   retrievedAt: new Date().toISOString(),
@@ -84,7 +87,7 @@ await writeFile(`${OUT}/README.md`, [
   '',
   'Uses only documented public endpoints with anonymous GET requests.',
   'No credentials, browser cookies, private endpoints or access-control workarounds.',
-  'The map snapshot is restricted to a small Dakar bounding box; three vessel names are searched.',
+  'The map snapshot is restricted to a small Dakar bounding box; a destination-Dakar map filter and targeted name/destination searches for Dakar and Goree are also checked.',
   'A candidate is accepted only when the exact normalized vessel name, MMSI, valid coordinates and a per-vessel timestamp no older than 15 minutes are all present.',
   'A globally fresh AIS feed alone is not sufficient to certify a particular vessel position.',
   'Raw responses are retained for audit only; they are not published in the passenger app.',
