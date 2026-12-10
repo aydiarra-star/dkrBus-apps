@@ -162,10 +162,11 @@ L'éditeur Systrans décrit explicitement le SAEIV NAVINEO utilisé au Poste de 
 - Conclusion : **l'existence d'un système GPS BRT est confirmée** ; en revanche, aucune URL de flux public, API anonyme, export GTFS-RT/SIRI ou carte publique de positions véhicules n'a été identifiée dans les ressources consultées.
 - Statut : GPS opérationnel côté PCC confirmé ; accès public réutilisable non confirmé. Ne pas tenter d'extraire des sessions ou secrets du SAEIV.
 
-### DDD — géolocalisation annoncée dans l'évolution applicative, pas confirmée comme fonction publique
-La newsletter DDD de début 2025 décrit l'application mobile et indique que des fonctionnalités futures attendues incluaient la géolocalisation des bus, en plus de l'information voyageurs en temps réel. La page officielle de l'application consultée en décembre 2026 confirme toujours la carte des lignes/arrêts, la géolocalisation des arrêts proches et les annonces voyageurs, mais ne documente pas un suivi GPS des véhicules.
-- Page officielle : https://demdikk.sn/v2appmobile/
-- Conclusion : ne pas confondre géolocalisation des arrêts ou alertes temps réel avec la position GPS d'un bus. Aucune position de bus publique et vérifiable n'a été observée.
+### DDD — GPS réel confirmé dans le Centre de Contrôle Opérationnel, flux public non confirmé
+Le Ministère des Transports terrestres et aériens indique que le CCO de Dakar Dem Dikk, inauguré le 6 juillet 2026, est équipé d'un SAEIV qui géolocalise les bus en temps réel. Le communiqué précise que le centre est conçu pour être interopérable avec le TER et le BRT sous la coordination du CETUD.
+- Source ministérielle : https://fr.linkedin.com/posts/ministere-des-transports-terrestres-aeriens_modernisation-du-transport-public-dakar-activity-7480955024219672577-ux-U
+- La page officielle de l'application confirme une carte des lignes/arrêts, la géolocalisation des arrêts proches et les annonces voyageurs, mais ne documente pas d'API publique de positions véhicules : https://demdikk.sn/v2appmobile/
+- Conclusion : **GPS opérationnel DDD confirmé au CCO** ; flux public anonyme de positions de bus non trouvé. Les annonces et alertes voyageurs ne doivent pas être présentées comme des coordonnées GPS.
 
 ### CETUD Mobilités — information multimodale, pas GPS véhicule prouvé
 La fiche de l'application CETUD Mobilités mise à jour le 24 novembre 2026 décrit les lignes, horaires, taxis agréés, itinéraires et notifications. Elle ne revendique pas le suivi GPS des véhicules.
