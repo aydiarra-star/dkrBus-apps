@@ -1,0 +1,141 @@
+# Inventaire des sources publiques de données — Dakar Bus
+
+**Date de recherche :** 10 décembre 2026  
+**Périmètre :** récupération exclusivement depuis les sites, services cartographiques, catalogues et applications publiquement documentés.  
+**Règle impérative :** aucune demande, aucun courriel, aucun appel ni sollicitation d'un opérateur. Ne pas demander à l'utilisateur de contacter qui que ce soit.
+
+## Résultat exécutif
+
+La recherche confirme plusieurs sources publiques exploitables pour les données statiques de réseau et les informations voyageurs. Elle n'a pas encore confirmé de flux public, anonyme et réutilisable de positions GPS de véhicules pour les réseaux terrestres de Dakar.
+
+Les découvertes les plus concrètes :
+- Des FeatureServer ArcGIS publics publiés sur le domaine Esri Sénégal décrivent des couches d'arrêts et d'itinéraires Dakar Dem Dikk, y compris des lignes de banlieue et interurbaines.
+- Les sites et applications officiels SunuBRT, Dem Dikk, CETUD Mobilités et TER INFOS publient des cartes, horaires, informations voyageurs et alertes ; leurs descriptions ne prouvent pas à elles seules la disponibilité d'un flux de positions GPS de véhicules.
+- VisiteGorée annonce un suivi en direct de la chaloupe, mais la page de suivi dédiée n'a pas pu être inspectée par le lecteur web. Le suivi doit donc rester un candidat non validé.
+- Des services AIS publics couvrent les navires à Dakar, mais l'identification des chaloupes de la liaison Dakar–Gorée et leur couverture AIS n'ont pas été établies.
+- Les sites tiers Dakar Transit affichent « 0 bus en direct » sur la page inspectée. D'autres pages marketing annoncent le GPS live sans fournir de preuve publique vérifiable du flux ni de sa provenance. Ces annonces ne sont pas une source de positions.
+
+## 1. Sources géographiques publiques — DDD
+
+### DDD urbain
+Service ArcGIS REST public :
+- `https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services/Dem_dikk_mise_a_jour/FeatureServer`
+- Couches annoncées : `Arrets_Ligne_Dakar_Dem_Dikk` (0) et `Itinéraire_lignes_Dakar_Dem_Dikk` (1).
+- Format de requête annoncé : JSON ; géométrie projetée EPSG:32628 ; maximum 1 000 enregistrements par réponse.
+- Description du service : itinéraires des bus Dakar Dem Dikk.
+
+### DDD banlieue
+Service ArcGIS REST public :
+- `https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services/Itin%C3%A9raire_ligne_de_Banlieue_Dakar_Dem_Dikk/FeatureServer`
+- Les couches indexées comprennent notamment les itinéraires 227, 219, 218, 217, 2, 16A, 16B, 232, 5, 11 et 228.
+- Format JSON annoncé ; géométrie Web Mercator (EPSG:3857).
+
+### DDD interurbain
+Service ArcGIS REST public :
+- `https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services/Ligne_inter_urbain/FeatureServer`
+- Couches indexées : points d'arrêts et itinéraires de plusieurs lignes DDD (notamment 1, 4, 6, 7, 8, 9, 10, 13, 18, 20, 23 et 121).
+- La couche 0 est documentée comme une couche de points d'arrêt avec champ `Nom_Arret`, des champs d'itinéraire/ligne et une géométrie ponctuelle.
+
+**Traitement autorisé à préparer :** extraction read-only en JSON/GeoJSON, conservation de la réponse brute, date d'extraction, identifiants d'objets, géométrie et attributs ; comparaison avec les séquences DDD existantes par nom, distance, sens et ordre. Les géométries restent des candidates tant que le sens et l'ordre des arrêts ne sont pas établis. Ne pas remplacer les tracés déjà intégrés.
+
+**Limite de la session :** le moteur de consultation a indexé les métadonnées des services et couches, mais l'ouverture directe des endpoints ArcGIS et des requêtes `/query` a renvoyé une erreur interne. Les features individuelles n'ont donc pas été téléchargées ni comptées dans cette passe. Un runner réseau autorisé devra exécuter les requêtes REST publiques documentées, sans authentification ni contournement.
+
+## 2. BRT, TER et informations voyageurs officielles
+
+### SunuBRT
+- Site officiel : `https://www.sunubrt.sn/cartes-et-itineraires/carte-interactive/`
+- La page officielle confirme l'existence d'une carte interactive et d'un calculateur d'itinéraire.
+- Le guide officiel annonce la diffusion d'informations voyageurs en temps réel sur le site et l'application.
+- Aucune position de bus, identifiant de véhicule ni URL de flux public n'a été vérifié dans les pages accessibles.
+
+### Dakar Dem Dikk
+- Page officielle de l'application : `https://demdikk.sn/v2appmobile/`
+- Confirme une carte interactive des lignes et arrêts urbains, des informations voyageurs et annonces en temps réel, et la géolocalisation des arrêts proches.
+- La fiche Google Play confirme des alertes de perturbation et de l'information voyageurs en temps réel.
+- Cela ne prouve pas un suivi GPS public des bus.
+
+### CETUD Mobilités
+- Fiche officielle : application du CETUD, lignes, arrêts, horaires, itinéraires multimodaux et notifications sur les lignes/arrêts suivis.
+- La consultation du réseau et le calcul d'itinéraires sont annoncés sans compte sur iOS ; la fiche Android décrit AFTU, DDD, BRT, TER et taxi agréé.
+- Aucun flux public GTFS-RT/SIRI ou endpoint de positions de véhicules n'est documenté dans les fiches consultées.
+
+### TER INFOS
+- Fiches officielles App Store / Google Play de SENTER.
+- Confirment l'information trafic en temps réel, notifications ponctuelles, actualités et informations des gares, calcul d'itinéraire et prochains départs.
+- Aucune position GPS de train exposée dans une API publique n'a été confirmée.
+
+## 3. Données de référence ouvertes et catalogues
+
+### CETUD
+Le CETUD décrit publiquement :
+- les systèmes SAE comme sources de suivi opérationnel en temps réel ;
+- les données d'exploitation hors SAE pour AFTU/DDD comme provenant notamment de plateformes dédiées (CAPTRANS) et/ou d'enquêtes ;
+- les fichiers GTFS comme support des lignes, arrêts, horaires, itinéraires et services, avec une intention d'ouverture des données.
+
+Cette description établit l'existence de systèmes et de catégories de données, pas un droit d'accès à leurs flux privés. Aucun accès CAPTRANS non public ne doit être tenté.
+
+### Jeu de données géographiques tiers
+Le catalogue 221 expose des exports CSV/JSON/Parquet de gares TER et lignes BRT, mais annonce une couverture partielle, une licence non précisée et des sources mixtes. Utilisation uniquement comme piste de comparaison, jamais comme source de référence ou donnée de production sans vérification de chaque enregistrement et des droits.
+
+## 4. Maritime Dakar–Gorée
+
+### Sources officielles
+- Port Autonome de Dakar : page officielle Dakar–Gorée avec horaires par sens et jours. C'est une grille de rotations, pas un flux GPS.
+- `https://gaalgoree.sn/` annonce explicitement « suivre la chaloupe Dakar ⇄ Gorée en temps réel » et propose un lien de suivi en direct vers `https://gaalgoree.sn/live`.
+- La route `/live` n'a pas pu être ouverte par le lecteur web. Aucune coordonnée, horodatage, MMSI ou preuve de rafraîchissement n'a été observée. Statut : **candidat à vérifier, non validé**.
+- `https://dakargoree.sn/nos-trajets` décrit les lignes et départs disponibles ; les « horaires en temps réel » de recherche de traversées ne doivent pas être interprétés comme une position GPS.
+
+### AIS public
+Des cartes AIS publiques recensent les navires et positions reçues à Dakar. Il reste à identifier formellement les chaloupes de la liaison, vérifier leurs MMSI, la réception locale, la fréquence d'actualisation et les conditions de réutilisation. Une position AIS d'un navire quelconque dans le port ne doit jamais être assimilée à une chaloupe Dakar–Gorée.
+
+## 5. Applications et pages tierces — preuve insuffisante
+
+- Dakar Transit (`https://dakartransit.online/`) : la page consultée expose les réseaux, la carte et un compteur « 0 bus en direct ». Cela ne constitue pas un flux de positions.
+- Dakar Transit Sénégal (`https://dakartransitsenegal.online/`) : la page marketing revendique une carte GPS et des horaires temps réel, mais aucune provenance, observation de véhicule, date de position ou documentation d'API n'a été vérifiée.
+- ARIIVVE : la fiche App Store revendique le suivi des bus et trains sur carte, les prochains passages et alertes ; une connexion par numéro de téléphone est requise à l'ouverture. Sans accès public anonyme ni flux documenté, ne pas intégrer ou tenter de contourner l'authentification.
+- Les descriptions d'applications ne sont pas des preuves de données réutilisables.
+
+## 6. Statut de récupération par réseau
+
+| Réseau | Source publique trouvée | Nature prouvée | GPS véhicule vérifié |
+|---|---|---|---|
+| DDD urbain | ArcGIS FeatureServer + site/app officiel | Arrêts, itinéraires, informations voyageurs | Non |
+| DDD banlieue/interurbain | ArcGIS FeatureServer | Itinéraires et arrêts de plusieurs lignes | Non |
+| AFTU | GTFS statique CETUD déjà archivé en staging ; app CETUD | Lignes, arrêts, horaires statiques | Non |
+| BRT | Site/app SunuBRT, app CETUD, couches de projet ArcGIS à approfondir | Carte, stations, itinéraires, info trafic | Non |
+| TER | TER INFOS, app CETUD, données GTFS statiques déjà archivées en staging | Gares, horaires, info trafic | Non |
+| TATA | Sources publiques dispersées à poursuivre | Arrêts/secteurs et informations partielles | Non |
+| Maritime | Port Dakar, VisiteGorée, cartes AIS | Horaires officiels ; annonce d'un suivi live non inspecté ; AIS générique | Non, chaloupe non identifiée |
+
+## 7. Prochaines extractions techniques — sans sollicitation externe
+
+1. Interroger les trois services ArcGIS DDD en lecture seule, en paginant les résultats JSON/GeoJSON et en archivant les réponses brutes avec checksum.
+2. Chercher dans les catalogues ArcGIS publics les couches BRT et TER, puis confronter leurs attributs aux arrêts officiels déjà présents.
+3. Vérifier les fichiers GTFS statiques publics déjà acquis et leur fraîcheur, sans publier les feeds privés de staging.
+4. Inspecter uniquement les pages publiques de suivi maritime et les cartes AIS publiques ; identifier les chaloupes avant toute utilisation.
+5. Pour chaque application, n'utiliser que les endpoints explicitement publics et non authentifiés. Ne pas extraire de jetons, secrets, cookies, clés d'application privées ou données derrière une connexion.
+6. Classer chaque observation comme **GPS réel**, **info trafic**, **horaire statique**, **estimation** ou **donnée cartographique**. Le front voyageur doit conserver cette distinction.
+
+## 8. Garde-fous de non-régression
+
+- Aucun fichier d'horaires, de grilles hebdomadaires, de séquences de référence, de correspondances ou de composants voyageurs existants ne doit être modifié dans ce chantier de collecte.
+- Les données extraites sont des artefacts candidats séparés, datés et traçables.
+- Aucun tracé/arrêt ArcGIS n'est publié avant rapprochement et validation des sens.
+- Aucune position simulée, aucune position de téléphone voyageur utilisée comme GPS de bus, aucune donnée périmée présentée comme live.
+- Les sources et liens restent dans la documentation interne ; ne pas les afficher dans l'interface publique Dakar Bus.
+- Les anciennes fiches de préparation de courriers sont archivées et ne doivent pas être envoyées ni proposées.
+
+## Références publiques vérifiées pendant la recherche
+
+- CETUD — système de données : https://cetud.sn/observatoire/systeme-de-donnees/
+- SunuBRT — carte interactive : https://www.sunubrt.sn/cartes-et-itineraires/carte-interactive/
+- Dem Dikk — application : https://demdikk.sn/v2appmobile/
+- CETUD Mobilités — fiche iOS : https://apps.apple.com/fr/app/cetud-mobilit%C3%A9s/id6814449080
+- TER INFOS — fiche Google Play : https://play.google.com/store/apps/details?id=sn.seter.terdakar
+- Port Autonome de Dakar — Dakar–Gorée : https://www.portdakar.sn/nos-services/trafic-passager/dakar-goree
+- VisiteGorée — suivi annoncé : https://gaalgoree.sn/
+- Dakar Transit : https://dakartransit.online/
+- ARIIVVE — fiche iOS : https://apps.apple.com/fr/app/ariivve/id6815480532
+- DDD ArcGIS urbain : https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services/Dem_dikk_mise_a_jour/FeatureServer
+- DDD ArcGIS banlieue : https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services/Itin%C3%A9raire_ligne_de_Banlieue_Dakar_Dem_Dikk/FeatureServer
+- DDD ArcGIS interurbain : https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services/Ligne_inter_urbain/FeatureServer
