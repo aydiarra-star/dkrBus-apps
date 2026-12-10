@@ -352,6 +352,26 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      - name: Test public vessel position identity, freshness and provenance gates
+        if: github.head_ref == 'research/accelerate-network-coverage-schedules-gps-2026-12-10' || github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        run: node --test scripts/fetch_public_voydar_vessel_candidates.node-test.mjs
+
+      - name: Query public no-key vessel profiles for Dakar-Gorée AIS candidates
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        id: public_voydar
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/fetch_public_voydar_vessel_candidates.mjs
+
+      - name: Upload public vessel identity and AIS evidence
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-voydar-vessel-evidence
+          path: artifacts/public-voydar-vessel-check/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Check pedestrian graph extractor
         run: node --check scripts/export_dakar_pedestrian_network.mjs
       - name: Check Dakar bus route relation PBF extractor
