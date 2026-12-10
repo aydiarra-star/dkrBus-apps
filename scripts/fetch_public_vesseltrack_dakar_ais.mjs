@@ -28,10 +28,9 @@ const evidence = {
   limits: 'One small Dakar-area map query, one destination-Dakar map filter, seven targeted searches and one feed-status query; stop on HTTP 429 and respect Retry-After.',
   safety: 'Informational only, never for navigation or safety-critical decisions. No auto-publication to passenger app.',
   candidates: [
-    { expectedName: 'COUMBA CASTEL', searchKey: 'search_coumba_castel' },
+    { expectedName: 'COUMBA CASTEL', searchKeys: ['search_coumba_castel', 'search_coumba_imo'] },
     { expectedName: 'BEER', searchKey: 'search_beer' },
     { expectedName: 'B. JOSEPH NDIAYE', searchKeys: ['search_b_joseph_ndiaye', 'search_b_joseph_mmsi'] },
-    { expectedName: 'COUMBA CASTEL', searchKeys: ['search_coumba_castel', 'search_coumba_imo'] },
   ],
   responses: {},
 };
