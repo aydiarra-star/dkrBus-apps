@@ -92,6 +92,40 @@ for name in FILES:
 
 manifest["downloadedFiles"] = sum(f["status"] == "downloaded" for f in manifest["files"])
 manifest["allFilesDownloaded"] = manifest["downloadedFiles"] == len(FILES)
+
+# Cross-file integrity: every published line must have one ordered itinerary.
+if manifest["allFilesDownloaded"]:
+    line_rows = downloaded_rows["lignes_dakar.csv"]
+    itinerary_rows = downloaded_rows["itineraires_dakar.csv"]
+    line_keys = {(r["compagnie"], r["ligne"]) for r in line_rows}
+    route_orders = defaultdict(list)
+    for row in itinerary_rows:
+        route_orders[(row["compagnie"], row["ligne"])].append(int(row["ordre"]))
+    route_keys = set(route_orders)
+    ordinal_issues = []
+    for key, orders in route_orders.items():
+        if sorted(orders) != list(range(1, len(orders) + 1)):
+            ordinal_issues.append({"line": key, "orders": orders})
+    if line_keys != route_keys or ordinal_issues:
+        raise SystemExit("Line/itinerary cross-file integrity check failed.")
+    geo = next(f for f in manifest["files"] if f["name"] == "arrets_geo.csv")
+    manifest["integrity"] = {
+        "lineCount": len(line_rows),
+        "routeSequenceCount": len(route_orders),
+        "itineraryStopOccurrences": len(itinerary_rows),
+        "allLinesHaveRouteSequence": line_keys == route_keys,
+        "allRouteOrdinalsContinuousAndUnique": not ordinal_issues,
+        "minimumStopsPerSequence": min(map(len, route_orders.values())),
+        "maximumStopsPerSequence": max(map(len, route_orders.values())),
+        "coordinateSummary": {
+            "rows": geo["rowCount"],
+            "validSenegalCoordinates": geo.get("senegalCoordinateRows", 0),
+            "missingCoordinates": geo.get("missingCoordinateRows", 0),
+            "invalidCoordinateValues": geo.get("invalidCoordinateValues", 0),
+            "outsideSenegalCoordinates": geo.get("outsideSenegalCoordinates", 0),
+            "confidenceCounts": geo.get("confidenceCounts", {}),
+        },
+    }
 manifest["warnings"] = [
     "Dataset card declares ODbL-1.0; preserve attribution and ODbL obligations on derived database outputs.",
     "Dataset card states some DDD lines are known only by termini and some places are missing.",
