@@ -141,7 +141,7 @@ async function main() {
     row.shipType >= 60 && row.shipType <= 69 && row.coordinatesValid && row.withinDakarGoreeBox && row.fresh).length;
   manifest.freshCandidateProfiles = [];
   const profileIds = [...new Set(manifest.candidates
-    .filter(row => row.shipType >= 60 && row.shipType <= 69 && row.coordinatesValid && row.withinDakarGoreeBox && row.fresh && /^\\d{9}$/.test(row.mmsi ?? ''))
+    .filter(row => row.shipType >= 60 && row.shipType <= 69 && row.coordinatesValid && row.withinDakarGoreeBox && row.fresh && /^\d{9}$/.test(row.mmsi ?? ''))
     .map(row => row.mmsi))].slice(0, 10);
   for (const mmsi of profileIds) {
     try {
