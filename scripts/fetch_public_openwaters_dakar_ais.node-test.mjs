@@ -23,6 +23,20 @@ test('rejects a fresh candidate when its MMSI identity is not independently veri
   assert.equal(result.usableAsLiveDakarGoreePosition, false);
 });
 
+test('rejects a verified offshore PSV even when AIS labels it as passenger type', () => {
+  const result = assessOpenWatersFeature(feature('PELICAN PRIDE', '572741220', '2026-12-10T11:58:00Z'), now, { ais: 'Open Waters AIS' });
+  assert.equal(result.identityVerified, true);
+  assert.equal(result.candidateRoute, 'Dakar-Sangomar offshore support');
+  assert.equal(result.usableAsLiveDakarGoreePosition, false);
+});
+
+test('rejects a verified Lomé-bound passenger ship as a Gorée shuttle', () => {
+  const result = assessOpenWatersFeature(feature('IB ATLANTIC III', '341926001', '2026-12-10T11:58:00Z'), now);
+  assert.equal(result.identityVerified, true);
+  assert.equal(result.candidateRoute, 'Lomé');
+  assert.equal(result.usableAsLiveDakarGoreePosition, false);
+});
+
 test('keeps a verified Dakar-Ziguinchor ferry separate from the Gorée shuttle', () => {
   const result = assessOpenWatersFeature(feature('ALINE SITOE DIATTA', '663036000', '2026-12-10T11:58:00Z'), now, { ais: 'Open Waters AIS' });
   assert.equal(result.identityVerified, true);
