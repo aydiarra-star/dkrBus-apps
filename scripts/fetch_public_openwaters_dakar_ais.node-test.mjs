@@ -29,6 +29,8 @@ test('keeps a verified Dakar-Ziguinchor ferry separate from the Gorée shuttle',
   assert.equal(result.attribution.ais, 'Open Waters AIS');
   assert.equal(result.candidateRoute, 'Dakar-Ziguinchor');
   assert.equal(result.usableAsLiveDakarGoreePosition, false);
+  assert.equal('latitude' in result, false);
+  assert.equal('longitude' in result, false);
 });
 
 test('rejects stale and invalid coordinates', () => {
