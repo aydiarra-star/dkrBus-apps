@@ -318,6 +318,9 @@ jobs:
       - name: Test public Dakar route crosswalk helpers
         run: python -m unittest scripts.test_compare_public_hf_dakar_network
 
+      - name: Test conservative public geostop to DDD ArcGIS spatial crosswalk
+        run: python -m unittest scripts.test_compare_public_hf_geostops_arcgis
+
       - name: Build current bus inventory for source crosswalk
         if: steps.hf_dakar.outcome == 'success'
         run: node scripts/audit_bus_networks.mjs --output artifacts/public-hf-dakar-network/current-inventory.json
@@ -325,6 +328,14 @@ jobs:
       - name: Compare public routes and stop names with the current inventory
         if: steps.hf_dakar.outcome == 'success'
         run: python scripts/compare_public_hf_dakar_network.py --source-dir artifacts/public-hf-dakar-network --inventory artifacts/public-hf-dakar-network/current-inventory.json
+
+      - name: Compare public geostop coordinates with DDD ArcGIS stops (research only)
+        if: steps.hf_dakar.outcome == 'success'
+        run: |
+          python scripts/compare_public_hf_geostops_arcgis.py \
+            --hf-stops artifacts/public-hf-dakar-network/arrets_geo.csv \
+            --ddd-stops artifacts/ddd/arcgis-2024-extract/stops.geojson \
+            --output-dir artifacts/public-hf-dakar-network/ddd-spatial-crosswalk
 
       - name: Upload public network crosswalk review
         if: always() && (github.head_ref == 'research/accelerate-network-coverage-schedules-gps-2026-12-10' || github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10')
