@@ -31,17 +31,29 @@ export function inspectPublicTrackingScript(script, baseUrl) {
       if (!endpoints.includes(clean)) endpoints.push(clean);
     } catch {}
   }
-  const supabaseClient = source.match(/createClient\(["'](https:\/\/[a-z0-9-]+\.supabase\.co)["']\s*,\s*["']([^"']+)["']/i);
+  const supabaseUrls = [...source.matchAll(/https:\/\/[a-z0-9-]+\.supabase\.co/gi)].map(m => m[0]).filter((v, i, a) => a.indexOf(v) === i);
+  const supabaseClientInitCount = (lower.match(/createclient/g) ?? []).length;
+  const supabaseKeyLikeCount = (source.match(/["'][A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}["']/g) ?? []).length;
   const supabaseTables = [...source.matchAll(/\.from\(["']([^"']+)["']\)/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i);
+  const supabaseSelections = [...source.matchAll(/\.select\(["']([^"']+)["']/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i);
   const supabaseRpcNames = [...source.matchAll(/\.rpc\(["']([^"']+)["']/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i);
   const supabaseChannels = [...source.matchAll(/\.channel\(["']([^"']+)["']/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i);
+  const tableSelections = Object.fromEntries(supabaseTables.map(table => {
+    const index = source.indexOf(`.from("${table}")`) >= 0 ? source.indexOf(`.from("${table}")`) : source.indexOf(`.from('${table}')`);
+    const tail = index >= 0 ? source.slice(index, index + 500) : '';
+    const select = tail.match(/\.select\(["']([^"']+)["']/)?.[1] ?? null;
+    return [table, select];
+  }));
   return {
     bytes: Buffer.byteLength(source),
     keywordHits,
     endpoints: endpoints.slice(0, 50),
-    supabaseProject: supabaseClient?.[1] ?? null,
-    supabaseAnonKeyPresent: Boolean(supabaseClient?.[2]),
+    supabaseUrls,
+    supabaseClientInitCount,
+    supabaseKeyLikeCount,
     supabaseTables,
+    supabaseSelections,
+    tableSelections,
     supabaseRpcNames,
     supabaseChannels,
   };
