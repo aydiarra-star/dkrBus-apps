@@ -20,7 +20,7 @@ export function inspectPublicTrackingScript(script, baseUrl) {
   const lower = source.toLowerCase();
   const terms = ['fetch','axios','gps','latitude','longitude','lat','lng','realtime','real-time','position','coordinates','supabase','firebase','websocket','vehicle','chaloupe','mock','demo','marker','map'];
   const keywordHits = Object.fromEntries(terms.map(term => [term, lower.split(term).length - 1]));
-  const strings = [...source.matchAll(/["']([^"'\\n]{2,400})["']/g)].map(m => m[1]);
+  const strings = [...source.matchAll(/["']([^"']{2,400})["']/g)].map(m => m[1]);
   const endpoints = [];
   for (const value of strings) {
     if (!/(\/api\/|https?:\/\/|wss?:\/\/|supabase\.co|firebaseio\.com)/i.test(value)) continue;
