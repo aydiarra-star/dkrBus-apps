@@ -40,7 +40,7 @@ Les plages indiquées par les pages correspondent aux résumés déjà enregistr
 - Espi → Poste De Sante : semaine 05:10–22:52 ; week-end 05:20–22:45 ;
 - École 6 → Espi : semaine 05:20–22:56 ; week-end 05:30–22:44.
 
-Les deux pages affichent des matrices par arrêt en semaine et indiquent une mise à jour au 31 août 2026. La consultation n'a pas établi de tableau complet de samedi et dimanche, seulement les plages opérationnelles week-end.
+Les deux pages affichent des matrices par arrêt en semaine. La page Fann Hock indique une mise à jour au **7 décembre 2026** ; la page Keur Massar au **31 août 2026**. La consultation n'a pas établi de tableau complet de samedi et dimanche, seulement les plages opérationnelles week-end.
 
 **Décision : meilleur candidat pour une extraction de grilles complètes par arrêt, semaine, dans les deux sens. Pas encore intégré.** Les 71 colonnes de chaque course doivent être extraites intégralement, puis comparées à la séquence locale rang par rang. Chaque course doit passer les contrôles de format, cellules, ordre monotone et bornes horaires. Les jours de week-end restent en attente d'une grille source complète.
 
