@@ -173,6 +173,13 @@ L'éditeur Systrans décrit explicitement le SAEIV NAVINEO utilisé au Poste de 
 - Conclusion : **l'existence d'un système GPS BRT est confirmée** ; en revanche, aucune URL de flux public, API anonyme, export GTFS-RT/SIRI ou carte publique de positions véhicules n'a été identifiée dans les ressources consultées.
 - Statut : GPS opérationnel côté PCC confirmé ; accès public réutilisable non confirmé. Ne pas tenter d'extraire des sessions ou secrets du SAEIV.
 
+### CETUD, ArcGIS DDD et E-TAKHAWAL — distinction entre SAE, données réseau et projet
+- La page officielle CETUD « Système de données » confirme que les SAE produisent des données opérationnelles en temps réel, mais distingue les réseaux classiques AFTU/DDD (plateformes CAPTRANS et/ou enquêtes) des fichiers GTFS destinés aux horaires, arrêts, itinéraires et services : https://cetud.sn/observatoire/systeme-de-donnees/
+- Le FeatureServer public ArcGIS « Dem_dikk_mise_a_jour » ne publie que deux couches identifiées : arrêts de lignes et itinéraires de lignes. Il s'agit de géométrie réseau, pas de positions GPS de véhicules : https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services/Dem_dikk_mise_a_jour/FeatureServer
+- Le second FeatureServer public des lignes de banlieue expose également des couches d'itinéraires statiques, pas de points véhicules : https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services/Itin%C3%A9raire_ligne_de_Banlieue_Dakar_Dem_Dikk/FeatureServer
+- E-TAKHAWAL-MaaS décrit un projet d'agrégation de données statiques et dynamiques GTFS/NeTEx et une architecture IoT pour Dakar. Son site annonce un prototype TRL 5–6 et un déroulement en phases jusqu'à l'expérimentation pilote ; aucune API publique de positions véhicules ni preuve de déploiement opérationnel n'a été trouvée : https://www.etakhawal.com/
+- Conclusion : les systèmes SAE existent bien, mais les endpoints ArcGIS publics actuellement identifiés ne sont pas des flux de positions. E-TAKHAWAL est une piste de projet/architecture, pas une source de GPS en production démontrée.
+
 ### DDD — GPS réel confirmé dans le Centre de Contrôle Opérationnel, flux public non confirmé
 Le Ministère des Transports terrestres et aériens indique que le CCO de Dakar Dem Dikk, inauguré le 6 juillet 2026, est équipé d'un SAEIV qui géolocalise les bus en temps réel. Le communiqué précise que le centre est conçu pour être interopérable avec le TER et le BRT sous la coordination du CETUD.
 - Source ministérielle : https://fr.linkedin.com/posts/ministere-des-transports-terrestres-aeriens_modernisation-du-transport-public-dakar-activity-7480955024219672577-ux-U
