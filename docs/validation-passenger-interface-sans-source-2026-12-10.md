@@ -95,3 +95,32 @@ erreur ; `npm run build` conforme, y compris le smoke test du bundle construit
 - Les sources réellement utiles au voyageur (numéros d'opérateurs, canaux
   officiels d'information) restent affichées : ce ne sont pas des références
   documentaires.
+
+## Deuxième passe — liste des lignes et identifiants internes
+
+Audit de `answerMobilityKnowledge` (branche « liste ») :
+
+1. **Numéros répétés et désordonnés.** La liste concaténait une entrée par
+   variante (`UNIFIED_BUS_LINES` + `remoteCandidateLines`) sans dédoublonnage
+   ni tri : « AFTU / TATA : 1, 2, …, 89, 91, 39, 40, …, 84 » avec chaque
+   numéro répété. Corrigé par `documentedCodes()` (Set + tri numérique
+   `localeCompare`) ; la réponse devient une liste unique croissante.
+2. **Identifiant de réseau interne affiché.** La branche « ligne non
+   documentée » interpolait `networks.join('/')`, ce qui produisait
+   « La ligne 90 aftu_tata n’est pas documentée… ». Un libellé voyageur unique
+   (`networkLabel`) est maintenant utilisé partout : « La ligne 90 AFTU / TATA… ».
+
+Données non modifiées : seule la présentation du texte a changé.
+
+Tests ajoutés (`mobilityKnowledge.test.ts`) : numéros dédoublonnés et triés,
+absence de `aftu_tata` dans les réponses, libellé français pour un numéro absent.
+
+### Vérification finale
+
+- `vitest` : **146 fichiers, 1322 tests, tous verts**.
+- `node --test` : **65 tests, tous verts**.
+- `tsc -b` : aucune erreur.
+- `npm run build` : bundle conforme + smoke test runtime (Explorer, Trajet,
+  Alertes, Paramètres).
+- Serveur de développement : répond 200 sur `/dkrBus-apps/` y compris avec un
+  `Host` de prévisualisation, sans erreur d’origine.

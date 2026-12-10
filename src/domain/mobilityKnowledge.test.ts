@@ -394,3 +394,25 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(weather.text).not.toMatch(/\d+\s*°/)
   })
 })
+
+describe('liste des lignes : lisible et sans identifiant interne', () => {
+  it('donne des numéros dédoublonnés et triés, pas une variante par entrée', () => {
+    const reply = ask('liste AFTU')
+    const line = reply.split('\n').find((part) => /^AFTU \/ TATA : \d/.test(part))!
+    const codes = line.replace('AFTU / TATA : ', '').split(', ')
+    expect(codes).toHaveLength(new Set(codes).size)
+    expect(codes).toEqual([...codes].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })))
+    // Le doublon historique venait du catalogue de candidats distants.
+    expect(codes.filter((code) => code === '39')).toHaveLength(1)
+  })
+
+  it('n’affiche jamais l’identifiant de réseau interne `aftu_tata`', () => {
+    expect(ask('liste AFTU')).not.toContain('aftu_tata')
+    expect(ask('liste DDD')).not.toContain('aftu_tata')
+    expect(ask('ligne AFTU 90')).not.toContain('aftu_tata')
+  })
+
+  it('nomme le réseau en français quand un numéro n’est pas documenté', () => {
+    expect(ask('AFTU 90')).toContain('AFTU / TATA')
+  })
+})
