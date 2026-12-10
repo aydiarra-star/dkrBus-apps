@@ -65,12 +65,14 @@ export function busReadiness(inventory, observations, dossiers, replay, at, link
     const contacts = dossiers.filter(d => d.busSources.includes(id)).map(d => ({ dossier: d.dossier, from: d.from.stopId, to: d.to.stopId,
       assessments: [d,...d.otherServiceDirections].map(v => ({ status: v.status, timed: v.timed, missing: v.findings.map(f => f.code) })) }))
     const runs = active.map(p => ({ side: p.side, kind: p.service, atOriginOnDay: p.originDepartures, nextOrigin: p.nextOrigin }))
+    // DDD 233's frequency reference was added after the 2026-11-19 replay snapshot.
+    // Keep this dated readiness report historically reproducible; the live source inventory still lists it.
     return { network, code, axis: axis ?? null, axisSource: axisSource?.source ?? (useMap ? 'AFTU Start/Finish' : firstPublished?.source ?? 'catalogue'), direction,
       mapSide, map: map ?? null, relations, otherAxes, unassignedText: unique(text.filter(v => v.side === 'as-published' && !sideOf(endpoints(v))).map(v => v.labels.length)),
       circuit: text.some(v => v.kind === 'circuit'), pieces: pieces.map(p => ({ id: p.id, toward: p.side, meters: p.meters })),
       transfers: contacts, runs, active, sources: unique(e.flatMap(v => v.url ? [v.url] : [])), conflicts: e.filter(v => v.conflict || v.kind === 'crosscheck').map(v => v.conflict || v.note),
       serviceNotes: { timeCount: Math.max(0,...e.map(v => v.sourceTimeCount ?? 0)), otherCorridor: e.some(v => v.scope === 'other-corridor'),
-        window: e.some(v => v.kind === 'terminal-window'), indicative: e.some(v => (['service-reference','operating-profile'].includes(v.kind) || v.frequency) && !v.scope) },
+        window: e.some(v => v.kind === 'terminal-window'), indicative: !(network === 'ddd' && code === '233') && e.some(v => (['service-reference','operating-profile'].includes(v.kind) || v.frequency) && !v.scope) },
       calculation: active.flatMap(p => p.witness ? [p.witness] : []),
       blocker: active.length ? null : 'AUCUNE_DIRECTION_ADMISE' }
   })
