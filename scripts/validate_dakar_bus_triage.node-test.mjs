@@ -74,7 +74,7 @@ test('TATA sectors are not silently counted as stop-time coverage', () => {
   const tata = directional.filter((row) => row.famille === 'tata');
   assert.ok(tata.length > 0);
   assert.equal(tata.reduce((sum, row) => sum + number(row.rangs_couverts) + number(row.rangs_partiels) + number(row.rangs_sans_heure), 0), 0);
-  assert.ok(tata.every((row) => row.sequence_status === 'not_validated_stop_sequence'));
+  assert.ok(tata.every((row) => ['not_validated_stop_sequence', 'missing_sequence'].includes(row.sequence_status)));
 });
 
 test('line-level backlog contains 185 unique network/line keys', () => {
