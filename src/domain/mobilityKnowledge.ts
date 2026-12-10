@@ -292,6 +292,17 @@ function graphSupplement(line: BusLine, text: string): string {
 
   return sections.join('\n\n')
 }
+/** Libellé voyageur d'un réseau ; l'identifiant interne `aftu_tata` ne s'affiche jamais. */
+function networkLabel(network: string): string {
+  return network === 'aftu_tata' ? 'AFTU / TATA' : network.toUpperCase()
+}
+
+/** Numéros documentés, dédoublonnés et triés pour rester lisibles. */
+function documentedCodes(lines: readonly BusLine[]): string[] {
+  const codes = [...new Set(lines.map((line) => line.code))]
+  return codes.sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }))
+}
+
 function label(line: BusLine): string {
   const network = line.network === 'ddd' ? 'DDD' : 'AFTU / TATA'
   return `${network} ${line.code} : ${line.origin} ↔ ${line.destination}`
@@ -552,7 +563,7 @@ export function answerMobilityKnowledge(question: string, lastLineId?: string | 
     const remoteMatches = remoteCandidateLines.filter((line) => line.code === code && (!networks.length || networks.some((network) => belongsToNetwork(line, network))))
     const matches = uniqueEquivalentLines([...localMatches, ...remoteMatches])
     if (matches.length > 0) return groupedLineReply(matches, question, code)
-    return { text: `La ligne ${code}${networks.length ? ` ${networks.join('/')}` : ''} n’est pas documentée dans ma mémoire actuelle. Cela ne prouve pas son absence du réseau. Précisez l’opérateur ou consultez son plan officiel ; je n’invente ni numéro ni parcours.` }
+    return { text: `La ligne ${code}${networks.length ? ` ${networks.map(networkLabel).join(' / ')}` : ''} n’est pas documentée dans ma mémoire actuelle. Cela ne prouve pas son absence du réseau. Précisez l’opérateur ou consultez son plan officiel ; je n’invente ni numéro ni parcours.` }
   }
   if (lastLineId && /^(et |ses |les horaires|les arrets|son |elle passe|le prix)/.test(text) && !networks.length && !/\b(ter|brt|train|meteo|temperature)\b/.test(text)) {
     const line = UNIFIED_BUS_LINES.find((entry) => key(entry) === lastLineId)
@@ -568,8 +579,7 @@ export function answerMobilityKnowledge(question: string, lastLineId?: string | 
   if (networks.length) {
     const lines = uniqueEquivalentLines([...UNIFIED_BUS_LINES, ...remoteCandidateLines].filter((line) => networks.some((network) => belongsToNetwork(line, network))))
     if (/\b(liste|lignes|numeros)\b/.test(text)) {
-      const networkLabel = (network: string) => network === 'aftu_tata' ? 'AFTU / TATA' : network.toUpperCase()
-      return { text: `${networks.map(networkLabel).join(' / ')} : numéros documentés dans la mémoire (pas une garantie d’exhaustivité) :\n${networks.map((network) => `${networkLabel(network)} : ${lines.filter((line) => belongsToNetwork(line, network)).map((line) => line.code).join(', ')}`).join('\n')}\nDemandez « itinéraire AFTU 53 » ou « ligne DDD 1 » pour le détail.${source(networks[0] === 'ddd' ? SOURCES.dddLines : SOURCES.aftuLines)}` }
+      return { text: `${networks.map(networkLabel).join(' / ')} : numéros documentés dans la mémoire (pas une garantie d’exhaustivité) :\n${networks.map((network) => `${networkLabel(network)} : ${documentedCodes(lines.filter((line) => belongsToNetwork(line, network))).join(', ')}`).join('\n')}\nDemandez « itinéraire AFTU 53 » ou « ligne DDD 1 » pour le détail.${source(networks[0] === 'ddd' ? SOURCES.dddLines : SOURCES.aftuLines)}` }
     }
     if (/\b(telephone|contact|joindre|appeler)\b/.test(text)) return { text: networks.includes('ddd') ? `DDD : ${BUS_OPERATOR_CONTACTS.ddd.phone} ; info@demdikk.sn.${source(SOURCES.ddd)}` : `AFTU / TATA : ${BUS_OPERATOR_CONTACTS.aftu.phone} ; siège Zone de captage, 440–441 Dakar.${source(SOURCES.aftuLines)}` }
     if (/\b(arret|arrets|passe|dessert|ligne|aller)\b/.test(text)) {

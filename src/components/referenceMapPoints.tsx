@@ -1,8 +1,7 @@
 import { getCorridorStop, networkOfStopId, TRANSFER_INDEX, type CorridorLine, type CorridorStop } from '../domain/corridors'
 import type { DddArcgisMapStop } from '../domain/dddArcgisMapGeometry'
 import { GREATER_DAKAR_BUS_COVERAGE_POINTS } from '../data/greaterDakarBusCoverage'
-import { formatFrequencyPeriod, formatSourceVerification } from '../domain/frequencies'
-import { safeHttpUrl } from '../domain/http'
+import { formatFrequencyPeriod } from '../domain/frequencies'
 import type { NetworkId } from '../domain/network'
 import type { PublishedStop } from '../domain/published'
 import { busMapPoints } from '../routing/busGeography'
@@ -18,7 +17,6 @@ interface Sources {
   selectReference?: (stop: CorridorStop) => void; selectPublished?: (stop: PublishedStop) => void
 }
 function ReferenceDetails({ stop, line }: { stop: CorridorStop; line?: CorridorLine }) {
-  const source = line && safeHttpUrl(line.frequencySource.sourceUrl)
   return <>
     {stop.note && (stop.id.startsWith('brt-') || stop.id.startsWith('ter-')) && <small>{stop.note}</small>}
     {TRANSFER_INDEX.get(stop.id)?.map(link => {
@@ -31,8 +29,7 @@ function ReferenceDetails({ stop, line }: { stop: CorridorStop; line?: CorridorL
     })}
     {line && <details><summary>Fréquence de référence</summary>
       {line.officialFrequencies.map((f, i) => <small key={i}>{formatFrequencyPeriod(f)}</small>)}
-      <small>{line.frequencyStatus === 'OFFICIAL_REFERENCE' ? 'Fréquence officielle de référence' : 'Fréquence inconnue'} · {formatSourceVerification(line.frequencySource)}. Pas un prochain passage.</small>
-      {source && <a href={source} target="_blank" rel="noreferrer">Source : {line.frequencySource.authority}</a>}
+      <small>{line.frequencyStatus === 'OFFICIAL_REFERENCE' ? 'Fréquence officielle de référence' : 'Fréquence inconnue'}. Pas un prochain passage.</small>
     </details>}
   </>
 }
