@@ -15,6 +15,7 @@ test('counts public tracking hints and visible coordinate pairs without fetching
   assert.equal(result.keywordHits.gps, 1);
   assert.equal(result.coordinatePairs.length, 1);
   assert.equal(result.coordinatePairs[0].first, 14.68);
+  assert.equal(result.visibleSignals.zeroPositions, false);
 });
 
 test('handles empty or malformed HTML safely', () => {
@@ -28,6 +29,7 @@ test('extracts sanitized public endpoint paths from a static page bundle', () =>
   const js = 'const api="/api/live/positions"; const supabase="https://public-demo.supabase.co/rest/v1/boats?apikey=secret";';
   const result = inspectPublicTrackingScript(js, 'https://gaalgoree.sn/live');
   assert.equal(result.endpoints.includes('https://public-demo.supabase.co/rest/v1/boats'), true);
+  assert.equal(result.supabaseHosts.includes('public-demo.supabase.co'), true);
   assert.equal(result.endpoints.some(value => value.includes('apikey')), false);
 });
 
