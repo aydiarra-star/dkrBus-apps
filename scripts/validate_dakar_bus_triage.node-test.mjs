@@ -123,6 +123,15 @@ test('DDD 7 keeps its existing complete weekday sheets and explicit weekend gap'
   assert.equal(inbound.weekdays.nextUntranscribedOrigin, null);
   assert.equal(outbound.weekend, undefined);
   assert.equal(inbound.weekend, undefined);
+  for (const sheet of [outbound, inbound]) {
+    assert.ok(sheet.weekdays.profiles.length > 0);
+    for (const profile of sheet.weekdays.profiles) {
+      assert.equal(profile.elapsed.length, sheet.weekdays.ranks.length);
+      assert.ok(profile.elapsed.every((value, index) => Number.isInteger(value) && value >= 0 &&
+        (index === 0 || value >= profile.elapsed[index - 1])));
+      assert.ok(profile.origins.every((origin) => /^\\d{2}:\\d{2}$/.test(origin)));
+    }
+  }
 });
 
 test('DDD 6 partial weekday grids retain their next-untranscribed cursors', () => {
@@ -133,4 +142,13 @@ test('DDD 6 partial weekday grids retain their next-untranscribed cursors', () =
   assert.equal(inbound.weekday.ranks.length, 71);
   assert.equal(outbound.weekday.nextUntranscribedOrigin, '04:50');
   assert.equal(inbound.weekday.nextUntranscribedOrigin, '05:40');
+  for (const grid of [outbound.weekday, inbound.weekday]) {
+    assert.ok(grid.profiles.length > 0);
+    for (const profile of grid.profiles) {
+      assert.equal(profile.elapsed.length, grid.ranks.length);
+      assert.ok(profile.elapsed.every((value, index) => Number.isInteger(value) && value >= 0 &&
+        (index === 0 || value >= profile.elapsed[index - 1])));
+      assert.ok(profile.origins.every((origin) => /^\\d{2}:\\d{2}$/.test(origin)));
+    }
+  }
 });
