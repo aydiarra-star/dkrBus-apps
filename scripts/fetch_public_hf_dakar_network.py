@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+from collections import Counter, defaultdict
 import io
 import json
 import urllib.request
@@ -24,6 +25,7 @@ manifest = {
     "policy": "Public unauthenticated GET only; research-only; never overwrite production routes, stops or timetables.",
     "files": [],
 }
+downloaded_rows = {}
 for name in FILES:
     url = f"{BASE}/{name}"
     entry = {"name": name, "url": url, "status": "failed"}
@@ -47,6 +49,7 @@ for name in FILES:
             if not reader.fieldnames or len(reader.fieldnames) < 2:
                 raise RuntimeError("CSV header missing or malformed")
             rows = list(reader)
+            downloaded_rows[name] = rows
             if not rows:
                 raise RuntimeError("CSV contains no data rows")
             entry["columns"] = reader.fieldnames
@@ -61,19 +64,26 @@ for name in FILES:
                 required = {"lat", "lon"}
                 if not required.issubset(set(reader.fieldnames)):
                     raise RuntimeError(f"Missing coordinate columns: {sorted(required - set(reader.fieldnames))}")
-                valid = 0
-                invalid = 0
+                valid = missing = invalid = outside = 0
                 for row in rows:
+                    raw_lat, raw_lon = (row.get("lat") or "").strip(), (row.get("lon") or "").strip()
+                    if not raw_lat or not raw_lon:
+                        missing += 1
+                        continue
                     try:
-                        lat, lon = float(row["lat"]), float(row["lon"])
-                        if 12 <= lat <= 17.5 and -17.8 <= lon <= -11.2:
-                            valid += 1
-                        else:
-                            invalid += 1
+                        lat, lon = float(raw_lat), float(raw_lon)
                     except (TypeError, ValueError):
                         invalid += 1
+                        continue
+                    if 12 <= lat <= 17.5 and -17.8 <= lon <= -11.2:
+                        valid += 1
+                    else:
+                        outside += 1
                 entry["senegalCoordinateRows"] = valid
-                entry["invalidOrOutOfCountryCoordinates"] = invalid
+                entry["missingCoordinateRows"] = missing
+                entry["invalidCoordinateValues"] = invalid
+                entry["outsideSenegalCoordinates"] = outside
+                entry["confidenceCounts"] = dict(Counter((r.get("confiance") or "missing") for r in rows))
             entry["status"] = "downloaded"
             (OUT / name).write_bytes(raw)
     except Exception as exc:  # noqa: BLE001 - record source failures without hiding them
