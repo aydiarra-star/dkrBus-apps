@@ -2,6 +2,30 @@
 
 **Règle :** ce relevé ajoute des pistes de recherche uniquement. Aucun horaire ni séquence existant n'est modifié. Les grilles complètes ne seront intégrées qu'après extraction intégrale, correspondance rang par rang et tests automatisés.
 
+## DDD 7 — grille semaine déjà présente, ne pas refaire
+
+Le dépôt contient déjà deux fiches horaires DDD 7 dans `src/data/bus-sheets/` :
+- `ddd-7-outbound.json` : 27 rangs, `weekdays.nextUntranscribedOrigin = null` ;
+- `ddd-7-inbound.json` : 29 rangs, `weekdays.nextUntranscribedOrigin = null`.
+
+Les deux fiches portent les mêmes URL de tableaux horaires par arrêt que les pages Moovit consultées. Les grilles de semaine sont donc déjà transcrites jusqu'au bout dans le dépôt et prises en charge par le catalogue de fiches horaires. Elles ne doivent pas être recopiées ni remplacées. Aucun bloc `weekend` n'est présent dans ces fiches : les samedis et dimanches restent à obtenir/valider par arrêt.
+
+**Décision : semaine déjà couverte dans le dépôt ; chantier restant = grille week-end.**
+
+## DDD 6 — deux grilles de semaine à compléter, source complète disponible
+
+Le dépôt contient déjà `src/data/weekly-cells/ddd-6-outbound.json` (69 rangs) et `ddd-6-inbound.json` (71 rangs). Ces fichiers indiquent encore des départs non transcrits :
+- outbound : `nextUntranscribedOrigin = 04:50` ;
+- inbound : `nextUntranscribedOrigin = 05:40`.
+
+Les deux pages Moovit exposent les tableaux par arrêt en semaine :
+- Terminus 6 - 79 → Gare Palais : https://moovitapp.com/index/fr/transport_en_commun-time-6-Dakar-5996-1618037-18051421-4256164-0
+- Gare Palais → Terminus 6 - 79 : https://moovitapp.com/index/fr/transport_en_commun-time-6-Dakar-5996-1618037-18051421-4256165-0
+
+Les pages donnent aussi des plages de service distinctes selon les jours. Elles ne fournissent toutefois, dans les tableaux consultés, que les heures par arrêt de semaine ; les horaires de service du samedi et du dimanche ne sont pas des grilles par arrêt.
+
+**Décision : priorité immédiate de complétion en staging.** Il faut compléter uniquement les départs après les curseurs déjà enregistrés, garder les profils existants inchangés, puis valider les 69/71 cellules par course et les bornes. Ne jamais écraser les profils déjà présents. Le week-end reste séparé.
+
 ## AFTU 67 — candidat prioritaire le plus complet à ce stade
 
 Le dépôt contient déjà `src/data/aftu-67-directions.json` avec deux séquences ordonnées de 71 rangs :
