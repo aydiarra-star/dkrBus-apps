@@ -31,5 +31,18 @@ export function inspectPublicTrackingScript(script, baseUrl) {
       if (!endpoints.includes(clean)) endpoints.push(clean);
     } catch {}
   }
-  return { bytes: Buffer.byteLength(source), keywordHits, endpoints: endpoints.slice(0, 50) };
+  const supabaseClient = source.match(/createClient\\(["'](https:\\/\\/[a-z0-9-]+\\.supabase\\.co)["']\\s*,\\s*["']([^"']+)["']/i);
+  const supabaseTables = [...source.matchAll(/\\.from\\(["']([^"']+)["']\\)/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i);
+  const supabaseRpcNames = [...source.matchAll(/\\.rpc\\(["']([^"']+)["']/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i);
+  const supabaseChannels = [...source.matchAll(/\\.channel\\(["']([^"']+)["']/g)].map(m => m[1]).filter((v, i, a) => a.indexOf(v) === i);
+  return {
+    bytes: Buffer.byteLength(source),
+    keywordHits,
+    endpoints: endpoints.slice(0, 50),
+    supabaseProject: supabaseClient?.[1] ?? null,
+    supabaseAnonKeyPresent: Boolean(supabaseClient?.[2]),
+    supabaseTables,
+    supabaseRpcNames,
+    supabaseChannels,
+  };
 }
