@@ -18,6 +18,7 @@ Aucun composant, style, réseau TER/BRT ou donnée de production n'est modifié 
   - `src/data/weekly-cells/aftu-57-inbound.json`
 - Grilles transcrites : départs semaine 04:40–21:00, fréquence annoncée 10 min ; week-end 05:10–20:55, 15 min à l'aller. Retour : plage 04:50–20:52 en semaine, 13 min ; 05:00–21:00 le week-end, 16 min.
 - Décision : ne pas recréer les données. Contrôler leur présence effective dans le tableau et garder distinctes les fréquences et les heures exactes.
+- Recoupement technique complémentaire : la fiche AFTU et un relevé indépendant récent confirment le corridor Rufisque Gouye Mouride ↔ Liberté 6. Les deux séquences du dépôt correspondent exactement aux signatures FNV-1a des grilles (`3022445929` aller, `745781015` retour) : 56 et 57 arrêts, avec 30/21 profils aller (semaine/week-end) et 22/20 profils retour. Chaque profil contient autant de temps écoulés que d'arrêts ; les grilles sont donc raccordées à la bonne séquence et ne doivent pas être dupliquées.
 - Sources : https://aftu-senegal.org/map/dakar-urbain-ligne-57/ ; https://moovitapp.com/index/fr/transport_en_commun-line-57-Dakar-5996-1618038-18051459-0 ; https://moovitapp.com/index/fr/transport_en_commun-line-57-Dakar-5996-1618038-18051459-1 ; grilles Moovit time-57 correspondantes.
 
 ### AFTU 41 — séquences et horaires trouvés, mais déjà en quarantaine
