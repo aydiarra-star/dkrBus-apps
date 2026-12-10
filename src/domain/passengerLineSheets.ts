@@ -5,6 +5,11 @@ import { ALL_CORRIDOR_STOPS } from './corridors'
 import type { EstimatedLineSchedule } from './estimatedSchedules'
 import { JOURNEY_LANDMARKS } from './journeyLandmarks'
 import { BUS_LINES, TATA_BUS_LINES, normalizeMobility } from './mobilityKnowledge'
+import {
+  DIRECTIONAL_SHEET_SOURCE_LABEL,
+  DIRECTIONAL_TRANSCRIPTION_BASE,
+  VALIDATED_AFTU_DIRECTIONAL_SHEETS,
+} from './validatedAftuDirectionalSheets'
 
 interface TextDirection {
   network: 'ddd' | 'aftu' | 'tata'
@@ -17,8 +22,7 @@ interface TextDirection {
   officialLineUrl?: string
 }
 interface DirectionFile {
-  network: string; code: string; sourceStatus?: string; validatedByProjectOwner?: boolean
-  directions?: Partial<Record<'outbound' | 'inbound', { waypoints: string[] }>>
+  network: string; code: string; sourceStatus?: string
   waypoints?: string[]; detailSourceUrl?: string; outboundSchedule?: EstimatedLineSchedule
   inboundWaypoints?: string[]; inboundDetailSourceUrl?: string; inboundSchedule?: EstimatedLineSchedule
 }
@@ -27,18 +31,15 @@ const directions: TextDirection[] = DDD_PUBLISHED_ROUTES.filter(r => r.kind === 
   .map(r => ({ network: 'ddd', line: r.line, labels: r.stops, url: r.sourceUrl, source: r.sourceLabel }))
 // Link to the actual transcription, not an operator home page as if it
 // published these exact labels. A reading sheet has no boarding coordinates.
-const transcription = 'https://github.com/aydiarra-star/dkrBus-apps/blob/e6240379239c4dc4750520930974ca38f151f0b7/src/'
-const reviewedNames: Record<string, [number, number]> = { '83': [93,90], '84': [73,73], '88': [78,81], '89': [55,53], '90': [82,82], '91': [70,70] }
+const transcription = DIRECTIONAL_TRANSCRIPTION_BASE
+// Les séquences directionnelles admises viennent d'un module partagé avec le
+// copilote : une seule lecture des mêmes fiches, aucun contenu recopié.
+for (const sheet of VALIDATED_AFTU_DIRECTIONAL_SHEETS) {
+  directions.push({ network: 'aftu', line: sheet.line, labels: sheet.labels,
+    source: DIRECTIONAL_SHEET_SOURCE_LABEL, url: sheet.url })
+}
 for (const file of Object.values(files)) {
   if (file.network !== 'aftu' || file.code.endsWith('-unverified') || file.sourceStatus === 'unverified-terminal-crosswalk') continue
-  const counts = reviewedNames[file.code]
-  const out = file.directions?.outbound?.waypoints, back = file.directions?.inbound?.waypoints
-  if (counts && out?.length === counts[0] && back?.length === counts[1] && (file.validatedByProjectOwner ||
-      (file.code === '90' && file.sourceStatus === 'user-validated-directional-sequences') ||
-      (file.code === '84' && file.sourceStatus === 'user-provided-cetud-reference'))) {
-    for (const labels of [out, back]) directions.push({ network: 'aftu', line: file.code, labels,
-      source: 'Transcription fournie au projet · ordre des libellés, passage non confirmé', url: `${transcription}data/aftu-${file.code}-directions.json` })
-  }
   // An official overview is a separate reading link, never the source of the
   // stop order or timetable below. Do not manufacture URLs from line numbers.
   const detail = BUS_LINES.find(l => l.network === 'aftu' && l.code === file.code)?.detailSourceUrl

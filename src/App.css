@@ -1842,6 +1842,19 @@ button:disabled { cursor: not-allowed; }
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
+/* « Fin de service » et « Reprise dans N min » remplacent un décompte court :
+   le libellé reste lisible sur deux lignes sans écraser le nom du réseau. */
+.network-summary-header .network-summary-passage > strong {
+  display: block;
+  max-width: 8.5em;
+  line-height: 1.12;
+  text-align: right;
+  text-wrap: balance;
+  white-space: normal;
+}
+@media (max-width: 420px) {
+  .network-summary-header .network-summary-passage > strong { max-width: 7.2em; }
+}
 .network-summary-passage.is-undeclared > strong {
   color: var(--muted);
   font-size: 11px;

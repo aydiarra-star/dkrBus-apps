@@ -10,8 +10,8 @@ import { publicPassengerText } from './publicText'
 function ask(question: string) { return answerMobilityKnowledge(question)?.text ?? '' }
 
 describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
-  it('embarque 72 fiches AFTU / TATA et 37 DDD, pas un graphe ni des positions inventées', () => {
-    expect(BUS_LINES.filter((line) => line.network === 'aftu')).toHaveLength(72)
+  it('embarque 73 fiches AFTU / TATA et 37 DDD, pas un graphe ni des positions inventées', () => {
+    expect(BUS_LINES.filter((line) => line.network === 'aftu')).toHaveLength(73)
     expect(BUS_LINES.filter((line) => line.network === 'ddd')).toHaveLength(37)
     expect(BUS_LINES.filter((line) => line.waypoints.length)).toHaveLength(80)
     expect(BUS_LINES.find((line) => line.network === 'aftu' && line.code === '62')?.waypoints.length).toBeGreaterThan(0)
@@ -19,7 +19,13 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(BUS_LINES.find((line) => line.network === 'aftu' && line.code === '63')?.destination).toBe('Stade LSS')
     expect(BUS_LINES.find((line) => line.network === 'aftu' && line.code === '64')?.origin).toBe('Guédiawaye')
     expect(BUS_LINES.find((line) => line.network === 'aftu' && line.code === '65')?.destination).toBe('Jaxaay')
-    expect(new Set(BUS_LINES.map((line) => `${line.network}:${line.code}`)).size).toBe(109)
+    expect(new Set(BUS_LINES.map((line) => `${line.network}:${line.code}`)).size).toBe(110)
+    // AFTU 90 a une fiche directionnelle validée : ses terminus sont au
+    // catalogue, sa séquence reste lue depuis la fiche, jamais recopiée ici.
+    const line90 = BUS_LINES.find((line) => line.network === 'aftu' && line.code === '90')
+    expect(line90?.origin).toBe('Terminus 90 (Départ)')
+    expect(line90?.destination).toBe('Deni Birame Ndao Nord (Terminus)')
+    expect(line90?.waypoints).toHaveLength(0)
     expect(TATA_BUS_LINES).toHaveLength(62)
     expect(TATA_CATALOG_FALLBACK_LINES).toHaveLength(0)
     expect(UNIFIED_BUS_LINES.filter((line) => line.code === '39')).toHaveLength(2)
@@ -93,7 +99,11 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
 
   it('ne fabrique pas les points de passage non transcrits', () => {
     expect(ask('ligne AFTU 91')).toContain('APIX ↔ Dougar')
-    expect(ask('ligne AFTU 91')).toContain('pas encore transcrit')
+    // La fiche validée est désormais lue : plus de ligne présentée comme vide…
+    expect(ask('ligne AFTU 91')).toContain('Sens aller (70 arrêts')
+    expect(ask('ligne AFTU 91')).toContain('Sens retour (70 arrêts')
+    // …et une ligne réellement sans séquence le dit toujours.
+    expect(ask('AFTU 85')).toContain('pas encore transcrit')
     expect(ask('bus DDD 999')).toContain('n’est pas documentée')
   })
 

@@ -31,11 +31,34 @@ export interface ServiceDisplayState {
   label: string
   /** Si vrai, le composant peut afficher un compte à rebours ou un créneau. */
   showCountdown: boolean
+  /** Minutes déclarées avant la reprise (état UPCOMING uniquement). */
+  minutesUntilStart?: number
 }
 
 export interface ServiceWindow {
   start: string
   end: string
+}
+
+/**
+ * Libellé voyageur d'un état de service déjà calculé.
+ *
+ * Une seule formulation pour tout l'écran : « Fin de service » quand le
+ * service est terminé, « Reprise dans N min » dans la dernière heure avant
+ * l'ouverture, « En service » pendant l'amplitude. Aucun horaire de passage
+ * n'est déduit ici ; le délai de reprise vient de l'amplitude déclarée.
+ */
+export function serviceDisplayLabel(
+  status: ServiceDisplayStatus,
+  minutesUntilStart?: number | null,
+): string {
+  if (status === 'FINISHED') return 'Fin de service'
+  if (status === 'ACTIVE') return 'En service'
+  // Pas de durée connue : annoncer la reprise sans inventer de minute.
+  if (minutesUntilStart === null || minutesUntilStart === undefined || !Number.isFinite(minutesUntilStart) || minutesUntilStart < 0) {
+    return 'Reprise'
+  }
+  return `Reprise ${formatCountdownLabel(minutesUntilStart)}`
 }
 
 /**
@@ -103,7 +126,7 @@ export function getServiceDisplayState(
   endTime: string,
 ): ServiceDisplayState {
   if (!Number.isFinite(utcNow)) {
-    return { status: 'FINISHED', label: 'Fin de service', showCountdown: false }
+    return { status: 'FINISHED', label: serviceDisplayLabel('FINISHED'), showCountdown: false }
   }
 
   const startMinutes = parseClockMinutes(startTime)
@@ -111,7 +134,7 @@ export function getServiceDisplayState(
 
   // Données invalides : afficher « Fin de service » sans inventer un créneau.
   if (startMinutes === null || endMinutes === null) {
-    return { status: 'FINISHED', label: 'Fin de service', showCountdown: false }
+    return { status: 'FINISHED', label: serviceDisplayLabel('FINISHED'), showCountdown: false }
   }
 
   const now = currentMinutesSinceMidnight(utcNow)
@@ -122,7 +145,7 @@ export function getServiceDisplayState(
   if (now >= startMinutes && now < endMinutes) {
     return {
       status: 'ACTIVE',
-      label: 'En service',
+      label: serviceDisplayLabel('ACTIVE'),
       showCountdown: true,
     }
   }
@@ -137,18 +160,18 @@ export function getServiceDisplayState(
     const minutesUntilStart = now < startMinutes
       ? startMinutes - now
       : startMinutes + (24 * 60 - now)
-    const countdownLabel = formatCountdownLabel(minutesUntilStart)
     return {
       status: 'UPCOMING',
-      label: `Reprise ${countdownLabel}`,
+      label: serviceDisplayLabel('UPCOMING', minutesUntilStart),
       showCountdown: false,
+      minutesUntilStart,
     }
   }
 
   // Tout le reste : fin de service (après la fin ou avant la fenêtre de reprise).
   return {
     status: 'FINISHED',
-    label: 'Fin de service',
+    label: serviceDisplayLabel('FINISHED'),
     showCountdown: false,
   }
 }

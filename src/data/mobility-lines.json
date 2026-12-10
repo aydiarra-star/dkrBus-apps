@@ -1830,7 +1830,7 @@
       "Terminus Zone de Captage"
     ],
     "detailSourceUrl": "https://aftu-senegal.org/map/dakar-urbain-ligne-83/",
-    "note": "Séquence retranscrite depuis la fiche cartographique officielle AFTU ; aucun parcours complet distinct du sens retour n’est publié sur cette fiche."
+    "note": "Les repères ci-dessus viennent du descriptif cartographique AFTU ; les séquences complètes des deux sens (93 arrêts aller, 90 arrêts retour) sont lues depuis la fiche directionnelle validée, sans être recopiées ici."
   },
   {
     "network": "aftu",
@@ -1903,6 +1903,18 @@
     "waypoints": [],
     "detailSourceUrl": null,
     "note": null
+  },
+  {
+    "network": "aftu",
+    "code": "90",
+    "origin": "Terminus 90 (Départ)",
+    "destination": "Deni Birame Ndao Nord (Terminus)",
+    "sourceUrl": "https://aftu-senegal.org/infos-pratiques/",
+    "consultedAt": "2026-11-14",
+    "publishedAt": null,
+    "waypoints": [],
+    "detailSourceUrl": null,
+    "note": "Terminus de la fiche directionnelle validée (82 arrêts aller et 82 arrêts retour). Les séquences ne sont pas recopiées ici : elles restent lues depuis la fiche directionnelle. Aucune fréquence ni heure n'est ajoutée."
   },
   {
     "network": "aftu",

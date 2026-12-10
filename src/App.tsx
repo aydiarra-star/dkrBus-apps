@@ -108,7 +108,7 @@ import { NETWORK_SOURCES, type NetworkId, type NetworkSource } from './domain/ne
 import { MOBILITY_IDS, isMobilityId, mobilityFromLabel, mobilityFromStopId, type MobilityId } from './domain/mobilityColors'
 import { NETWORK_REFERENCE_DATA, formatFrequencyPeriod } from './domain/frequencies'
 import { formatPassageCountdown, nextCountdownTickDelay, nextReferencePassage, type NextPassage } from './domain/headways'
-import { getServiceDisplayState, serviceWindowForDay, type ServiceDisplayStatus } from './domain/serviceStatus'
+import { getServiceDisplayState, serviceDisplayLabel, serviceWindowForDay, type ServiceDisplayState, type ServiceDisplayStatus } from './domain/serviceStatus'
 import { estimatedFrequencyReference, estimatedWaitMinutes } from './domain/estimatedWaits'
 import { boardLinesForNetwork, buildStationBoard, type StationBoard } from './domain/stationBoard'
 import { buildStopIndex, type StopOption } from './domain/stops'
@@ -2379,19 +2379,66 @@ function inactivePassageClass(status?: ServiceDisplayStatus) {
   return status === 'FINISHED' ? ' is-finished' : status === 'UPCOMING' ? ' is-upcoming' : ''
 }
 
+/**
+ * État de service d'un passage.
+ *
+ * La source est toujours `getServiceDisplayState()` (amplitude déclarée du
+ * réseau) : l'état réseau fourni par l'appelant prime, sinon le seul statut du
+ * créneau calculé. Un train déjà parti avant la fermeture reste affiché comme
+ * en route : seule l'absence de service déclaré éteint le décompte.
+ */
+function passageServiceState(
+  passage: NextPassage | null,
+  summaryStatus?: ServiceDisplayStatus,
+  windowState?: ServiceDisplayState,
+): ServiceDisplayState {
+  if (summaryStatus === 'FINISHED') return { status: 'FINISHED', label: serviceDisplayLabel('FINISHED'), showCountdown: false }
+  if (summaryStatus === 'ACTIVE') return { status: 'ACTIVE', label: serviceDisplayLabel('ACTIVE'), showCountdown: true }
+  // À une station, la fenêtre déclarée décrit l'ouverture du réseau : avant la
+  // dernière heure elle donne « Fin de service », sinon « Reprise dans N min ».
+  if (windowState?.status === 'FINISHED' && passage?.status !== 'RUNNING') {
+    return { status: 'FINISHED', label: serviceDisplayLabel('FINISHED'), showCountdown: false }
+  }
+  if (windowState?.status === 'UPCOMING' && passage?.status !== 'RUNNING') {
+    const minutes = windowState.minutesUntilStart ?? null
+    return {
+      status: 'UPCOMING',
+      label: serviceDisplayLabel('UPCOMING', minutes),
+      showCountdown: false,
+      ...(minutes === null ? {} : { minutesUntilStart: minutes }),
+    }
+  }
+  const beforeService = passage?.status === 'BEFORE_SERVICE'
+  if (summaryStatus === 'UPCOMING' || beforeService) {
+    const minutes = beforeService ? passage!.minutes : null
+    return {
+      status: 'UPCOMING',
+      label: serviceDisplayLabel('UPCOMING', minutes),
+      showCountdown: false,
+      ...(minutes === null ? {} : { minutesUntilStart: minutes }),
+    }
+  }
+  if (passage?.status === 'RUNNING') return { status: 'ACTIVE', label: serviceDisplayLabel('ACTIVE'), showCountdown: true }
+  return { status: 'FINISHED', label: serviceDisplayLabel('FINISHED'), showCountdown: false }
+}
+
 /** Only the network summary takes its colour from today's service window.
  * At a station, a train that departed before closing may still be on its way. */
-function ReferencePassage({ passage, now, summaryStatus, terminus }: {
-  passage: NextPassage | null; now: number; summaryStatus?: ServiceDisplayStatus; terminus?: boolean
+function ReferencePassage({ passage, now, summaryStatus, windowState, terminus }: {
+  passage: NextPassage | null; now: number; summaryStatus?: ServiceDisplayStatus
+  windowState?: ServiceDisplayState; terminus?: boolean
 }) {
-  let status = summaryStatus
-  if (passage && (!status || status === 'ACTIVE')) {
-    status = passage.status === 'RUNNING' ? 'ACTIVE' : passage.status === 'BEFORE_SERVICE' ? 'UPCOMING' : 'FINISHED'
-  }
+  const state = passageServiceState(passage, summaryStatus, windowState)
+  const status = state.status
   const active = passage && status === 'ACTIVE'
+  // Le texte du <strong> suit l'état de service : pas de décompte vert une fois
+  // le service terminé, et une reprise annoncée en minutes avant l'ouverture.
+  const label = state.showCountdown
+    ? passage ? formatPassageCountdown(passage.minutes) : '—'
+    : state.label
   const missing = '—'
   return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off">
-    <strong>{terminus || !passage ? missing : <>{active && <PassageArcs />}{formatPassageCountdown(passage.minutes)}</>}</strong>
+    <strong>{terminus || !passage ? missing : <>{active && <PassageArcs />}{label}</>}</strong>
     {active && passage && <PassageClock atMs={Date.parse(passage.nextDepartureAt)} now={now} />}
   </span>
 }
@@ -2400,6 +2447,11 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
   const boards = boardLinesForNetwork(network)
     .map((line) => buildStationBoard(line, now))
     .filter((board): board is StationBoard => board !== null)
+  // Une seule amplitude déclarée par réseau : les stations la réutilisent
+  // au lieu de déduire un état de service d'un horaire de passage.
+  const reference = NETWORK_REFERENCE_DATA[network]
+  const { start, end } = serviceWindowForDay(now, reference.officialFrequencies, { start: reference.serviceStart, end: reference.serviceEnd })
+  const windowState = getServiceDisplayState(now, start, end)
 
   return (
     <div className="station-board" aria-label={`Horaires ${network.toUpperCase()} par station`}>
@@ -2417,11 +2469,11 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
                 <span className="station-board-passage-stack">
                   
                   
-                  <ReferencePassage passage={row.outbound} now={now} terminus={row.stop.id === board.destinationStop.id} />
+                  <ReferencePassage passage={row.outbound} now={now} windowState={windowState} terminus={row.stop.id === board.destinationStop.id} />
                   {network === 'ter' && row.stop.id === 'ter-diamniadio' && row.outboundAirport && (
                     <span className="station-board-mission">
                       
-                      <ReferencePassage passage={row.outboundAirport} now={now} />
+                      <ReferencePassage passage={row.outboundAirport} now={now} windowState={windowState} />
                     </span>
                   )}
                 </span>
@@ -2438,11 +2490,11 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
                 <span className="station-board-stop"><strong>{row.stop.name}</strong></span>
                 <span className="station-board-passage-stack">
                   
-                  <ReferencePassage passage={row.inbound} now={now} terminus={row.stop.id === board.originStop.id} />
+                  <ReferencePassage passage={row.inbound} now={now} windowState={windowState} terminus={row.stop.id === board.originStop.id} />
                   {network === 'ter' && row.stop.id === 'ter-diamniadio' && row.inboundAirport && (
                     <span className="station-board-mission">
                       
-                      <ReferencePassage passage={row.inboundAirport} now={now} />
+                      <ReferencePassage passage={row.inboundAirport} now={now} windowState={windowState} />
                     </span>
                   )}
                 </span>
