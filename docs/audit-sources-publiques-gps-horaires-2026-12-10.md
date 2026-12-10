@@ -105,6 +105,14 @@ Le catalogue 221 expose des exports CSV/JSON/Parquet de gares TER et lignes BRT,
 ### AIS public
 Des cartes AIS publiques recensent les navires et positions reçues à Dakar. Il reste à identifier formellement les chaloupes de la liaison, vérifier leurs MMSI, la réception locale, la fréquence d'actualisation et les conditions de réutilisation. Une position AIS d'un navire quelconque dans le port ne doit jamais être assimilée à une chaloupe Dakar–Gorée.
 
+### Vérification d'identité des chaloupes et évolution de la flotte
+- La mairie de Gorée a confirmé en octobre 2025 que les chaloupes alors discutées pour la desserte comprenaient Coumba Castel, Beer et Boubacar Joseph Ndiaye : https://www.iledegoree.sn/visite-du-commandant-boucar-faye-nouvel-administrateur-de-la-liaison-maritime-dakar-goree-lmdg-a-la-mairie-de-goreee/
+- Une publication du 17 juillet 2025 rapporte que l'ANAM prévoyait l'acquisition de deux navires et la reconversion de Coumba Castel et Beer au transport de marchandises, avec livraison du projet annoncée pour fin 2027 : https://lesoleil.sn/actualites/economie/lanam-lance-un-projet-de-modernisation-de-la-liaison-maritime-dakar-goree/
+- Une fiche AIS publique de B. JOSEPH NDIAYE affiche un dernier signal ancien (4 novembre 2026) et « No recent signal » ; elle comporte en outre une incohérence entre l'identifiant affiché dans l'URL comme MMSI et le champ IMO dans sa fiche. C'est un candidat à investiguer, pas un identifiant AIS validé : https://www.marineradar.com/vessel/mmsi-663334000/b-joseph-ndiaye
+- Les fiches AIS consultées pour COUMBA CASTEL (IMO 9099121) affichent MMSI « 1 », valeur manifestement non exploitable, et aucune position récente horodatée sur la page inspectée.
+- Conclusion : l'identité des navires réellement affectés aux rotations en décembre 2026 doit être recoupée avec les observations AIS récentes avant d'associer une position à la ligne. Les noms historiques seuls ne suffisent pas.
+
+
 ## 4 bis. Résultats des extractions publiques du 10 décembre
 
 ### Catalogue 221 — téléchargement et contrôle croisé
