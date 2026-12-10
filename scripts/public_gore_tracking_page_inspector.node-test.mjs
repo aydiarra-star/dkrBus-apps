@@ -53,3 +53,12 @@ test('reports public Supabase project and table names without exposing the anon 
   assert.deepEqual(result.supabaseChannels, ['public:boat_positions']);
   assert.equal(JSON.stringify(result).includes(key), false);
 });
+
+test('detects an offline tracking page with zero received positions', () => {
+  const html = '<p>0 position</p><span>Reconnexion…</span><p>Partager ma position</p><p>position(s) en attente hors ligne</p>';
+  const result = inspectPublicTrackingHtml(html, 'https://gaalgoree.sn/live');
+  assert.equal(result.visibleSignals.zeroPositions, true);
+  assert.equal(result.visibleSignals.reconnecting, true);
+  assert.equal(result.visibleSignals.shareMyPosition, true);
+  assert.equal(result.visibleSignals.offlinePositionQueue, true);
+});
