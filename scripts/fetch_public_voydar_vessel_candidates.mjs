@@ -1,5 +1,5 @@
-import { assessPosition } from './public_voydar_position_validation.mjs';
 #!/usr/bin/env node
+import { assessPosition } from './public_voydar_position_validation.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const OUT = 'artifacts/public-voydar-vessel-check';
