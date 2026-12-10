@@ -175,7 +175,8 @@ async function main() {
     checkedAt: manifest.checkedAt,
     responses: Object.fromEntries(Object.entries(manifest.responses).map(([key, value]) => [key, { status: value.status, ok: value.ok, featureCount: value.featureCount, error: value.error }])),
     verifiedFreshDakarGoreePositions: manifest.verifiedFreshDakarGoreePositions,
-    freshAisPassengerTypeCandidatesInDakarBox: manifest.freshAisPassengerTypeCandidatesInDakarBox,\n    freshCandidateProfiles: manifest.freshCandidateProfiles,
+    freshAisPassengerTypeCandidatesInDakarBox: manifest.freshAisPassengerTypeCandidatesInDakarBox,
+    freshCandidateProfiles: manifest.freshCandidateProfiles,
     candidates: manifest.candidates,
   }, null, 2));
 }
