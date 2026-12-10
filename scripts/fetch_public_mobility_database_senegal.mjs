@@ -79,11 +79,11 @@ async function main() {
     const summary = summarizeSenegalFeeds(body);
     manifest.status = 'downloaded';
     Object.assign(manifest, summary);
-    await writeFile(`${out}/catalog-response.json`, JSON.stringify(body, null, 2) + '\\n');
+    await writeFile(`${out}/catalog-response.json`, JSON.stringify(body, null, 2) + '\n');
   } catch (error) {
     manifest.error = String(error?.message ?? error);
   }
-  await writeFile(`${out}/manifest.json`, JSON.stringify(manifest, null, 2) + '\\n');
+  await writeFile(`${out}/manifest.json`, JSON.stringify(manifest, null, 2) + '\n');
   await writeFile(`${out}/README.md`, [
     '# Public Mobility Database Senegal feed catalog audit',
     '',
@@ -92,7 +92,7 @@ async function main() {
     'No feed endpoint is called by this audit and no production data is changed.',
     '',
     'See manifest.json.',
-  ].join('\\n') + '\\n');
+  ].join('\n') + '\n');
   console.log(JSON.stringify({
     checkedAt: manifest.checkedAt,
     status: manifest.status,
