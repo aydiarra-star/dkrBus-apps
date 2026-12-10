@@ -29,6 +29,7 @@ Ces coordonnées sont des points de contact institutionnels publiés, pas des co
 | CETUD — Observatoire | observatoire@cetud.sn · +221 33 859 47 20 | Demander la direction responsable des données SAE/GTFS et la procédure d'accès aux données d'exploitation. |
 | CETUD — contact général | cetud@cetud.sn · +221 33 859 47 20 | Escalade si l'Observatoire ne traite pas les flux techniques. |
 | Dakar Dem Dikk | serviceclient@demdikk.sn · +221 33 824 10 10 | Demander le contact DSI/CCO/SAEIV pour un pilote lecture seule. |
+| Dakar Mobilité / SunuBRT | serviceclient@sunubrt.sn · 818 55 55 55 | Demander le responsable exploitation/SAE du BRT et le protocole d'accès externe. |
 | CAPTRANS | captrans@captrans.sn · +221 33 877 60 38 | Demander le responsable exploitation/systèmes et les possibilités d'export des rotations et positions. |
 
 **Aucun message n'a été envoyé.** Les demandes préparées dans `docs/demandes-donnees-horaires-et-gps-operateurs-2026-12-10.md` restent des brouillons.
@@ -62,7 +63,7 @@ Les tests d'acceptation devront mesurer : taux de messages valides, fraîcheur p
 - Dakar Dem Dikk, « Nouvelle version de l’application mobile » : https://demdikk.sn/v2appmobile/ — confirme une carte de lignes/arrêts et de l'information voyageurs en temps réel, mais pas un flux public de positions bus.
 - CAPTRANS : https://captrans.sn/ — décrit le suivi en temps réel des rotations, horaires, trafic et du parc, ainsi que la supervision de l'exploitation AFTU.
 - TER Dakar : https://www.terdakar.sn/ — présente une rubrique Info trafic, sans documentation publique de positions train en direct dans les éléments consultés.
-- CETUD, réseau BRT : https://cetud.sn/reseaux-de-transport/bus-regional-transit-brt/ — identifie Dakar Mobilité comme concessionnaire du BRT.
+- CETUD, réseau BRT : https://cetud.sn/reseaux-de-transport/bus-regional-transit-brt/ — identifie Dakar Mobilité comme concessionnaire du BRT et publie le contact serviceclient@sunubrt.sn / 818 55 55 55.
 
 ## Décision de validation
 
