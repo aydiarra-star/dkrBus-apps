@@ -27,7 +27,7 @@ it.each([
 it('keeps missing timetable cells visibly empty without external fallback links', () => {
   const { container } = panel('tata','60',1)
   expect(container.querySelectorAll('a')).toHaveLength(0)
-  expect(container.textContent).not.toMatch(/fiche horaire externe|Consulter la fiche externe/i)
+  expect(container.textContent).not.toMatch(/Consulter la fiche externe|Source des heures/i)
 })
 it.each([['aftu','57',0,'2026-11-19T19:00Z'], ['ddd','311',1,'2026-11-22T19:00Z'],
   ['aftu','30',1,'2026-11-21T23:00Z']] as const)('preserves timetable states without source links: %s %s/%d', (f,code,i,date) => {
