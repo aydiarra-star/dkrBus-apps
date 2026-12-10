@@ -39,19 +39,25 @@ function listValue(value) {
   if (Array.isArray(parsed)) return parsed.map(v => String(v).toLowerCase());
   return String(value ?? '').split(/[|,;]/).map(v => v.trim().toLowerCase()).filter(Boolean);
 }
-export function summarizeSenegalRealtimeCsv(csvText) {
+
+export function summarizeSenegalGtfsCsv(csvText) {
   const rows = parseCsvRecords(csvText);
-  const feeds = [];
+  const staticFeeds = [];
+  const realtimeFeeds = [];
   for (const row of rows) {
     const location = jsonValue(firstValue(row, ['location'])) ?? {};
     const urls = jsonValue(firstValue(row, ['urls'])) ?? {};
     const country = String(firstValue(row, ['location.country_code','location_country_code','country_code']) ?? location.country_code ?? '').toUpperCase();
     const dataType = String(firstValue(row, ['data_type','dataType']) ?? '').toLowerCase();
-    if (country !== 'SN' || !/gtfs.?rt|gtfs-realtime/.test(dataType)) continue;
+    if (country !== 'SN') continue;
+    const isRealtime = /gtfs.?rt|gtfs-realtime/.test(dataType);
+    const isStatic = /gtfs/.test(dataType) && !isRealtime;
+    if (!isRealtime && !isStatic) continue;
     const entityTypes = listValue(firstValue(row, ['entity_type','entity_types']) ?? '');
     const directUrl = firstValue(row, ['urls.direct_download_url','direct_download_url']) ?? urls.direct_download_url ?? null;
-    const authRaw = firstValue(row, ['urls.authentication_type','authentication_type']) ?? urls.authentication_type ?? '';
-    const authType = authRaw === '' || authRaw === null ? 0 : Number(authRaw);
+    const authRaw = firstValue(row, ['urls.authentication_type','authentication_type']) ?? urls.authentication_type ?? null;
+    // Missing authentication metadata is unknown, not proof of anonymous access.
+    const authType = authRaw === null || String(authRaw).trim() === '' ? null : Number(authRaw);
     const status = String(row.status ?? '').toLowerCase();
     const official = String(row.is_official ?? '').toLowerCase() === 'true';
     const candidate = {
@@ -63,7 +69,7 @@ export function summarizeSenegalRealtimeCsv(csvText) {
       official,
       municipality: firstValue(row, ['location.municipality','location_municipality']) ?? location.municipality ?? null,
       entityTypes,
-      hasVehiclePositions: entityTypes.includes('vp'),
+      hasVehiclePositions: isRealtime && entityTypes.includes('vp'),
       authenticationType: Number.isFinite(authType) ? authType : null,
       authenticationInfoUrl: cleanUrl(firstValue(row, ['urls.authentication_info_url','authentication_info_url']) ?? urls.authentication_info_url),
       publicFeedUrl: cleanUrl(directUrl),
@@ -72,15 +78,38 @@ export function summarizeSenegalRealtimeCsv(csvText) {
     };
     candidate.publicNoAuth = candidate.authenticationType === 0;
     candidate.active = candidate.status === 'active' || candidate.status === 'unspecified';
-    candidate.publicVehiclePositionCandidate = candidate.hasVehiclePositions && candidate.publicNoAuth && candidate.active && Boolean(candidate.publicFeedUrl);
-    feeds.push(candidate);
+    if (isStatic) {
+      candidate.publicNoAuthStaticCandidate = candidate.publicNoAuth && candidate.active && Boolean(candidate.publicFeedUrl);
+      staticFeeds.push(candidate);
+    } else {
+      candidate.publicVehiclePositionCandidate = candidate.hasVehiclePositions && candidate.publicNoAuth && candidate.active && Boolean(candidate.publicFeedUrl);
+      realtimeFeeds.push(candidate);
+    }
   }
   return {
     csvRowCount: rows.length,
-    senegalRealtimeFeedCount: feeds.length,
-    vehiclePositionFeedCount: feeds.filter(feed => feed.hasVehiclePositions).length,
-    publicNoAuthVehiclePositionCandidateCount: feeds.filter(feed => feed.publicVehiclePositionCandidate).length,
-    publicCandidates: feeds.filter(feed => feed.publicVehiclePositionCandidate),
-    feeds,
+    senegalGtfsFeedCount: staticFeeds.length + realtimeFeeds.length,
+    senegalStaticGtfsFeedCount: staticFeeds.length,
+    publicNoAuthStaticGtfsFeedCount: staticFeeds.filter(feed => feed.publicNoAuthStaticCandidate).length,
+    publicStaticFeedCandidates: staticFeeds.filter(feed => feed.publicNoAuthStaticCandidate),
+    staticFeeds,
+    senegalRealtimeFeedCount: realtimeFeeds.length,
+    vehiclePositionFeedCount: realtimeFeeds.filter(feed => feed.hasVehiclePositions).length,
+    publicNoAuthVehiclePositionCandidateCount: realtimeFeeds.filter(feed => feed.publicVehiclePositionCandidate).length,
+    publicCandidates: realtimeFeeds.filter(feed => feed.publicVehiclePositionCandidate),
+    feeds: realtimeFeeds,
+    policy: 'Catalog metadata only. Missing auth metadata is unknown. A no-auth URL is not assumed to have an open reuse license; no feed is downloaded by this parser.',
+  };
+}
+
+export function summarizeSenegalRealtimeCsv(csvText) {
+  const summary = summarizeSenegalGtfsCsv(csvText);
+  return {
+    csvRowCount: summary.csvRowCount,
+    senegalRealtimeFeedCount: summary.senegalRealtimeFeedCount,
+    vehiclePositionFeedCount: summary.vehiclePositionFeedCount,
+    publicNoAuthVehiclePositionCandidateCount: summary.publicNoAuthVehiclePositionCandidateCount,
+    publicCandidates: summary.publicCandidates,
+    feeds: summary.feeds,
   };
 }
