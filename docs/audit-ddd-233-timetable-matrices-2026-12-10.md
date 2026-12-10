@@ -50,6 +50,18 @@ Avant activation :
 
 Interface passagers : aucune source, citation ou URL externe ne doit être affichée. Les informations de provenance restent dans les documents et données internes du dépôt.
 
+## Cadence générale confirmée par le propriétaire du projet
+
+Le 2026-12-10, le propriétaire a confirmé que la fréquence s'applique aux deux sens :
+
+| Jours | Première heure de service | Dernière heure de service | Fréquence, chaque sens |
+|---|---:|---:|---:|
+| Lundi–vendredi | 07:00 | 21:00 | 15 min |
+| Samedi | 07:30 | 20:50 | 20 min |
+| Dimanche | 08:00 | 20:55 | 25 min |
+
+Ces données sont conservées dans `src/data/ddd233ServiceCadence.ts` avec le statut de confirmation du propriétaire. Elles décrivent une cadence de ligne commune aux deux sens, pas une grille de passage à chaque arrêt. Sans phase exacte de départ et sans temps de parcours par rang, elles ne peuvent pas produire un compte à rebours fiable sur les 41/39 rangs. Les deux horloges restent donc désactivées ; aucun arc de compte à rebours ne doit afficher une estimation présentée comme un horaire réel.
+
 ## État de cette passe
 
 - Audit documentaire ajouté : oui.
