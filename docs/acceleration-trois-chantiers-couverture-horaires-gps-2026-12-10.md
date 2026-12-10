@@ -46,7 +46,7 @@ La matrice des panneaux indique zéro observation de véhicule et zéro course d
 **Objectif :** disposer d'un registre exhaustif, sans confondre code commercial, variante, sens, circuit et source.
 
 Actions :
-1. Réconcilier le catalogue applicatif, les listes ordonnées, les fiches opérateur, les archives GTFS en staging et les éléments cartographiques.
+1. Réconcilier le catalogue applicatif, les listes ordonnées, les documents publics, les archives GTFS déjà disponibles en staging et les éléments cartographiques.
 2. Construire une clé stable par famille + identifiant de service + variante + sens + version de source.
 3. Distinguer strictement arrêt d'embarquement, repère de parcours, secteur, terminus et point de correspondance.
 4. Isoler les conflits de numérotation et de terminus ; ne pas choisir arbitrairement une source.
@@ -62,10 +62,10 @@ Actions :
 **Objectif :** compléter les rangs manquants sans toucher aux horaires déjà publiés.
 
 Actions :
-1. Réutiliser en priorité les documents complets des opérateurs et les GTFS dont les droits, la période de validité et le statut opérationnel sont confirmés.
+1. Réutiliser uniquement les grilles publiquement accessibles et les GTFS dont la licence ou les conditions de réutilisation, la période de validité et le statut opérationnel sont vérifiés.
 2. Comparer les tables `routes`, `trips`, `stop_times`, `stops`, `calendar` et `calendar_dates` ; établir la correspondance explicite entre identifiants de source et variantes applicatives.
 3. Exploiter les avertissements et exclusions des quatre archives en staging ; les arrêts orphelins et trajets exclus deviennent des dossiers de revue, jamais des corrections automatiques.
-4. Pour les lignes sans GTFS fiable, demander les grilles complètes par sens et par jour de service (photos/PDF acceptés), puis les transcrire avec double contrôle.
+4. Pour les lignes sans GTFS fiable, rechercher les grilles complètes publiées sur les sites et documents accessibles au public, par sens et par jour de service, puis les transcrire en staging avec double contrôle. Aucune demande ne sera envoyée aux opérateurs.
 5. Contrôler chaque course : ordre des arrêts, heures monotones, heures après minuit, jours, exceptions, premier et dernier départ, absence de trous et concordance des terminus.
 6. Produire un différentiel avant/après. Une nouvelle grille est ajoutée comme nouvelle version ; une grille existante n'est jamais écrasée.
 
@@ -77,30 +77,30 @@ Actions :
 
 **Objectif :** raccorder les positions réelles des véhicules et calculer des arrivées seulement lorsque le flux est fiable.
 
-### Sources à obtenir par opérateur
-- TER : interface ou export de positions et état opérationnel des circulations.
-- BRT : interface SAE/AVL des véhicules et identifiants de courses.
-- DDD : accès opérateur au système de localisation/exploitation, ou pilote de balises embarquées.
-- AFTU : accès CAPTRANS/GIE lorsqu'il existe, sinon pilote avec balises GPS sur une flotte volontaire.
-- TATA : pilote de balises GPS avec identification fiable du véhicule, de la ligne et du sens.
-- Maritime : positions AIS/GPS autorisées et rotations officielles des navires.
+### Sources publiques à exploiter par réseau
+- TER : pages et applications publiques d'information trafic, prochains départs et éventuels flux de positions explicitement ouverts.
+- BRT : carte interactive officielle, Info Trafic et éventuels endpoints publics non authentifiés.
+- DDD : carte et informations voyageurs officielles, services cartographiques ArcGIS publics et tout flux de positions explicitement ouvert.
+- AFTU : GTFS et données de réseau publiquement accessibles, pages de lignes et éventuels flux publics documentés.
+- TATA : bases de lignes, arrêts et itinéraires publiques ; aucune position de véhicule ne sera déduite des seules coordonnées d'arrêts.
+- Maritime : API AIS publique, cartes AIS ouvertes, pages de suivi accessibles sans compte et rotations officielles ; identifier chaque chaloupe avant d'associer une position.
 
-La disponibilité d'un système chez un opérateur ne vaut pas autorisation d'accès à son flux. Le protocole réel reste à confirmer avec chaque partenaire ; ne pas supposer que tous fourniront GTFS-Realtime.
+Un système SAE ou une application d'information voyageurs ne prouve pas l'existence d'un flux GPS public. Ne consommer que les endpoints accessibles publiquement sans authentification et dont les conditions permettent l'usage ; aucune connexion privée, extraction de jeton ou neutralisation de protection.
 
 ### Collecte indépendante
-- Créer un adaptateur par source/protocole, sans dépendance du GPS du passager.
-- Recevoir les positions via API/webhook ou passerelle de télémétrie sécurisée selon ce que l'opérateur autorise.
+- Créer un adaptateur par source publique/protocole documenté, sans dépendance du GPS du passager.
+- Interroger uniquement les API publiques et non authentifiées, en respectant quotas, conditions, cache et en-têtes Retry-After ; conserver les réponses brutes et les empreintes.
 - Conserver véhicule, réseau, ligne, variante, sens, course, latitude, longitude, heure de mesure, heure de réception, précision et identifiant de source.
 - Valider coordonnées, fraîcheur, vitesse plausible, progression sur le tracé et correspondance à la course.
 - Détecter données périmées, doublons, sauts GPS, véhicule hors ligne et changement de ligne incohérent.
 - Calculer l'arrivée à l'arrêt à partir de la position réelle et d'un trajet validé ; afficher la fraîcheur et basculer proprement en indisponible lorsque le flux est périmé.
 
 ### Déploiement progressif
-1. Obtenir les accords et spécifications techniques des opérateurs.
-2. Réaliser un pilote sur un petit nombre de véhicules d'un réseau volontaire.
-3. Mesurer disponibilité, latence, précision et taux d'association correcte ligne/sens.
-4. Valider les estimations d'arrivée contre les passages observés.
-5. Étendre réseau par réseau, sans présenter les réseaux non connectés comme temps réel.
+1. Recenser les endpoints, applications et cartes publiquement accessibles par réseau.
+2. Tester une seule requête contrôlée par source, respecter les quotas et archiver le statut HTTP.
+3. Vérifier l'identifiant du véhicule, la position, l'horodatage, la fraîcheur et la couverture géographique.
+4. Comparer les trajectoires observées aux lignes et sens validés ; rejeter les navires ou véhicules non identifiés.
+5. Répéter les tests à différents moments sans contourner les limites d'accès. Si aucun flux public fiable n'existe, marquer le réseau indisponible en GPS réel.
 
 **Livrable :** service de collecte isolé, stockage temps réel séparé des horaires statiques, tableau de santé des flux et tests de fraîcheur. Aucune position fictive ni animation simulée.
 
@@ -117,8 +117,8 @@ La disponibilité d'un système chez un opérateur ne vaut pas autorisation d'ac
 | Chantier | État au démarrage | Prochaine action concrète | Condition de raccordement |
 |---|---|---|---|
 | Lignes et arrêts | Inventaires existants, lacunes et conflits documentés | Réconcilier toutes les variantes et compléter les séquences manquantes | Séquence, terminus, sens et arrêts validés |
-| Horaires par arrêt | Grilles existantes à protéger ; 3 059 rangs non documentés et 1 135 partiels dans la matrice de recette | Traiter les archives GTFS en staging et collecter les grilles opérateurs manquantes | Grille complète, valide, datée et contrôlée |
-| GPS temps réel | Aucun flux temps réel activé dans le dépôt | Obtenir les interfaces et accords, puis démarrer un pilote matériel/SAE | Flux autorisé, frais, associé à une course et testé |
+| Horaires par arrêt | Grilles existantes à protéger ; 3 059 rangs non documentés et 1 135 partiels dans la matrice de recette | Traiter les archives GTFS en staging et rechercher les grilles publiées manquantes | Grille complète, valide, datée et contrôlée |
+| GPS temps réel | Aucun flux temps réel activé dans le dépôt | Tester les API et cartes publiques, puis confirmer la fraîcheur et l'identité des positions | Flux autorisé, frais, associé à une course et testé |
 
 ## Règle finale
 
