@@ -285,6 +285,20 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # Research-only snapshot of a public catalogue file. It is not a production feed.
+      - name: Fetch public 221 transport dataset (research branch only)
+        if: github.head_ref == 'research/accelerate-network-coverage-schedules-gps-2026-12-10' || github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        run: node scripts/fetch_public_221_transport_dataset.mjs
+
+      - name: Upload public 221 transport snapshot for review
+        if: always() && (github.head_ref == 'research/accelerate-network-coverage-schedules-gps-2026-12-10' || github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-221-transport-research-snapshot
+          path: artifacts/public-221-transport/
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Check pedestrian graph extractor
         run: node --check scripts/export_dakar_pedestrian_network.mjs
       - name: Check Dakar bus route relation PBF extractor
