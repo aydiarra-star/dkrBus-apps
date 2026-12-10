@@ -28,7 +28,11 @@ try {
   manifest.httpStatus = response.status;
   manifest.contentType = response.headers.get('content-type');
   manifest.rateLimitRemaining = response.headers.get('x-ratelimit-remaining');
+  manifest.rateLimitLimit = response.headers.get('x-ratelimit-limit');
+  manifest.rateLimitReset = response.headers.get('x-ratelimit-reset');
+  manifest.retryAfter = response.headers.get('retry-after');
   rawText = await response.text();
+  if (response.status === 429) manifest.status = 'rate_limited';
   if (!response.ok) throw new Error(`HTTP ${response.status}: ${rawText.slice(0, 300)}`);
   const data = JSON.parse(rawText);
   if (!Array.isArray(data)) throw new Error('AIS response is not a JSON array');
@@ -83,6 +87,7 @@ await writeFile(`${out}/README.md`, [
   'AIS positions are maritime transponder reports, not land-transport vehicle positions.',
   'A ship near Dakar is not assumed to be a Dakar–Gorée passenger chaloupe.',
   'Check each timestamp, vessel identity, type, route and freshness before any use.',
+  'Respect HTTP 429 and the Retry-After header; this script never retries automatically.',
   'No extrapolation, interpolation or passenger-facing publication is performed here.',
   '',
   'See manifest.json and positions.json.',
