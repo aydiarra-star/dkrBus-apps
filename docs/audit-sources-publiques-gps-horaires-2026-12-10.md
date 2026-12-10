@@ -105,6 +105,17 @@ Le catalogue 221 expose des exports CSV/JSON/Parquet de gares TER et lignes BRT,
 ### AIS public
 Des cartes AIS publiques recensent les navires et positions reçues à Dakar. Il reste à identifier formellement les chaloupes de la liaison, vérifier leurs MMSI, la réception locale, la fréquence d'actualisation et les conditions de réutilisation. Une position AIS d'un navire quelconque dans le port ne doit jamais être assimilée à une chaloupe Dakar–Gorée.
 
+### VesselTrack — API AIS publique documentée, interrogation ciblée ajoutée au CI
+La documentation VesselTrack publiée en novembre 2026 décrit deux points d'accès anonymes : recherche par nom/MMSI/IMO et carte des positions AIS, avec filtre géographique. Les réponses sont publiques, mises en cache et limitées en fréquence ; un statut global de flux indique si la collecte est fraîche ou en retard.
+- Documentation API : https://www.vesseltrack.net/api-docs
+- Présentation des données : https://www.vesseltrack.net/about
+- Conditions : https://www.vesseltrack.net/terms
+- Origine annoncée : messages AIS relayés par AISstream.io depuis des récepteurs terrestres. La couverture dépend donc des récepteurs côtiers et les petites embarcations sans AIS ne sont pas visibles.
+- Les conditions interdisent l'usage pour la navigation, la sécurité critique, les urgences ou la conformité réglementaire. Les données ne sont donc qu'un indice informatif et ne peuvent pas servir à un affichage de sécurité.
+- Un script CI effectue un nombre limité de requêtes publiques : état du flux, carte dans une petite boîte autour de Dakar, et recherches ciblées « COUMBA CASTEL », « BEER » et « BOUBACAR JOSEPH NDIAYE ». Il respecte les réponses 429 et n'utilise ni compte, ni cookie, ni clé, ni endpoint privé.
+- Critère strict : aucune position n'est qualifiée de fraîche pour une chaloupe si l'identité exacte, le MMSI, les coordonnées valides et l'horodatage propre au navire (moins de 15 minutes) ne sont pas tous présents. Un flux global marqué « fresh » ne suffit pas à valider un navire individuel.
+- Les réponses brutes sont conservées comme pièces d'audit CI uniquement. Aucune donnée n'est automatiquement publiée dans Dakar Bus. L'identité d'un navire par son nom AIS ne prouve pas qu'il assure la rotation Dakar–Gorée.
+
 ### Autres cartes AIS publiques testées
 - AIS-catcher expose une page publique du port de Dakar avec navires, type, vitesse et dernière réception AIS (« vu il y a quelques minutes ») : https://www.aiscatcher.org/port/SNDKR. Les premières entrées observées sont principalement des remorqueurs, cargos, pétroliers et navires de pêche ; aucune chaloupe Dakar–Gorée n'a été identifiée dans l'aperçu. Le service précise que ses observations proviennent de récepteurs communautaires, donc l'absence d'un navire n'est pas une preuve d'absence de signal.
 - Voydar publie aussi une page du port et précise que la couverture dépend de la réception AIS locale : https://www.voydar.com/port/sndkr-dakar. Son relevé du 9 décembre 2026 à 23:06 UTC affichait zéro navire détecté dans le port au cours des trois derniers jours, ce qui diverge de l'activité affichée par AIS-catcher. Ces écarts montrent qu'une seule carte communautaire ne suffit pas à valider un état de flotte.
