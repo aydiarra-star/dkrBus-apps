@@ -273,3 +273,32 @@ VesselFinder référence COUMBA CASTEL sous IMO 9099121 et indique que les posit
 - DDD ArcGIS banlieue : https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services/Itin%C3%A9raire_ligne_de_Banlieue_Dakar_Dem_Dikk/FeatureServer
 - DDD ArcGIS interurbain : https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services/Ligne_inter_urbain/FeatureServer
 - Répertoire ArcGIS Esri Sénégal (indexe aussi Itinéraire_TER et Dakar_BRT_(projet)) : https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services
+
+
+## 9. Complément de vérification — CETUD Mobilités et catalogues publics (10 décembre 2026)
+
+### Application officielle CETUD Mobilités
+La fiche officielle Google Play, mise à jour le 24 novembre 2026, confirme une application couvrant AFTU, Dakar Dem Dikk, BRT, TER et taxi agréé. Elle annonce la consultation des lignes, arrêts, horaires de passage, calcul d'itinéraires et notifications. La consultation du réseau et le calcul d'itinéraires sont indiqués comme accessibles sans compte. La fiche ne documente pas de carte des véhicules, de position GPS de flotte, ni de flux GTFS-Realtime/SIRI.
+- Fiche publique : https://play.google.com/store/apps/details?id=sn.cetud.move
+- Fiche App Store : https://apps.apple.com/sn/app/cetud-mobilit%C3%A9s/id6814449080
+- Conclusion : exploiter les fonctions publiques sans compte pour vérifier le référentiel voyageurs (lignes, arrêts, horaires, perturbations), mais ne pas les qualifier de GPS de véhicules.
+
+### Confirmation du cloisonnement des données CETUD
+La page officielle de l'observatoire décrit distinctement :
+- les systèmes SAE qui assurent le suivi opérationnel en temps réel ;
+- les données d'exploitation hors SAE pour AFTU/DDD, provenant de plateformes dédiées CAPTRANS et/ou d'enquêtes ;
+- les fichiers GTFS qui diffusent les horaires, arrêts, itinéraires, trajets, tarifs et services dans une logique d'open data.
+Cette distinction confirme que le GTFS statique déjà archivé ne doit pas être présenté comme un flux GPS et que l'existence d'un SAE n'établit pas à elle seule une API publique.
+- https://cetud.sn/observatoire/systeme-de-donnees/
+- https://cetud.sn/observatoire/
+
+### Sources à ne pas confondre avec un flux dakarois
+- Traaf annonce un endpoint public GTFS-RT et une démonstration de positions, mais son site indique explicitement un pilote à Abidjan (Côte d'Ivoire). Ce n'est pas une source Dakar et aucun véhicule de Dakar ne doit être inféré depuis cette démo : https://traaf.app/
+- Le jeu de données 221 « Réseaux de transport du Sénégal » est un export statique de gares TER et lignes BRT, couverture partielle, sans API associée ni positions GPS : https://221.orvlabs.com/donnees/transport
+- Le dépôt communautaire « senegal-open-api » se présente comme une API de démonstration, pas comme un flux GTFS officiel ou temps réel. Il ne constitue pas une source d'observations GPS : https://github.com/AMETH2004/senegal-open-api
+
+### Suite opérationnelle sans contournement
+1. Poursuivre les contrôles de consultation publique sans compte dans CETUD Mobilités et comparer uniquement les horaires/arrêts aux référentiels déjà présents.
+2. Pour toute API nécessitant une clé ou une connexion, ne travailler qu'avec un accès accordé au projet et des permissions documentées ; ne pas extraire de jetons, cookies, secrets d'application ou sessions d'autres utilisateurs.
+3. Ne pas traiter les notifications d'incident, les horaires théoriques ou les estimations de retard comme des positions GPS.
+4. Archiver les réponses brutes publiques, leur horodatage, leur provenance et leur licence dans les artefacts de recherche ; maintenir l'interface voyageur et les grilles horaires existantes inchangées.
