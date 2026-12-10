@@ -73,7 +73,7 @@ async function main() {
   const out = 'artifacts/public-openwaters-dakar-ais';
   await mkdir(out, { recursive: true });
   const urls = [
-    { key: 'dakar_bbox', url: `${BASE}/vessels?bbox=14.55,-17.55,14.82,-17.25&max_age_s=900&limit=300` },
+    { key: 'dakar_bbox', url: `${BASE}/vessels?bbox=14.55,-17.55,14.82,-17.25&max_age=900&limit=300` },
     { key: 'b_joseph_ndiaye', url: `${BASE}/vessels/663334000` },
     { key: 'aline_sitoe_diatta', url: `${BASE}/vessels/663036000` },
   ];
