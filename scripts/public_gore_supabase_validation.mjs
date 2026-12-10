@@ -1,13 +1,13 @@
 const SAFE_FIELDS = new Set([
   'id','depart_id','departure_id','trip_id','boat_id','vessel_id','navire','nom_navire',
-  'boat_name','vessel_name','lat','lng','latitude','longitude','speed','sog','heading',
-  'course','timestamp','created_at','updated_at','recorded_at','position_at','date_depart',
+  'boat_name','vessel_name','timestamp','created_at','updated_at','recorded_at','position_at','date_depart',
   'departure_at','depart_at','status','state','active','is_active'
 ]);
 export function summarizePublicSupabaseRows(table, rows, nowMs = Date.now()) {
   const sourceRows = Array.isArray(rows) ? rows : [];
   const sanitizedRows = sourceRows.slice(0, 20).map(row => {
     const safe = Object.fromEntries(Object.entries(row ?? {}).filter(([key]) => SAFE_FIELDS.has(key)));
+    // Never persist raw coordinates or device identifiers in this audit artifact.
     const lat = Number(row?.lat ?? row?.latitude);
     const lon = Number(row?.lng ?? row?.longitude);
     const coordinatesValid = Number.isFinite(lat) && lat >= -90 && lat <= 90 &&
