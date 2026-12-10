@@ -466,6 +466,21 @@ jobs:
           npm install --prefix "$BROWSER_TOOLS" --no-save --ignore-scripts playwright-core@1.65.1
           CHROMIUM_PATH="$(command -v google-chrome)" npm run smoke:arena
 
+      - name: Verify public Gorée live page without sharing device location
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        env:
+          BROWSER_TOOLS: ${{ runner.temp }}/map-browser
+        run: CHROMIUM_PATH="$(command -v google-chrome)" node scripts/smoke_public_gore_live_page.mjs
+
+      - name: Upload public Gorée browser evidence
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-goree-live-browser-evidence
+          path: artifacts/public-gore-live-browser/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Run frontend and local data tests (no GTFS feed required)
         run: npm run test:all
 
@@ -597,6 +612,7 @@ jobs:
         run: |
           node --check scripts/fetch_public_voydar_vessel_candidates.mjs
           node --check scripts/fetch_public_vesseltrack_dakar_ais.mjs
+          node --check scripts/smoke_public_gore_live_page.mjs
 
       - name: Test Senegal public realtime feed catalog parser
         run: node --test scripts/fetch_public_mobility_database_senegal.node-test.mjs
