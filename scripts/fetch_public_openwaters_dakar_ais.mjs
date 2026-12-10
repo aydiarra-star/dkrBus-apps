@@ -112,7 +112,7 @@ async function main() {
   manifest.verifiedFreshDakarGoreePositions = manifest.candidates.filter(row => row.usableAsLiveDakarGoreePosition).length;
   manifest.freshPassengerVesselPositionsInDakarBox = manifest.candidates.filter(row =>
     row.shipType >= 60 && row.shipType <= 69 && row.coordinatesValid && row.fresh).length;
-  await writeFile(`${out}/manifest.json`, JSON.stringify(manifest, null, 2) + '\\n');
+  await writeFile(`${out}/manifest.json`, JSON.stringify(manifest, null, 2) + '\n');
   await writeFile(`${out}/README.md`, [
     '# Public Open Waters AIS snapshot — Dakar/Gorée',
     '',
@@ -123,7 +123,7 @@ async function main() {
     'Free anonymous/personal API access is documented for non-commercial use only; no production reuse is assumed.',
     '',
     'See manifest.json.',
-  ].join('\\n') + '\\n');
+  ].join('\n') + '\n');
   console.log(JSON.stringify({
     checkedAt: manifest.checkedAt,
     responses: Object.fromEntries(Object.entries(manifest.responses).map(([key, value]) => [key, { status: value.status, ok: value.ok, featureCount: value.featureCount, error: value.error }])),
