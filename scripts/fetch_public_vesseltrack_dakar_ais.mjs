@@ -23,12 +23,12 @@ const evidence = {
   about: 'https://www.vesseltrack.net/about',
   terms: 'https://www.vesseltrack.net/terms',
   access: 'Documented public endpoints; anonymous GET only; no cookie, session, API key, account or private endpoint.',
-  limits: 'One small Dakar-area map query and three name searches plus one feed-status query; stop on HTTP 429 and respect Retry-After.',
+  limits: 'One small Dakar-area map query, one destination-Dakar map filter, five targeted searches and one feed-status query; stop on HTTP 429 and respect Retry-After.',
   safety: 'Informational only, never for navigation or safety-critical decisions. No auto-publication to passenger app.',
   candidates: [
     { expectedName: 'COUMBA CASTEL', searchKey: 'search_coumba_castel' },
     { expectedName: 'BEER', searchKey: 'search_beer' },
-    { expectedName: 'BOUBACAR JOSEPH NDIAYE', searchKey: 'search_b_joseph_ndiaye' },
+    { expectedName: 'B. JOSEPH NDIAYE', searchKey: 'search_b_joseph_ndiaye' },
   ],
   responses: {},
 };
