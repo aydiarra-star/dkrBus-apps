@@ -31,24 +31,33 @@ for (const page of pages) {
     result.ok = response.ok;
     result.inspection = inspectPublicTrackingHtml(html, response.url);
     if (page.key === 'live') {
-      const liveChunk = result.inspection.scripts.find(url => new URL(url).pathname.includes('/app/live/page-'));
-      if (liveChunk) {
+      const sameOriginScripts = result.inspection.scripts.filter(url => {
         try {
-          const chunkResponse = await fetch(liveChunk, {
+          const parsed = new URL(url);
+          return parsed.origin === new URL(response.url).origin &&
+            !parsed.pathname.includes('/polyfills-') &&
+            !parsed.pathname.includes('/webpack-');
+        } catch { return false; }
+      }).slice(0, 12);
+      result.publicPageScripts = [];
+      for (const scriptUrl of sameOriginScripts) {
+        try {
+          const chunkResponse = await fetch(scriptUrl, {
             headers: { accept: 'text/javascript, application/javascript, */*', 'user-agent': 'DakarBus-public-source-audit/1.0' },
             signal: AbortSignal.timeout(20000),
           });
           const chunkText = await chunkResponse.text();
-          result.publicPageScript = {
-            url: liveChunk,
+          result.publicPageScripts.push({
+            url: scriptUrl,
             httpStatus: chunkResponse.status,
             contentType: chunkResponse.headers.get('content-type'),
             ok: chunkResponse.ok,
             inspection: inspectPublicTrackingScript(chunkText, response.url),
-          };
+          });
         } catch (error) {
-          result.publicPageScript = { url: liveChunk, error: String(error?.message ?? error) };
+          result.publicPageScripts.push({ url: scriptUrl, error: String(error?.message ?? error) });
         }
+        await new Promise(resolve => setTimeout(resolve, 400));
       }
     }
     await writeFile(`${out}/${page.key}.html`, html);
@@ -63,8 +72,8 @@ await writeFile(`${out}/README.md`, [
   '# Public VisiteGorée tracking-page inspection',
   '',
   'Only the public home page and the advertised /live page were requested anonymously.',
-  'No scripts were executed. Only the single public page-specific JavaScript asset linked by /live was downloaded as text for static inspection; no private API was called and no credentials or browser session were used.',
-  'The inspection reports HTML metadata and a sanitized summary of the public script: keyword counts and URL paths with query strings removed. It does not execute the script or call any discovered API.',
+  'No scripts were executed. Up to 12 first-party JavaScript chunks linked by the public /live page were downloaded as text for static inspection; no private API was called and no credentials or browser session were used.',
+  'The inspection reports HTML metadata and sanitized script summaries: keyword counts, public Supabase table/query names, and URL paths with query strings removed. It does not execute scripts or call any discovered API.',
   'A client-rendered map may require a browser to inspect; this artifact does not claim that a map is live GPS unless a timestamped vessel position is independently visible.',
   '',
   'See manifest.json.',
