@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inspectPublicTrackingHtml } from './public_gore_tracking_page_inspector.mjs';
+import { inspectPublicTrackingHtml, inspectPublicTrackingScript } from './public_gore_tracking_page_inspector.mjs';
 
 test('extracts public title and same-page script references', () => {
   const html = '<html><head><title>Live Chaloupe</title><script src="/assets/app.js"></script></head></html>';
@@ -22,4 +22,18 @@ test('handles empty or malformed HTML safely', () => {
   assert.equal(result.title, null);
   assert.equal(result.scriptCount, 0);
   assert.equal(result.coordinatePairs.length, 0);
+});
+
+test('extracts sanitized public endpoint paths from a static page bundle', () => {
+  const js = 'const api="/api/live/positions"; const supabase="https://public-demo.supabase.co/rest/v1/boats?apikey=secret";';
+  const result = inspectPublicTrackingScript(js, 'https://gaalgoree.sn/live');
+  assert.equal(result.endpoints.includes('https://public-demo.supabase.co/rest/v1/boats'), true);
+  assert.equal(result.endpoints.some(value => value.includes('apikey')), false);
+});
+
+test('counts script hints without executing the bundle', () => {
+  const result = inspectPublicTrackingScript('fetch("/api/positions"); const mock = true;', 'https://gaalgoree.sn/live');
+  assert.equal(result.keywordHits.fetch, 1);
+  assert.equal(result.keywordHits.mock, 1);
+  assert.equal(result.endpoints.includes('https://gaalgoree.sn/api/positions'), true);
 });
