@@ -12,7 +12,13 @@ export function inspectPublicTrackingHtml(html, finalUrl) {
   const keywordHits = Object.fromEntries(terms.map(term => [term, lower.split(term).length - 1]));
   const coordinatePairs = [...source.matchAll(/(-?\d{1,2}\.\d{3,})\s*[,;]\s*(-?\d{1,3}\.\d{3,})/g)]
     .slice(0, 20).map(m => ({ first: Number(m[1]), second: Number(m[2]) }));
-  return { title, scriptCount: scripts.length, scripts: scripts.slice(0, 20), frames, keywordHits, coordinatePairs };
+  const visibleSignals = {
+    zeroPositions: /0\\s+position/i.test(source),
+    reconnecting: /reconnexion/i.test(source),
+    shareMyPosition: /partager ma position/i.test(source),
+    offlinePositionQueue: /position.{0,80}en attente.{0,80}hors ligne/i.test(source),
+  };
+  return { title, scriptCount: scripts.length, scripts: scripts.slice(0, 20), frames, keywordHits, coordinatePairs, visibleSignals };
 }
 
 export function inspectPublicTrackingScript(script, baseUrl) {
