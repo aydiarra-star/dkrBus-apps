@@ -9,8 +9,9 @@ const CANDIDATES = new Map([
   ['BEER', { expectedMmsi: null, route: 'Dakar-Gorée candidate', identityStatus: 'historical name; current MMSI unverified' }],
   ['AUGUSTIN ELIMANE LY', { expectedMmsi: null, route: 'Dakar-Gorée candidate', identityStatus: 'historical name; current MMSI unverified' }],
   ['ALINE SITOE DIATTA', { expectedMmsi: '663036000', route: 'Dakar-Ziguinchor', identityStatus: 'verified; not Gorée shuttle' }],
-  ['AGUENE', { expectedMmsi: null, route: 'unknown', identityStatus: 'AIS-catcher passenger-vessel candidate' }],
-  ['PELICAN PRIDE', { expectedMmsi: null, route: 'unknown', identityStatus: 'AIS-catcher passenger-vessel candidate' }],
+  ['AGUENE', { expectedMmsi: '663096000', route: 'Dakar-Ziguinchor', identityStatus: 'verified COSAMA passenger ferry; not Gorée shuttle' }],
+  ['PELICAN PRIDE', { expectedMmsi: '572741220', route: 'Dakar-Sangomar offshore support', identityStatus: 'verified oil-service PSV; not Gorée shuttle' }],
+  ['IB ATLANTIC III', { expectedMmsi: '341926001', route: 'Lomé', identityStatus: 'verified passenger ship with reported destination Lomé; not Gorée shuttle' }],
   ['DIAMBOGNE', { expectedMmsi: null, route: 'unknown', identityStatus: 'AIS-catcher passenger-vessel candidate' }],
 ]);
 
@@ -103,6 +104,9 @@ async function main() {
     { key: 'dakar_bbox', url: `${BASE}/vessels?bbox=14.55,-17.55,14.82,-17.25&max_age=900&limit=300` },
     { key: 'b_joseph_ndiaye', url: `${BASE}/vessels/663334000` },
     { key: 'aline_sitoe_diatta', url: `${BASE}/vessels/663036000` },
+    { key: 'aguene', url: `${BASE}/vessels/663096000` },
+    { key: 'pelican_pride', url: `${BASE}/vessels/572741220` },
+    { key: 'ib_atlantic_iii', url: `${BASE}/vessels/341926001` },
   ];
   const manifest = {
     checkedAt: new Date().toISOString(),
