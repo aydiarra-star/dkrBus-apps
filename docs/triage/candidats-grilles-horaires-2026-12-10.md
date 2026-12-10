@@ -2,6 +2,24 @@
 
 **Règle :** ce relevé ajoute des pistes de recherche uniquement. Aucun horaire ni séquence existant n'est modifié. Les grilles complètes ne seront intégrées qu'après extraction intégrale, correspondance rang par rang et tests automatisés.
 
+## AFTU 67 — candidat prioritaire le plus complet à ce stade
+
+Le dépôt contient déjà `src/data/aftu-67-directions.json` avec deux séquences ordonnées de 71 rangs :
+- sens Espi → Poste De Sante, correspondant à la page « Ouakam » ;
+- sens École 6 → Espi, correspondant à la page « Rufisque ».
+
+Deux tableaux horaires par arrêt sont publiés pour les jours de semaine :
+- Espi → Poste De Sante : https://moovitapp.com/index/fr/transport_en_commun-time-67-Dakar-5996-1618038-18051510-4256341-0
+- École 6 → Espi : https://moovitapp.com/index/fr/transport_en_commun-time-67-Dakar-5996-1618038-18051510-4256340-0
+
+Les plages indiquées par les pages correspondent aux résumés déjà enregistrés dans le JSON du dépôt :
+- Espi → Poste De Sante : semaine 05:10–22:52 ; week-end 05:20–22:45 ;
+- École 6 → Espi : semaine 05:20–22:56 ; week-end 05:30–22:44.
+
+Les deux pages affichent des matrices par arrêt en semaine et indiquent une mise à jour au 31 août 2026. La consultation n'a pas établi de tableau complet de samedi et dimanche, seulement les plages opérationnelles week-end.
+
+**Décision : meilleur candidat pour une extraction de grilles complètes par arrêt, semaine, dans les deux sens. Pas encore intégré.** Les 71 colonnes de chaque course doivent être extraites intégralement, puis comparées à la séquence locale rang par rang. Chaque course doit passer les contrôles de format, cellules, ordre monotone et bornes horaires. Les jours de week-end restent en attente d'une grille source complète.
+
 ## AFTU 71 — candidat fort pour les heures par arrêt en semaine
 
 Le dépôt contient déjà `src/data/aftu-71-directions.json` avec deux séquences ordonnées :
