@@ -105,6 +105,42 @@ Le catalogue 221 expose des exports CSV/JSON/Parquet de gares TER et lignes BRT,
 ### AIS public
 Des cartes AIS publiques recensent les navires et positions reçues à Dakar. Il reste à identifier formellement les chaloupes de la liaison, vérifier leurs MMSI, la réception locale, la fréquence d'actualisation et les conditions de réutilisation. Une position AIS d'un navire quelconque dans le port ne doit jamais être assimilée à une chaloupe Dakar–Gorée.
 
+## 4 bis. Résultats des extractions publiques du 10 décembre
+
+### Catalogue 221 — téléchargement et contrôle croisé
+Le runner public a téléchargé les deux exports CSV et JSON du catalogue 221 (HTTP 200), puis archivé le CSV et son checksum. Le CSV contient 51 lignes :
+- 14 lignes TER (1 ligne de réseau et 13 gares) ;
+- 5 lignes BRT (3 lignes B1/B2/B3 et 2 stations) ;
+- 10 lignes urbaines DDD et 21 lignes interurbaines DDD ;
+- 1 entrée AIBD séparée.
+
+La page du jeu indique une licence non précisée, une couverture partielle, et des références Wikipédia pour certaines lignes/stations. Le jeu reste donc un indice de comparaison, pas une base publiable.
+
+Contrôle TER : le jeu 221 répertorie 13 gares, mais deux noms ne correspondent pas à la liste des 13 gares en service publiée par SENTER : il contient Keur Massar et Mbao là où la liste SENTER présente Dalifort et Keur Mbaye Fall. Les 13 gares opérationnelles ne sont donc pas validées par simple comptage. Le projet AIBD reste une entrée distincte et ne doit pas être ajouté aux gares en service.
+
+Contrôle BRT : les trois lignes B1/B2/B3 sont annoncées, mais seulement deux stations figurent dans le fichier ; la provenance de B3 et d'une station est Wikipédia. Ce n'est pas suffisant pour remplacer ni compléter le référentiel BRT à 23 stations.
+
+### Dakar Bus Network — téléchargement et contrôle structurel
+Les quatre CSV publics de `PythonMindset/dakar-bus-network` ont été téléchargés séparément sous licence déclarée ODbL-1.0 :
+- `lignes_dakar.csv` : 112 lignes (40 DDD, 72 regroupées sous Tata/AFTU) ;
+- `itineraires_dakar.csv` : 1 151 occurrences d'arrêts ;
+- `arrets_geo.csv` : 560 noms d'arrêts ;
+- `lieux_geo.csv` : 293 repères géographiques.
+
+Le contrôle manuel de la copie archivée trouve 112 séquences de ligne, 2 à 35 rangs par séquence, aucun doublon de rang et des rangs continus de 1 à n. Dans `arrets_geo.csv`, 415 coordonnées sont valides dans l'emprise du Sénégal et 145 sont absentes ; aucune coordonnée non vide n'est hors de l'emprise testée. Les niveaux de confiance sont 303 « bonne », 84 « estimée », 28 « douteuse » et 145 « introuvable ».
+
+Les 145 valeurs vides sont des coordonnées manquantes, pas des coordonnées géographiques erronées. Les séquences restent des candidats ODbL : elles doivent être rapprochées ligne par ligne et arrêt par arrêt avec l'inventaire local avant toute utilisation. Les fichiers ne contiennent ni horaires par arrêt ni GPS de véhicules.
+
+### GPS AIS — résultat du premier test automatisé
+Le runner a interrogé une seule fois l'API publique AIS sans clé autour du port de Dakar (rayon de 30 km). Le fournisseur a répondu HTTP 429 « Too many requests » ; aucune position n'a été récupérée. Le script archive désormais le statut, les en-têtes de quota et l'éventuel `Retry-After`, sans relance automatique.
+
+Un résultat 429 est un échec d'accès temporaire, pas une absence de navires. Il faut attendre le délai indiqué avant une nouvelle tentative et ne pas multiplier les requêtes.
+
+### Chaloupes Dakar–Gorée — identité et réception AIS
+La documentation publique confirme plusieurs noms de chaloupes (Coumba Castel, Beer, Boubacar Joseph Ndiaye, et selon les périodes d'autres navires). La fiche publique de Coumba Castel (IMO 9099121) indique explicitement qu'aucune donnée de position AIS n'est disponible sur la fiche consultée. Aucun MMSI exploitable n'a été confirmé pour les chaloupes de la liaison. Une position de navire dans le port ne doit donc pas être attribuée à la ligne Dakar–Gorée.
+
+Le suivi VisiteGorée (`/live`) reste une piste annoncée par son site, mais sa page de suivi n'a pas encore livré un flux public vérifiable. Elle ne doit pas alimenter le panneau maritime avant validation d'une position, d'un identifiant de navire et d'un horodatage récent.
+
 ## 5. Applications et pages tierces — preuve insuffisante
 
 - Dakar Transit (`https://dakartransit.online/`) : la page consultée expose les réseaux, la carte et un compteur « 0 bus en direct ». Cela ne constitue pas un flux de positions.
