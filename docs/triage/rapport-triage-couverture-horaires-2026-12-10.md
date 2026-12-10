@@ -11,7 +11,7 @@
 - 185 identifiants réseau/ligne regroupés pour priorisation.
 - DDD : 305 occurrences couvertes, 447 partielles, 650 sans heure.
 - AFTU : 487 couvertes, 688 partielles, 2409 sans heure.
-- TATA : 1458 occurrences classées comme arrêts dans cette matrice ; les repères/secteurs restent exclus des arrêts et aucun horaire n'est validé ici.
+- TATA : 0 occurrence classée comme arrêt dans cette matrice ; 1 458 repères/secteurs sont hors dénominateur et aucun horaire par arrêt n'est validé ici.
 
 Les chiffres sont des occurrences dans les fiches du catalogue, pas des arrêts physiques uniques. Les lignes avec plusieurs variantes ou fiches de preuve peuvent compter plusieurs fois. Ne pas additionner les lignes sans tenir compte de cette granularité.
 
