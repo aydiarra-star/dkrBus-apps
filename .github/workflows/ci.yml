@@ -613,11 +613,23 @@ jobs:
       - name: Test public Gorée live-tracking page inspector and GPS row sanitizer
         run: node --test scripts/public_gore_tracking_page_inspector.node-test.mjs scripts/public_gore_supabase_validation.node-test.mjs
 
+      - name: Test public Gorée anonymous GPS table permission probe
+        run: node --test scripts/check_public_gore_supabase_read_permissions.node-test.mjs
+
+      - name: Check public Gorée anonymous GPS table permission probe
+        run: node --check scripts/check_public_gore_supabase_read_permissions.mjs
+
       - name: Inspect advertised public Dakar-Gorée live-tracking page
         if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
         continue-on-error: true
         timeout-minutes: 2
         run: node scripts/inspect_public_gore_tracking_page.mjs
+
+      - name: Check anonymous read permission for public Gorée GPS tables (no rows downloaded)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/check_public_gore_supabase_read_permissions.mjs
 
       - name: Upload public AIS evidence
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
