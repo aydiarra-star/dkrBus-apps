@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assessPosition } from './fetch_public_voydar_vessel_candidates.mjs';
+import { assessPosition } from './public_voydar_position_validation.mjs';
 
 const now = Date.parse('2026-12-10T12:00:00Z');
 const good = {
