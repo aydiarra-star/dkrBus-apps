@@ -1,3 +1,7 @@
+> **ARCHIVÉ — NE PAS ENVOYER.** Depuis la consigne du 10 décembre 2026, toute sollicitation d'opérateur est interdite pour ce chantier : aucun courrier, e-mail, appel, formulaire ou demande de données ne doit être préparé, envoyé ou proposé. La collecte doit exclusivement utiliser les sites, services cartographiques, catalogues et flux déjà publiquement accessibles. Ce document est conservé uniquement comme historique interne et ne constitue plus une action à effectuer.
+
+---
+
 # Dossiers de collecte auprès des opérateurs — horaires et GPS
 
 **Version :** 10 décembre 2026  
