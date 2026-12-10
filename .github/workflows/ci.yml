@@ -610,8 +610,8 @@ jobs:
         timeout-minutes: 3
         run: node scripts/fetch_public_vesseltrack_dakar_ais.mjs
 
-      - name: Test public Gorée live-tracking page inspector
-        run: node --test scripts/public_gore_tracking_page_inspector.node-test.mjs
+      - name: Test public Gorée live-tracking page inspector and GPS row sanitizer
+        run: node --test scripts/public_gore_tracking_page_inspector.node-test.mjs scripts/public_gore_supabase_validation.node-test.mjs
 
       - name: Inspect advertised public Dakar-Gorée live-tracking page
         if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
