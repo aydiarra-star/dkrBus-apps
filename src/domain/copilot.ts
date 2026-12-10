@@ -1,4 +1,5 @@
 import { answerMobilityKnowledge } from './mobilityKnowledge'
+import { publicPassengerText } from './publicText'
 /**
  * Copilote de mobilité : interprétation des questions libres, récupération
  * dans le référentiel, calcul d'itinéraires et réponses honnêtes.
@@ -617,12 +618,30 @@ function woNearestStopOfPlace(endpoint: PlannerEndpoint): string {
 }
 
 
+/**
+ * Réponse du copilote destinée à l'interface voyageur. Le texte est nettoyé de
+ * toute provenance documentaire (URL, « Source : … », dates de consultation)
+ * avant d'atteindre l'écran ou la synthèse vocale : la règle de la section 12
+ * interdit d'exposer une source dans l'interface publique. Les générateurs
+ * internes conservent leur provenance complète pour la traçabilité.
+ */
 export function copilotAnswer(
   question: string,
   context: AssistantContext,
   memory: ConversationMemory,
   preference: AssistantLanguagePreference,
   now = Date.now(),
+): CopilotReply {
+  const reply = copilotReply(question, context, memory, preference, now)
+  return { ...reply, text: publicPassengerText(reply.text) }
+}
+
+function copilotReply(
+  question: string,
+  context: AssistantContext,
+  memory: ConversationMemory,
+  preference: AssistantLanguagePreference,
+  now: number,
 ): CopilotReply {
   const scope = context.passengerRoute ? 'passenger' : 'reference'
   const detected = detectLanguage(question)

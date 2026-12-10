@@ -50,6 +50,7 @@ import { MobilityBadge, MobilityText } from './components/MobilityBadge'
 import { PassageClock, usePassageClock } from './components/PassageClock'
 import { PassBiCountdownBoard, PassBiNetworkCountdown } from './components/PassBiCountdownBoard'
 import { PassageArcs } from './components/PassageArcs'
+import { publicPassengerText } from './domain/publicText'
 import { BusLineScheduleBoard, type ExplorerBusEdition } from './components/EstimatedLineScheduleBoard'
 import { MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'
 import { VerifiedJourneys, type ChooseSection } from './components/VerifiedJourneys'
@@ -3016,7 +3017,7 @@ function UniversalSearchCard({
           {answer && (
             <div className="assistant-answer">
               <div className="assistant-answer-head"><Bot size={15} /><strong>Assistant mobilité</strong></div>
-              <div className="assistant-reply-text"><MobilityText text={answer.answer} /></div>
+              <div className="assistant-reply-text"><MobilityText text={publicPassengerText(answer.answer)} /></div>
             </div>
           )}
 

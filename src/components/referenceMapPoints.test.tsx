@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest'
 import { ALL_CORRIDOR_STOPS, BRT_STOPS, CORRIDOR_LINES, TER_STOPS } from '../domain/corridors'
 import { GREATER_DAKAR_BUS_COVERAGE_POINTS } from '../data/greaterDakarBusCoverage'
 import { busMapPoints } from '../routing/busGeography'
+import { render } from '@testing-library/react'
 import { referenceMapPoints } from './referenceMapPoints'
 const sources = { corridors: ALL_CORRIDOR_STOPS, lines: CORRIDOR_LINES, published: [], historical: [], layers: {}, picking: false, choose: vi.fn() }
 it('preserves the identity, exact source coordinate and network of every reference, including all 37 stations', () => {
@@ -42,4 +43,17 @@ it('hands off each exact reference, not the first stop or the centre of a group'
     expect(choose).toHaveBeenLastCalledWith({ label: stop.name, stopId: stop.id, lat: stop.lat, lng: stop.lon })
   }
   expect(new Set(choose.mock.calls.map(([p]) => p.stopId)).size).toBe(70)
+})
+
+it('garde les fiches cartographiques sans lien ni mention de source externe', () => {
+  const points = referenceMapPoints(sources)
+  const withDetails = points.filter((point) => point.detail)
+  expect(withDetails.length).toBeGreaterThan(0)
+  for (const point of withDetails) {
+    const { container, unmount } = render(<>{point.detail}</>)
+    expect(container.querySelectorAll('a')).toHaveLength(0)
+    expect(container.textContent ?? '').not.toMatch(/https?:\/\//)
+    expect(container.textContent ?? '').not.toMatch(/Source\s*:/i)
+    unmount()
+  }
 })

@@ -5,6 +5,8 @@ import { createConversationMemory } from './conversation'
 import { answerAssistant } from './assistant'
 
 const context = { publishedAvailable: false, adminOnline: false }
+import { publicPassengerText } from './publicText'
+
 function ask(question: string) { return answerMobilityKnowledge(question)?.text ?? '' }
 
 describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
@@ -352,7 +354,10 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     const candidateReply = ask('circulation à Dakar')
     expect(candidateReply).toContain('Informations routières à vérifier')
     expect(candidateReply).toContain('PAS des alertes confirmées')
+    // Le générateur documentaire garde l'URL pour la traçabilité interne ;
+    // c'est le nettoyage voyageur qui la retire de l'interface.
     expect(candidateReply).toContain('https://example.com/traffic-news')
+    expect(publicPassengerText(candidateReply)).not.toMatch(/https?:\/\//)
 
     setRemoteTrafficSnapshot({
       generated_at: '2026-11-12T06:46:00.000Z',
@@ -375,6 +380,9 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(confirmedReply).toContain('Accident confirmé')
     expect(confirmedReply).toContain('VDN')
     expect(confirmedReply).toContain('https://example.com/confirmed-incident')
+    const publicReply = publicPassengerText(confirmedReply)
+    expect(publicReply).not.toMatch(/https?:\/\//)
+    expect(publicReply).toContain('Accident confirmé')
     setRemoteTrafficSnapshot(null)
   })
 

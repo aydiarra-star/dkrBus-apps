@@ -105,7 +105,10 @@ describe('copilote : questions libres fondées sur les données', () => {
     expect(reply.text).toMatch(/fiche opérateur consultée en octobre[^\n]*22h05/)
     expect(reply.text).toContain('pas la grille actuelle des missions')
     expect(reply.text).toContain('Horaires de référence')
-    expect(reply.text).toContain('pas un suivi en direct')
+    // Le copilote expose une réponse voyageur : la mention de provenance
+    // (« pas un suivi en direct ») et les URL ne doivent pas y apparaître.
+    expect(reply.text).not.toMatch(/https?:\/\//)
+    expect(reply.text).not.toMatch(/Source\s*:/i)
     const brt = ask('Dernier bus BRT ?')
     expect(brt.reply.text).toContain('21:00')
   })
