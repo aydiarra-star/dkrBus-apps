@@ -39,12 +39,15 @@ test('counts script hints without executing the bundle', () => {
 });
 
 test('reports public Supabase project and table names without exposing the anon key', () => {
-  const js = 'createClient("https://demo-project.supabase.co","eyJhbGciOiJIUzI1NiJ9.public-anon-key"); db.from("boat_positions").select("*"); db.rpc("latest_positions"); db.channel("public:boat_positions");';
+  const key = 'eyJhbGciOiJIUzI1NiJ9abcdefghij.eyJzdWIiOiJwdWJsaWMiLCJyb2xlIjoiYW5vbiJ9.signatureabcdefghijklmnop';
+  const js = `createClient("https://demo-project.supabase.co","${key}"); db.from("boat_positions").select("*"); db.rpc("latest_positions"); db.channel("public:boat_positions");`;
   const result = inspectPublicTrackingScript(js, 'https://gaalgoree.sn/live');
-  assert.equal(result.supabaseProject, 'https://demo-project.supabase.co');
-  assert.equal(result.supabaseAnonKeyPresent, true);
+  assert.deepEqual(result.supabaseUrls, ['https://demo-project.supabase.co']);
+  assert.equal(result.supabaseClientInitCount, 1);
+  assert.equal(result.supabaseKeyLikeCount, 1);
   assert.deepEqual(result.supabaseTables, ['boat_positions']);
+  assert.deepEqual(result.tableSelections, { boat_positions: '*' });
   assert.deepEqual(result.supabaseRpcNames, ['latest_positions']);
   assert.deepEqual(result.supabaseChannels, ['public:boat_positions']);
-  assert.equal(JSON.stringify(result).includes('public-anon-key'), false);
+  assert.equal(JSON.stringify(result).includes(key), false);
 });
