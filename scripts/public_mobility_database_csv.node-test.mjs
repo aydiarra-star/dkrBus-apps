@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsvRecords, summarizeSenegalRealtimeCsv } from './public_mobility_database_csv.mjs';
+import { parseCsvRecords, summarizeSenegalGtfsCsv, summarizeSenegalRealtimeCsv } from './public_mobility_database_csv.mjs';
 
 test('parses quoted CSV fields, commas and escaped quotes', () => {
   const rows = parseCsvRecords('id,name\n1,"Ferry, Dakar"\n2,"The ""Blue"" Boat"\n');
@@ -26,17 +26,35 @@ test('isolates Senegal GTFS-RT vehicle position feeds', () => {
   assert.equal(result.publicCandidates[0].publicFeedUrl, 'https://example.test/vehicle.pb');
 });
 
-test('supports nested JSON location and URL columns', () => {
+test('summarizes static GTFS separately from realtime feeds', () => {
+  const csv = [
+    'id,data_type,entity_type,provider,status,is_official,location.country_code,location.municipality,urls.direct_download_url,urls.authentication_type,urls.license_url',
+    'sn-static-open,gtfs,,CETUD,active,True,SN,Dakar,https://example.test/dakar.zip,0,https://example.test/odbl',
+    'sn-static-private,gtfs,,Private,active,False,SN,Dakar,https://example.test/private.zip,2,',
+    'sn-vp,gtfs-rt,vp,Dakar Realtime,active,True,SN,Dakar,https://example.test/vp.pb,0,',
+  ].join('\n');
+  const result = summarizeSenegalGtfsCsv(csv);
+  assert.equal(result.senegalGtfsFeedCount, 3);
+  assert.equal(result.senegalStaticGtfsFeedCount, 2);
+  assert.equal(result.publicNoAuthStaticGtfsFeedCount, 1);
+  assert.equal(result.publicStaticFeedCandidates[0].id, 'sn-static-open');
+  assert.equal(result.senegalRealtimeFeedCount, 1);
+  assert.equal(result.publicNoAuthVehiclePositionCandidateCount, 1);
+});
+
+test('missing authentication metadata is unknown, not anonymous', () => {
   const csv = 'id,data_type,entity_type,provider,location,urls\n' +
-    'sn,gtfs-rt,vp,Dakar,"{""country_code"":""SN"",""municipality"":""Dakar""}","{""direct_download_url"":""https://example.test/feed.pb"",""authentication_type"":0}"';
-  const result = summarizeSenegalRealtimeCsv(csv);
-  assert.equal(result.publicCandidates.length, 1);
-  assert.equal(result.publicCandidates[0].municipality, 'Dakar');
+    'sn,gtfs-rt,vp,Dakar,"{""country_code"":""SN"",""municipality"":""Dakar""}","{""direct_download_url"":""https://example.test/feed.pb""}"';
+  const all = summarizeSenegalGtfsCsv(csv);
+  assert.equal(all.senegalRealtimeFeedCount, 1);
+  assert.equal(all.feeds[0].authenticationType, null);
+  assert.equal(all.feeds[0].publicNoAuth, false);
+  assert.equal(all.publicCandidates.length, 0);
 });
 
 test('normalizes JSON entity type arrays and uppercase vehicle-position codes', () => {
-  const csv = 'id,data_type,entity_type,location.country_code,urls.direct_download_url\n' +
-    'sn,gtfs-rt,"[""VP"",""TU""]",SN,https://example.test/vehicle.pb';
+  const csv = 'id,data_type,entity_type,location.country_code,urls.direct_download_url,urls.authentication_type\n' +
+    'sn,gtfs-rt,"[""VP"",""TU""]",SN,https://example.test/vehicle.pb,0';
   const result = summarizeSenegalRealtimeCsv(csv);
   assert.equal(result.vehiclePositionFeedCount, 1);
   assert.equal(result.publicCandidates[0].hasVehiclePositions, true);
