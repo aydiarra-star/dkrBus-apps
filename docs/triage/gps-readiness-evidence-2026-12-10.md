@@ -28,7 +28,7 @@ Ces coordonnées sont des points de contact institutionnels publiés, pas des co
 |---|---|---|
 | CETUD — Observatoire | observatoire@cetud.sn · +221 33 859 47 20 | Demander la direction responsable des données SAE/GTFS et la procédure d'accès aux données d'exploitation. |
 | CETUD — contact général | cetud@cetud.sn · +221 33 859 47 20 | Escalade si l'Observatoire ne traite pas les flux techniques. |
-| Dakar Dem Dikk | serviceclient@demdikk.sn · +221 33 824 10 10 | Demander le contact DSI/CCO/SAEIV pour un pilote lecture seule. |
+| Dakar Dem Dikk | info@demdikk.sn · contact@demdikk.sn · +221 33 824 10 10 | Contacts généraux publiés ; demander le transfert vers le DSI/CCO/SAEIV pour un pilote lecture seule. |
 | Dakar Mobilité / SunuBRT | serviceclient@sunubrt.sn · 818 55 55 55 | Demander le responsable exploitation/SAE du BRT et le protocole d'accès externe. |
 | CAPTRANS | Site officiel / formulaire de contact · +221 33 877 60 38 | Demander le responsable exploitation/systèmes et les possibilités d'export des rotations et positions. |
 
