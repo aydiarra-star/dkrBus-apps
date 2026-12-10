@@ -40,9 +40,11 @@ Les plages indiquées par les pages correspondent aux résumés déjà enregistr
 - Espi → Poste De Sante : semaine 05:10–22:52 ; week-end 05:20–22:45 ;
 - École 6 → Espi : semaine 05:20–22:56 ; week-end 05:30–22:44.
 
-Les deux pages affichent des matrices par arrêt en semaine. La page Fann Hock indique une mise à jour au **7 décembre 2026** ; la page Keur Massar au **31 août 2026**. La consultation n'a pas établi de tableau complet de samedi et dimanche, seulement les plages opérationnelles week-end.
+Les deux pages affichent des matrices par arrêt en semaine et indiquent une dernière mise à jour au **31 août 2026**. La consultation n'a pas établi de tableau complet de samedi et dimanche, seulement les plages opérationnelles week-end.
 
-**Décision : meilleur candidat pour une extraction de grilles complètes par arrêt, semaine, dans les deux sens. Pas encore intégré.** Les 71 colonnes de chaque course doivent être extraites intégralement, puis comparées à la séquence locale rang par rang. Chaque course doit passer les contrôles de format, cellules, ordre monotone et bornes horaires. Les jours de week-end restent en attente d'une grille source complète.
+**Décision : meilleur candidat pour une extraction de grilles complètes par arrêt, semaine, dans les deux sens. Pas encore intégré.**
+
+**Réserve de réutilisation :** les tableaux sont consultables publiquement, mais les droits de copie et de republication des horaires détaillés n'ont pas été établis. Aucun tableau complet n'est recopié dans le dépôt ni dans l'application. Il faut obtenir une autorisation/licence ou une grille opérateur équivalente avant toute transcription destinée à être redistribuée. Les vérifications actuelles portent sur l'existence des matrices, les sens, les bornes publiées et le nombre de rangs, pas sur une autorisation de réutilisation. Les 71 colonnes de chaque course doivent être extraites intégralement, puis comparées à la séquence locale rang par rang. Chaque course doit passer les contrôles de format, cellules, ordre monotone et bornes horaires. Les jours de week-end restent en attente d'une grille source complète.
 
 ## AFTU 71 — candidat fort pour les heures par arrêt en semaine
 
@@ -58,7 +60,7 @@ Les pages indiquent respectivement les plages opérationnelles suivantes :
 - premier sens : semaine 05:20–22:30 ; week-end 05:30–22:30 ;
 - second sens : semaine 05:25–22:25 ; week-end 05:35–22:18.
 
-La page horaire du premier sens affiche une mise à jour au 31 août 2026. Les deux tableaux donnent des heures par arrêt en semaine. En revanche, la consultation effectuée n'a pas établi une grille complète samedi et dimanche, seulement les plages opérationnelles du week-end. Les fréquences déjà enregistrées dans le JSON du dépôt ne doivent pas être remplacées par une interprétation du tableau.
+La page horaire du sens Fann Hock affiche une mise à jour au **7 décembre 2026** ; celle du sens Keur Massar au **31 août 2026**. Les deux tableaux donnent des heures par arrêt en semaine. En revanche, la consultation effectuée n'a pas établi une grille complète samedi et dimanche, seulement les plages opérationnelles du week-end. Les fréquences déjà enregistrées dans le JSON du dépôt ne doivent pas être remplacées par une interprétation du tableau.
 
 **Décision : candidat prioritaire pour transcription en staging, semaine uniquement. Pas encore validé pour intégration.** Il faut extraire les deux tableaux complets sans perte, contrôler les 54 et 55 colonnes à chaque départ, l'ordre monotone, les premiers/derniers départs, les jours applicables et les empreintes des séquences. Le week-end reste incomplet.
 
