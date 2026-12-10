@@ -1,75 +1,102 @@
-# État de préparation GPS / SAE — preuves publiques et accès à obtenir
+# État GPS — sources publiques uniquement
 
-**Date de vérification :** 10 décembre 2026  
-**Portée :** recherche documentaire publique. Aucun accès technique opérateur n'a été accordé, aucun flux n'a été consommé et aucune position de véhicule n'est intégrée à Dakar Bus.
+**Mise à jour : 10 décembre 2026**  
+**Périmètre actif :** sites publics, cartes publiques, API documentées sans authentification, catalogues ouverts et applications accessibles.  
+**Règle absolue :** aucune sollicitation d'opérateur, aucun courrier, appel, formulaire ou demande de données. Aucun accès privé, contournement d'authentification, extraction de jeton ou neutralisation de protection.
 
-## Résultat principal
+## Conclusion
 
-Le chantier GPS a désormais des pistes concrètes et vérifiables. Le point le plus avancé est **DDD** : l'opérateur a officiellement décrit son Centre de Contrôle Opérationnel (CCO), son SAEIV et la visualisation de la position exacte des bus en temps réel. Pour **AFTU**, le CETUD confirme que CAPTRANS centralise des données d'exploitation et constitue un interlocuteur pour le réseau. La documentation publique historique décrit notamment l'enregistrement des départs/arrivées aux terminus et le suivi de l'activité des contrôleurs ; elle ne prouve pas une géolocalisation GPS continue des véhicules. CAPTRANS est donc une piste d'accès aux données d'exploitation, pas une preuve de flux AVL/GPS.
+À cette date, **aucun flux public et réutilisable de positions GPS des bus DDD, AFTU, TATA ou BRT, ni des trains TER, n'a été vérifié**. Les pages officielles confirment des systèmes de supervision ou des informations voyageurs en temps réel, mais pas un endpoint public de positions de véhicules.
 
-Le CETUD décrit également les systèmes SAE comme producteurs de données d'exploitation en temps réel et confirme avoir numérisé les réseaux en GTFS. Cela donne une voie de demande centralisée pour le BRT, le TER et les réseaux classiques. **Aucune URL d'API publique, spécification, clé, sandbox ni licence de diffusion de positions véhicules n'a été trouvée dans les pages examinées.**
+Les cartes et données de réseau ne sont pas du GPS live. Les horaires, alertes et prochains départs ne sont pas des coordonnées de véhicule. La géolocalisation du téléphone du voyageur n'est jamais utilisée comme position d'un bus.
 
-## Matrice de maturité des preuves
+## DDD
 
-| Réseau | Preuve publique vérifiée | Ce qui reste non démontré | Priorité d'accès |
-|---|---|---|---|
-| DDD | CCO inauguré le 6 juillet 2026 ; DDD affirme pouvoir visualiser la position exacte des bus et l'état du trafic, communiquer avec les conducteurs et réajuster les lignes. SAEIV mentionné. | API, protocole, export, fréquence, identifiants véhicule/course, autorisation de réutilisation. | **P0 — demander au DSI/CCO un flux lecture seule ou export pilote.** |
-| AFTU / CAPTRANS | CETUD confirme la centralisation des données AFTU ; le site actuel de CAPTRANS décrit le suivi en temps réel des rotations, horaires et trafic ainsi que la supervision du parc. | Coordonnées GPS continues, API/AVL, identifiants véhicule/course et droit d'accès : non démontrés. | **P0 — demander à CAPTRANS et à un GIE si un flux GPS existe réellement ; sinon proposer un pilote matériel autorisé.** |
-| BRT / Dakar Mobilité | Le CETUD indique que les systèmes SAE suivent l'exploitation des bus en temps réel ; Dakar Mobilité est le concessionnaire du BRT. | Confirmation d'un flux d'AVL exportable pour l'extérieur, documentation technique et accès autorisé. | **P1 — demande conjointe CETUD + Dakar Mobilité.** |
-| TER / SENTER / exploitant | Le site officiel TER expose une rubrique Info trafic et des informations voyageurs ; le CETUD identifie TER parmi les réseaux pour lesquels les données d'exploitation sont organisées. | Localisation train en direct, API publique/privée, fréquence, identifiant de circulation et licence. | **P1 — demander un flux circulation/position et l'environnement de test.** |
-| TATA | Aucun dispositif GPS partagé ou système de flotte exploitable n'a été confirmé par les pages consultées. | Opérateur/GIE volontaire, identifiant véhicule, équipement embarqué, fréquence et autorisation. | **P2 — pilote matériel limité avec un GIE volontaire.** |
-| Maritime | Aucune source AIS/GPS opérationnelle et réutilisable n'a été confirmée dans cette recherche. | Accès AIS/GPS autorisé, identifiant navire, rotation, horodatage, licence. | **P2 — demander à l'autorité/à l'exploitant maritime.** |
+- Site/app officiels : carte des lignes et arrêts, géolocalisation des arrêts proches, annonces et informations voyageurs en temps réel : https://demdikk.sn/v2appmobile/
+- La newsletter DDD de 2025 présentait la géolocalisation des bus comme une fonctionnalité attendue de la future version ; la fiche de la version 2025 effectivement publiée décrit la carte des lignes, la géolocalisation des arrêts et les informations voyageurs, sans documenter un flux public de positions des bus.
+- Services ArcGIS publics : couches de points et d'itinéraires urbains, banlieue et interurbains. Les extractions réalisées dans le chantier sont des données cartographiques historiques/candidates, pas des observations GPS.
+- CCO/SAEIV : existence et capacité de supervision en temps réel décrites publiquement, mais aucune URL de flux public, documentation GTFS-RT/SIRI, identifiant véhicule/course ou licence d'export n'a été vérifiée.
 
-## Contacts publics de routage identifiés
+**Statut :** carte et informations voyageurs publiques ; positions GPS publiques non confirmées.
 
-Ces coordonnées sont des points de contact institutionnels publiés, pas des contacts techniques confirmés. Elles servent à demander le bon service et ne constituent pas une autorisation d'accès.
+## BRT / Dakar Mobilité
 
-| Organisation | Contact publié | Usage proposé |
-|---|---|---|
-| CETUD — Observatoire | observatoire@cetud.sn · +221 33 828 92 91 | Demander la direction responsable des données SAE/GTFS et la procédure d'accès aux données d'exploitation. |
-| CETUD — contact général | cetud@cetud.sn · +221 33 859 47 20 | Escalade si l'Observatoire ne traite pas les flux techniques. |
-| Dakar Dem Dikk | info@demdikk.sn · contact@demdikk.sn · +221 33 824 10 10 | Contacts généraux publiés ; demander le transfert vers le DSI/CCO/SAEIV pour un pilote lecture seule. |
-| Dakar Mobilité / SunuBRT | serviceclient@sunubrt.sn · 818 55 55 55 | Demander le responsable exploitation/SAE du BRT et le protocole d'accès externe. |
-| CAPTRANS | Site officiel / formulaire de contact · +221 33 877 60 38 | Demander le responsable exploitation/systèmes et les possibilités d'export des rotations et positions. |
+- Carte interactive officielle : https://www.sunubrt.sn/cartes-et-itineraires/carte-interactive/
+- Guide et application : itinéraires, horaires, prochains passages, carte et géolocalisation de l'usager.
+- Aucune position de bus, identifiant de véhicule ou API publique AVL/GTFS-Realtime n'a été exposé dans les pages accessibles.
 
-**Aucun message n'a été envoyé.** Les demandes préparées dans `docs/demandes-donnees-horaires-et-gps-operateurs-2026-12-10.md` restent des brouillons.
+**Statut :** cartographie et information trafic ; GPS véhicule public non confirmé.
 
-## Ordre de raccordement recommandé
+## AFTU / CAPTRANS
 
-1. **DDD CCO** : obtenir un export de quelques véhicules et les champs d'identification. C'est le meilleur premier pilote car l'existence du suivi temps réel est explicitement confirmée par l'opérateur.
-2. **CAPTRANS / AFTU** : vérifier d'abord si les données centralisées dépassent les événements de terminus et incluent réellement des coordonnées GPS continues. Si ce n'est pas le cas, proposer un pilote de traceurs avec un GIE volontaire et autorisation écrite.
-3. **CETUD / BRT** : demander le flux SAE/AVL au concessionnaire via le CETUD, sans supposer que le GTFS statique contient les positions.
-4. **TER** : demander un flux de circulation et une documentation de position auprès de l'exploitant et du CETUD.
-5. **TATA et Maritime** : pilotes spécifiques uniquement après identification d'un partenaire et d'une source autorisée.
+- Le CETUD décrit les données d'exploitation AFTU/DDD et les systèmes de supervision, notamment CAPTRANS.
+- Les pages publiques de CAPTRANS décrivent le suivi d'activité et de rotations, mais aucun flux anonyme de coordonnées de véhicules, identifiant de course ou documentation d'API AVL n'a été vérifié.
+- Les lignes et séquences accessibles sur les sites et plateformes de mobilité restent des données de réseau et d'horaires, pas des positions live.
 
-## Contrat minimal du flux à exiger
+**Statut :** données d'exploitation et de réseau documentées ; flux GPS public non confirmé.
 
-Chaque observation doit comporter, ou pouvoir être associée de manière fiable à :
+## TATA
 
-- identifiant stable du véhicule ;
-- réseau, ligne, variante, sens et course ;
-- latitude, longitude et précision ;
-- heure de mesure et heure de réception ;
-- état du véhicule/de la course si disponible ;
-- fréquence de mise à jour et mécanisme d'authentification ;
-- autorisation écrite, licence et durée de conservation.
+- Les données ouvertes de lignes, secteurs, arrêts et itinéraires peuvent aider à la couverture du réseau.
+- Aucun flux public de positions de véhicules, MMSI/identifiant de flotte ou API AVL n'a été vérifié.
 
-Les tests d'acceptation devront mesurer : taux de messages valides, fraîcheur p50/p95, latence, coordonnées hors zone, sauts impossibles, doublons, association correcte véhicule/ligne/sens/course et continuité de progression sur le tracé validé. Une position expirée ou sans association restera indisponible côté voyageur. Aucun faux véhicule ni position simulée ne sera injecté.
+**Statut :** GPS public non confirmé.
 
-## Sources publiques consultées
+## TER
 
-- CETUD, « Système de données » : https://cetud.sn/observatoire/systeme-de-donnees/ — décrit les SAE et les données hors SAE AFTU/DDD via CAPTRANS ou enquêtes opérateurs ; décrit aussi la création des fichiers GTFS.
-- Dakar Dem Dikk, « Inauguration du Centre de contrôle opérationnel », 6 juillet 2026 : https://demdikk.sn/dakar-dem-dikk-inaugure-son-centre-de-controle-operationnel/ — confirme la visualisation de la position exacte des bus et le pilotage en temps réel.
-- Dakar Dem Dikk, « Nouvelle version de l’application mobile » : https://demdikk.sn/v2appmobile/ — confirme une carte de lignes/arrêts et de l'information voyageurs en temps réel, mais pas un flux public de positions bus.
-- CETUD, « plateforme de centralisation CAPTRANS » : https://cetud.sn/mobilite-urbaine-a-l-ere-du-numerique-le-cetud-lance-une-plateforme-de-centralisation-des-donnees-pour-un-meilleur-suivi-de-l-exploitation-des-transports-en-commun-par-minibus/ — décrit la centralisation des données AFTU, l'enregistrement des départs/arrivées aux terminus et le suivi des contrôleurs ; ne démontre pas un flux GPS continu.
-- CAPTRANS : https://captrans.sn/ — décrit le suivi des rotations, horaires, trafic et du parc, mais ne publie pas de coordonnées GPS ni de documentation d'API AVL exploitable ; contact téléphonique publié : +221 33 877 60 38.
-- TER Dakar : https://www.terdakar.sn/ — présente une rubrique Info trafic, sans documentation publique de positions train en direct dans les éléments consultés.
-- CETUD, réseau BRT : https://cetud.sn/reseaux-de-transport/bus-regional-transit-brt/ — identifie Dakar Mobilité comme concessionnaire du BRT et publie le contact serviceclient@sunubrt.sn / 818 55 55 55.
+- Site SENTER : https://sentersa.sn/
+- Application TER INFOS : informations trafic, annonces et prochains départs.
+- Application CETUD Mobilités : lignes, arrêts, horaires et itinéraires multimodaux.
+- Aucune position GPS de train exposée par une API publique anonyme n'a été vérifiée.
 
-## Décision de validation
+**Statut :** information voyageurs et trafic ; position train publique non confirmée.
 
-- Existence d'un système de suivi opérationnel DDD : **confirmée publiquement**.
-- Existence d'un dispositif de supervision opérationnelle CAPTRANS/AFTU : **confirmée publiquement**.
-- Disponibilité d'un flux GPS externe réutilisable pour Dakar Bus : **non confirmée**.
-- Autorisation d'accès ou de republication : **non obtenue**.
-- Intégration dans l'application : **aucune**.
+## Maritime Dakar–Gorée
+
+### API AIS publique — test effectué
+- Documentation : https://api-docs.facha.dev/
+- Endpoint public testé : recherche de navires dans un rayon de 30 km autour du port de Dakar.
+- Résultat du 10/12/2026 : HTTP 429 « Too many requests ». Aucune position n'a été récupérée. Le runner conserve la réponse, le statut et les en-têtes de quota/Retry-After ; aucune relance automatique n'est effectuée.
+- Un nouveau test ne doit intervenir qu'après expiration du délai de quota.
+
+### Navires de la liaison
+- La fiche publique de COUMBA CASTEL (IMO 9099121) indique qu'aucune donnée de position AIS n'est disponible : https://www.shipspotting.com/photos/3496531
+- Aucun MMSI exploitable n'a été confirmé pour les chaloupes de la liaison. Un navire visible dans le port ne doit jamais être assimilé automatiquement à une chaloupe Dakar–Gorée.
+- VisiteGorée annonce un suivi en direct : https://gaalgoree.sn/ ; la page /live n'a pas encore livré un flux public vérifiable, un identifiant de navire et un horodatage.
+- Les horaires du Port Autonome de Dakar restent des horaires de rotation, pas du GPS : https://www.portdakar.sn/nos-services/trafic-passager/dakar-goree
+
+**Statut :** AIS portuaire candidat, mais aucune chaloupe suivie en direct n'est identifiée et validée.
+
+## Sources tierces à ne pas traiter comme flux GPS sans preuve
+
+- Dakar Transit affiche actuellement « 0 bus en direct » sur la page publique : https://dakartransit.online/
+- Les annonces marketing de suivi GPS ne suffisent pas : il faut une position réelle, un identifiant stable, un horodatage récent et une provenance documentée.
+- Les fiches d'applications qui parlent de « temps réel » peuvent désigner les alertes, horaires ou informations voyageurs, pas nécessairement les positions de véhicules.
+
+## Règles d'intégration et tests
+
+Chaque observation candidate doit contenir au minimum :
+- identifiant stable du véhicule ou du navire ;
+- latitude et longitude WGS84 ;
+- horodatage de mesure et heure de réception ;
+- réseau, ligne, variante, sens et course lorsqu'ils existent ;
+- type de source, conditions de réutilisation et date de dernière observation.
+
+Contrôles obligatoires :
+1. coordonnées valides et dans la zone de service ;
+2. horodatage récent et non futur ;
+3. vitesse et déplacement plausibles ;
+4. association non ambiguë au véhicule et au service ;
+5. progression compatible avec un tracé et un sens validés ;
+6. mesure de latence, taux de données manquantes et disponibilité.
+
+Une donnée périmée devient indisponible. Une estimation basée sur un horaire reste explicitement une estimation. Aucun point ne sera extrapolé, simulé ou présenté comme GPS réel.
+
+## Suite du chantier public-only
+
+1. Terminer le rapprochement des lignes et arrêts DDD/AFTU/TATA à partir des extractions ArcGIS, OSM et du jeu ODbL Dakar Bus Network.
+2. Tester les pages publiques de suivi maritime et les API AIS sans clé, en respectant les quotas.
+3. Rechercher les flux publics GTFS-Realtime/SIRI explicitement documentés et les informations trafic officielles.
+4. Si aucun flux public ne satisfait les critères, conserver un statut « GPS réel indisponible » plutôt que d'afficher une fausse position.
+
+**Aucun opérateur ne sera contacté et aucune demande de données ne sera envoyée.**
