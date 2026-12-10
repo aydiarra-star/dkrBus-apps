@@ -12,6 +12,7 @@ const CANDIDATES = new Map([
   ['AGUENE', { expectedMmsi: '663096000', route: 'Dakar-Ziguinchor', identityStatus: 'verified COSAMA passenger ferry; not Gorée shuttle' }],
   ['PELICAN PRIDE', { expectedMmsi: '572741220', route: 'Dakar-Sangomar offshore support', identityStatus: 'verified oil-service PSV; not Gorée shuttle' }],
   ['IB ATLANTIC III', { expectedMmsi: '341926001', route: 'Lomé', identityStatus: 'verified passenger ship with reported destination Lomé; not Gorée shuttle' }],
+  ['STAPEM VAQUITA', { expectedMmsi: '538010244', route: 'Dakar offshore crew boat', identityStatus: 'verified offshore crew boat; not Gorée shuttle' }],
   ['DIAMBOGNE', { expectedMmsi: null, route: 'unknown', identityStatus: 'AIS-catcher passenger-vessel candidate' }],
 ]);
 
@@ -107,6 +108,7 @@ async function main() {
     { key: 'aguene', url: `${BASE}/vessels/663096000` },
     { key: 'pelican_pride', url: `${BASE}/vessels/572741220` },
     { key: 'ib_atlantic_iii', url: `${BASE}/vessels/341926001` },
+    { key: 'stapem_vaquita', url: `${BASE}/vessels/538010244` },
   ];
   const manifest = {
     checkedAt: new Date().toISOString(),
