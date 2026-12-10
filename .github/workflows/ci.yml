@@ -610,6 +610,15 @@ jobs:
         timeout-minutes: 3
         run: node scripts/fetch_public_vesseltrack_dakar_ais.mjs
 
+      - name: Test public Gorée live-tracking page inspector
+        run: node --test scripts/public_gore_tracking_page_inspector.node-test.mjs
+
+      - name: Inspect advertised public Dakar-Gorée live-tracking page
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/inspect_public_gore_tracking_page.mjs
+
       - name: Upload public AIS evidence
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -618,5 +627,6 @@ jobs:
           path: |
             artifacts/public-voydar-vessel-check/
             artifacts/public-vesseltrack-dakar-ais/
+            artifacts/public-gore-tracking-page/
           if-no-files-found: warn
           retention-days: 30
