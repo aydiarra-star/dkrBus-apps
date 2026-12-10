@@ -74,3 +74,54 @@ Tests : `src/domain/serviceStatus.terBrt.test.ts` et trois cas rendus dans
 `npm run build` (dont les deux smoke tests de bundle), `audit:bus`,
 `audit:bus-signs`, `audit:bus-boards`, `audit:bus-screen` : tous verts.
 La table `docs/couverture-sources-bus.md` est inchangée (aucune source nouvelle).
+
+## Audit final avant fusion (D — TER / BRT)
+
+Matrice des trois états vérifiée sur les cartes réseau **et** les tableaux par
+station, à partir de la base validée (`6798248`) comparée au commit audité.
+
+| Heure (Dakar) | Carte TER | Carte BRT | Tableau TER | Tableau BRT |
+| --- | --- | --- | --- | --- |
+| 03:00, service terminé | `FINISHED` — Fin de service | `FINISHED` — Fin de service | Fin de service | Fin de service |
+| 05:30, avant ouverture | `UPCOMING` — Reprise dans 47 min | `UPCOMING` — Reprise dans 30 min | Reprise dans 47 min | Reprise dans 30 min |
+| 12:00, service actif | `ACTIVE` — décompte | `ACTIVE` — décompte | décomptes | décomptes |
+| 21:59, dernier départ passé | `ACTIVE` — 7 h 36 (inchangé) | `FINISHED` — Fin de service | Fin de service | Fin de service |
+
+Deux points relevés pendant l'audit et corrigés, car démontrés :
+
+1. **Statut du chemin ACTIVE modifié.** Une première version court-circuitait
+   `summaryStatus === 'ACTIVE'`, ce qui basculait la carte réseau TER en vert à
+   21:59 alors que la base affichait un créneau gris (`is-finished`). Le statut
+   reprend désormais la résolution d'origine, à l'identique ; seul le texte du
+   `<strong>` change. La carte réseau dont l'amplitude déclarée est encore
+   active conserve donc son décompte (« 7 h 36 » à 21:59), comme avant.
+2. **Couleur et texte contradictoires.** La carte réseau pouvait afficher un
+   en-tête `ACTIVE` avec le texte « Fin de service ». Ce cas est écarté : un
+   réseau déclaré actif garde son décompte ; « Fin de service » n'apparaît que
+   lorsque le service est réellement terminé.
+
+Écarts attendus et voulus, limités au texte du libellé :
+
+- créneau du lendemain après le dernier départ : « 3 h 17 » → « Fin de service »
+  (carte) et « 7 h 36 » → « Fin de service » (tableau par station) ;
+- avant ouverture : « 47 min » → « Reprise dans 47 min », « 30 min » →
+  « Reprise dans 30 min » ;
+- aucun `<small>`, aucune horloge et aucun demi-arc ajoutés dans ces états ;
+- le passage `RUNNING` d'un train déjà parti reste affiché en décompte
+  (comportement d'origine conservé).
+
+## Points examinés et laissés inchangés
+
+- **AFTU 90** : une seule entrée par registre (catalogue, lignes unifiées,
+  lignes bidirectionnelles, fiches voyageurs 82/82). Terminus identiques à la
+  fiche, `waypoints: []`, aucune fréquence ni horaire. Le copilote restitue
+  « 82 arrêts » et refuse toujours un décompte sur « AFTU 90 horaires ».
+- **AFTU 89** : divergence de terminus conservée et documentée
+  (`status: corridor_overlap_endpoint_identity_unconfirmed`, aller 55 / retour
+  53, aucun renommage automatique). Aucun terminus modifié, faute de preuve.
+- **Registre d'audit interne** (`CurrentBusRouteAuditPanel`) : les lignes 90
+  restent signalées `MISSING_DIRECTION_STOPS` / `DIRECTION_NOT_VERIFIED`, comme
+  en base. Ce panneau est réservé au Console technique : il ne conditionne ni le
+  catalogue voyageur ni le copilote. Le corriger supposerait d'ajouter la 90 et
+  la 84 aux séquences bidirectionnelles, c'est-à-dire de créer une seconde
+  source pour des données déjà validées — écarté explicitement.

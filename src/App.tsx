@@ -2380,27 +2380,48 @@ function inactivePassageClass(status?: ServiceDisplayStatus) {
 }
 
 /**
- * État de service d'un passage.
+ * État de service d'un passage, avec le libellé voyageur associé.
  *
- * La source est toujours `getServiceDisplayState()` (amplitude déclarée du
- * réseau) : l'état réseau fourni par l'appelant prime, sinon le seul statut du
- * créneau calculé. Un train déjà parti avant la fermeture reste affiché comme
- * en route : seule l'absence de service déclaré éteint le décompte.
+ * Le STATUT est résolu exactement comme avant la correction : `summaryStatus`
+ * (amplitude déclarée du réseau) puis, pour un créneau, RUNNING → ACTIVE,
+ * BEFORE_SERVICE → UPCOMING, tout le reste → FINISHED. Aucun appelant ne voit
+ * donc son état changer.
+ *
+ * Seul le TEXTE du `<strong>` change, et seulement quand le service est
+ * réellement terminé ou pas encore ouvert :
+ *   - service rendu (ACTIVE)           → décompte vert, inchangé ;
+ *   - service terminé (FINISHED)       → « Fin de service » ;
+ *   - reprise annoncée (UPCOMING)      → « Reprise dans N min ».
+ * Une fenêtre déclarée fermée ou imminente ne remplace le texte que s'il reste
+ * un créneau à venir (`BEFORE_SERVICE`) ; un passage `RUNNING` garde son
+ * décompte, même si l'amplitude déclarée vient de se fermer.
  */
 function passageServiceState(
   passage: NextPassage | null,
   summaryStatus?: ServiceDisplayStatus,
   windowState?: ServiceDisplayState,
 ): ServiceDisplayState {
-  if (summaryStatus === 'FINISHED') return { status: 'FINISHED', label: serviceDisplayLabel('FINISHED'), showCountdown: false }
-  if (summaryStatus === 'ACTIVE') return { status: 'ACTIVE', label: serviceDisplayLabel('ACTIVE'), showCountdown: true }
-  // À une station, la fenêtre déclarée décrit l'ouverture du réseau : avant la
-  // dernière heure elle donne « Fin de service », sinon « Reprise dans N min ».
+  // Statut : résolution d'origine, inchangée.
+  let status: ServiceDisplayStatus = summaryStatus ?? 'FINISHED'
+  if (passage && (!summaryStatus || summaryStatus === 'ACTIVE')) {
+    status = passage.status === 'RUNNING' ? 'ACTIVE'
+      : passage.status === 'BEFORE_SERVICE' ? 'UPCOMING'
+        : 'FINISHED'
+  }
+  // Amplitude déclarée active (carte réseau) : le texte reste le décompte
+  // d'origine, même si le dernier départ de la journée est déjà parti. La
+  // carte parle du réseau, pas d'une gare : son en-tête est ACTIVE, donc son
+  // passage ne peut pas annoncer une fin de service.
+  if (summaryStatus === 'ACTIVE') {
+    return { status, label: serviceDisplayLabel('ACTIVE'), showCountdown: true }
+  }
+  // Service déclaré fermé ou reprise annoncée : on annonce le service, pas un
+  // créneau qui appartiendrait à une autre journée.
   if (windowState?.status === 'FINISHED' && passage?.status !== 'RUNNING') {
     return { status: 'FINISHED', label: serviceDisplayLabel('FINISHED'), showCountdown: false }
   }
   if (windowState?.status === 'UPCOMING' && passage?.status !== 'RUNNING') {
-    const minutes = windowState.minutesUntilStart ?? null
+    const minutes = windowState.minutesUntilStart ?? passage?.minutes ?? null
     return {
       status: 'UPCOMING',
       label: serviceDisplayLabel('UPCOMING', minutes),
@@ -2408,18 +2429,17 @@ function passageServiceState(
       ...(minutes === null ? {} : { minutesUntilStart: minutes }),
     }
   }
-  const beforeService = passage?.status === 'BEFORE_SERVICE'
-  if (summaryStatus === 'UPCOMING' || beforeService) {
-    const minutes = beforeService ? passage!.minutes : null
+  if (status === 'UPCOMING') {
+    const minutes = passage?.minutes ?? null
     return {
-      status: 'UPCOMING',
+      status,
       label: serviceDisplayLabel('UPCOMING', minutes),
       showCountdown: false,
       ...(minutes === null ? {} : { minutesUntilStart: minutes }),
     }
   }
-  if (passage?.status === 'RUNNING') return { status: 'ACTIVE', label: serviceDisplayLabel('ACTIVE'), showCountdown: true }
-  return { status: 'FINISHED', label: serviceDisplayLabel('FINISHED'), showCountdown: false }
+  if (status === 'ACTIVE') return { status, label: serviceDisplayLabel('ACTIVE'), showCountdown: true }
+  return { status, label: serviceDisplayLabel('FINISHED'), showCountdown: false }
 }
 
 /** Only the network summary takes its colour from today's service window.
