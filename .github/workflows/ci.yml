@@ -617,6 +617,18 @@ jobs:
       - name: Test Senegal public realtime feed catalog parser
         run: node --test scripts/fetch_public_mobility_database_senegal.node-test.mjs
 
+      - name: Test Open Waters public AIS position identity and freshness gates
+        run: node --test scripts/fetch_public_openwaters_dakar_ais.node-test.mjs
+
+      - name: Check Open Waters public AIS fetcher
+        run: node --check scripts/fetch_public_openwaters_dakar_ais.mjs
+
+      - name: Query anonymous Open Waters AIS snapshot near Dakar
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/fetch_public_openwaters_dakar_ais.mjs
+
       - name: Check Senegal public realtime feed catalog fetcher
         run: node --check scripts/fetch_public_mobility_database_senegal.mjs
 
@@ -670,5 +682,6 @@ jobs:
             artifacts/public-gore-tracking-page/
             artifacts/public-gore-supabase-read-check/
             artifacts/public-mobility-database-senegal/
+            artifacts/public-openwaters-dakar-ais/
           if-no-files-found: warn
           retention-days: 30
