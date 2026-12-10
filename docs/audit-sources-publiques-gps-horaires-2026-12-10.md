@@ -40,6 +40,12 @@ Service ArcGIS REST public :
 
 **Limite de la session :** le moteur de consultation a indexé les métadonnées des services et couches, mais l'ouverture directe des endpoints ArcGIS et des requêtes `/query` a renvoyé une erreur interne. Les features individuelles n'ont donc pas été téléchargées ni comptées dans cette passe. Un runner réseau autorisé devra exécuter les requêtes REST publiques documentées, sans authentification ni contournement.
 
+### TER — couche cartographique candidate
+Le répertoire public ArcGIS Esri Sénégal indexe également un service nommé `Itinéraire_TER`. Son existence est confirmée dans l'index du répertoire, mais les couches et attributs de ce service n'ont pas encore été inspectés. Statut : **candidat à qualifier**, pas encore une source de gares ou de géométrie validée.
+
+### BRT — couche cartographique candidate
+Le répertoire ArcGIS indexe `Dakar_BRT_(projet)` et une vue `Dakar_BRT_(projet)_1`. Le résultat de recherche consultable ne donne pas encore les couches détaillées. Statut : **candidat de projet**, à distinguer du tracé BRT actuellement validé dans l'application.
+
 ## 2. BRT, TER et informations voyageurs officielles
 
 ### SunuBRT
@@ -139,3 +145,4 @@ Des cartes AIS publiques recensent les navires et positions reçues à Dakar. Il
 - DDD ArcGIS urbain : https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services/Dem_dikk_mise_a_jour/FeatureServer
 - DDD ArcGIS banlieue : https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services/Itin%C3%A9raire_ligne_de_Banlieue_Dakar_Dem_Dikk/FeatureServer
 - DDD ArcGIS interurbain : https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services/Ligne_inter_urbain/FeatureServer
+- Répertoire ArcGIS Esri Sénégal (indexe aussi Itinéraire_TER et Dakar_BRT_(projet)) : https://services1.arcgis.com/tKMirJrirprCZbnf/ArcGIS/rest/services
