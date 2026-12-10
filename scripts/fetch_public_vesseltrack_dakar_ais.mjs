@@ -12,6 +12,8 @@ const requests = [
   { key: 'search_coumba_castel', url: `${base}/vessels/search?q=COUMBA%20CASTEL&limit=20` },
   { key: 'search_beer', url: `${base}/vessels/search?q=BEER&limit=20` },
   { key: 'search_b_joseph_ndiaye', url: `${base}/vessels/search?q=JOSEPH%20NDIAYE&limit=20` },
+  { key: 'search_b_joseph_mmsi', url: `${base}/vessels/search?q=663334000&limit=5` },
+  { key: 'search_coumba_imo', url: `${base}/vessels/search?q=9099121&limit=5` },
   { key: 'search_dakar', url: `${base}/vessels/search?q=DAKAR&limit=50` },
   { key: 'search_goree', url: `${base}/vessels/search?q=GOREE&limit=50` },
 ];
@@ -23,12 +25,13 @@ const evidence = {
   about: 'https://www.vesseltrack.net/about',
   terms: 'https://www.vesseltrack.net/terms',
   access: 'Documented public endpoints; anonymous GET only; no cookie, session, API key, account or private endpoint.',
-  limits: 'One small Dakar-area map query, one destination-Dakar map filter, five targeted searches and one feed-status query; stop on HTTP 429 and respect Retry-After.',
+  limits: 'One small Dakar-area map query, one destination-Dakar map filter, seven targeted searches and one feed-status query; stop on HTTP 429 and respect Retry-After.',
   safety: 'Informational only, never for navigation or safety-critical decisions. No auto-publication to passenger app.',
   candidates: [
     { expectedName: 'COUMBA CASTEL', searchKey: 'search_coumba_castel' },
     { expectedName: 'BEER', searchKey: 'search_beer' },
-    { expectedName: 'B. JOSEPH NDIAYE', searchKey: 'search_b_joseph_ndiaye' },
+    { expectedName: 'B. JOSEPH NDIAYE', searchKeys: ['search_b_joseph_ndiaye', 'search_b_joseph_mmsi'] },
+    { expectedName: 'COUMBA CASTEL', searchKeys: ['search_coumba_castel', 'search_coumba_imo'] },
   ],
   responses: {},
 };
@@ -60,8 +63,10 @@ for (const item of requests) {
 const map = evidence.responses.map_dakar?.data ?? {};
 const mapRows = Array.isArray(map.vessels) ? map.vessels : [];
 for (const candidate of evidence.candidates) {
-  const search = evidence.responses[candidate.searchKey]?.data ?? {};
-  const found = Array.isArray(search.vessels) ? search.vessels : [];
+  const found = (candidate.searchKeys ?? [candidate.searchKey]).flatMap(key => {
+    const rows = evidence.responses[key]?.data?.vessels;
+    return Array.isArray(rows) ? rows : [];
+  });
   candidate.searchMatches = found.map(extractVesselIdentity);
   const exact = found.filter(row => normalizeVesselName(extractVesselIdentity(row).name) === normalizeVesselName(candidate.expectedName));
   candidate.mapMatches = [];
@@ -87,7 +92,7 @@ await writeFile(`${OUT}/README.md`, [
   '',
   'Uses only documented public endpoints with anonymous GET requests.',
   'No credentials, browser cookies, private endpoints or access-control workarounds.',
-  'The map snapshot is restricted to a small Dakar bounding box; a destination-Dakar map filter and targeted name/destination searches for Dakar and Goree are also checked.',
+  'The map snapshot is restricted to a small Dakar bounding box; a destination-Dakar map filter and targeted searches for ferry names, known IMO/MMSI identifiers, Dakar and Goree are also checked.',
   'A candidate is accepted only when the exact normalized vessel name, MMSI, valid coordinates and a per-vessel timestamp no older than 15 minutes are all present.',
   'A globally fresh AIS feed alone is not sufficient to certify a particular vessel position.',
   'Raw responses are retained for audit only; they are not published in the passenger app.',
