@@ -2511,6 +2511,11 @@ describe('réglages appliqués réellement à l’application', () => {
 
 describe('accordéon maritime compact', () => {
   it('affiche un seul compte à rebours compact dans la barre et conserve les sens dans le panneau', async () => {
+    // Heure figée : en fin de journée (aucun départ à moins d'une heure), le
+    // résumé maritime n'expose volontairement pas de compte à rebours. Le test
+    // dépendait donc de l'heure réelle à laquelle la CI tournait.
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.setSystemTime(new Date('2026-11-18T11:30:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
     const maritime = document.querySelector('.network-item-maritime') as HTMLElement
@@ -2529,5 +2534,6 @@ describe('accordéon maritime compact', () => {
     expect(within(maritime).getByRole('button', { name: 'Dakar → Rufisque' })).toBeTruthy()
     expect(within(maritime).getAllByRole('button', { name: 'Île → Port' })).toHaveLength(2)
     expect(within(maritime).getAllByRole('button', { name: 'Port → Île' })).toHaveLength(2)
+    vi.useRealTimers()
   })
 })

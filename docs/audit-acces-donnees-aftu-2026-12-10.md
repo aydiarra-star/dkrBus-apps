@@ -125,3 +125,23 @@ Deux points relevés pendant l'audit et corrigés, car démontrés :
   catalogue voyageur ni le copilote. Le corriger supposerait d'ajouter la 90 et
   la 84 aux séquences bidirectionnelles, c'est-à-dire de créer une seconde
   source pour des données déjà validées — écarté explicitement.
+
+## Instabilité de test détectée et corrigée (E)
+
+Le job `Build, tests and dependency audit` a échoué sur le run `push` du commit
+`dadb4d0`, alors que le run `pull_request` du **même commit** réussissait. La
+différence se limitait à l'étape « Run frontend and local data tests » : test
+instable, pas une dépendance réseau.
+
+Test en cause : `accordéon maritime compact → affiche un seul compte à rebours
+compact dans la barre`. Il lisait l'heure réelle sans horloge figée. Or
+`MaritimeFerrySummary` n'expose `role="timer"` que si un départ est à moins de
+60 minutes ; à 20 h 19 (heure de la CI), plus aucun départ n'est aussi proche,
+d'où l'échec.
+
+Vérifié comme **préexistant** : la base `6798248`, sans aucune modification de
+cette PR, échoue sur le même test (1 failed / 1321 passed). Aucune régression
+n'est donc imputable à la PR ; le test est rendu déterministe (heure figée un
+mercredi 11 h 30, `shouldAdvanceTime` pour laisser aboutir la région asynchrone,
+`vi.useRealTimers()` en fin de test). Trois exécutions consécutives de
+`npm test` à l'heure exacte de l'échec donnent 1355/1355.
