@@ -37,6 +37,13 @@ Ces bornes sont les heures opérationnelles annoncées par les pages et ne rempl
 - Le guide CETUD/JOJ 2026 classe le corridor Baux Maraîchers–Palais dans le réseau Dem Dikk, mais ne publie pas ces matrices horaires.
 - L'archive GTFS PassBi historique déjà auditée présente des divergences de terminus / séquence pour la ligne 233 ; elle ne permet pas de certifier l'identité commerciale actuelle de chaque rang.
 
+
+### Vérification d'une voie d'accès API
+
+La documentation publique de l'API Moovit confirme qu'un endpoint `GetLineSchedule` existe et retourne un horaire statique de 24 h par groupe de ligne et par jour. Toutefois, l'accès API nécessite une clé publique fournie par Moovit et une signature HMAC utilisant un secret de licence partagé. Aucun identifiant API autorisé n'est disponible dans ce dépôt ; cette voie ne peut donc pas être activée ni testée sans accès contractuel. Il ne faut pas tenter de contourner cette authentification.
+
+Conséquence : l'indexation web permet de consulter les cellules et les dénombrer, mais ne constitue pas un flux d'acquisition automatisable et stable pour la CI. Le HTTP 403 du runner demeure le blocage de l'extraction automatisée.
+
 ## Décision de sécurité
 
 Les 316 courses sont **dénombrées mais non transcrites** dans des profils `SourceGrid`. Les heures de chaque rang ne doivent pas être reconstruites à partir des seules bornes, d'une fréquence, d'un autre sens ou d'un ancien GTFS. Aucun fichier partiel ne doit être ajouté au répertoire auto-chargé `src/data/weekly-cells`.
