@@ -628,5 +628,6 @@ jobs:
             artifacts/public-voydar-vessel-check/
             artifacts/public-vesseltrack-dakar-ais/
             artifacts/public-gore-tracking-page/
+            artifacts/public-gore-supabase-read-check/
           if-no-files-found: warn
           retention-days: 30
