@@ -5,7 +5,7 @@
 
 ## Résultat principal
 
-Le chantier GPS a désormais des pistes concrètes et vérifiables. Le point le plus avancé est **DDD** : l'opérateur a officiellement décrit son Centre de Contrôle Opérationnel (CCO), son SAEIV et la visualisation de la position exacte des bus en temps réel. Pour **AFTU**, CAPTRANS décrit un service d'exploitation qui suit les rotations, les horaires, le trafic et le parc ; le CETUD indique que les données d'exploitation hors SAE pour AFTU et DDD proviennent notamment de CAPTRANS. Cela établit un interlocuteur et une source opérationnelle à interroger, mais ne prouve pas encore qu'une API de positions GPS exportable existe.
+Le chantier GPS a désormais des pistes concrètes et vérifiables. Le point le plus avancé est **DDD** : l'opérateur a officiellement décrit son Centre de Contrôle Opérationnel (CCO), son SAEIV et la visualisation de la position exacte des bus en temps réel. Pour **AFTU**, le CETUD confirme que CAPTRANS centralise des données d'exploitation et constitue un interlocuteur pour le réseau. La documentation publique historique décrit notamment l'enregistrement des départs/arrivées aux terminus et le suivi de l'activité des contrôleurs ; elle ne prouve pas une géolocalisation GPS continue des véhicules. CAPTRANS est donc une piste d'accès aux données d'exploitation, pas une preuve de flux AVL/GPS.
 
 Le CETUD décrit également les systèmes SAE comme producteurs de données d'exploitation en temps réel et confirme avoir numérisé les réseaux en GTFS. Cela donne une voie de demande centralisée pour le BRT, le TER et les réseaux classiques. **Aucune URL d'API publique, spécification, clé, sandbox ni licence de diffusion de positions véhicules n'a été trouvée dans les pages examinées.**
 
@@ -14,7 +14,7 @@ Le CETUD décrit également les systèmes SAE comme producteurs de données d'ex
 | Réseau | Preuve publique vérifiée | Ce qui reste non démontré | Priorité d'accès |
 |---|---|---|---|
 | DDD | CCO inauguré le 6 juillet 2026 ; DDD affirme pouvoir visualiser la position exacte des bus et l'état du trafic, communiquer avec les conducteurs et réajuster les lignes. SAEIV mentionné. | API, protocole, export, fréquence, identifiants véhicule/course, autorisation de réutilisation. | **P0 — demander au DSI/CCO un flux lecture seule ou export pilote.** |
-| AFTU / CAPTRANS | CETUD cite CAPTRANS comme plateforme de données d'exploitation pour AFTU et DDD. CAPTRANS décrit le suivi en temps réel des rotations, horaires et trafic, le suivi du parc et la supervision. | Présence de coordonnées GPS exploitables, API, identifiants de lignes/véhicules, droit d'accès pour Dakar Bus. | **P0 — demander à CAPTRANS et aux GIE un pilote avec quelques véhicules.** |
+| AFTU / CAPTRANS | CETUD confirme le rôle de centralisation de CAPTRANS ; la documentation publique décrit les départs/arrivées aux terminus et le suivi des contrôleurs. | GPS continu embarqué, coordonnées, API/AVL, identifiants véhicule/course et droit d'accès : non démontrés. | **P0 — demander à CAPTRANS et à un GIE si un flux GPS existe réellement ; sinon proposer un pilote matériel autorisé.** |
 | BRT / Dakar Mobilité | Le CETUD indique que les systèmes SAE suivent l'exploitation des bus en temps réel ; Dakar Mobilité est le concessionnaire du BRT. | Confirmation d'un flux d'AVL exportable pour l'extérieur, documentation technique et accès autorisé. | **P1 — demande conjointe CETUD + Dakar Mobilité.** |
 | TER / SENTER / exploitant | Le site officiel TER expose une rubrique Info trafic et des informations voyageurs ; le CETUD identifie TER parmi les réseaux pour lesquels les données d'exploitation sont organisées. | Localisation train en direct, API publique/privée, fréquence, identifiant de circulation et licence. | **P1 — demander un flux circulation/position et l'environnement de test.** |
 | TATA | Aucun dispositif GPS partagé ou système de flotte exploitable n'a été confirmé par les pages consultées. | Opérateur/GIE volontaire, identifiant véhicule, équipement embarqué, fréquence et autorisation. | **P2 — pilote matériel limité avec un GIE volontaire.** |
@@ -37,7 +37,7 @@ Ces coordonnées sont des points de contact institutionnels publiés, pas des co
 ## Ordre de raccordement recommandé
 
 1. **DDD CCO** : obtenir un export de quelques véhicules et les champs d'identification. C'est le meilleur premier pilote car l'existence du suivi temps réel est explicitement confirmée par l'opérateur.
-2. **CAPTRANS / AFTU** : déterminer si la supervision du parc expose des coordonnées GPS, ou seulement des statuts/rotations. Si les coordonnées existent, commencer par un GIE volontaire et 5 à 10 véhicules identifiés.
+2. **CAPTRANS / AFTU** : vérifier d'abord si les données centralisées dépassent les événements de terminus et incluent réellement des coordonnées GPS continues. Si ce n'est pas le cas, proposer un pilote de traceurs avec un GIE volontaire et autorisation écrite.
 3. **CETUD / BRT** : demander le flux SAE/AVL au concessionnaire via le CETUD, sans supposer que le GTFS statique contient les positions.
 4. **TER** : demander un flux de circulation et une documentation de position auprès de l'exploitant et du CETUD.
 5. **TATA et Maritime** : pilotes spécifiques uniquement après identification d'un partenaire et d'une source autorisée.
@@ -61,7 +61,8 @@ Les tests d'acceptation devront mesurer : taux de messages valides, fraîcheur p
 - CETUD, « Système de données » : https://cetud.sn/observatoire/systeme-de-donnees/ — décrit les SAE et les données hors SAE AFTU/DDD via CAPTRANS ou enquêtes opérateurs ; décrit aussi la création des fichiers GTFS.
 - Dakar Dem Dikk, « Inauguration du Centre de contrôle opérationnel », 6 juillet 2026 : https://demdikk.sn/dakar-dem-dikk-inaugure-son-centre-de-controle-operationnel/ — confirme la visualisation de la position exacte des bus et le pilotage en temps réel.
 - Dakar Dem Dikk, « Nouvelle version de l’application mobile » : https://demdikk.sn/v2appmobile/ — confirme une carte de lignes/arrêts et de l'information voyageurs en temps réel, mais pas un flux public de positions bus.
-- CAPTRANS : https://captrans.sn/ — décrit le suivi en temps réel des rotations, horaires, trafic et du parc, ainsi que la supervision de l'exploitation AFTU.
+- CETUD, « plateforme de centralisation CAPTRANS » : https://cetud.sn/mobilite-urbaine-a-l-ere-du-numerique-le-cetud-lance-une-plateforme-de-centralisation-des-donnees-pour-un-meilleur-suivi-de-l-exploitation-des-transports-en-commun-par-minibus/ — décrit la centralisation des données AFTU, l'enregistrement des départs/arrivées aux terminus et le suivi des contrôleurs ; ne démontre pas un flux GPS continu.
+- CAPTRANS : https://captrans.sn/ — point d'entrée institutionnel à interroger ; la page consultée ne fournit pas de documentation d'API GPS exploitable.
 - TER Dakar : https://www.terdakar.sn/ — présente une rubrique Info trafic, sans documentation publique de positions train en direct dans les éléments consultés.
 - CETUD, réseau BRT : https://cetud.sn/reseaux-de-transport/bus-regional-transit-brt/ — identifie Dakar Mobilité comme concessionnaire du BRT et publie le contact serviceclient@sunubrt.sn / 818 55 55 55.
 
