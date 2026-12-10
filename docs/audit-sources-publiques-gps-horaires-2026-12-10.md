@@ -105,6 +105,28 @@ Le catalogue 221 expose des exports CSV/JSON/Parquet de gares TER et lignes BRT,
 ### AIS public
 Des cartes AIS publiques recensent les navires et positions reçues à Dakar. Il reste à identifier formellement les chaloupes de la liaison, vérifier leurs MMSI, la réception locale, la fréquence d'actualisation et les conditions de réutilisation. Une position AIS d'un navire quelconque dans le port ne doit jamais être assimilée à une chaloupe Dakar–Gorée.
 
+### Résultat de collecte AIS publique exécutée le 10 décembre 2026 à 11:21 UTC
+L'exécution GitHub Actions `48534479152` a interrogé les endpoints publics VesselTrack (HTTP 200) et Voydar (HTTP 404 sur les deux profils testés). Les réponses JSON complètes sont conservées dans l'artefact `public-gps-ais-evidence`.
+- État du collecteur VesselTrack : `live`, dernière position mondiale reçue à 11:20 UTC environ. Le flux mondial était donc actif.
+- Carte VesselTrack dans la boîte géographique de Dakar : **0 navire**.
+- Filtre de destination « Dakar » : 1 navire retourné, BERRIZ SAN FRANCISCO, position 28.14645 N / -15.42410 W (îles Canaries), donc pas une position dans la liaison Dakar–Gorée.
+- Recherche des chaloupes : aucun résultat pour COUMBA CASTEL, IMO 9099121, B. JOSEPH NDIAYE ou MMSI 663334000. La recherche « BEER » retourne des navires sans correspondance exacte avec la chaloupe.
+- Recherche « Dakar » : DJILOR (MMSI 663191000) est un cargo sénégalais dont la dernière position enregistrée le 7 décembre était près de Praia, au Cap-Vert ; COSAMA le classe dans sa flotte de fret, pas parmi les navires de transport passagers. Il ne doit pas être associé à la navette Gorée.
+- La fiche publique de B. JOSEPH NDIAYE (MMSI indiqué 663334000) rapporte une dernière position du 4 novembre 2026 près de Dakar. Cette position a plus d'un mois au relevé du 10 décembre ; elle n'est pas exploitable comme GPS en direct. La fiche comporte une incohérence entre le champ IMO/MMSI.
+- La fiche de COUMBA CASTEL (IMO 9099121) n'a pas été retrouvée sur les profils Voydar consultés ; aucun signal actuel n'est démontré.
+- Conclusion : **0 position AIS fraîche et vérifiée pour les chaloupes**, malgré un flux mondial actif. Cela suggère une absence de réception AIS publique des chaloupes, une absence d'équipement AIS, ou une identité différente — sans permettre de choisir entre ces hypothèses.
+
+### Sources publiques de contrôle opérationnel — résultats et limites
+- Le site officiel de Dakar Dem Dikk indique que son CCO inauguré le 6 juillet 2026 permet de voir la position exacte des bus en temps réel. Le site public de l'application décrit une carte de lignes/arrêts, des annonces et la géolocalisation des arrêts proches, pas une carte publique de positions véhicules : https://demdikk.sn/dakar-dem-dikk-inaugure-son-centre-de-controle-operationnel/ et https://demdikk.sn/v2appmobile/
+- Le FeatureServer ArcGIS DDD public ne contient que les couches d'arrêts et d'itinéraires ; ce n'est pas un flux de positions.
+- Le site public CAPTRANS présente le centre d'appui et ses missions, mais ne publie ni endpoint GPS ni tableau public de véhicules : https://captrans.sn/index.php/captrans/ et https://captrans.sn/index.php/aftu/
+- Le CETUD indique que les données d'exploitation des réseaux classiques AFTU/DDD proviennent de CAPTRANS et/ou d'enquêtes ; il ne publie pas d'URL de flux de positions dans cette page : https://cetud.sn/observatoire/systeme-de-donnees/
+- Le BRT dispose d'un suivi GPS opérationnel NAVINEO au PCC, mais aucune API publique ou carte publique de véhicules n'a été identifiée dans les sources examinées : https://systrans.com/fr/le-saeiv-navineo-de-systrans-au-coeur-du-pilotage-du-brt-de-dakar/
+- L'application TER INFOS annonce l'information trafic en temps réel, les alertes, horaires et informations de gare, sans annoncer le suivi de position GPS des rames : https://play.google.com/store/apps/details?id=sn.seter.terdakar
+- L'application officielle CETUD Mobilités décrit les lignes, horaires, itinéraires et géolocalisation de l'usager ; elle ne revendique pas un suivi GPS public des véhicules : https://apps.apple.com/fr/app/cetud-mobilit%C3%A9s/id6814449080
+- E-TAKHAWAL-MaaS annonce une future agrégation de données dynamiques et une architecture IoT, mais affiche un prototype TRL 5–6 et une expérimentation par phases ; aucun flux de production public n'est démontré : https://www.etakhawal.com/
+- Conclusion réseaux terrestres : GPS opérationnel confirmé pour BRT et DDD, données SAE centralisées/privées ; aucun flux public de positions bus ou TER n'a été confirmé. Pour AFTU, CAPTRANS est le système de centralisation documenté, sans flux public GPS démontré. Pour TATA, aucun flux public GPS vérifié n'a été identifié.
+
 ### VesselTrack — API AIS publique documentée, interrogation ciblée ajoutée au CI
 La documentation VesselTrack publiée en novembre 2026 décrit deux points d'accès anonymes : recherche par nom/MMSI/IMO et carte des positions AIS, avec filtre géographique. Les réponses sont publiques, mises en cache et limitées en fréquence ; un statut global de flux indique si la collecte est fraîche ou en retard.
 - Documentation API : https://www.vesseltrack.net/api-docs
