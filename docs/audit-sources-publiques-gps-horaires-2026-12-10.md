@@ -38,13 +38,24 @@ Service ArcGIS REST public :
 
 **Traitement autorisé à préparer :** extraction read-only en JSON/GeoJSON, conservation de la réponse brute, date d'extraction, identifiants d'objets, géométrie et attributs ; comparaison avec les séquences DDD existantes par nom, distance, sens et ordre. Les géométries restent des candidates tant que le sens et l'ordre des arrêts ne sont pas établis. Ne pas remplacer les tracés déjà intégrés.
 
-**Limite de la session :** le moteur de consultation a indexé les métadonnées des services et couches, mais l'ouverture directe des endpoints ArcGIS et des requêtes `/query` a renvoyé une erreur interne. Les features individuelles n'ont donc pas été téléchargées ni comptées dans cette passe. Un runner réseau autorisé devra exécuter les requêtes REST publiques documentées, sans authentification ni contournement.
+**Extraction effectivement réalisée :** le workflow GitHub Actions en lecture seule a interrogé les couches publiques et archivé les réponses JSON et GeoJSON dans l'artefact `ddd-arcgis-2024-source-extract` du run 48527094130. Résultat :
+- 777/777 entités d'arrêts récupérées ; 775 ont une géométrie, 2 n'en ont pas.
+- 25/25 entités d'itinéraire récupérées ; 24 ont une géométrie, 1 n'en a pas.
+- Le dernier changement des données d'arrêts est daté du 24 septembre 2024 ; celui des géométries d'itinéraire du 11 janvier 2019.
+- Le rapprochement géométrique strict a retenu 18 groupes et 593 arrêts candidats ; 6 groupes ont été exclus pour ambiguïté ou défaut géométrique.
+- Comparaison de noms et d'ordre avec les séquences officielles : 14/18 compatibles avec un ordre avant, 4 non résolues. **Aucune direction commerciale n'est certifiée.**
+- Les 593 candidats sont triés le long des géométries ArcGIS ; cela ne prouve ni le sens d'exploitation ni la validité actuelle.
+
+L'artefact complet (réponses brutes, GeoJSON, métadonnées, séquences candidates, cross-check officiel et rapports de distance) est disponible dans le run GitHub Actions, sous le nom `ddd-arcgis-2024-source-extract`, avec les autres artefacts d'audit associés. Il a aussi été regroupé en archive de travail pour inspection.
 
 ### TER — couche cartographique candidate
 Le répertoire public ArcGIS Esri Sénégal indexe également un service nommé `Itinéraire_TER`. Son existence est confirmée dans l'index du répertoire, mais les couches et attributs de ce service n'ont pas encore été inspectés. Statut : **candidat à qualifier**, pas encore une source de gares ou de géométrie validée.
 
 ### BRT — couche cartographique candidate
 Le répertoire ArcGIS indexe `Dakar_BRT_(projet)` et une vue `Dakar_BRT_(projet)_1`. Le résultat de recherche consultable ne donne pas encore les couches détaillées. Statut : **candidat de projet**, à distinguer du tracé BRT actuellement validé dans l'application.
+
+### Résultat de l'extraction DDD — statut de publication
+Les 593 arrêts candidats et les 18 géométries candidates restent dans un lot de recherche séparé. Les 14 comparaisons compatibles ne sont pas des validations de direction : les séquences commerciales et horaires existants ne sont pas modifiés, et aucune nouvelle séquence n'est injectée dans l'application. Les six groupes exclus restent en revue.
 
 ## 2. BRT, TER et informations voyageurs officielles
 
