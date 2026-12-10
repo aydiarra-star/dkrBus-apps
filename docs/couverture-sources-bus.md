@@ -39,7 +39,7 @@ Les colonnes donnent les nombres d’occurrences par liste, sans additionner les
 | 227 | 16 | 16 | — | catalogue, ArcGIS, horaires de référence | — |
 | 228 | 4 | 4 | — | catalogue, ArcGIS, repères | — |
 | 232 | 15 | 15 | — | catalogue, ArcGIS | 917 m vers Front de Terre (sens aéroport LSS) |
-| 233 | 15 | 15 | — | catalogue, revue de sources | — |
+| 233 | 15 | 15 | — | catalogue, horaires de référence, revue de sources | — |
 | 234 | 13 | 13 | — | catalogue | — |
 | 311 | 5 / 6 | — | — | circuit | — |
 | 319 | 17 | 17 | 26 | catalogue, horaires de référence | — |

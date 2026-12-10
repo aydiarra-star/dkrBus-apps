@@ -1751,8 +1751,88 @@ ddd:232/1,232,Aller,13,Foire,repères,1,non,aucun,0,0,0,0,non,,oui,repère sans 
 ddd:232/1,232,Aller,14,Yoff,repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,92,0,inconnue,,hors dénominateur,non,non,non
 ddd:232/1,232,Aller,15,Terminus Aéroport LSS,repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,92,0,inconnue,,hors dénominateur,non,non,non
 ddd:232/2,232,Retour,1,Aéroport LSS,départ seul,1,non,aucun,0,0,0,0,non,,oui,origine sans série de départs,inconnu,92,0,inconnue,,hors dénominateur,non,non,non
-ddd:233/1,233,Aller,1,Baux Maraîchers,départ seul,1,non,aucun,0,0,0,0,non,,oui,origine sans série de départs,inconnu,92,0,inconnue,,hors dénominateur,non,non,non
-ddd:233/2,233,Retour,1,Palais 1,départ seul,1,non,aucun,0,0,0,0,non,,oui,origine sans série de départs,inconnu,92,0,inconnue,,hors dénominateur,non,non,non
+ddd:233/1,233,Aller,1,Baux Maraîchers,départ seul,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+ddd:233/2,233,Retour,1,Palais 1,départ seul,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,1,Gare Baux Maraichers,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,2,Arrêt De Bus,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,3,Arrêt De Bus,arrêts,2,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,4,"Rue Df 171, 150",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,5,"Route De Rufisque, 170",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,6,Arrêt De Bus,arrêts,3,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,7,"Route De Rufisque, 5",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,8,Terrain Maracana,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,9,Centre Hospitalier De Hann,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,10,Zoo,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,11,Arrêt De Bus,arrêts,4,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,12,Arrêt De Bus,arrêts,5,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,13,"Route De Rufisque, 8",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,14,Cercle De L'Etrier,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,15,"Route De Rufisque, 5",arrêts,2,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,16,Arrêt De Bus,arrêts,6,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,17,Route Des Hydrocarbures / Rue 176,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,18,Cimetiére De Bel-Air,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,19,Cfmpl,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,20,Rocade Bel Air / Route De Rufisque,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,21,Gare De Colobane,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,22,"Boulevard Du General De Gaulle, 3",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,23,Lycée J.F.K.,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,24,"Rue Fa 52, 173",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,25,Cem Mame Thierno,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,26,"Rue Gib 32, 37",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,27,Arrêt De Bus,arrêts,7,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,28,Triangle Sud,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,29,"Allees Papa Gueye Fall, 36005",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,30,"Avenue Faidherbe, 39",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,31,"Avenue Faidherbe, 7",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,32,"Boulevard El Hadj Djily Mbaye, 51",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,33,"Allees Delmas, 1",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,34,"Rue Malenfant, 17",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,35,Avenue Du Pr. L. Sedar Senghor 17,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,36,"Avenue Du Pr. L. Sedar Senghor, 33",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,37,"Avenue Nelson Mandela, 12",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,38,"Avenue Pasteur, 16",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,39,"Avenue Pasteur, 32",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,40,"Avenue Pasteur, 43",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/3,233,Aller · fiche détaillée,41,Gare Palais,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,1,Gare Palais,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,2,Clinique Du Cap,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,3,Hôpital Le Dantec,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,4,"Avenue Pasteur, 16",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,5,"Avenue Nelson Mandela, 12",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,6,"Rue Victor Hugo, 5",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,7,"Rue Felix Faure, 7",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,8,Place De L' Independance,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,9,"Allees Delmas, 1",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,10,Gare De Dakar,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,11,"Avenue Faidherbe, 7",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,12,"Rue Du Liban, 34",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,13,"Allees Papa Gueye Fall, 36005",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,14,"Boulevard Du General De Gaulle, 174",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,15,"Rue Gib 32, 63",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,16,Cem Mame Thierno,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,17,"Rue Fa 52, 173",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,18,Lycée J.F.K.,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,19,"Boulevard Du General De Gaulle, 3",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,20,Gare De Colobane,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,21,Rocade Bel Air / Route De Rufisque,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,22,Cfmpl,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,23,Cimetiére De Bel-Air,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,24,Route Des Hydrocarbures / Rue 176,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,25,Arrêt De Bus,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,26,Camp,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,27,Cercle De L'Etrier,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,28,"Route De Rufisque, 8",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,29,Arrêt De Bus,arrêts,2,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,30,Zoo,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,31,Cem De Hann,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,32,"Route De Rufisque, 5",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,33,"Route De Rufisque, 5",arrêts,2,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,34,Arrêt De Bus,arrêts,3,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,35,"Route De Rufisque, 170",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,36,"Rue Df 171, 150",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,37,"Rue Df 273, 29",arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,38,Arrêt De Bus,arrêts,4,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
+ddd:233/4,233,Retour · fiche détaillée,39,Gare Baux Maraichers,arrêts,1,non,aucun,0,0,0,0,non,,non,Grilles complètes par jour et par course non transcrites,inconnu,0,0,inconnue,,non documenté,non,non,non
 ddd:234/1,234,Aller,1,Terminus Jaxaay (Mosquée Niakoul Rab),repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,92,0,inconnue,,hors dénominateur,non,non,non
 ddd:234/1,234,Aller,2,Terminus 56,repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,92,0,inconnue,,hors dénominateur,non,non,non
 ddd:234/1,234,Aller,3,Deux voies Jaxaay,repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,92,0,inconnue,,hors dénominateur,non,non,non

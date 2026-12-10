@@ -74,7 +74,7 @@ export function BusDirectionPanel({ d, sign, estimates, countdownEstimates = fal
             <Passage now={now} passage={row.passage} model={row.kind === 'model'} countdownEstimate={countdownEstimates} caption={d.partialList && terminal ? 'Dernier arrêt documenté' : terminal ? d.pointKind === 'secteurs' ? (row.kind === 'model' ? 'Dernier secteur · estimé' : 'Dernier secteur') : row.kind === 'model' ? 'Arrivée au terminus · estimée' : 'Arrivée au terminus' : undefined} />
           </li>
         })}</ol>
-      </> : <span className="station-board-itinerary-pending">{d.reason}. Pas de fiche horaire externe vérifiée pour ce sens.</span>}
+      </> : <span className="station-board-itinerary-pending">{d.reason}. Horaires indisponibles pour ce sens.</span>}
     </div>}
   </div>
 }

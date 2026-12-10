@@ -70,7 +70,7 @@ for (const theme of ['light','dark']) {
     const estimates = wrapper.getByRole('checkbox',{name:'Inclure les passages estimés'})
     await network('ddd').click(); assert.equal(await estimates.isChecked(),true)
     const coverage = wrapper.locator('.bus-coverage'); await coverage.locator('summary').click()
-    assert.match((await coverage.innerText()).replace(/\s/g,' '),/4 906 rangs d’arrêt.*792 couverts, 1 135 partiels et 2 979 sans heure/)
+    assert.match((await coverage.innerText()).replace(/\s/g,' '),/4 986 rangs d’arrêt.*792 couverts, 1 135 partiels et 3 059 sans heure/)
     await coverage.locator('summary').click(); await input.fill('6'); await wrapper.locator('.station-board-direction-toggle').nth(3).click()
     const missing = wrapper.locator('.bus-occurrences li').first(); assert.equal(await missing.locator('time').count(),0)
     assert.equal(await missing.locator('a[href^="http"]').count(),0)

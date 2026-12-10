@@ -2601,7 +2601,7 @@
     "publishedAt": null,
     "waypoints": [],
     "detailSourceUrl": null,
-    "note": "Divergence dans la source : titre Palais 1 mais détail identique à la 232 vers Aéroport LSS. Itinéraire non exploité."
+    "note": "Divergence dans la source DDD : la fiche réseau détaille par erreur le même corridor Aéroport LSS que la 232. Le guide CETUD confirme néanmoins Baux Maraîchers–Palais 1 ; les séquences et grilles directionnelles distinctes sont reprises des fiches Moovit 233, sans réutiliser le tracé 232."
   },
   {
     "network": "ddd",

@@ -4,13 +4,13 @@ Modèle `dakar-bus-board/v1`. [Hypothèses, sources et reproduction](modeles-pas
 
 | Famille | Codes | Au moins un modèle | Deux listes d’arrêts | Deux listes, repères inclus | Sens/variantes modélisés | Rangs d’arrêt | Rangs de repère | Origines seules | Rangs actifs à 19 h |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| DDD | 48 | 47 | 8 | 10 | 103 | 1176 | 600 | 53 | 1829 |
+| DDD | 48 | 46 | 8 | 10 | 101 | 1176 | 600 | 51 | 1827 |
 | AFTU | 73 | 70 | 23 | 25 | 95 | 3077 | 736 | 0 | 3813 |
 | TATA | 65 | 64 | 0 | 56 | 120 | 0 | 1308 | 0 | 1308 |
 
 Une liste de repères peut décrire des rues ou des secteurs historiques, et non des arrêts de montée. « Deux listes » exige des rangs au-delà de l’origine dans chacun des deux sens documentaires. Ils peuvent relever d’éditions différentes ; cela ne certifie ni un aller-retour actuel ni l’identité physique des terminus. Une boucle n’est comptée qu’une fois. Un même numéro dans deux familles ne constitue pas deux services physiques.
 
-Empreinte de toutes les directions (ordre des appels, grilles hebdomadaires, profils et refus) : `d692e899475f078d9a1f055075095fbc3757de465253cf0537724e0ccc678a9f`. Les bornes du tableau sont le premier et le dernier **créneau calculé à l’origine** le jeudi testé, pas des départs constatés.
+Empreinte de toutes les directions (ordre des appels, grilles hebdomadaires, profils et refus) : `600c7534283131fa8e389691b08de3dc92ad48231f1fd4fd4902215bb1438648`. Les bornes du tableau sont le premier et le dernier **créneau calculé à l’origine** le jeudi testé, pas des départs constatés.
 
 ## DDD
 
@@ -94,8 +94,10 @@ Empreinte de toutes les directions (ordre des appels, grilles hebdomadaires, pro
 | 228 | [Retour · Yenne → Rufisque](https://demdikk.sn/info-voyageurs/) | 1 départ seul | 05:30–20:57 · DDD · modèle 8/13 | origine seule | 1: 13 |
 | 232 | [Aller · Baux Maraîchers → Terminus Aéroport LSS](https://demdikk.sn/reseau-urbain-dakar/) | 15 repères | 05:30–20:57 · DDD · modèle 8/13 | 52.2 min · longueur du corridor · vitesse modèle · rang | 1: 13 ; 8: 7 ; 15: 1 |
 | 232 | [Retour · Aéroport LSS → Baux Maraîchers](https://demdikk.sn/info-voyageurs/) | 1 départ seul | 05:30–20:57 · DDD · modèle 8/13 | origine seule | 1: 13 |
-| 233 | [Aller · Baux Maraîchers → Palais 1](https://demdikk.sn/info-voyageurs/) | 1 départ seul | 05:30–20:57 · DDD · modèle 8/13 | origine seule | 1: 13 |
-| 233 | [Retour · Palais 1 → Baux Maraîchers](https://demdikk.sn/info-voyageurs/) | 1 départ seul | 05:30–20:57 · DDD · modèle 8/13 | origine seule | 1: 13 |
+| 233 | [Aller · Baux Maraîchers → Palais 1](https://demdikk.sn/info-voyageurs/) | — | — | Grilles complètes par jour et par course non transcrites | — |
+| 233 | [Retour · Palais 1 → Baux Maraîchers](https://demdikk.sn/info-voyageurs/) | — | — | Grilles complètes par jour et par course non transcrites | — |
+| 233 | [Aller · fiche détaillée · Gare Baux Maraichers → Gare Palais](https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256293-0) | — | — | Grilles complètes par jour et par course non transcrites | — |
+| 233 | [Retour · fiche détaillée · Gare Palais → Gare Baux Maraichers](https://moovitapp.com/index/fr/transport_en_commun-time-233-Dakar-5996-1618037-18051486-4256292-0) | — | — | Grilles complètes par jour et par course non transcrites | — |
 | 234 | [Aller · Terminus Jaxaay (Mosquée Niakoul Rab) → Leclerc](https://demdikk.sn/reseau-urbain-dakar/) | 13 repères | 05:30–20:57 · DDD · modèle 8/13 | 62.8 min · longueur médiane de référence · vitesse modèle · rang | 1: 13 ; 7: 4 ; 13: 3 |
 | 234 | [Retour · Leclerc → Jaxaay](https://demdikk.sn/info-voyageurs/) | 1 départ seul | 05:30–20:57 · DDD · modèle 8/13 | origine seule | 1: 13 |
 | 311 | [Aller · Lac Rose / Croisement Niague → Croisement Keur Massar](https://demdikk.sn/reseau-urbain-dakar/) | — | — | Circuit incomplet | — |

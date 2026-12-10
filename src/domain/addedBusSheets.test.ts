@@ -40,6 +40,24 @@ it.each([
   }
 })
 
+it('DDD 233 : conserve les deux séquences mais bloque les comptes à rebours sans grilles complètes', () => {
+  const directions = BUS_BOARD_LINES.ddd.find(l => l.code === '233')!.directions
+  const [out, back] = directions.slice(-2)
+  expect(directions.every(d => d.clock === null)).toBe(true)
+  expect(directions.every(d => d.reason === 'Grilles complètes par jour et par course non transcrites')).toBe(true)
+  expect([out.points.length, back.points.length]).toEqual([41,39])
+  for (const d of directions.slice(0,2)) expect(compileSign(d,day,true).at(1,at('19:00')).passage).toEqual({state:'unknown'})
+  expect([out.points[0], out.points.at(-1)]).toEqual(['Gare Baux Maraichers','Gare Palais'])
+  expect([back.points[0], back.points.at(-1)]).toEqual(['Gare Palais','Gare Baux Maraichers'])
+  expect([out.clock, back.clock]).toEqual([null,null])
+  expect([out.reason, back.reason]).toEqual([
+    'Grilles complètes par jour et par course non transcrites',
+    'Grilles complètes par jour et par course non transcrites',
+  ])
+  expect(compileSign(out,day,true).at(1,at('06:29')).passage).toEqual({state:'unknown'})
+  expect(compileSign(back,day,true).at(1,at('06:59')).passage).toEqual({state:'unknown'})
+})
+
 it('57 : la grille AFTU ne passe pas à la ligne TATA de même numéro ni à un rang inversé', () => {
   const [go,back] = BUS_BOARD_LINES.aftu.find(l => l.code === '57')!.directions
   expect([go,back].map(d => d.sourceHours?.weekday?.ranks.length)).toEqual([56,57])

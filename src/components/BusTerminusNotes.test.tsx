@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 import { DddVariantNote, AftuReferenceNote } from './BusTerminusNotes'
+import { BusCoverageNote } from './BusCoverageNote'
 import { BusLineScheduleBoard } from './EstimatedLineScheduleBoard'
 
 afterEach(cleanup)
@@ -23,4 +24,11 @@ it('keeps TATA source-specific interchange notes out of the passenger board', ()
   fireEvent.click(within(container).getByRole('button', { name: 'TATA' }))
   expect(container.querySelector('.bus-survey-note, .bus-variant-note')).toBeNull()
   expect(container.querySelectorAll('a[href^="http"]')).toHaveLength(0)
+})
+
+
+it('keeps coverage explanations free of external-source references', () => {
+  const { container } = render(<BusCoverageNote family="ddd" />)
+  expect(container.textContent).not.toMatch(/fiche externe|source|moovit|cetud|http/i)
+  expect(container.textContent).toContain('Les projections restent distinctes des passages confirmés.')
 })
