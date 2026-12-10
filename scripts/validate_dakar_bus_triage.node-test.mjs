@@ -90,6 +90,15 @@ test('candidate schedule notes keep 67 and 71 in research-only scope', () => {
   assert.match(note, /AFTU 71/);
   assert.match(note, /Pas encore intégré/);
   assert.match(note, /week-end/);
+
+  const section67 = note.split('## AFTU 67')[1]?.split('## AFTU 71')[0] ?? '';
+  const section71 = note.split('## AFTU 71')[1]?.split('## AFTU 62')[0] ?? '';
+  assert.match(section67, /31 août 2026/);
+  assert.doesNotMatch(section67, /7 décembre 2026/);
+  assert.match(section71, /7 décembre 2026/);
+  assert.match(section71, /31 août 2026/);
+  assert.match(section67, /droits de copie et de republication/);
+  assert.match(section71, /droits de copie et de republication/);
 });
 
 test('AFTU 67 and 71 source sequences match candidate grid column counts', () => {
