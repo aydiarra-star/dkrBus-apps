@@ -35,7 +35,7 @@ Le rapport `docs/audit-passbi-four-gtfs-feeds-validation-2026-12-01.md` a valid�
 - DDD : 53 routes, 1 277 arrêts, 9 196 trajets, 314 029 stop_times ;
 - TER : 6 routes, 26 arrêts, 571 trajets, 7 319 stop_times.
 
-Le rapport compte 382 avertissements et des trajets exclus pendant la normalisation. Il ne certifie ni l'actualité, ni les droits, ni l'accord opérateur, ni l'exploitation effective. Les archives et leurs dates sources restent en staging/quarantaine jusqu'à revue et autorisation distinctes.
+Le rapport compte 382 avertissements et des trajets exclus pendant la normalisation. Il ne certifie ni l'actualité, ni les droits, ni la licence de réutilisation, ni l'exploitation effective. Les archives et leurs dates sources restent en staging/quarantaine jusqu'à revue et autorisation distinctes.
 
 ### GPS
 
