@@ -41,7 +41,7 @@ Le rapprochement de noms/terminus avec l'inventaire actuel donne :
 
 **Décision :** utile pour repérer les variantes et les noms manquants, mais pas pour remplacer une seule séquence. Le taux de correspondance exact des séquences est faible. Les 84 points estimés, 28 douteux et 145 absents sont exclus des rapprochements forts. Les obligations ODbL et l'attribution doivent être conservées si une base dérivée est un jour produite.
 
-Un rapprochement spatial exploratoire entre les 303 points « bonne » et les arrêts ponctuels DDD ArcGIS trouve 53 noms avec au moins un point DDD dans un rayon de 100 m. Seulement 5 ont à la fois un écart inférieur ou égal à 50 m et une similarité normalisée de nom supérieure ou égale à 0,75. Cela reste une preuve de lieu physique, pas une preuve d'appartenance à une ligne ni d'identité d'arrêt : les points DDD sont dupliqués par ligne et plusieurs arrêts proches peuvent être distincts.
+Un rapprochement spatial exploratoire entre les 303 points « bonne » et les arrêts ponctuels DDD ArcGIS trouve 53 noms avec au moins un point DDD dans un rayon de 100 m. Seulement 3 ont à la fois un écart inférieur ou égal à 25 m et une similarité normalisée de nom supérieure ou égale à 0,75. Cela reste une preuve de lieu physique, pas une preuve d'appartenance à une ligne ni d'identité d'arrêt : les points DDD sont dupliqués par ligne et plusieurs arrêts proches peuvent être distincts.
 
 ### Jeu 221 — TER et BRT
 
