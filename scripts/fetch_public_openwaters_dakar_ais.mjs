@@ -8,7 +8,7 @@ const CANDIDATES = new Map([
   ['COUMBA CASTEL', { expectedMmsi: null, route: 'Dakar-Gorée candidate', identityStatus: 'historical name; current MMSI unverified' }],
   ['BEER', { expectedMmsi: null, route: 'Dakar-Gorée candidate', identityStatus: 'historical name; current MMSI unverified' }],
   ['AUGUSTIN ELIMANE LY', { expectedMmsi: null, route: 'Dakar-Gorée candidate', identityStatus: 'historical name; current MMSI unverified' }],
-  ['ALINE SITOE DIATTA', { expectedMmsi: '663036000', route: 'Dakar-Ziguinchor', identityStatus: 'identified; not Gorée shuttle' }],
+  ['ALINE SITOE DIATTA', { expectedMmsi: '663036000', route: 'Dakar-Ziguinchor', identityStatus: 'verified; not Gorée shuttle' }],
   ['AGUENE', { expectedMmsi: null, route: 'unknown', identityStatus: 'AIS-catcher passenger-vessel candidate' }],
   ['PELICAN PRIDE', { expectedMmsi: null, route: 'unknown', identityStatus: 'AIS-catcher passenger-vessel candidate' }],
   ['DIAMBOGNE', { expectedMmsi: null, route: 'unknown', identityStatus: 'AIS-catcher passenger-vessel candidate' }],
@@ -18,7 +18,7 @@ export function normalizeAisName(value) {
   return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
 }
-export function assessOpenWatersFeature(feature, nowMs = Date.now()) {
+export function assessOpenWatersFeature(feature, nowMs = Date.now(), responseAttribution = null) {
   const properties = feature?.properties ?? {};
   const [lon, lat] = Array.isArray(feature?.geometry?.coordinates) ? feature.geometry.coordinates : [];
   const coordinatesValid = Number.isFinite(lat) && lat >= -90 && lat <= 90 &&
@@ -32,7 +32,7 @@ export function assessOpenWatersFeature(feature, nowMs = Date.now()) {
   const candidate = CANDIDATES.get(normalizeAisName(name)) ?? null;
   const mmsi = String(properties.mmsi ?? feature?.id ?? '');
   const expectedMmsiMatches = !candidate?.expectedMmsi || candidate.expectedMmsi === mmsi;
-  const identityVerified = Boolean(candidate && expectedMmsiMatches && mmsi);
+  const identityVerified = Boolean(candidate?.expectedMmsi && candidate.identityStatus.startsWith('verified') && expectedMmsiMatches && mmsi);
   return {
     name: name || null,
     mmsi: mmsi || null,
@@ -48,7 +48,7 @@ export function assessOpenWatersFeature(feature, nowMs = Date.now()) {
     identityVerified,
     source: properties.source ?? null,
     station: properties.station ?? null,
-    attribution: feature?.attribution ?? null,
+    attribution: responseAttribution ?? feature?.attribution ?? null,
     usableAsLiveDakarGoreePosition: Boolean(identityVerified && candidate?.route === 'Dakar-Gorée candidate' && coordinatesValid && fresh),
   };
 }
@@ -93,13 +93,13 @@ async function main() {
       manifest.responses[item.key] = { url: item.url, status: result.status, ok: result.ok, error: result.error };
       if (result.ok && result.body) {
         const features = featuresFrom(result.body);
-        const assessed = features.map(feature => assessOpenWatersFeature(feature))
+        const assessed = features.map(feature => assessOpenWatersFeature(feature, Date.now(), result.body.attribution))
           .filter(row => row.candidateRoute || row.shipType >= 60 && row.shipType <= 69);
         manifest.responses[item.key].featureCount = features.length;
         manifest.responses[item.key].passengerOrNamedCandidates = assessed;
         if (item.key !== 'dakar_bbox') {
           const feature = result.body.type === 'Feature' ? result.body : features[0];
-          if (feature) manifest.candidates.push({ request: item.key, ...assessOpenWatersFeature(feature) });
+          if (feature) manifest.candidates.push({ request: item.key, ...assessOpenWatersFeature(feature, Date.now(), result.body.attribution) });
         } else {
           manifest.candidates.push(...assessed.map(row => ({ request: item.key, ...row })));
         }
