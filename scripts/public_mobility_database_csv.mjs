@@ -34,8 +34,10 @@ function cleanUrl(value) {
   try { const url = new URL(value); url.search = ''; url.hash = ''; return url.href; } catch { return null; }
 }
 function listValue(value) {
-  if (Array.isArray(value)) return value.map(String);
-  return String(value ?? '').split(/[|,;]/).map(v => v.trim()).filter(Boolean);
+  if (Array.isArray(value)) return value.map(v => String(v).toLowerCase());
+  const parsed = jsonValue(value);
+  if (Array.isArray(parsed)) return parsed.map(v => String(v).toLowerCase());
+  return String(value ?? '').split(/[|,;]/).map(v => v.trim().toLowerCase()).filter(Boolean);
 }
 export function summarizeSenegalRealtimeCsv(csvText) {
   const rows = parseCsvRecords(csvText);
