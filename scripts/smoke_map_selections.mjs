@@ -21,8 +21,20 @@ const sorted = xs => [...xs].sort()
 async function verify(page, touch) {
   const activate = el => touch ? el.tap() : el.click({ noWaitAfter:true })
   const pins = page.locator('.map-point-marker'), dialog = page.getByRole('dialog', { name:'Points sur la carte' })
-  const count = n => page.waitForFunction(n => [...document.querySelectorAll('.map-point-marker')]
-    .reduce((sum, p) => sum + 1 + Number(p.querySelector('.map-point-count')?.textContent ?? 0), 0) === n, n)
+  const count = async n => {
+    try {
+      await page.waitForFunction(n => [...document.querySelectorAll('.map-point-marker')]
+        .reduce((sum, p) => sum + 1 + Number(p.querySelector('.map-point-count')?.textContent ?? 0), 0) === n,
+      n, { timeout: 30000 })
+    } catch (error) {
+      const actual = await pins.evaluateAll(es => es.reduce((sum, p) =>
+        sum + 1 + Number(p.querySelector('.map-point-count')?.textContent ?? 0), 0))
+      const checked = await page.getByRole('checkbox').evaluateAll(es =>
+        es.map(e => ({ name: e.getAttribute('aria-label') || e.parentElement?.textContent?.trim(), checked: e.checked })))
+      console.error('Carte non synchronisée après filtre', { expected: n, actual, checked })
+      throw error
+    }
+  }
   // Leaflet can replace a marker during a responsive map-layout refresh.
   // Retry the same stable-key click once instead of failing on a transient miss.
   async function openDialog(marker) {
@@ -76,7 +88,7 @@ async function verify(page, touch) {
     await activate(layers)
     const box = page.getByRole('checkbox', {name, exact:true})
     assert.equal(await box.isChecked(), checked)
-    await activate(box.locator('..')); assert.equal(await box.isChecked(), !checked)
+    await activate(box); assert.equal(await box.isChecked(), !checked)
     await activate(layers)
   }
   for (const [name, hidden, remaining] of [['TER', ['TER'], 56], ['BRT', ['BRT'], 47],
