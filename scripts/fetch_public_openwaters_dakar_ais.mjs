@@ -28,6 +28,7 @@ export function assessOpenWatersFeature(feature, nowMs = Date.now(), responseAtt
   const timestampValid = Number.isFinite(seenMs);
   const ageSeconds = timestampValid ? Math.round((nowMs - seenMs) / 1000) : null;
   const fresh = ageSeconds !== null && ageSeconds >= -60 && ageSeconds <= 900;
+  const withinDakarGoreeBox = coordinatesValid && lat >= 14.55 && lat <= 14.82 && lon >= -17.55 && lon <= -17.25;
   const name = String(properties.name ?? '');
   const candidate = CANDIDATES.get(normalizeAisName(name)) ?? null;
   const mmsi = String(properties.mmsi ?? feature?.id ?? '');
@@ -37,8 +38,7 @@ export function assessOpenWatersFeature(feature, nowMs = Date.now(), responseAtt
     name: name || null,
     mmsi: mmsi || null,
     shipType: properties.type ?? null,
-    latitude: coordinatesValid ? lat : null,
-    longitude: coordinatesValid ? lon : null,
+    withinDakarGoreeBox,
     seen: timestampValid ? new Date(seenMs).toISOString() : null,
     ageSeconds,
     fresh,
@@ -49,7 +49,8 @@ export function assessOpenWatersFeature(feature, nowMs = Date.now(), responseAtt
     source: properties.source ?? null,
     station: properties.station ?? null,
     attribution: responseAttribution ?? feature?.attribution ?? null,
-    usableAsLiveDakarGoreePosition: Boolean(identityVerified && candidate?.route === 'Dakar-Gorée candidate' && coordinatesValid && fresh),
+    license: properties.license ?? properties.terms ?? null,
+    usableAsLiveDakarGoreePosition: Boolean(identityVerified && candidate?.route === 'Dakar-Gorée candidate' && coordinatesValid && withinDakarGoreeBox && fresh),
   };
 }
 function featuresFrom(body) {
@@ -82,7 +83,7 @@ async function main() {
     documentation: 'https://openwaters.io/api/ais/',
     access: 'Anonymous public GET; no token, account, cookie, credential, private endpoint or access-control workaround.',
     licenseScope: 'Free anonymous/personal access is documented for non-commercial use; commercial production use is not assumed or authorized by this audit.',
-    safety: 'Research only; not for navigation or safety decisions. No automatic passenger-app publication.',
+    safety: 'Research only; not for navigation or safety decisions. No automatic passenger-app publication. Raw latitude/longitude values are never written to the artifact.',
     area: 'Dakar-Gorée bounding box 14.55,-17.55,14.82,-17.25; max age 900 seconds.',
     responses: {},
     candidates: [],
@@ -118,6 +119,7 @@ async function main() {
     '',
     'Anonymous read-only HTTP GETs to the documented public API.',
     'The local bounding-box request is limited to 15-minute observations. Two known passenger-vessel identifiers are checked separately.',
+    'The artifact contains only derived area/freshness checks, source/license attribution and vessel identity; raw coordinates are intentionally omitted because source-specific redistribution terms differ.',
     'A Gorée position is accepted only for an exact candidate name, verified MMSI, valid coordinates and a timestamp no older than 15 minutes.',
     'Aline Sitoe Diatta is kept separate as the Dakar–Ziguinchor ferry, not a Gorée shuttle.',
     'Free anonymous/personal API access is documented for non-commercial use only; no production reuse is assumed.',
