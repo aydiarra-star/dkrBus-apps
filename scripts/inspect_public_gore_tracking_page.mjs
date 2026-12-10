@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { mkdir, writeFile } from 'node:fs/promises';
-import { inspectPublicTrackingHtml } from './public_gore_tracking_page_inspector.mjs';
+import { inspectPublicTrackingHtml, inspectPublicTrackingScript } from './public_gore_tracking_page_inspector.mjs';
 
 const out = 'artifacts/public-gore-tracking-page';
 await mkdir(out, { recursive: true });
@@ -30,6 +30,27 @@ for (const page of pages) {
     result.contentType = response.headers.get('content-type');
     result.ok = response.ok;
     result.inspection = inspectPublicTrackingHtml(html, response.url);
+    if (page.key === 'live') {
+      const liveChunk = result.inspection.scripts.find(url => new URL(url).pathname.includes('/app/live/page-'));
+      if (liveChunk) {
+        try {
+          const chunkResponse = await fetch(liveChunk, {
+            headers: { accept: 'text/javascript, application/javascript, */*', 'user-agent': 'DakarBus-public-source-audit/1.0' },
+            signal: AbortSignal.timeout(20000),
+          });
+          const chunkText = await chunkResponse.text();
+          result.publicPageScript = {
+            url: liveChunk,
+            httpStatus: chunkResponse.status,
+            contentType: chunkResponse.headers.get('content-type'),
+            ok: chunkResponse.ok,
+            inspection: inspectPublicTrackingScript(chunkText, response.url),
+          };
+        } catch (error) {
+          result.publicPageScript = { url: liveChunk, error: String(error?.message ?? error) };
+        }
+      }
+    }
     await writeFile(`${out}/${page.key}.html`, html);
   } catch (error) {
     result.error = String(error?.message ?? error);
@@ -42,8 +63,8 @@ await writeFile(`${out}/README.md`, [
   '# Public VisiteGorée tracking-page inspection',
   '',
   'Only the public home page and the advertised /live page were requested anonymously.',
-  'No scripts were executed, no private API was called, and no credentials or browser session were used.',
-  'The inspection reports only server-delivered HTML metadata, script/iframe references, keyword counts and possible coordinate pairs.',
+  'No scripts were executed. Only the single public page-specific JavaScript asset linked by /live was downloaded as text for static inspection; no private API was called and no credentials or browser session were used.',
+  'The inspection reports HTML metadata and a sanitized summary of the public script: keyword counts and URL paths with query strings removed. It does not execute the script or call any discovered API.',
   'A client-rendered map may require a browser to inspect; this artifact does not claim that a map is live GPS unless a timestamped vessel position is independently visible.',
   '',
   'See manifest.json.',
