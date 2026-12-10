@@ -93,7 +93,7 @@ async function main() {
   } catch (error) {
     result.error = String(error?.message ?? error);
   }
-  await writeFile(`${out}/manifest.json`, JSON.stringify(result, null, 2) + '\\n');
+  await writeFile(`${out}/manifest.json`, JSON.stringify(result, null, 2) + '\n');
   await writeFile(`${out}/README.md`, [
     '# VisiteGorée public GPS table read-permission check',
     '',
@@ -103,7 +103,7 @@ async function main() {
     'A 401/403 is recorded as not publicly readable. No alternate credentials or access-control workarounds are attempted.',
     '',
     'See manifest.json.',
-  ].join('\\n') + '\\n');
+  ].join('\n') + '\n');
   console.log(JSON.stringify(result, null, 2));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
