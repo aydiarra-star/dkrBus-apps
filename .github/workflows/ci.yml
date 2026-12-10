@@ -598,6 +598,18 @@ jobs:
           node --check scripts/fetch_public_voydar_vessel_candidates.mjs
           node --check scripts/fetch_public_vesseltrack_dakar_ais.mjs
 
+      - name: Test Senegal public realtime feed catalog parser
+        run: node --test scripts/fetch_public_mobility_database_senegal.node-test.mjs
+
+      - name: Check Senegal public realtime feed catalog fetcher
+        run: node --check scripts/fetch_public_mobility_database_senegal.mjs
+
+      - name: Query public Mobility Database catalog for Senegal realtime feeds
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/fetch_public_mobility_database_senegal.mjs
+
       - name: Query public no-key vessel profiles for Dakar-Gorée AIS candidates
         if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
         continue-on-error: true
@@ -641,5 +653,6 @@ jobs:
             artifacts/public-vesseltrack-dakar-ais/
             artifacts/public-gore-tracking-page/
             artifacts/public-gore-supabase-read-check/
+            artifacts/public-mobility-database-senegal/
           if-no-files-found: warn
           retention-days: 30
