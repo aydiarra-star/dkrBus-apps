@@ -35,7 +35,7 @@ test('supports nested JSON location and URL columns', () => {
 });
 
 test('normalizes JSON entity type arrays and uppercase vehicle-position codes', () => {
-  const csv = 'id,data_type,entity_type,location.country_code,urls.direct_download_url\\n' +
+  const csv = 'id,data_type,entity_type,location.country_code,urls.direct_download_url\n' +
     'sn,gtfs-rt,"[""VP"",""TU""]",SN,https://example.test/vehicle.pb';
   const result = summarizeSenegalRealtimeCsv(csv);
   assert.equal(result.vehiclePositionFeedCount, 1);
