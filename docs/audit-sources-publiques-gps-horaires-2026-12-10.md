@@ -141,6 +141,32 @@ La documentation publique confirme plusieurs noms de chaloupes (Coumba Castel, B
 
 Le suivi VisiteGorée (`/live`) reste une piste annoncée par son site, mais sa page de suivi n'a pas encore livré un flux public vérifiable. Elle ne doit pas alimenter le panneau maritime avant validation d'une position, d'un identifiant de navire et d'un horodatage récent.
 
+## 4 ter. Qualification supplémentaire des systèmes GPS opérationnels
+
+### BRT — preuve de GPS opérationnel, pas de flux public
+L'éditeur Systrans décrit explicitement le SAEIV NAVINEO utilisé au Poste de Commande Centralisé de Dakar Mobilité : le système assure la géolocalisation GPS en temps réel de chaque bus BRT et sert à la régulation opérationnelle.
+- Source éditeur : https://systrans.com/fr/le-saeiv-navineo-de-systrans-au-coeur-du-pilotage-du-brt-de-dakar/
+- Conclusion : **l'existence d'un système GPS BRT est confirmée** ; en revanche, aucune URL de flux public, API anonyme, export GTFS-RT/SIRI ou carte publique de positions véhicules n'a été identifiée dans les ressources consultées.
+- Statut : GPS opérationnel côté PCC confirmé ; accès public réutilisable non confirmé. Ne pas tenter d'extraire des sessions ou secrets du SAEIV.
+
+### DDD — géolocalisation annoncée dans l'évolution applicative, pas confirmée comme fonction publique
+La newsletter DDD de début 2025 décrit l'application mobile et indique que des fonctionnalités futures attendues incluaient la géolocalisation des bus, en plus de l'information voyageurs en temps réel. La page officielle de l'application consultée en décembre 2026 confirme toujours la carte des lignes/arrêts, la géolocalisation des arrêts proches et les annonces voyageurs, mais ne documente pas un suivi GPS des véhicules.
+- Page officielle : https://demdikk.sn/v2appmobile/
+- Conclusion : ne pas confondre géolocalisation des arrêts ou alertes temps réel avec la position GPS d'un bus. Aucune position de bus publique et vérifiable n'a été observée.
+
+### CETUD Mobilités — information multimodale, pas GPS véhicule prouvé
+La fiche de l'application CETUD Mobilités mise à jour le 24 novembre 2026 décrit les lignes, horaires, taxis agréés, itinéraires et notifications. Elle ne revendique pas le suivi GPS des véhicules.
+- Fiche : https://play.google.com/store/apps/details?id=sn.cetud.move
+- Conclusion : source publique utile pour réseau et information voyageurs ; pas de flux GPS de véhicules démontré.
+
+### TER — positions GPS publiques non établies
+Les applications TER INFOS et CETUD publient des informations trafic, gares, horaires et notifications. Les recherches effectuées n'ont identifié aucun flux public de positions GPS de rames TER Dakar. Les positions estimées à partir d'horaires et d'incidents, si elles sont calculées plus tard, devront être explicitement étiquetées comme estimations et non comme GPS.
+
+### Maritime — identité du Coumba Castel à ne pas surinterpréter
+VesselFinder référence COUMBA CASTEL sous IMO 9099121 et indique que les positions historiques/courantes de sa fiche proviennent de l'AIS, mais la page inspectée n'expose aucune position ni horodatage exploitable. Les fiches de certains autres annuaires renvoient un MMSI égal à « 1 », valeur non exploitable pour identifier un flux AIS de façon fiable.
+- Fiche navire : https://www.vesselfinder.com/vessels/details/9099121
+- Conclusion : IMO connu, mais aucun MMSI exploitable ni observation AIS horodatée confirmée. Ne pas associer un point AIS du port à la ligne Dakar–Gorée sans correspondance navire/rotation vérifiée.
+
 ## 5. Applications et pages tierces — preuve insuffisante
 
 - Dakar Transit (`https://dakartransit.online/`) : la page consultée expose les réseaux, la carte et un compteur « 0 bus en direct ». Cela ne constitue pas un flux de positions.
