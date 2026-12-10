@@ -30,6 +30,15 @@ test('rejects a verified offshore PSV even when AIS labels it as passenger type'
   assert.equal(result.usableAsLiveDakarGoreePosition, false);
 });
 
+test('rejects a verified Dakar offshore crew boat as a Gorée passenger shuttle', () => {
+  const boat = feature('STAPEM VAQUITA', '538010244', '2026-12-10T11:58:00Z');
+  boat.properties.type = 40;
+  const result = assessOpenWatersFeature(boat, now);
+  assert.equal(result.identityVerified, true);
+  assert.equal(result.candidateRoute, 'Dakar offshore crew boat');
+  assert.equal(result.usableAsLiveDakarGoreePosition, false);
+});
+
 test('rejects a verified Lomé-bound passenger ship as a Gorée shuttle', () => {
   const result = assessOpenWatersFeature(feature('IB ATLANTIC III', '341926001', '2026-12-10T11:58:00Z'), now);
   assert.equal(result.identityVerified, true);
