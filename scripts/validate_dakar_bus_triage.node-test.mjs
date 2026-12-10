@@ -110,3 +110,27 @@ test('AFTU 67 and 71 source sequences match candidate grid column counts', () =>
   assert.equal(line71.inboundWaypoints[0], 'Rocade Bel Air / Route De Fann');
   assert.equal(line71.inboundWaypoints.at(-1), 'Terminus 71');
 });
+
+test('DDD 7 keeps its existing complete weekday sheets and explicit weekend gap', () => {
+  const outbound = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/bus-sheets/ddd-7-outbound.json'), 'utf8'));
+  const inbound = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/bus-sheets/ddd-7-inbound.json'), 'utf8'));
+
+  assert.equal(outbound.points.length, 27);
+  assert.equal(inbound.points.length, 29);
+  assert.equal(outbound.weekdays.ranks.length, 27);
+  assert.equal(inbound.weekdays.ranks.length, 29);
+  assert.equal(outbound.weekdays.nextUntranscribedOrigin, null);
+  assert.equal(inbound.weekdays.nextUntranscribedOrigin, null);
+  assert.equal(outbound.weekend, undefined);
+  assert.equal(inbound.weekend, undefined);
+});
+
+test('DDD 6 partial weekday grids retain their next-untranscribed cursors', () => {
+  const outbound = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/weekly-cells/ddd-6-outbound.json'), 'utf8'));
+  const inbound = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/weekly-cells/ddd-6-inbound.json'), 'utf8'));
+
+  assert.equal(outbound.weekday.ranks.length, 69);
+  assert.equal(inbound.weekday.ranks.length, 71);
+  assert.equal(outbound.weekday.nextUntranscribedOrigin, '04:50');
+  assert.equal(inbound.weekday.nextUntranscribedOrigin, '05:40');
+});
