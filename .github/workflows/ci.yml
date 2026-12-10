@@ -162,6 +162,9 @@ jobs:
           node scripts/audit_passenger_transfers.mjs --at 2026-11-19T19:00 --markdown > "$RUNNER_TEMP/pieces.md"
           cmp docs/pieces-par-sens.md "$RUNNER_TEMP/pieces.md"
 
+      - name: Validate additive bus coverage triage artifacts
+        run: node --test scripts/validate_dakar_bus_triage.node-test.mjs
+
       - name: Check AFTU/TATA source coverage audit
         run: node --check scripts/audit_aftu_tata_directional_coverage.mjs
 
