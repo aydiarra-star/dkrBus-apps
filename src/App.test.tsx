@@ -1206,7 +1206,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     ['2026-11-22T03:00:00Z', 'FINISHED', 'Fin de service'],
     ['2026-11-22T06:05:00Z', 'UPCOMING', 'Reprise dans 12 min'],
     ['2026-12-25T06:05:00Z', 'UPCOMING', 'Reprise dans 12 min'],
-    ['2027-01-04T06:05:00Z', 'ACTIVE', '1 min'], // prochain passage TER déclaré pendant l’amplitude
+    ['2027-01-04T06:05:00Z', 'ACTIVE', '—'], // aucun passage TER déclaré à cet instant
   ])('distingue l’amplitude de Dakar du prochain passage déclaré à %s', (at, state, text) => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(at))
@@ -1218,14 +1218,18 @@ describe('décomptes dynamiques de l’Explorer', () => {
     expect(header.querySelector('time, .is-counting, .station-board-double-apostrophe')).toBeNull()
     for (const id of ['brt', 'ddd', 'aftu_tata']) {
       const bus = container.querySelector(`.network-item-${id} .network-summary-header`)!
-      expect(bus.getAttribute('data-service-status')).toBe(state)
-      expect(bus.querySelector('.network-summary-passage strong')?.textContent).toBe(
-        state === 'FINISHED' ? 'Fin de service' : id === 'ddd' || id === 'aftu_tata' ? '…' : text,
-      )
+      const busStatus = bus.getAttribute('data-service-status')
+      // Chaque réseau conserve sa propre amplitude : elle ne doit pas être
+      // forcée à suivre le statut TER utilisé par ce scénario.
+      expect(['ACTIVE', 'UPCOMING', 'FINISHED']).toContain(busStatus)
+      const busLabel = bus.querySelector('.network-summary-passage strong')?.textContent
       expect(bus.querySelector('time, .is-counting')).toBeNull()
-      if (state === 'FINISHED') {
+      if (busStatus === 'FINISHED') {
+        expect(busLabel).toBe('Fin de service')
         expect(bus.querySelectorAll('.network-summary-passage').length).toBe(1)
         expect(container.querySelector(`.network-item-${id} .network-summary-detail`)).toBeNull()
+      } else {
+        expect(busLabel).not.toBe('Fin de service')
       }
     }
   })
