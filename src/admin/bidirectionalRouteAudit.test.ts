@@ -98,6 +98,57 @@ describe('auditBidirectionalBusLines', () => {
     expect(report.findings).toEqual([])
   })
 
+  it('qualifie une fiche validée disponible mais non raccordée, sans la recopier', () => {
+    const line = lineWith(
+      direction('outbound', 'Terminus 90 (Départ)', 'Deni Birame Ndao Nord (Terminus)', [], 'awaiting_stops'),
+      direction('inbound', 'Deni Birame Ndao Nord (Terminus)', 'Terminus 90 (Départ)', [], 'awaiting_stops'),
+    )
+    const report = auditBidirectionalBusLines([{ ...line, line: '90' }])
+
+    const unwired = report.findings.filter((finding) => finding.kind === 'VALIDATED_SHEET_NOT_WIRED')
+    expect(unwired).toHaveLength(2)
+    expect(report.findings.some((finding) => finding.kind === 'MISSING_DIRECTION_STOPS')).toBe(false)
+    expect(report.validatedSheetsNotWired).toBe(1)
+    expect(unwired.every((finding) => finding.validatedSheet?.labels === 82)).toBe(true)
+    // Toujours aucune séquence injectée dans le registre audité.
+    expect(line.directions.outbound.stopNames).toEqual([])
+    expect(line.directions.inbound.stopNames).toEqual([])
+  })
+
+  it('signale une donnée réellement absente quand aucune fiche validée n’existe', () => {
+    const line = lineWith(
+      direction('outbound', 'Banoba', 'Liberté 5', [], 'awaiting_stops'),
+      direction('inbound', 'Liberté 5', 'Banoba', [], 'awaiting_stops'),
+    )
+    const report = auditBidirectionalBusLines([{ ...line, line: '85' }])
+
+    expect(report.findings.filter((finding) => finding.kind === 'MISSING_DIRECTION_STOPS')).toHaveLength(2)
+    expect(report.findings.some((finding) => finding.kind === 'VALIDATED_SHEET_NOT_WIRED')).toBe(false)
+    expect(report.validatedSheetsNotWired).toBe(0)
+    expect(report.findings.every((finding) => finding.validatedSheet === undefined)).toBe(true)
+  })
+
+  it('ne fabrique aucune fiche validée pour un réseau autre qu’AFTU', () => {
+    const line = lineWith(
+      direction('outbound', 'Petersen', 'Ouakam', [], 'awaiting_stops'),
+      direction('inbound', 'Ouakam', 'Petersen', [], 'awaiting_stops'),
+    )
+    const dddLine: BidirectionalBusLine = {
+      ...line,
+      id: 'ddd-84',
+      network: 'ddd',
+      line: '84',
+      source: { ...source, network: 'ddd' },
+    }
+    const report = auditBidirectionalBusLines([dddLine])
+
+    // Ligne DDD : aucun raccordement à une fiche AFTU, même sur le même numéro.
+    expect(report.findings.some((finding) => finding.kind === 'MISSING_DIRECTION_STOPS')).toBe(true)
+    expect(report.findings.some((finding) => finding.kind === 'VALIDATED_SHEET_NOT_WIRED')).toBe(false)
+    expect(report.findings.every((finding) => finding.validatedSheet === undefined)).toBe(true)
+    expect(report.validatedSheetsNotWired).toBe(0)
+  })
+
   it('flags repeated geographic IDs without silently repairing a sequence', () => {
     const repeated = ['a', 'b', 'a']
     const line = lineWith(

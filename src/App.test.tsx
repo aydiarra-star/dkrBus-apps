@@ -1197,9 +1197,9 @@ describe('décomptes dynamiques de l’Explorer', () => {
   })
 
   it.each([
-    ['2026-11-22T03:00:00Z', 'FINISHED', '3 h 17'],
-    ['2026-11-22T06:05:00Z', 'UPCOMING', '12 min'],
-    ['2026-12-25T06:05:00Z', 'UPCOMING', '12 min'],
+    ['2026-11-22T03:00:00Z', 'FINISHED', 'Fin de service'],
+    ['2026-11-22T06:05:00Z', 'UPCOMING', 'Reprise dans 12 min'],
+    ['2026-12-25T06:05:00Z', 'UPCOMING', 'Reprise dans 12 min'],
     ['2027-01-04T06:05:00Z', 'ACTIVE', '—'], // pas de calendrier férié confirmé
   ])('distingue l’amplitude de Dakar du prochain passage déclaré à %s', (at, state, text) => {
     vi.useFakeTimers()
@@ -1409,9 +1409,75 @@ describe('décomptes dynamiques de l’Explorer', () => {
     expect(board).toBeTruthy()
     const firstOutboundRow = board.querySelector('.station-direction-outbound .station-board-row') as HTMLElement
     const passage = firstOutboundRow.querySelector('.station-board-passage')!
-    expect(passage.textContent).toMatch(/\d+ h(?: \d{2})?/)
+    // Le libellé suit l'état de service : plus aucun créneau du lendemain vert.
+    expect(passage.querySelector('strong')?.textContent).toBe('Fin de service')
+    expect(passage.textContent).not.toMatch(/\d+ h(?: \d{2})?/)
     expect(passage.classList.contains('is-finished')).toBe(true)
     expect(passage.querySelector('time, .passage-arcs')).toBeNull()
+    vi.useRealTimers()
+  })
+
+  it.each(['ter', 'brt'] as const)('écrit « Fin de service » dans le <strong> du tableau %s quand le service est terminé', async (network) => {
+    vi.useFakeTimers()
+    // Dimanche 22 novembre 2026, 03:00 à Dakar : TER et BRT sont tous deux fermés.
+    vi.setSystemTime(new Date('2026-11-22T03:00:00.000Z'))
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    const { container } = render(<App />)
+
+    fireEvent.click(container.querySelector(`.network-item-${network} .network-summary-header`)!)
+    const board = container.querySelector('.station-board') as HTMLElement
+    expect(board).toBeTruthy()
+    const strongs = [...board.querySelectorAll('.station-board-passage strong')]
+    expect(strongs.length).toBeGreaterThan(0)
+    // Terminus d'arrivée : « — ». Les autres gares annoncent la fin de service.
+    const declared = strongs.filter((strong) => strong.textContent !== '—')
+    expect(declared.length).toBeGreaterThan(0)
+    expect(new Set(declared.map((strong) => strong.textContent))).toEqual(new Set(['Fin de service']))
+    // Aucun <small>, aucune horloge, aucun arc dans cet état.
+    expect(board.querySelector('.station-board-passage small')).toBeNull()
+    expect(board.querySelector('.station-board-passage time')).toBeNull()
+    for (const strong of declared) expect(strong.querySelector('.station-board-double-apostrophe')).toBeNull()
+    vi.useRealTimers()
+  })
+
+  it.each(['ter', 'brt'] as const)('écrit « Reprise dans N min » dans le <strong> %s dans la dernière heure avant l’ouverture', async (network) => {
+    vi.useFakeTimers()
+    // 05:30 à Dakar : BRT ouvre à 06:00 (reprise dans 30 min) ; le TER du
+    // dimanche ouvre à 06:17 (reprise dans 47 min). Les deux sont UPCOMING.
+    vi.setSystemTime(new Date('2026-11-22T05:30:00.000Z'))
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    const { container } = render(<App />)
+
+    fireEvent.click(container.querySelector(`.network-item-${network} .network-summary-header`)!)
+    const board = container.querySelector('.station-board') as HTMLElement
+    const declared = [...board.querySelectorAll('.station-board-passage strong')]
+      .filter((strong) => strong.textContent !== '—')
+    expect(declared.length).toBeGreaterThan(0)
+    for (const strong of declared) {
+      expect(strong.textContent).toMatch(/^Reprise dans (\d+ min|\d+ h(?: \d{2})?)$/)
+      expect(strong.querySelector('.station-board-double-apostrophe')).toBeNull()
+    }
+    expect(board.querySelector('.station-board-passage small')).toBeNull()
+    vi.useRealTimers()
+  })
+
+  it('garde le décompte habituel en service actif, TER et BRT', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    const { container } = render(<App />)
+
+    for (const network of ['ter', 'brt'] as const) {
+      fireEvent.click(container.querySelector(`.network-item-${network} .network-summary-header`)!)
+      const board = container.querySelector('.station-board') as HTMLElement
+      const countdowns = [...board.querySelectorAll('.station-board-passage strong')]
+        .filter((strong) => /^\d+ min$/.test(strong.textContent ?? ''))
+      expect(countdowns.length).toBeGreaterThan(0)
+      for (const strong of countdowns) {
+        expect(strong.querySelector('.station-board-double-apostrophe')).not.toBeNull()
+      }
+      fireEvent.click(container.querySelector(`.network-item-${network} .network-summary-header`)!)
+    }
     vi.useRealTimers()
   })
 
@@ -2445,6 +2511,11 @@ describe('réglages appliqués réellement à l’application', () => {
 
 describe('accordéon maritime compact', () => {
   it('affiche un seul compte à rebours compact dans la barre et conserve les sens dans le panneau', async () => {
+    // Heure figée : en fin de journée (aucun départ à moins d'une heure), le
+    // résumé maritime n'expose volontairement pas de compte à rebours. Le test
+    // dépendait donc de l'heure réelle à laquelle la CI tournait.
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.setSystemTime(new Date('2026-11-18T11:30:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
     const maritime = document.querySelector('.network-item-maritime') as HTMLElement
@@ -2463,5 +2534,6 @@ describe('accordéon maritime compact', () => {
     expect(within(maritime).getByRole('button', { name: 'Dakar → Rufisque' })).toBeTruthy()
     expect(within(maritime).getAllByRole('button', { name: 'Île → Port' })).toHaveLength(2)
     expect(within(maritime).getAllByRole('button', { name: 'Port → Île' })).toHaveLength(2)
+    vi.useRealTimers()
   })
 })

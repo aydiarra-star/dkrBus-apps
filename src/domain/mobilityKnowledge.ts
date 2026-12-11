@@ -9,6 +9,7 @@ import { AFTU_TATA_PUBLIC_LINE_CATALOG, AFTU_TATA_SHARED_ROUTE_KEYS, detailedRou
 import { formatFrequencyPeriod, NETWORK_REFERENCE_DATA } from './frequencies'
 import { searchCorridorStops } from './corridors'
 import { BUS_OPERATOR_CONTACTS } from './busOperatorContacts'
+import { validatedDirectionalSheetsFor } from './validatedAftuDirectionalSheets'
 
 export const KNOWLEDGE_CHECKED_AT = '2026-10-10'
 export const BUS_LINES = catalog
@@ -326,10 +327,40 @@ function uniqueEquivalentLines(lines: readonly BusLine[]): BusLine[] {
   }
   return [...merged.values()]
 }
+/** Réponse pour une ligne dont un ou deux sens complets sont déjà validés.
+ * Les libellés viennent de la fiche directionnelle, jamais recopiés dans le
+ * catalogue : un seul sens documenté ne devient jamais l'autre par inversion. */
+function validatedDirectionalDetail(line: BusLine, text: string): string | null {
+  if (line.network !== 'aftu') return null
+  const sheets = validatedDirectionalSheetsFor(line.code)
+  const sides = [
+    ['aller', sheets.outbound],
+    ['retour', sheets.inbound],
+  ] as const
+  const documented = sides.filter(([, sheet]) => sheet)
+  if (documented.length === 0) return null
+  const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens|aller retour|aller-retour/.test(text)
+  const listed = returnOnly ? documented.filter(([label]) => label === 'retour') : documented
+  const blocks = listed.map(([label, sheet]) => {
+    const labels = sheet!.labels
+    return `${label === 'aller' ? 'Sens aller' : 'Sens retour'} (${labels.length} arrêts, ${labels[0]} → ${labels[labels.length - 1]}) :\n${labels.join(' → ')}`
+  })
+  const both = documented.length === 2
+  const caveat = both
+    ? 'Les deux sens sont enregistrés séparément, dans l’ordre fourni ; le retour n’est pas l’aller inversé.'
+    : 'Un seul sens est documenté : je ne déduis pas l’autre en inversant la liste.'
+  return `${blocks.join('\n\n')}\nCes libellés sont des repères d’itinéraire dans l’ordre validé, pas des quais géolocalisés ni des horaires de passage. ${caveat}`
+}
+
 function lineReply(line: BusLine, question: string): KnowledgeReply {
   const text = normalizeMobility(question)
   let detail: string
-  if (/\b(correspondance|correspondances|changer|transfert)\b/.test(text)) {
+  const validatedDetail = /\b(prochain|prochaine|attente|passage|frequence|horaire|horaires|heure|depart|prix|tarif|ticket|cout|coute|payer)\b/.test(text)
+    ? null
+    : validatedDirectionalDetail(line, text)
+  if (validatedDetail) {
+    detail = validatedDetail
+  } else if (/\b(correspondance|correspondances|changer|transfert)\b/.test(text)) {
     detail = line.waypoints.some((point) => /gare (ter|de dakar)/i.test(point))
       ? 'La fiche mentionne la gare TER / gare de Dakar comme point de passage. Cela fournit un repère pour rejoindre le TER, mais l’arrêt bus précis, le chemin piéton, les horaires coordonnés et le billet combiné ne sont pas validés ici.'
       : 'Aucune correspondance garantie documentée. Un quartier commun ne confirme ni le même arrêt, ni un chemin piéton sûr, ni des horaires coordonnés.'

@@ -11,10 +11,12 @@
 .bus-route-audit-heading h3 { margin: 5px 0 4px; font-size: 15px; }
 .bus-route-audit-heading p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .bus-route-audit-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: var(--green-100); color: var(--green-700); }
-.bus-route-audit-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 12px 0; }
+.bus-route-audit-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 12px 0; }
 .bus-route-audit-summary div { display: grid; gap: 4px; min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-card); }
 .bus-route-audit-summary strong { font-size: 19px; line-height: 1; color: var(--green-700); font-variant-numeric: tabular-nums; }
 .bus-route-audit-summary span { color: var(--muted); font-size: 9px; line-height: 1.35; }
+.bus-route-audit-distinction { margin: 0 0 10px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.bus-route-audit-distinction strong { color: var(--text); font-weight: 750; }
 .bus-route-audit-safety { display: flex; align-items: flex-start; gap: 7px; padding: 9px; border-radius: 9px; background: var(--surface-sunken); color: var(--muted); font-size: 9px; line-height: 1.5; }
 .bus-route-audit-safety svg { flex: 0 0 auto; margin-top: 1px; }
 .bus-route-audit-filters { display: flex; flex-wrap: wrap; gap: 5px; margin: 11px 0 8px; }
@@ -29,12 +31,13 @@
 .bus-route-audit-list p { margin: 0; color: var(--text); font-size: 10px; }
 .bus-route-audit-issue { color: var(--bus-audit-warning); font-size: 9px; font-weight: 700; }
 .bus-route-audit-list small { color: var(--muted); font-size: 8px; }
+.bus-route-audit-list small.bus-route-audit-sheet { color: var(--green-700); font-weight: 700; }
 .bus-route-audit-list a { width: fit-content; color: var(--green-700); font-size: 9px; text-decoration: underline; }
 .bus-route-audit-list em { color: var(--bus-audit-warning); font-size: 8px; font-style: normal; }
 .bus-route-audit-empty { margin: 9px 0 0; color: var(--muted); font-size: 10px; }
 @media (max-width: 520px) {
   .bus-route-audit { padding: 11px; }
-  .bus-route-audit-summary { gap: 5px; }
+  .bus-route-audit-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
   .bus-route-audit-summary div { padding: 7px; }
   .bus-route-audit-summary span { font-size: 8px; }
 }

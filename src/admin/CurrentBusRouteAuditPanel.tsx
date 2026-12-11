@@ -14,17 +14,19 @@ import './CurrentBusRouteAuditPanel.css'
 
 const dddOfficialRoutes: readonly { line:string; stops:readonly string[]; codeSource?:string; conflictNote?:string }[] = DDD_OFFICIAL_PUBLISHED_ROUTE_SEQUENCES
 
-type Filter = 'all' | 'missing' | 'unverified' | 'invalid'
+type Filter = 'all' | 'unwired' | 'missing' | 'unverified' | 'invalid'
 
 const FILTER_LABELS: Record<Filter, string> = {
   all: 'Toutes les anomalies',
+  unwired: 'Fiches validées non raccordées',
   missing: 'Arrêts manquants',
   unverified: 'Sens non vérifiés',
   invalid: 'Séquences invalides',
 }
 
 function findingLabel(finding: DirectionAuditFinding): string {
-  if (finding.kind === 'MISSING_DIRECTION_STOPS') return 'Séquence d’arrêts absente ou incomplète'
+  if (finding.kind === 'VALIDATED_SHEET_NOT_WIRED') return 'Fiche validée disponible, non raccordée au catalogue'
+  if (finding.kind === 'MISSING_DIRECTION_STOPS') return 'Séquence d’arrêts absente'
   if (finding.kind === 'DIRECTION_NOT_VERIFIED') return 'Sens non vérifié par une source validée'
   return 'Séquence à contrôler'
 }
@@ -52,6 +54,7 @@ export function CurrentBusRouteAuditPanel() {
   }, [])
   const visibleFindings = report.findings.filter((finding) => {
     if (filter === 'all') return true
+    if (filter === 'unwired') return finding.kind === 'VALIDATED_SHEET_NOT_WIRED'
     if (filter === 'missing') return finding.kind === 'MISSING_DIRECTION_STOPS'
     if (filter === 'unverified') return finding.kind === 'DIRECTION_NOT_VERIFIED'
     return finding.kind === 'INVALID_DIRECTION_SEQUENCE'
@@ -72,7 +75,15 @@ export function CurrentBusRouteAuditPanel() {
         <div><strong>{report.analyzedLines}</strong><span>Lignes examinées</span></div>
         <div><strong>{report.analyzedDirections}</strong><span>Sens examinés</span></div>
         <div><strong>{report.completeLines}</strong><span>Lignes complètes et vérifiées</span></div>
+        <div><strong>{report.validatedSheetsNotWired}</strong><span>Fiches validées non raccordées</span></div>
       </div>
+
+      <p className="bus-route-audit-distinction">
+        Trois états sont distingués : une <strong>fiche validée disponible mais non raccordée</strong> au
+        catalogue (aucune donnée ne manque, seule la lecture reste à brancher) ; une{' '}
+        <strong>donnée réellement absente</strong> (aucune séquence, ni au catalogue ni dans une fiche
+        validée) ; un <strong>sens documenté mais non vérifié</strong> par une source validée.
+      </p>
 
       <div className="bus-route-audit-safety" role="note">
         <ShieldCheck size={15} />
@@ -257,8 +268,16 @@ export function CurrentBusRouteAuditPanel() {
               <p>{finding.origin} → {finding.destination}</p>
               <span className="bus-route-audit-issue">{findingLabel(finding)}</span>
               <small>{finding.stopCount} arrêt(s) enregistrés · statut : {finding.directionStatus}</small>
+              {finding.validatedSheet && (
+                <small className="bus-route-audit-sheet">
+                  Fiche validée de référence : {finding.validatedSheet.labels} occurrences · {finding.validatedSheet.sourceStatus}
+                </small>
+              )}
               {finding.sourceUrl && (
                 <a href={finding.sourceUrl} target="_blank" rel="noreferrer">Consulter la référence enregistrée</a>
+              )}
+              {finding.validatedSheet && (
+                <a href={finding.validatedSheet.url} target="_blank" rel="noreferrer">Ouvrir la fiche directionnelle validée</a>
               )}
               <em>À examiner par un humain</em>
             </li>
