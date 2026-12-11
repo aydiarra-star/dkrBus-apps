@@ -18,9 +18,9 @@ describe('compte à rebours maritime', () => {
     const now = Date.parse('2026-12-06T06:01:00Z')
     const { container } = render(<MaritimeFerrySummary now={now} />)
     const summary = container.querySelector('.maritime-summary-countdown')!
-    expect(summary.textContent).toMatch(/\\d+ min/)
+    expect(summary.textContent).toMatch(/\d+ min/)
     expect(summary.querySelector('.station-board-double-apostrophe')).not.toBeNull()
     expect(summary.querySelector('time, .passage-remaining')).toBeNull()
-    expect(summary.textContent).not.toMatch(/\\d+ s/)
+    expect(summary.textContent).not.toMatch(/\d+ s/)
   })
 })
