@@ -47,7 +47,7 @@ import { TRAFFIC_ALERT_TTL_MS } from './domain/trafficFreshness'
 import { nextTrafficExpiry } from './domain/trafficFeed'
 import { AssistantChat } from './components/AssistantChat'
 import { MobilityBadge, MobilityText } from './components/MobilityBadge'
-import { PassageClock, usePassageClock } from './components/PassageClock'
+import { usePassageClock } from './components/PassageClock'
 import { PassBiCountdownBoard, PassBiNetworkCountdown } from './components/PassBiCountdownBoard'
 import { PassageArcs } from './components/PassageArcs'
 import { publicPassengerText } from './domain/publicText'
@@ -2459,7 +2459,6 @@ function ReferencePassage({ passage, now, summaryStatus, windowState, terminus }
   const missing = '—'
   return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off">
     <strong>{terminus || !passage ? missing : <>{active && <PassageArcs />}{label}</>}</strong>
-    {active && passage && <PassageClock atMs={Date.parse(passage.nextDepartureAt)} now={now} />}
   </span>
 }
 
@@ -2951,7 +2950,7 @@ function JourneyCard({ journey, localDay, now }: { journey: Journey; localDay: s
         {countdownMinutes !== null && journey.nextDepartureAt && (
           <span className="journey-countdown" role="timer" aria-live="off">
             <PassageArcs />
-            Départ programmé · {formatPassageCountdown(countdownMinutes)} · <PassageClock atMs={Date.parse(journey.nextDepartureAt)} now={now} />
+            Départ programmé · {formatPassageCountdown(countdownMinutes)}
           </span>
         )}
         {scheduledDepartureExpired && (
