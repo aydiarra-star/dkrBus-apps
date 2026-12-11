@@ -127,9 +127,9 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
       (weekday) => WEEKEND.includes(weekday) ? '17:45' : '17:50',
       (weekday) => WEEKEND.includes(weekday) ? 15 : 10),
   }), [now])
-  const nextDeparture = Object.values(departures)
-    .filter((departure): departure is Departure => departure !== null)
-    .sort((a, b) => a.timestamp - b.timestamp)[0] ?? null
+  const allDepartures = Object.values(departures).filter((departure): departure is Departure => departure !== null)
+  const nextDeparture = allDepartures.sort((a, b) => a.timestamp - b.timestamp)[0] ?? null
+  const maritimeServiceActive = allDepartures.some((departure) => departure.serviceActive)
   const withinActivationWindow = nextDeparture !== null && nextDeparture.timestamp - now <= 60 * 60 * 1000
   return (
     <span
@@ -138,7 +138,7 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
       aria-label="Prochain départ maritime"
       aria-live="off"
     >
-      <strong>{nextDeparture?.serviceActive && <PassageArcs />}{withinActivationWindow && nextDeparture ? countdownLabel(nextDeparture, now) : ''}</strong>
+      <strong>{maritimeServiceActive && <PassageArcs />}{withinActivationWindow && nextDeparture ? countdownLabel(nextDeparture, now) : ''}</strong>
     </span>
   )
 }
