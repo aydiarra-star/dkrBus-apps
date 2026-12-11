@@ -166,11 +166,15 @@ try {
     assert.equal(t.stops,t.weeklyStops+t.onlySamples+t.missing);assert.equal(t.occurrences,t.stops+t.markers+t.origins)
   }
   const publishedStopRanks = Object.values(summary).reduce((n,t)=>n+t.stops,0)
+  const targetQuarantineFiles = new Set([
+    'aftu-68-directions.json', 'aftu-70-directions.json', 'aftu-71-directions.json',
+    'aftu-72-directions.json', 'aftu-73-directions.json',
+  ])
   const quarantinedAftuRanks = inventory.unassigned
-    .filter(e => e.network === 'aftu' && e.kind === 'quarantined-directional-sheet')
+    .filter(e => e.network === 'aftu' && e.kind === 'quarantined-directional-sheet' && targetQuarantineFiles.has(e.source))
     .reduce((n,e) => n + (e.labels?.length ?? 0), 0)
   // Preserve the frozen source census while distinguishing passenger-facing
-  // ranks from the 68/70/71/72/73 secondary sheets withheld from publication.
+  // ranks from the five 68/70/71/72/73 secondary sheets withheld from publication.
   assert.equal(quarantinedAftuRanks,630,'Les fiches secondaires AFTU 68/70/71/72/73 restent conservées hors catalogue public')
   assert.equal(publishedStopRanks,4356,'Le catalogue public exclut les 630 rangs des fiches secondaires AFTU mises en quarantaine')
   assert.equal(publishedStopRanks + quarantinedAftuRanks,4986,'Le recensement source M3 conserve ses 4 986 rangs, dont 630 hors publication')
