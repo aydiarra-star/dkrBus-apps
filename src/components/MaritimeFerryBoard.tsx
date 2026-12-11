@@ -130,15 +130,22 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
   const allDepartures = Object.values(departures).filter((departure): departure is Departure => departure !== null)
   const nextDeparture = allDepartures.sort((a, b) => a.timestamp - b.timestamp)[0] ?? null
   const maritimeServiceActive = allDepartures.some((departure) => departure.serviceActive)
+  const today = dakarParts(now)
+  const todayDepartures = allDepartures.filter((departure) => {
+    const parts = dakarParts(departure.timestamp)
+    return parts.year === today.year && parts.month === today.month && parts.day === today.day
+  })
+  const maritimeFinished = todayDepartures.length > 0 && !maritimeServiceActive
+    && todayDepartures.every((departure) => departure.timestamp <= now)
   const withinActivationWindow = nextDeparture !== null && nextDeparture.timestamp - now <= 60 * 60 * 1000
   return (
     <span
-      className="network-summary-passage maritime-summary-countdown"
-      role={nextDeparture && withinActivationWindow ? 'timer' : 'group'}
-      aria-label="Prochain départ maritime"
+      className={`network-summary-passage maritime-summary-countdown${maritimeFinished ? ' is-finished' : ''}`}
+      role={nextDeparture && withinActivationWindow && !maritimeFinished ? 'timer' : 'group'}
+      aria-label={maritimeFinished ? 'Fin de service' : 'Prochain départ maritime'}
       aria-live="off"
     >
-      <strong>{maritimeServiceActive && <PassageArcs />}{withinActivationWindow && nextDeparture ? countdownLabel(nextDeparture, now) : ''}</strong>
+      <strong>{maritimeFinished ? 'Fin de service' : <>{maritimeServiceActive && <PassageArcs />}{withinActivationWindow && nextDeparture ? countdownLabel(nextDeparture, now) : ''}</>}</strong>
     </span>
   )
 }
