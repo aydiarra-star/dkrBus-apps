@@ -37,7 +37,7 @@ function Passage({ passage, now, caption, model = false, countdownEstimate = fal
   const value = minutes !== null ? formatPassageCountdown(minutes)
     : p.state === 'finished' ? 'Fin de service' : p.state === 'closed' ? 'Pas de créneau' : p.state === 'calendar' ? 'Non confirmé' : '—'
   return <span className={`network-summary-passage station-board-passage${p.state === 'active' ? '' : p.state === 'upcoming' ? ' is-upcoming' : p.state === 'finished' ? ' is-finished' : ' is-undeclared'}`} role={minutes !== null ? 'timer' : undefined} aria-live="off">
-    <strong>{p.state === 'active' && <PassageArcs />}{value}</strong>{caption && <small>{caption}</small>}
+    <strong>{p.state === 'active' && p.serviceStarted && <PassageArcs />}{value}</strong>{caption && <small>{caption}</small>}
   </span>
 }
 
