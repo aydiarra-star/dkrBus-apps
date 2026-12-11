@@ -1216,11 +1216,39 @@ describe('décomptes dynamiques de l’Explorer', () => {
     expect(header.getAttribute('data-service-status')).toBe(state)
     expect(header.querySelector('.network-summary-passage strong')?.textContent).toBe(text)
     expect(header.querySelector('time, .is-counting, .station-board-double-apostrophe')).toBeNull()
-    for (const id of ['ddd', 'aftu_tata']) {
+    for (const id of ['brt', 'ddd', 'aftu_tata']) {
       const bus = container.querySelector(`.network-item-${id} .network-summary-header`)!
-      expect(bus.querySelector('.network-summary-passage strong')?.textContent).toBe('…')
+      expect(bus.getAttribute('data-service-status')).toBe(state)
+      expect(bus.querySelector('.network-summary-passage strong')?.textContent).toBe(
+        state === 'FINISHED' ? 'Fin de service' : id === 'ddd' || id === 'aftu_tata' ? '…' : text,
+      )
       expect(bus.querySelector('time, .is-counting')).toBeNull()
+      if (state === 'FINISHED') {
+        expect(bus.querySelectorAll('.network-summary-passage').length).toBe(1)
+        expect(container.querySelector(`.network-item-${id} .network-summary-detail`)).toBeNull()
+      }
     }
+  })
+
+  it('affiche uniquement « Fin de service » pour toutes les mobilités, maritime compris', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-22T23:05:00.000Z'))
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    const { container } = render(<App />)
+    for (const id of ['ter', 'brt', 'ddd', 'aftu_tata']) {
+      const item = container.querySelector(`.network-item-${id}`)!
+      const header = item.querySelector('.network-summary-header')!
+      expect(header.getAttribute('data-service-status')).toBe('FINISHED')
+      expect(header.querySelector('.network-summary-passage')?.textContent).toBe('Fin de service')
+      expect(header.querySelector('time, .passage-remaining, .is-counting')).toBeNull()
+      fireEvent.click(header)
+      expect(item.querySelector('.network-summary-detail')).toBeNull()
+    }
+    const maritime = container.querySelector('.network-item-maritime')!
+    expect(maritime.querySelector('.network-summary-passage')?.textContent).toBe('Fin de service')
+    fireEvent.click(maritime.querySelector('.network-summary-header')!)
+    expect(maritime.querySelector('.network-summary-detail')).toBeNull()
+    vi.useRealTimers()
   })
 
   it('la fermeture du modèle réseau n’éteint pas les derniers passages dans un sens', async () => {
