@@ -25,16 +25,19 @@ try {
         const doc = JSDOM.fragment(html), rows = [...doc.querySelectorAll('.bus-occurrences li')]
         const check=(el,rank) => {
           const {kind,passage:p} = sign.at(rank,now), loc=`${id} r${rank} ${iso} estimations=${estimates}`
-          const secs=el.querySelector('time'),value=el.querySelector('.station-board-passage strong')?.textContent
-          const active = p.state==='active' && (kind==='dated'||kind==='weekly')
+          const secondaryClock=el.querySelector('time, .passage-remaining'),value=el.querySelector('.station-board-passage strong')?.textContent
+          const hasScheduledPassage = p.state==='active' && (kind==='dated'||kind==='weekly')
+          const active = hasScheduledPassage && p.serviceStarted === true
           const upcoming = kind !== 'model' && p.state==='upcoming' && 'at' in p
-          const timed = active || upcoming
-          assert.equal(!!secs,timed,loc);assert.equal(!!el.querySelector('[role=timer]'),timed,loc)
+          const timed = hasScheduledPassage || upcoming
+          assert.equal(!!secondaryClock,false,loc)
+          assert.equal(!!el.querySelector('[role=timer]'),timed,loc)
           assert.equal(!!el.querySelector('svg.station-board-double-apostrophe'),active,loc)
           if(timed) {
-            const t=Math.ceil((p.at-now)/1000);assert(t>0,loc);assert.equal(secs.dateTime,`PT${t}S`,loc)
-            assert.equal(value,formatPassageCountdown(Math.max(1,Math.ceil(t/60))),loc);assert.equal(secs.textContent,`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`,loc)
+            const minutes=Math.max(1,Math.ceil((p.at-now)/60000))
+            assert.equal(value,formatPassageCountdown(minutes),loc)
             assert(!/\b(?:[01]\d|2[0-3]):[0-5]\d\b/.test(value),loc)
+            assert(!/\d+\s*s\b/i.test(value),loc)
           }
           return {active,estimate:kind==='model' && 'at' in p}
         }
