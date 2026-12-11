@@ -128,16 +128,13 @@ describe('time on a bus sign, not a trip planner', () => {
     expect([2,3].map(i => get(back,i,'05:50'))).toEqual(Array(2).fill({ state:'active', minutes:1, at:at('05:51'), serviceStarted:true }))
     expect(get(back,72,'07:08:59')).toMatchObject({ minutes:1 }); expect(get(back,72,'07:09')).toMatchObject({ minutes:14 })
   })
-  it('ne transpose pas les trois repères de Thiaroye en cas de changement de liste, de source ou de créneaux', () => {
-    const ready = dirs('aftu','73')[0]
-    const clock = modelClock('aftu','73','outbound',ready.points,'arrêts', { week:clockOf(ready).week, originBasis:ready.source, duration:69 })
-    const d = { ...ready, clock }
-    expect(thiaroyeCheckpoints(d)).toEqual(ready)
-    for (const other of [{ ...d, clock:{ ...clock, originBasis:'autre grille' } }, { ...d, source:'autre fiche' }, { ...d, to:d.from }, { ...d, clock:null },
-      { ...d, points:d.points.map((v,i) => i === 10 ? v+' bis' : v) }, { ...d, clock: { ...clock, week: { ...clock.week, sunday:null } } },
-      { ...d, clock:{ ...clock, week:{ ...clock.week, weekday:[{start:'05:56',end:'22:44',every:28}] } } }]) {
-      expect(thiaroyeCheckpoints(other)).toBe(other)
-    }
+  it('ne réactive pas les repères horaires Thiaroye sur le corridor officiel AFTU 73 mis en quarantaine', () => {
+    const [official, back] = dirs('aftu','73')
+    expect(thiaroyeCheckpoints(official)).toEqual(official)
+    expect(official).toMatchObject({ pointKind:'repères', clock:null, from:'Terminus Poste Thiaroye', to:'Terminus Lac Rose' })
+    expect(official.points).toHaveLength(10)
+    expect(back.points).toEqual([])
+    expect(back.clock).toBeNull()
     expect(dirs('tata','73').every(other => !clockOf(other).byOrigin)).toBe(true)
   })
   it('requires the fingerprint of the consumed full ordered list, not the same family, code and count', () => {
