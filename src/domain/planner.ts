@@ -1,30 +1,19 @@
 /**
- * Calculateur d'itinéraires multimodal sur le réseau de référence.
+ * @deprecated Moteur historique du réseau de référence. Il n'est plus utilisé
+ * par l'interface voyageurs : App.tsx appelle désormais `planDakarJourney`
+ * dans `src/routing/dakar.ts`, qui applique les preuves directionnelles de
+ * quais et de cheminements du graphe passager.
  *
- * Ce moteur cherche un enchaînement réel de courses et de marches sur le
- * référentiel Dakar (TER, BRT, DDD, AFTU, TATA) : marche d'accès, attente,
- * montée, arrêts intermédiaires, descente, correspondance marchable, puis
- * marche finale. Les durées sont calculées à partir des distances entre arrêts
- * déclarés et des vitesses commerciales du modèle ; les attentes viennent des
- * fréquences officielles quand elles existent, d'une fréquence de repli sinon.
+ * Ce module est conservé pour les anciens écrans, comparaisons et tests de
+ * non-régression. Ses `CORRIDOR_TRANSFERS` incluent des pôles partagés et des
+ * estimations documentaires ; `walkM: 0` y signifie seulement qu'aucun
+ * surcoût inter-pôle n'est ajouté. Ce n'est pas une distance de marche mesurée
+ * ni une preuve de passage entre quais. Ne pas réutiliser ce graphe pour
+ * certifier une correspondance voyageurs ou ajouter une ligne au routeur actif.
  *
- * Honnêteté :
- * - une durée reste une ESTIMATION : ni horaire de passage, ni position de
- *   véhicule, ni temps réel ;
- * - quand une ligne ne publie aucune grille de fréquence, le moteur bascule sur
- *   la fréquence de repli du modèle et le signale (`fallbacks`) avec une marge
- *   d'incertitude plus large — il ne présente jamais ce repli comme une
- *   information opérateur ;
- * - aucune correspondance n'est inventée : `INTERMODAL_TRANSFERS` ne contient que
- *   les liens explicitement déclarés dans `CORRIDOR_TRANSFERS`. Les rapprochements
- *   géographiques de positions approximatives ne sont pas activés dans le graphe ;
- * - si aucune chaîne n'existe dans le graphe de référence, la réponse le dit.
- *
- * Espace de recherche : un état = (arrêt, situation) où la situation est « à
- * pied sur l'arrêt » ou « à bord de la ligne X sur l'arrêt ». Cette
- * modélisation est ce qui permet de compter réellement les correspondances, de
- * les pénaliser, et de comparer « plus rapide », « moins de marche » et « moins
- * de correspondances » sur le même graphe.
+ * Les séquences, vitesses, fréquences de repli et distances de ce moteur sont
+ * des estimations de référence. Elles ne constituent ni un horaire publié, ni
+ * une position véhicule, ni du temps réel.
  */
 
 import {
@@ -321,6 +310,7 @@ function linesAt(stopId: string, allowed: readonly MobilityId[] | null): Corrido
  * Les points peuvent être des coordonnées libres (clic carte, GPS) ou des
  * arrêts de référence choisis dans la liste.
  */
+/** @deprecated Use planDakarJourney for the passenger routing graph. */
 export function planReferenceJourney(
   origin: PlannerEndpoint,
   destination: PlannerEndpoint,
