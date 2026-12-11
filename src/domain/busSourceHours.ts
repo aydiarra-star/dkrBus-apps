@@ -85,5 +85,5 @@ export function sourcePassage(d: ReturnType<typeof sourceDay>, rank: number, now
   const fromToday = d.today.calls.get(rank), a = nextOccurrence(fromToday ?? [],0,now), b = nextOccurrence(d.prior.calls.get(rank) ?? [],0,now)
   if (a === null && b === null) return {state: !d.today.known ? 'calendar' : !fromToday || d.today.limit < Infinity ? 'unknown' : fromToday.length ? 'finished' : 'closed'}
   const at = Math.min(a ?? Infinity,b ?? Infinity)
-  return a === at && b !== at && now < d.first ? {state:'upcoming',at} : {state:'active',minutes:Math.ceil((at-now)/MINUTE),at}
+  return a === at && b !== at && now < d.first ? {state:'upcoming',at} : {state:'active',minutes:Math.ceil((at-now)/MINUTE),at,serviceStarted:now >= d.first}
 }
