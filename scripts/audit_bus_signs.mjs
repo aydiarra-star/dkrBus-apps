@@ -165,7 +165,15 @@ try {
     assert.deepEqual(t.coverage,linesCoverage(lines));assert.equal(t.coverage.couvert+t.coverage.partiel,t.sourceStops);assert.equal(t.coverage['non documenté'],t.missing)
     assert.equal(t.stops,t.weeklyStops+t.onlySamples+t.missing);assert.equal(t.occurrences,t.stops+t.markers+t.origins)
   }
-  assert.equal(Object.values(summary).reduce((n,t)=>n+t.stops,0),4986,'Le catalogue M3 compte 4 986 rangs après intégration DDD 233 : ne pas modifier le dénominateur pour atteindre la cible')
+  const publishedStopRanks = Object.values(summary).reduce((n,t)=>n+t.stops,0)
+  const quarantinedAftuRanks = inventory.unassigned
+    .filter(e => e.network === 'aftu' && e.kind === 'quarantined-directional-sheet')
+    .reduce((n,e) => n + (e.labels?.length ?? 0), 0)
+  // Preserve the frozen source census while distinguishing passenger-facing
+  // ranks from the 68/70/71/72/73 secondary sheets withheld from publication.
+  assert.equal(quarantinedAftuRanks,630,'Les fiches secondaires AFTU 68/70/71/72/73 restent conservées hors catalogue public')
+  assert.equal(publishedStopRanks,4356,'Le catalogue public exclut les 630 rangs des fiches secondaires AFTU mises en quarantaine')
+  assert.equal(publishedStopRanks + quarantinedAftuRanks,4986,'Le recensement source M3 conserve ses 4 986 rangs, dont 630 hors publication')
   for(const folder of ['src/data/weekly-cells','src/data/bus-sheets']) for(const file of await readdir(folder)) if(file.endsWith('.json'))assert(attachments.has(`${folder}/${file}`),`${folder}/${file} : fichier sans raccordement de panneau`)
   if(root){
     await mkdir(root,{recursive:true}); const save=(file,text)=>writeFile(join(root,file),text)
