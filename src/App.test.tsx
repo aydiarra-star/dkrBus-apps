@@ -858,9 +858,9 @@ describe('published snapshot in the app', () => {
       await Promise.resolve()
     })
     expect(screen.getByText(/Départ programmé · 6 min/)).toBeTruthy()
-    expect(view.container.querySelector('.journey-countdown time')?.textContent).toBe('5:01')
+    expect(view.container.querySelector('.journey-countdown time, .journey-countdown .passage-remaining')).toBeNull()
     act(() => vi.advanceTimersByTime(1000))
-    expect(view.container.querySelector('.journey-countdown time')?.textContent).toBe('5:00')
+    expect(view.container.querySelector('.journey-countdown time, .journey-countdown .passage-remaining')).toBeNull()
     await act(async () => {
       await vi.advanceTimersByTimeAsync(31_000)
     })
@@ -1225,10 +1225,10 @@ describe('décomptes dynamiques de l’Explorer', () => {
     expect(network.textContent).toMatch(/…|\\d+ min/); expect(network.querySelector('.station-board-double-apostrophe')).toBeNull()
     fireEvent.click(network); const board = container.querySelector('[data-line-code="16B"]')!
     const row = [...board.querySelectorAll<HTMLButtonElement>('button')].find(b=>b.textContent?.includes('Retour · fiche détaillée · Gare Palais'))!
-    expect(row.querySelector('time')?.dateTime).toBe('PT60S') // 23:30 depuis Gare Palais
+    expect(row.querySelector('time, .passage-remaining')).toBeNull() // aucun minuteur secondaire
     fireEvent.click(container.querySelector('.bus-model-option input')!); fireEvent.click(row)
     expect(board.querySelectorAll('.bus-occurrences li')).toHaveLength(82)
-    expect(board.querySelector<HTMLTimeElement>('.bus-occurrences li:last-child time')?.dateTime).toBe('PT540S') // 23:38 au rang 82
+    expect(board.querySelectorAll('.bus-occurrences time, .bus-occurrences .passage-remaining')).toHaveLength(0)
     expect(board.querySelector('.bus-occurrences li:nth-child(15) time')).toBeNull() // modèle seul, sans compteur
     vi.useRealTimers()
   })
