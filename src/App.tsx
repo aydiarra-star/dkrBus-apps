@@ -2305,11 +2305,18 @@ function ExploreMobilityCountdowns({
 }) {
   const now = usePassageClock()
   const maritimeFinished = isMaritimeServiceFinished(now)
+  const allMobilityServicesFinished = maritimeFinished && MOBILITY_IDS.every((id) => {
+    const network = NETWORK_REFERENCE_DATA[id]
+    const { start, end } = serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.serviceEnd })
+    return getServiceDisplayState(now, start, end).status === 'FINISHED'
+  })
   return (
-    <section className="network-summary-section" aria-label="Prochains passages des mobilités">
-      <div className="network-summary-heading">
-        <strong>Prochains départs</strong>
-      </div>
+    <section className="network-summary-section" aria-label="État des mobilités">
+      {!allMobilityServicesFinished && (
+        <div className="network-summary-heading">
+          <strong>Prochains départs</strong>
+        </div>
+      )}
       <ul className="network-summary-list" aria-label="Comptes à rebours des mobilités">
         {MOBILITY_IDS.map((id) => {
           const network = NETWORK_REFERENCE_DATA[id]
