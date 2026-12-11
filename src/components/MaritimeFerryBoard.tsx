@@ -94,6 +94,15 @@ function nextF1Departure(now: number, direction: Direction): Departure | null {
   }
   return null
 }
+export function isMaritimeServiceFinished(now: number) {
+  const today = dakarParts(now)
+  const nextDeparture = nextF1Departure(now, 'outbound')
+  if (!nextDeparture) return false
+  const nextDay = dakarParts(nextDeparture.timestamp)
+  const isNextDay = nextDay.year !== today.year || nextDay.month !== today.month || nextDay.day !== today.day
+  return isNextDay && (today.hour * 60 + today.minute) > 23 * 60
+}
+
 function countdownLabel(departure: Departure | null, now: number) {
   if (!departure) return 'Départ non publié'
   const minutes = Math.max(1, Math.ceil((departure.timestamp - now) / 60_000))
@@ -130,14 +139,7 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
   const allDepartures = Object.values(departures).filter((departure): departure is Departure => departure !== null)
   const nextDeparture = allDepartures.sort((a, b) => a.timestamp - b.timestamp)[0] ?? null
   const maritimeServiceActive = allDepartures.some((departure) => departure.serviceActive)
-  const today = dakarParts(now)
-  const nextDepartureDay = nextDeparture ? dakarParts(nextDeparture.timestamp) : null
-  const isNextDay = Boolean(nextDepartureDay && (
-    nextDepartureDay.year !== today.year || nextDepartureDay.month !== today.month || nextDepartureDay.day !== today.day
-  ))
-  // La dernière rotation publiée de F1 est à 23:00 ; avant cette limite,
-  // l'absence de départ actif signifie « avant service », pas « fin de service ».
-  const maritimeFinished = isNextDay && (today.hour * 60 + today.minute) > 23 * 60 && !maritimeServiceActive
+  const maritimeFinished = isMaritimeServiceFinished(now)
   const withinActivationWindow = nextDeparture !== null && nextDeparture.timestamp - now <= 60 * 60 * 1000
   return (
     <span
