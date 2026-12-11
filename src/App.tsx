@@ -2304,6 +2304,7 @@ function ExploreMobilityCountdowns({
   onToggleMaritime: () => void
 }) {
   const now = usePassageClock()
+  const maritimeFinished = isMaritimeServiceFinished(now)
   return (
     <section className="network-summary-section" aria-label="Prochains passages des mobilités">
       <div className="network-summary-heading">
@@ -2360,16 +2361,17 @@ function ExploreMobilityCountdowns({
           <button
             type="button"
             className="network-summary-header"
+            data-service-status={maritimeFinished ? 'FINISHED' : undefined}
             aria-pressed={maritimeOpen}
             aria-expanded={maritimeOpen}
-            aria-label="Afficher les horaires et comptes à rebours de la mobilité maritime"
+            aria-label={maritimeFinished ? 'Fin de service maritime' : 'Afficher les horaires et comptes à rebours de la mobilité maritime'}
             onClick={onToggleMaritime}
           >
             <span className="network-summary-dot is-referenced" aria-hidden="true" />
             <span className="network-summary-name"><span className="maritime-mobility-badge">MARITIME</span></span>
             <MaritimeFerrySummary now={now} />
           </button>
-          {maritimeOpen && !isMaritimeServiceFinished(now) && (
+          {maritimeOpen && !maritimeFinished && (
             <div className="network-summary-detail">
               <MaritimeFerryBoard />
             </div>
