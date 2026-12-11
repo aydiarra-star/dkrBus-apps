@@ -184,9 +184,9 @@ try {
       if(attachments.has(relative)) continue
       // Weekly source grids belonging to the five quarantined AFTU sheets are
       // retained as audit evidence, but intentionally have no public panel.
-      const quarantined = folder==='src/data/weekly-cells' && /^aftu-(68|70|71|72|73)-(inbound|outbound)\\.json$/.test(file)
+      const quarantined = folder==='src/data/weekly-cells' && /^aftu-(68|70|71|72|73)-(inbound|outbound)\.json$/.test(file)
       if(quarantined) {
-        const match=file.match(/^aftu-(68|70|71|72|73)-(inbound|outbound)\\.json$/)
+        const match=file.match(/^aftu-(68|70|71|72|73)-(inbound|outbound)\.json$/)
         const source=JSON.parse(await readFile(`src/data/aftu-${match[1]}-directions.json`,'utf8'))
         assert.equal(source.sourceStatus,'quarantined-unverified-secondary-sheets',relative)
         assert.equal(source.network,'aftu',relative)
