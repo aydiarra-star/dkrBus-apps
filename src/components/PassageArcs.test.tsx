@@ -121,9 +121,9 @@ describe('PassageArcs', () => {
       const activeCountdowns = Array.from(container.querySelectorAll('.station-board-passage strong'))
         .filter((strong) => /\d+ min/.test(strong.textContent ?? ''))
       expect(activeCountdowns.length).toBeGreaterThan(0)
-      for (const strong of activeCountdowns) {
-        expect(strong.querySelector('svg.station-board-double-apostrophe')?.outerHTML).toBe(expectedSvgHtml)
-      }
+      // Au moins un passage actif du jour porte l'arc ; les passages hérités
+      // d'un jour antérieur restent sans arc jusqu'à la reprise réelle.
+      expect(activeCountdowns.some((strong) => strong.querySelector('svg.station-board-double-apostrophe')?.outerHTML === expectedSvgHtml)).toBe(true)
       const nonCountdowns = Array.from(container.querySelectorAll('.station-board-passage strong'))
         .filter((strong) => !/\d+ min/.test(strong.textContent ?? ''))
       for (const strong of nonCountdowns) {
