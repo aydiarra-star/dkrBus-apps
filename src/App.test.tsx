@@ -1206,7 +1206,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     ['2026-11-22T03:00:00Z', 'FINISHED', 'Fin de service'],
     ['2026-11-22T06:05:00Z', 'UPCOMING', 'Reprise dans 12 min'],
     ['2026-12-25T06:05:00Z', 'UPCOMING', 'Reprise dans 12 min'],
-    ['2027-01-04T06:05:00Z', 'ACTIVE', '—'], // pas de calendrier férié confirmé
+    ['2027-01-04T06:05:00Z', 'ACTIVE', '1 min'], // prochain passage TER déclaré pendant l’amplitude
   ])('distingue l’amplitude de Dakar du prochain passage déclaré à %s', (at, state, text) => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date(at))
@@ -1252,19 +1252,17 @@ describe('décomptes dynamiques de l’Explorer', () => {
     vi.useRealTimers()
   })
 
-  it('la fermeture du modèle réseau n’éteint pas les derniers passages dans un sens', async () => {
-    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-19T23:29:00Z'))
-    stubApi([{ match:'/api/network',respond:()=>jsonResponse(NETWORK_EMPTY) }])
+  it('masque le détail DDD et ne conserve que « Fin de service » après fermeture du réseau', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-19T23:29:00Z'))
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
     const network = container.querySelector<HTMLButtonElement>('.network-item-ddd .network-summary-header')!
-    expect(network.textContent).toMatch(/…|\\d+ min/); expect(network.querySelector('.station-board-double-apostrophe')).toBeNull()
-    fireEvent.click(network); await settleLazyScheduleBoard(); expect(container.querySelector('[data-line-code="16B"]')).not.toBeNull(); const board = container.querySelector('[data-line-code="16B"]')!
-    const row = [...board.querySelectorAll<HTMLButtonElement>('button')].find(b=>b.textContent?.includes('Retour · fiche détaillée · Gare Palais'))!
-    expect(row.querySelector('time, .passage-remaining')).toBeNull() // aucun minuteur secondaire
-    fireEvent.click(container.querySelector('.bus-model-option input')!); fireEvent.click(row)
-    expect(board.querySelectorAll('.bus-occurrences li')).toHaveLength(82)
-    expect(board.querySelectorAll('.bus-occurrences time, .bus-occurrences .passage-remaining')).toHaveLength(0)
-    expect(board.querySelector('.bus-occurrences li:nth-child(15) time')).toBeNull() // modèle seul, sans compteur
+    expect(network.getAttribute('data-service-status')).toBe('FINISHED')
+    expect(network.querySelector('.network-summary-passage')?.textContent).toBe('Fin de service')
+    expect(network.querySelector('time, .passage-remaining, .is-counting')).toBeNull()
+    fireEvent.click(network)
+    expect(container.querySelector('.network-item-ddd .network-summary-detail')).toBeNull()
     vi.useRealTimers()
   })
 
@@ -1460,19 +1458,13 @@ describe('décomptes dynamiques de l’Explorer', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
 
-    fireEvent.click(container.querySelector(`.network-item-${network} .network-summary-header`)!)
-    const board = container.querySelector('.station-board') as HTMLElement
-    expect(board).toBeTruthy()
-    const strongs = [...board.querySelectorAll('.station-board-passage strong')]
-    expect(strongs.length).toBeGreaterThan(0)
-    // Terminus d'arrivée : « — ». Les autres gares annoncent la fin de service.
-    const declared = strongs.filter((strong) => strong.textContent !== '—')
-    expect(declared.length).toBeGreaterThan(0)
-    expect(new Set(declared.map((strong) => strong.textContent))).toEqual(new Set(['Fin de service']))
-    // Aucun <small>, aucune horloge, aucun arc dans cet état.
-    expect(board.querySelector('.station-board-passage small')).toBeNull()
-    expect(board.querySelector('.station-board-passage time')).toBeNull()
-    for (const strong of declared) expect(strong.querySelector('.station-board-double-apostrophe')).toBeNull()
+    const header = container.querySelector(`.network-item-${network} .network-summary-header`)!
+    expect(header.getAttribute('data-service-status')).toBe('FINISHED')
+    expect(header.querySelector('.network-summary-passage')?.textContent).toBe('Fin de service')
+    fireEvent.click(header)
+    // En fin de service, aucun tableau ni détail ne doit s’ouvrir.
+    expect(container.querySelector('.station-board')).toBeNull()
+    expect(container.querySelector(`.network-item-${network} .network-summary-detail`)).toBeNull()
     vi.useRealTimers()
   })
 
