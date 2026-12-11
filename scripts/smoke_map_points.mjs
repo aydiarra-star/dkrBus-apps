@@ -138,7 +138,9 @@ try {
           await tap(page.getByRole('button',{name:`Voir le réseau ${mode.toUpperCase()}`,exact:true}))
           const board=page.locator('.station-board .station-direction-outbound').first()
           for (const hub of stops.filter(s=>s.id.startsWith(mode+'-'))) {
-            await tap(board.getByText(hub.name,{exact:true}))
+            const stationRow = board.locator('.station-board-row').nth(hub.order)
+            assert.ok((await stationRow.innerText()).includes(hub.name), `${mode.toUpperCase()} · rang ${hub.order} : station attendue ${hub.name}`)
+            await tap(stationRow)
             const [hx,hy]=project(hub)
             await page.waitForFunction(({airportTitle,x,y})=>{
               const map=document.querySelector('.leaflet-map'); if(map.getAttribute('aria-busy')!=='false') return false
