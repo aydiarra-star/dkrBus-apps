@@ -131,12 +131,13 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
   const nextDeparture = allDepartures.sort((a, b) => a.timestamp - b.timestamp)[0] ?? null
   const maritimeServiceActive = allDepartures.some((departure) => departure.serviceActive)
   const today = dakarParts(now)
-  const todayDepartures = allDepartures.filter((departure) => {
-    const parts = dakarParts(departure.timestamp)
-    return parts.year === today.year && parts.month === today.month && parts.day === today.day
-  })
-  const maritimeFinished = todayDepartures.length > 0 && !maritimeServiceActive
-    && todayDepartures.every((departure) => departure.timestamp <= now)
+  const nextDepartureDay = nextDeparture ? dakarParts(nextDeparture.timestamp) : null
+  const isNextDay = Boolean(nextDepartureDay && (
+    nextDepartureDay.year !== today.year || nextDepartureDay.month !== today.month || nextDepartureDay.day !== today.day
+  ))
+  // La dernière rotation publiée de F1 est à 23:00 ; avant cette limite,
+  // l'absence de départ actif signifie « avant service », pas « fin de service ».
+  const maritimeFinished = isNextDay && (today.hour * 60 + today.minute) > 23 * 60 && !maritimeServiceActive
   const withinActivationWindow = nextDeparture !== null && nextDeparture.timestamp - now <= 60 * 60 * 1000
   return (
     <span
