@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import {
   AlertTriangle,
   Anchor,
@@ -51,7 +51,10 @@ import { usePassageClock } from './components/PassageClock'
 import { PassBiCountdownBoard, PassBiNetworkCountdown } from './components/PassBiCountdownBoard'
 import { PassageArcs } from './components/PassageArcs'
 import { publicPassengerText } from './domain/publicText'
-import { BusLineScheduleBoard, type ExplorerBusEdition } from './components/EstimatedLineScheduleBoard'
+import type { ExplorerBusEdition } from './components/EstimatedLineScheduleBoard'
+
+// The large bus timetable panel is downloaded only when DDD/AFTU is opened.
+const BusLineScheduleBoard = lazy(() => import('./components/EstimatedLineScheduleBoard').then(({ BusLineScheduleBoard }) => ({ default: BusLineScheduleBoard })))
 import { MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'
 import { VerifiedJourneys, type ChooseSection } from './components/VerifiedJourneys'
 import { calculateRoadRoute, parseRoadRouteQuery } from './domain/roadRouting'
@@ -2342,7 +2345,7 @@ function ExploreMobilityCountdowns({
                 <div className="network-summary-detail">
                   {referenceNetwork
                     ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
-                    : <BusLineScheduleBoard now={now} network={id} published={busEdition} />}
+                    : <Suspense fallback={<p className="network-summary-loading" role="status">Chargement des horaires…</p>}><BusLineScheduleBoard now={now} network={id} published={busEdition} /></Suspense>}
                   {(id === 'ter' || id === 'brt') && (
                     <PassBiCountdownBoard network={id === 'ter' ? 'TER' : 'BRT'} now={now} />
                   )}
