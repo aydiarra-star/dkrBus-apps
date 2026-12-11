@@ -80,8 +80,15 @@ for (const theme of ['light', 'dark']) {
       assert(count > 0, `${networkName} ${code}: au moins un sens`)
       for (let index = 0; index < count; index++) {
         await directions.nth(index).click()
-        const rows = board.locator('.bus-occurrences li')
-        assert(await rows.count() > 0, `${networkName} ${code}: rangs affichés`)
+        const panel = board.locator('.bus-occurrences').last()
+        const rows = panel.locator('li')
+        if (await rows.count() === 0) {
+          // A direction explicitly marked unavailable must remain pending;
+          // do not invent stop ranks merely to satisfy the smoke test.
+          assert(await panel.locator('.station-board-itinerary-pending').count() === 1,
+            `${networkName} ${code}: absence de rangs expliquée`)
+          continue
+        }
         assert.equal(await rows.locator('time, .passage-remaining').count(), 0,
           `${networkName} ${code}: aucune horloge secondaire`)
         for (const timer of await rows.locator('[role="timer"]').all()) {
