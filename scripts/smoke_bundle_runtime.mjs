@@ -51,9 +51,9 @@ const dom = new JSDOM(indexHtml, {
 })
 const { window } = dom
 
-// Keep the runtime smoke deterministic and exercise the documented one-hour
-// pre-opening countdown window for DDD and AFTU. The production UI must not
-// display a timer earlier than that window.
+// Keep the runtime smoke deterministic and exercise the one-hour
+// pre-opening window for DDD and AFTU. A numeric opening countdown may appear,
+// but the demi-arcs must remain hidden until service actually resumes.
 const smokeNow = Date.parse('2026-12-09T05:15:00Z')
 Date.now = () => smokeNow
 
@@ -171,7 +171,7 @@ for (const network of ['DDD', 'AFTU']) {
     const timers = header ? [...header.querySelectorAll('.network-summary-passage[role="timer"]')] : []
     check(`prochain compte à rebours fixe visible pour ${network}`, timers.length === 1, `${timers.length} compteur(s)`)
     check(`aucune liste défilante pour ${network}`, !header?.querySelector('.network-summary-lines'))
-    check(`arcs verts devant le compte à rebours ${network}`, timers.length === 1 && timers.every(timer => Boolean(timer.querySelector('.station-board-double-apostrophe'))))
+    check(`aucun demi-arc avant la reprise du service ${network}`, timers.length === 1 && timers.every(timer => !timer.querySelector('.station-board-double-apostrophe')))
   }
 }
 
