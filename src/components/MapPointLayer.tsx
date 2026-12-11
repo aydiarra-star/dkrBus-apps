@@ -26,7 +26,7 @@ export interface MapPoint {
 const symbolLabels = { landmark: '◇', change: '⇄', origin: 'Départ', destination: 'Arrivée', gps: 'GPS' }
 const badgeClass = (badge: PointBadge) => `point-${badge.replace('/', '-').toLowerCase()}`
 
-function summarize({ point, members }: PointGroup<MapPoint>) {
+function summarize({ point, members }: PointGroup<MapPoint>, compact: boolean) {
   const badges = [...new Set(members.flatMap(p => p.badges))]
   const title = members.length === 1 ? point.title : [`${members.length} points sur la carte`, badges.join(' / '), `autour de ${point.name}`].filter(Boolean).join(' · ')
   const icon = document.createElement('span')
@@ -46,13 +46,15 @@ function summarize({ point, members }: PointGroup<MapPoint>) {
     }
     const count = icon.appendChild(document.createElement('span')); count.className = 'map-point-count'; count.textContent = `+${members.length - 1}`
   }
-  return { title, icon: L.divIcon({ className: 'map-point-marker', html: icon, iconSize: [POINT_WIDTH, POINT_HEIGHT], iconAnchor: [POINT_WIDTH / 2, POINT_HEIGHT / 2] }) }
+  const width = compact ? 18 : POINT_WIDTH
+  const height = compact ? 18 : POINT_HEIGHT
+  return { title, icon: L.divIcon({ className: 'map-point-marker', html: icon, iconSize: [width, height], iconAnchor: [width / 2, height / 2] }) }
 }
 
-const PointMarker = memo(function PointMarker({ group, activate }: {
-  group: PointGroup<MapPoint>; activate: (group: PointGroup<MapPoint>, trigger: HTMLElement) => void
+const PointMarker = memo(function PointMarker({ group, activate, compact }: {
+  group: PointGroup<MapPoint>; activate: (group: PointGroup<MapPoint>, trigger: HTMLElement) => void; compact: boolean
 }) {
-  const { title, icon } = useMemo(() => summarize(group), [group])
+  const { title, icon } = useMemo(() => summarize(group, compact), [group, compact])
   return <Marker key={title} position={group.point.position} title={title} icon={icon} keyboard eventHandlers={{
     click: e => activate(group, e.target.getElement()),
     // A rapid second tap on a list marker is not a double-tap on the basemap.
@@ -91,7 +93,7 @@ function PointList({ group, close, zoomIn, locate }: { group: PointGroup<MapPoin
 /** Shared across reference, historical, published and journey points. The sheet
  * lives outside Leaflet's event container: scrolling or selecting a row must
  * never pan the map or pick the pixel underneath it as the journey origin. */
-export function MapPointLayer({ points, picking }: { points: MapPoint[]; picking: boolean }) {
+export function MapPointLayer({ points, picking, compact = false }: { points: MapPoint[]; picking: boolean; compact?: boolean }) {
   const [revision, refresh] = useReducer((n: number) => n + 1, 0)
   const [open, setOpen] = useState<string | null>(null)
   const trigger = useRef<HTMLElement | null>(null)
@@ -107,7 +109,7 @@ export function MapPointLayer({ points, picking }: { points: MapPoint[]; picking
   })
   // Announce a settled layout only after React has committed the new hit targets.
   useLayoutEffect(() => { map.getContainer().setAttribute('aria-busy', 'false') }, [map, revision])
-  const groups = useMemo(() => packMapPoints(points.map(point => ({ point, ...map.latLngToContainerPoint(point.position) })), map.getSize()), [map, points, revision])
+  const groups = useMemo(() => packMapPoints(points.map(point => ({ point, ...map.latLngToContainerPoint(point.position) })), map.getSize(), compact ? { width: 18, height: 18 } : undefined), [map, points, revision, compact])
   const active = groups.find(group => group.point.key === open)
   useEffect(() => { if (open !== null && !active) setOpen(null) }, [open, active])
   function close() {
@@ -117,7 +119,7 @@ export function MapPointLayer({ points, picking }: { points: MapPoint[]; picking
     if (picking && group.members.length === 1 && group.point.action) { setOpen(null); group.point.action.run(); return }
     trigger.current = el; setOpen(group.point.key)
   }, [picking])
-  return <>{groups.map(group => <PointMarker key={JSON.stringify(group.members.map(p => p.key))} group={group} activate={activate} />)}
+  return <>{groups.map(group => <PointMarker key={JSON.stringify(group.members.map(p => p.key))} group={group} activate={activate} compact={compact} />)}
     {active && map.getContainer().parentElement && createPortal(<PointList key={active.point.key} group={active} close={close}
       locate={p => map.setView(p.position, Math.max(16, map.getZoom()), { animate: false })}
       zoomIn={map.getZoom() < map.getMaxZoom() ? () => { close(); map.setView(active.point.position, Math.min(map.getMaxZoom(), map.getZoom() + 2), { animate: false }) } : undefined} />,

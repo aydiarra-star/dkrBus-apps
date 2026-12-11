@@ -411,7 +411,7 @@ function TransitMapView({
       /* Leaflet n'écoute plus `resize` : le clavier mobile ne redimensionne
          plus la carte. MapResizeController décide du recalcul. */
       trackResize={false}
-      className="leaflet-map"
+      className={`leaflet-map${journeyFocus ? "" : " leaflet-map-network"}`}
       aria-label="Carte interactive de l’agglomération de Dakar et de ses dessertes périphériques"
     >
       <TileLayer
@@ -569,7 +569,7 @@ function TransitMapView({
         </>
       )}
 
-      <MapPointLayer points={points} picking={Boolean(pickingPoint)} />
+      <MapPointLayer points={points} picking={Boolean(pickingPoint)} compact={!journeyFocus} />
     </MapContainer>
   )
 }

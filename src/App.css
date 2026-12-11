@@ -330,6 +330,45 @@ button:disabled { cursor: not-allowed; }
 .map-point-face:has(small) .map-point-count { grid-area: 1 / 2; }
 .map-point-count { padding: 0 2px; border-radius: 3px; background: #254236; color: white; font-size: 9px; }
 .map-point-marker:focus-visible .map-point-face { outline: 3px solid #1756ae; }
+
+/* Carte réseau Explorer : points compacts, détails au toucher.
+   Les zones de sélection restent accessibles ; le regroupement spatial tient compte de la taille compacte.
+   La carte Trajet conserve volontairement ses marqueurs détaillés. */
+.leaflet-map-network .map-point-face:has(.map-point-stripe i) {
+  width: 15px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0;
+  overflow: visible;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #152e2755;
+  background: #fff;
+}
+.leaflet-map-network .map-point-face:has(.map-point-stripe i) > b,
+.leaflet-map-network .map-point-face:has(.map-point-stripe i) > small {
+  display: none;
+}
+.leaflet-map-network .map-point-face:has(.map-point-stripe i) .map-point-stripe {
+  inset: 0;
+  height: auto;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.leaflet-map-network .map-point-face:has(.map-point-stripe i) .map-point-count {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  z-index: 1;
+  min-width: 13px;
+  padding: 0 3px;
+  border: 1px solid #fff;
+  border-radius: 8px;
+  background: #254236;
+  color: #fff;
+  font: 800 8px/1.35 system-ui, sans-serif;
+  text-align: center;
+}
 .map-point-panel { position: absolute; z-index: 720; left: 8px; bottom: 8px; display: flex; flex-direction: column;
   width: min(340px, calc(100% - 16px)); max-height: calc(100% - 16px); box-sizing: border-box; padding: 10px 12px;
   overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line-strong); border-radius: 12px;

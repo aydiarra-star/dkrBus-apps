@@ -2,11 +2,11 @@
  * The representative is an actual member, not a new stop or a routing edge. */
 export const POINT_WIDTH = 60
 export const POINT_HEIGHT = 30
-const dx = POINT_WIDTH + 4, dy = POINT_HEIGHT + 4
 export interface ProjectedPoint<T> { point: T; x: number; y: number }
 export interface PointGroup<T> extends ProjectedPoint<T> { members: T[] }
 
-export function packMapPoints<T>(points: ProjectedPoint<T>[], view: { x: number; y: number }): PointGroup<T>[] {
+export function packMapPoints<T>(points: ProjectedPoint<T>[], view: { x: number; y: number }, markerSize: { width: number; height: number } = { width: POINT_WIDTH, height: POINT_HEIGHT }): PointGroup<T>[] {
+  const dx = markerSize.width + 4, dy = markerSize.height + 4
   // Never let an off-screen representative swallow a point inside the map.
   const inside = ({ x, y }: ProjectedPoint<T>) => x >= 0 && y >= 0 && x < view.x && y < view.y
   const cells = new Map<string, PointGroup<T>[]>()

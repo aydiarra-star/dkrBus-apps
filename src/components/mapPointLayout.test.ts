@@ -17,3 +17,19 @@ describe('séparation des cibles en pixels', () => {
     }
   })
 })
+
+describe('compact map point layout', () => {
+  it('keeps nearby distinct stops separate when compact markers are used', () => {
+    const points = [{ point: 'A', x: 0, y: 0 }, { point: 'B', x: 30, y: 0 }]
+    const groups = packMapPoints(points, { x: 200, y: 100 }, { width: 18, height: 18 })
+    expect(groups).toHaveLength(2)
+    expect(groups.flatMap(group => group.members).sort()).toEqual(['A', 'B'])
+  })
+
+  it('groups coincident stops and preserves every member with compact markers', () => {
+    const points = [{ point: 'A', x: 10, y: 10 }, { point: 'B', x: 10, y: 10 }, { point: 'C', x: 11, y: 10 }]
+    const groups = packMapPoints(points, { x: 200, y: 100 }, { width: 18, height: 18 })
+    expect(groups).toHaveLength(1)
+    expect(groups[0].members.sort()).toEqual(['A', 'B', 'C'])
+  })
+})
