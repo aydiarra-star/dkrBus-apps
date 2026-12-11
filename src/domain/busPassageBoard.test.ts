@@ -99,8 +99,26 @@ describe('time on a bus sign, not a trip planner', () => {
     expect(dirs('ddd','502').map(d => d.label)).toEqual(['Circuit']); expect(dirs('ddd','502A').map(d => d.points.length)).toEqual([1,1])
     expect(dirs('ddd','TAF_TAF').map(d => [d.from,d.to])).not.toContainEqual(['Ouakam','Palais 2'])
   })
+  it('keeps AFTU 68–73 secondary sheets out of the public board and retains only official corridors', () => {
+    const cases = [
+      ['68', 9, 'Terminus Sébikotane', 'Terminus Station Yeumbeul', 'Sens cartographique publié'],
+      ['70', 14, 'Terminus Daroukhane (Keur Serigne Assane)', 'Terminus Jaxaay 2', 'Aller · tracé officiel'],
+      ['71', 18, 'Terminus Keur Massar Extension', 'Terminus Claudel', 'Aller · tracé officiel'],
+      ['72', 22, 'Terminus Guédiawaye (Cité des Enseignants)', 'Terminus Kounoune (Cité Cardinal Thiandoum)', 'Aller · tracé officiel'],
+      ['73', 10, 'Terminus Poste Thiaroye', 'Terminus Lac Rose', 'Aller · tracé officiel'],
+    ] as const
+    for (const [code, count, from, to, label] of cases) {
+      const [out, back] = dirs('aftu', code)
+      expect(out).toMatchObject({ label, from, to, pointKind:'repères', clock:null })
+      expect(out.points).toHaveLength(count)
+      expect(out.reason).toBe('Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée')
+      expect(back.points).toEqual([])
+      expect(back.clock).toBeNull()
+      expect(back.reason).toBe('Retour non confirmé')
+    }
+  })
   it('does not truncate an actual directional window, transpose a return or forget the terminal', () => {
-    for (const [code,counts] of Object.entries({ '70':[58,57], '72':[78,78], '73':[75,75], '79':[92,93], '81':[71,71] })) {
+    for (const [code,counts] of Object.entries({ '79':[92,93], '81':[71,71] })) {
       const [a,b] = dirs('aftu',code); expect([a.points.length,b.points.length]).toEqual(counts)
       expect(a.points).not.toEqual([...b.points].reverse()); expect(get(b,b.points.length-1,'19:00').state).toBe('active')
     }
@@ -109,23 +127,6 @@ describe('time on a bus sign, not a trip planner', () => {
     const [out,back] = dirs('aftu','84'); expect(back.points[0]).toMatch(/Delafosse/); expect(out.points.at(-1)).not.toBe(back.points[0])
     expect([2,3].map(i => get(back,i,'05:50'))).toEqual(Array(2).fill({ state:'active', minutes:1, at:at('05:51'), serviceStarted:true }))
     expect(get(back,72,'07:08:59')).toMatchObject({ minutes:1 }); expect(get(back,72,'07:09')).toMatchObject({ minutes:14 })
-  })
-  it('suit la colonne de la 73 jusqu’au CEM et au terminus, semaine et week-end séparés', () => {
-    const [depot, lac] = dirs('aftu','73'), fri = '2026-11-20', sat = '2026-11-21', sun = '2026-11-22'
-    for (const [dir, weekday, weekend] of [[depot,37,27],[lac,42,30]] as const) {
-      for (const [date, count] of [[fri,weekday],[sat,weekend],[sun,weekend]] as const) {
-        expect(boardDay(dir,at('00:00',date))!.profiles.flatMap(p => p.today)).toHaveLength(count)
-      }
-      expect(get(dir,74,'12:00','2026-12-25')).toEqual({ state:'calendar' })
-    }
-    expect(get(depot,73,'06:52:59',fri)).toMatchObject({ minutes:1, at:at('06:53',fri) })
-    expect(get(depot,74,'06:54',fri)).toMatchObject({ at:at('07:29',fri) }) // not 06:54 plus a headway
-    expect(get(depot,74,'06:54',sat)).toMatchObject({ at:at('07:05',sat) })
-    expect(get(lac,1,'07:05',fri)).toMatchObject({ minutes:1, at:at('07:06',fri) })
-    expect(get(lac,74,'08:21:59',fri)).toMatchObject({ minutes:1, at:at('08:22',fri) })
-    expect(get(lac,74,'23:50',sun)).toEqual({ state:'finished' })
-    expect(get(depot,74,'23:37:59',fri)).toMatchObject({ minutes:1 }); expect(get(depot,74,'23:38',fri).state).toBe('finished')
-    expect(get(depot,74,'23:28',sat).state).toBe('finished')
   })
   it('ne transpose pas les trois repères de Thiaroye en cas de changement de liste, de source ou de créneaux', () => {
     const ready = dirs('aftu','73')[0]
