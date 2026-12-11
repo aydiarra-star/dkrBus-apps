@@ -2337,11 +2337,13 @@ function ExploreMobilityCountdowns({
                     <span className="network-summary-fullname">{network.label}</span>
                   )}
                 </span>
-                {referenceNetwork
-                  ? <ReferencePassage passage={passage} now={now} summaryStatus={status} />
-                  : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
+                {status === 'FINISHED'
+                  ? <span className="network-summary-passage is-finished"><strong>Fin de service</strong></span>
+                  : referenceNetwork
+                    ? <ReferencePassage passage={passage} now={now} summaryStatus={status} />
+                    : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
               </button>
-              {isSelected && (
+              {isSelected && status !== 'FINISHED' && (
                 <div className="network-summary-detail">
                   {referenceNetwork
                     ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
