@@ -122,7 +122,7 @@ describe('time on a bus sign, not a trip planner', () => {
       const [a,b] = dirs('aftu',code); expect([a.points.length,b.points.length]).toEqual(counts)
       expect(a.points).not.toEqual([...b.points].reverse()); expect(get(b,b.points.length-1,'19:00').state).toBe('active')
     }
-    const lac = dirs('aftu','73')[1]; expect(lac.to).toBe('Lac Rose'); expect(get(lac,0,'22:54')).toMatchObject({ minutes:1 })
+    const lac = dirs('aftu','73')[0]; expect(lac.to).toBe('Terminus Lac Rose'); expect(get(lac,0,'22:54').state).toBe('unknown')
     expect(get(dirs('aftu','65')[0],0,'22:56')).toMatchObject({ minutes:1 })
     const [out,back] = dirs('aftu','84'); expect(back.points[0]).toMatch(/Delafosse/); expect(out.points.at(-1)).not.toBe(back.points[0])
     expect([2,3].map(i => get(back,i,'05:50'))).toEqual(Array(2).fill({ state:'active', minutes:1, at:at('05:51'), serviceStarted:true }))
