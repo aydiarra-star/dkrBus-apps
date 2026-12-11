@@ -569,7 +569,7 @@ function TransitMapView({
         </>
       )}
 
-      <MapPointLayer points={points} picking={Boolean(pickingPoint)} />
+      <MapPointLayer points={points} picking={Boolean(pickingPoint)} compact={!journeyFocus} />
     </MapContainer>
   )
 }
