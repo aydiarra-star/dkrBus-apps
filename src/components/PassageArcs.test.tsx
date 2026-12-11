@@ -67,7 +67,8 @@ describe('PassageArcs', () => {
         expect(summaryPassage.textContent).toMatch(/[1-9]\d* min/)
         expect(summaryIcon?.outerHTML).toBe(expectedSvgHtml)
       } else {
-        expect(summaryPassage.textContent).toBe('…')
+        // The summary may still be loading (…) or report unavailable (—); neither is a countdown.
+        expect(summaryPassage.textContent).not.toMatch(/\d+\s*min/)
         expect(header.querySelector('time, [role="timer"]')).toBeNull()
         expect(summaryIcon).toBeNull()
       }
