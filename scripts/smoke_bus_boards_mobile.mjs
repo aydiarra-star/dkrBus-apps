@@ -70,7 +70,8 @@ for (const theme of ['light', 'dark']) {
     // Retain broad line/direction coverage while asserting the new
     // minute-only presentation (rather than the removed seconds sub-clock).
     async function inspectLine(networkName, code) {
-      await network(networkName).click()
+      const networkHeader = network(networkName)
+      if (await networkHeader.getAttribute('aria-pressed') !== 'true') await networkHeader.click()
       await search.fill(code)
       const line = board.locator(`[data-line-code="${code}"]`).first()
       assert.equal(await line.count(), 1, `${networkName} ${code}: fiche trouvée`)
@@ -99,6 +100,7 @@ for (const theme of ['light', 'dark']) {
     for (const code of ['58', '57', '84']) await inspectLine('aftu_tata', code)
     await board.getByRole('button', { name: 'TATA', exact: true }).click()
     await inspectLine('aftu_tata', '60')
+    await board.getByRole('button', { name: 'AFTU', exact: true }).click()
     for (const code of ['1', '53']) await inspectLine('aftu_tata', code)
 
     // During service, the demi-arcs may appear only alongside a primary
