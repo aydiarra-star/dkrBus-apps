@@ -32,12 +32,53 @@ describe('getCurrentBusRouteAudit', () => {
 
   it('does not infer inbound stops from outbound stops', () => {
     const report = getCurrentBusRouteAudit()
+    // Un constat de sens manquant, quel qu'il soit (donnée absente ou fiche
+    // validée non raccordée), ne crée jamais d'arrêt pour l'autre sens.
     const inboundFindings = report.findings.filter((finding) =>
-      finding.direction === 'inbound' && finding.kind === 'MISSING_DIRECTION_STOPS',
+      finding.direction === 'inbound'
+      && (finding.kind === 'MISSING_DIRECTION_STOPS' || finding.kind === 'VALIDATED_SHEET_NOT_WIRED'),
     )
 
     expect(inboundFindings).toHaveLength(BIDIRECTIONAL_BUS_LINES.length - 5)
     expect(inboundFindings.every((finding) => finding.stopCount === 0)).toBe(true)
+  })
+
+  it('distingue une fiche validée non raccordée d’une donnée réellement absente', () => {
+    const report = getCurrentBusRouteAudit()
+    const unwired = report.findings.filter((finding) => finding.kind === 'VALIDATED_SHEET_NOT_WIRED')
+
+    // AFTU 84 et 90 disposent de deux fiches validées complètes.
+    expect([...new Set(unwired.map((finding) => finding.line))].sort()).toEqual(['84', '90'])
+    expect(unwired).toHaveLength(4)
+    expect(unwired.every((finding) => finding.network === 'aftu')).toBe(true)
+    expect(unwired.every((finding) => finding.stopCount === 0)).toBe(true)
+    expect(report.validatedSheetsNotWired).toBe(2)
+
+    // Les fiches validées portent les occurrences exactes, sans être recopiées.
+    const sheet84 = unwired.filter((finding) => finding.line === '84')
+    const sheet90 = unwired.filter((finding) => finding.line === '90')
+    expect(sheet84.every((finding) => finding.validatedSheet?.labels === 73)).toBe(true)
+    expect(sheet90.every((finding) => finding.validatedSheet?.labels === 82)).toBe(true)
+    expect(sheet84[0].validatedSheet?.url).toContain('aftu-84-directions.json')
+    expect(sheet90[0].validatedSheet?.url).toContain('aftu-90-directions.json')
+
+    // Aucune séquence n'est injectée dans le catalogue pour l'occasion.
+    for (const lineNumber of ['84', '90']) {
+      const line = BIDIRECTIONAL_BUS_LINES.find((item) => item.network === 'aftu' && item.line === lineNumber)!
+      expect(line.directions.outbound.stopNames).toEqual([])
+      expect(line.directions.inbound.stopNames).toEqual([])
+    }
+  })
+
+  it('ne signale une donnée absente que lorsqu’aucune fiche validée n’existe', () => {
+    const report = getCurrentBusRouteAudit()
+    const missing = report.findings.filter((finding) => finding.kind === 'MISSING_DIRECTION_STOPS')
+
+    // AFTU 85 reste le cas de donnée réellement absente : aucune fiche validée.
+    expect(missing.some((finding) => finding.line === '85')).toBe(true)
+    expect(missing.every((finding) => finding.validatedSheet === undefined)).toBe(true)
+    // Ni 84 ni 90 ne sont plus présentées comme dépourvues de données.
+    expect(missing.some((finding) => finding.line === '84' || finding.line === '90')).toBe(false)
   })
 
   it('retains network, line, direction and source provenance on every finding', () => {

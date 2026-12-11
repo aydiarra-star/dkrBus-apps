@@ -145,3 +145,36 @@ n'est donc imputable à la PR ; le test est rendu déterministe (heure figée un
 mercredi 11 h 30, `shouldAdvanceTime` pour laisser aboutir la région asynchrone,
 `vi.useRealTimers()` en fin de test). Trois exécutions consécutives de
 `npm test` à l'heure exacte de l'échec donnent 1355/1355.
+
+## Correction du diagnostic interne (avant fusion)
+
+Le panneau `CurrentBusRouteAuditPanel` comptait AFTU 84 et 90 comme « séquence
+d’arrêts absente ou incomplète » (`MISSING_DIRECTION_STOPS`, `stopCount: 0`),
+alors que ces deux lignes disposent de fiches directionnelles validées
+complètes (73/73 et 82/82). Le diagnostic était trompeur : la donnée existe, elle
+n'est simplement pas lue par le registre bidirectionnel.
+
+Trois constats sont désormais distincts, sans changer le catalogue :
+
+| Constat | Signification | Lignes concernées |
+| --- | --- | --- |
+| `VALIDATED_SHEET_NOT_WIRED` | Fiche validée disponible, non raccordée au registre | AFTU 84, AFTU 90 |
+| `MISSING_DIRECTION_STOPS` | Aucune séquence, ni catalogue ni fiche validée | AFTU 85, etc. |
+| `DIRECTION_NOT_VERIFIED` | Séquence présente mais aucun document validé | inchangé |
+
+Mise en œuvre :
+
+- la fiche validée est **lue** via `validatedDirectionalSheet()`, jamais recopiée ;
+  le catalogue garde `stopNames: []` pour 84 et 90, et un test le vérifie ;
+- le constat porte le nombre d'occurrences et le lien de la fiche de référence ;
+- le résumé expose « Fiches validées non raccordées » et un filtre dédié ;
+- le libellé « absente ou incomplète » devient « Séquence d’arrêts absente »,
+  réservé aux cas réellement dépourvus de données.
+
+Aucun autre affichage ni comportement validé n'est modifié : `completeLines`
+reste à 5, `DIRECTION_NOT_VERIFIED` reste à 218, et aucune séquence n'entre dans
+le catalogue.
+
+Tests ajoutés : 8 assertions d'audit (`bidirectionalRouteAudit.test.ts`),
+3 cas de registre (`currentBusRouteAudit.test.ts`), 2 cas de rendu
+(`CurrentBusRouteAuditPanel.test.tsx`). Suite complète : 149 fichiers / 1362 tests.

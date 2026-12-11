@@ -104,6 +104,41 @@ describe('CurrentBusRouteAuditPanel', () => {
 
 })
 
+it('distingue fiche validée non raccordée, donnée absente et sens non vérifié', async () => {
+  render(<CurrentBusRouteAuditPanel />)
+
+  // Le vocabulaire trompeur « absente ou incomplète » ne doit plus qualifier
+  // une ligne qui dispose d'une fiche validée.
+  expect(screen.getAllByText(/Fiches validées non raccordées/).length).toBeGreaterThan(0)
+  expect(screen.getByText(/donnée réellement absente/)).toBeTruthy()
+  expect(screen.getByText(/sens documenté mais non vérifié/)).toBeTruthy()
+
+  const unwired = screen.getByRole('button', { name: 'Fiches validées non raccordées' })
+  fireEvent.click(unwired)
+  expect(unwired.getAttribute('aria-pressed')).toBe('true')
+
+  // AFTU 84 et 90 apparaissent avec leur fiche validée, jamais comme vides.
+  const cards = screen.getAllByText(/Fiche validée disponible, non raccordée au catalogue/)
+  expect(cards.length).toBe(4)
+  expect(screen.getAllByRole('link', { name: 'Ouvrir la fiche directionnelle validée' }).length).toBe(4)
+  expect(screen.getAllByText(/^AFTU 84$/).length).toBeGreaterThan(0)
+  expect(screen.getAllByText(/^AFTU 90$/).length).toBeGreaterThan(0)
+  expect(screen.getAllByText(/Fiche validée de référence : 73 occurrences/).length).toBe(2)
+  expect(screen.getAllByText(/Fiche validée de référence : 82 occurrences/).length).toBe(2)
+})
+
+it('ne présente plus AFTU 85 comme raccordable à une fiche validée', async () => {
+  render(<CurrentBusRouteAuditPanel />)
+
+  const unwired = screen.getByRole('button', { name: 'Fiches validées non raccordées' })
+  fireEvent.click(unwired)
+  expect(screen.queryAllByText(/^AFTU 85$/)).toHaveLength(0)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Arrêts manquants' }))
+  expect(screen.getAllByText(/^AFTU 85$/).length).toBeGreaterThan(0)
+  expect(screen.getAllByText(/Séquence d’arrêts absente/).length).toBeGreaterThan(0)
+})
+
 it('shows the undated summary only as a review, without a synthetic countdown', () => {
   render(<CurrentBusRouteAuditPanel />)
   const sheet = screen.getByText('Relevé communiqué · DDD 218 et AFTU 73 vers Niague').closest('details')!
