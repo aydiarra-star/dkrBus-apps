@@ -1,3 +1,5 @@
+> **Rectificatif d'état — 11 décembre 2026 :** les trois correspondances BRT↔DDD, BRT↔AFTU et DDD↔AFTU décrites ci-dessous correspondent à une décision documentaire/historique. Elles ne sont **pas présentes comme transferts admis dans le graphe voyageurs actuellement chargé**. Le dataset actif identifie un quai de descente BRT à Petersen, mais ne contient pas les patterns, bindings de quai et cheminements de montée/descente DDD/AFTU requis pour proposer ces changements. Le `walkM: 0` du planner historique ne représente pas une marche réelle et ne peut pas être réutilisé comme preuve. Voir [le suivi #358](https://github.com/aydiarra-star/dkrBus-apps/issues/358) et `src/data/reviewedPassengerLinks.ts`.
+
 # Correspondances documentées — pôle d’échange Petersen
 
 Date : 16 novembre 2026
