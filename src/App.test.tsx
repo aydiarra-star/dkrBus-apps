@@ -1804,7 +1804,10 @@ describe('barre de recherche du Trajet', () => {
     // vérifie qu'il est dit, pas qu'il est dit une seule fois.
     expect(screen.getAllByText(/sans correspondance/i).length).toBeGreaterThan(0)
     expect(screen.getByText(/Départ programmé · 6 min/i)).toBeTruthy()
-    expect(document.querySelectorAll('.journey-countdown .station-board-double-apostrophe')).toHaveLength(1)
+    // Correction post-#354 validée : le compte à rebours voyageur n'affiche
+    // plus d'arc. Les demi-arcs restent réservés aux décomptes de service
+    // actif des tableaux horaires, jamais à la fiche d'itinéraire.
+    expect(document.querySelectorAll('.journey-countdown .station-board-double-apostrophe')).toHaveLength(0)
   })
 })
 
