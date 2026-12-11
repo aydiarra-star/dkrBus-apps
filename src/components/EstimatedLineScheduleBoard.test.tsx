@@ -89,7 +89,7 @@ describe('panneaux voyageurs des bus', () => {
     fireEvent.click(body); expect(opened(container).at(-1)?.textContent).toMatch(/HLM Grand Médine/)
   })
   it('reste sans arc avant l’ouverture; après fermeture, ne projette pas demain', () => {
-    vi.setSystemTime(new Date('2026-11-19T04:20:00Z'))
+    vi.setSystemTime(new Date('2026-11-19T03:20:00Z'))
     const { container } = withEstimates(<EstimatedLineScheduleBoard network="ddd" />)
     const [a,b] = buttons(container,'7').slice(2); expect(value(a)).toMatch(/^[1-9]\d* min$/); expect(value(b)).toMatch(/^[1-9]\d* min$/)
     expect(a.querySelector('.station-board-double-apostrophe')).toBeNull(); expect(b.querySelector('.station-board-double-apostrophe')).toBeNull()
