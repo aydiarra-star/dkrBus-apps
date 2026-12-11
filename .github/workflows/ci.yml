@@ -162,6 +162,9 @@ jobs:
           node scripts/audit_passenger_transfers.mjs --at 2026-11-19T19:00 --markdown > "$RUNNER_TEMP/pieces.md"
           cmp docs/pieces-par-sens.md "$RUNNER_TEMP/pieces.md"
 
+      - name: Validate additive bus coverage triage artifacts
+        run: node --test scripts/validate_dakar_bus_triage.node-test.mjs
+
       - name: Check AFTU/TATA source coverage audit
         run: node --check scripts/audit_aftu_tata_directional_coverage.mjs
 
@@ -282,6 +285,84 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # Research-only snapshot of a public catalogue file. It is not a production feed.
+      - name: Fetch public 221 transport dataset (research branch only)
+        if: github.head_ref == 'research/accelerate-network-coverage-schedules-gps-2026-12-10' || github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        run: node scripts/fetch_public_221_transport_dataset.mjs
+
+      - name: Upload public 221 transport snapshot for review
+        if: always() && (github.head_ref == 'research/accelerate-network-coverage-schedules-gps-2026-12-10' || github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-221-transport-research-snapshot
+          path: artifacts/public-221-transport/
+          if-no-files-found: error
+          retention-days: 30
+
+      # Public ODbL route/stop/coordinate evidence; keep the four CSV schemas separate.
+      - name: Fetch public Hugging Face Dakar bus network dataset
+        id: hf_dakar
+        if: github.head_ref == 'research/accelerate-network-coverage-schedules-gps-2026-12-10' || github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        continue-on-error: true
+        run: python scripts/fetch_public_hf_dakar_network.py
+
+      - name: Upload public Hugging Face Dakar network snapshot
+        if: always() && (github.head_ref == 'research/accelerate-network-coverage-schedules-gps-2026-12-10' || github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-hf-dakar-network-research-snapshot
+          path: artifacts/public-hf-dakar-network/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Test public Dakar route crosswalk helpers
+        run: python -m unittest scripts.test_compare_public_hf_dakar_network
+
+      - name: Test conservative public geostop to DDD ArcGIS spatial crosswalk
+        run: python -m unittest scripts.test_compare_public_hf_geostops_arcgis
+
+      - name: Build current bus inventory for source crosswalk
+        if: steps.hf_dakar.outcome == 'success'
+        run: node scripts/audit_bus_networks.mjs --output artifacts/public-hf-dakar-network/current-inventory.json
+
+      - name: Compare public routes and stop names with the current inventory
+        if: steps.hf_dakar.outcome == 'success'
+        run: python scripts/compare_public_hf_dakar_network.py --source-dir artifacts/public-hf-dakar-network --inventory artifacts/public-hf-dakar-network/current-inventory.json
+
+      - name: Compare public geostop coordinates with DDD ArcGIS stops (research only)
+        if: steps.hf_dakar.outcome == 'success'
+        run: |
+          python scripts/compare_public_hf_geostops_arcgis.py \
+            --hf-stops artifacts/public-hf-dakar-network/arrets_geo.csv \
+            --ddd-stops artifacts/ddd/arcgis-2024-extract/stops.geojson \
+            --output-dir artifacts/public-hf-dakar-network/ddd-spatial-crosswalk
+
+      - name: Upload public network crosswalk review
+        if: always() && (github.head_ref == 'research/accelerate-network-coverage-schedules-gps-2026-12-10' || github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-hf-dakar-network-crosswalk-review
+          path: artifacts/public-hf-dakar-network/
+          if-no-files-found: warn
+          retention-days: 30
+
+      # One low-volume, unauthenticated AIS query; never interpret nearby ships as bus GPS.
+      - name: Check public Dakar-area AIS query
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        id: dakar_ais
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/fetch_public_dakar_ais_snapshot.mjs
+
+      - name: Upload public Dakar-area AIS snapshot
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-dakar-ais-research-snapshot
+          path: artifacts/public-dakar-ais/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Check pedestrian graph extractor
         run: node --check scripts/export_dakar_pedestrian_network.mjs
       - name: Check Dakar bus route relation PBF extractor
@@ -396,6 +477,21 @@ jobs:
           npm install --prefix "$BROWSER_TOOLS" --no-save --ignore-scripts playwright-core@1.65.1
           CHROMIUM_PATH="$(command -v google-chrome)" npm run smoke:arena
 
+      - name: Verify public Gorée live page without sharing device location
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        env:
+          BROWSER_TOOLS: ${{ runner.temp }}/map-browser
+        run: CHROMIUM_PATH="$(command -v google-chrome)" node scripts/smoke_public_gore_live_page.mjs
+
+      - name: Upload public Gorée browser evidence
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-goree-live-browser-evidence
+          path: artifacts/public-gore-live-browser/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Run frontend and local data tests (no GTFS feed required)
         run: npm run test:all
 
@@ -505,4 +601,111 @@ jobs:
           name: ddd-osm-217-218-219-228
           path: artifacts/ddd/osm-217-218-219-228/
           if-no-files-found: error
+          retention-days: 30
+
+  public_gps_research:
+    name: Public GPS and AIS source checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Test public vessel position identity, freshness and provenance gates
+        run: node --test scripts/fetch_public_voydar_vessel_candidates.node-test.mjs scripts/public_vesseltrack_ais_validation.node-test.mjs
+
+      - name: Check public AIS collection scripts
+        run: |
+          node --check scripts/fetch_public_voydar_vessel_candidates.mjs
+          node --check scripts/fetch_public_vesseltrack_dakar_ais.mjs
+          node --check scripts/smoke_public_gore_live_page.mjs
+
+      - name: Test Senegal public realtime feed catalog parser
+        run: node --test scripts/fetch_public_mobility_database_senegal.node-test.mjs
+
+      - name: Test Open Waters public AIS position identity and freshness gates
+        run: node --test scripts/fetch_public_openwaters_dakar_ais.node-test.mjs
+
+      - name: Check Open Waters public AIS fetcher
+        run: node --check scripts/fetch_public_openwaters_dakar_ais.mjs
+
+      - name: Query anonymous Open Waters AIS snapshot near Dakar
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/fetch_public_openwaters_dakar_ais.mjs
+
+      - name: Check Senegal public realtime feed catalog fetcher
+        run: node --check scripts/fetch_public_mobility_database_senegal.mjs
+
+      - name: Query public Mobility Database catalog for Senegal realtime feeds
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/fetch_public_mobility_database_senegal.mjs
+
+      - name: Test public Mobility Database CSV parser
+        run: node --test scripts/public_mobility_database_csv.node-test.mjs
+
+      - name: Check public Mobility Database CSV fetcher
+        run: node --check scripts/fetch_public_mobility_database_senegal_csv.mjs
+
+      - name: Query public Mobility Database CSV for Senegal GTFS-Realtime feeds
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node scripts/fetch_public_mobility_database_senegal_csv.mjs
+
+      - name: Query public no-key vessel profiles for Dakar-Gorée AIS candidates
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/fetch_public_voydar_vessel_candidates.mjs
+
+      - name: Query documented public VesselTrack AIS endpoints for Dakar-Gorée
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node scripts/fetch_public_vesseltrack_dakar_ais.mjs
+
+      - name: Test public Gorée live-tracking page inspector and GPS row sanitizer
+        run: node --test scripts/public_gore_tracking_page_inspector.node-test.mjs scripts/public_gore_supabase_validation.node-test.mjs
+
+      - name: Test public Gorée anonymous GPS table permission probe
+        run: node --test scripts/check_public_gore_supabase_read_permissions.node-test.mjs
+
+      - name: Check public Gorée anonymous GPS table permission probe
+        run: node --check scripts/check_public_gore_supabase_read_permissions.mjs
+
+      - name: Inspect advertised public Dakar-Gorée live-tracking page
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/inspect_public_gore_tracking_page.mjs
+
+      - name: Check anonymous read permission for public Gorée GPS tables (no rows downloaded)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/check_public_gore_supabase_read_permissions.mjs
+
+      - name: Upload public AIS evidence
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/research/accelerate-network-coverage-schedules-gps-2026-12-10'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-gps-ais-evidence
+          path: |
+            artifacts/public-voydar-vessel-check/
+            artifacts/public-vesseltrack-dakar-ais/
+            artifacts/public-gore-tracking-page/
+            artifacts/public-gore-supabase-read-check/
+            artifacts/public-mobility-database-senegal/
+            artifacts/public-mobility-database-senegal-csv/
+            artifacts/public-openwaters-dakar-ais/
+          if-no-files-found: warn
           retention-days: 30
