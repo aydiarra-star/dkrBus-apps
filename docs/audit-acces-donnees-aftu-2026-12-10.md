@@ -178,3 +178,19 @@ le catalogue.
 Tests ajoutés : 8 assertions d'audit (`bidirectionalRouteAudit.test.ts`),
 3 cas de registre (`currentBusRouteAudit.test.ts`), 2 cas de rendu
 (`CurrentBusRouteAuditPanel.test.tsx`). Suite complète : 149 fichiers / 1362 tests.
+
+## Fusion et déploiement
+
+- PR **#353 fusionnée** le 2026-12-11 (`c3a244b`), checks verts avant fusion :
+  `Build, tests and dependency audit`, `Verify private GTFS ingest function`,
+  `Verify private GTFS worker database migration`, `audit`,
+  `Optional DDD OSM relation evidence`. `MERGEABLE` / `CLEAN`.
+- CI sur `main` après fusion : **succès** (run `48717392015`).
+- Déploiement GitHub Pages : **succès** (run `48717392079`, étapes `build` et
+  `deploy` vertes).
+- Vérification de l'artefact publié : `index-DFc1Hts0.js` et
+  `route-audit-Dt-7rjD4.js` ont les empreintes exactes de la build locale, et le
+  chunk d'audit publié contient bien `Fiche validée disponible, non raccordée au
+  catalogue`, `Fiches validées non raccordées` et `validated-sheet-not-wired`.
+- Application servie en local sur l'artefact déployé : `index.html` et les deux
+  chunks répondent HTTP 200, et la fiche AFTU 90 y est présente.
