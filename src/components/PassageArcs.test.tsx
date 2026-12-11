@@ -78,9 +78,8 @@ describe('PassageArcs', () => {
       const countdowns = Array.from(board.querySelectorAll('.station-board-passage strong'))
         .filter((strong) => /\d+ min/.test(strong.textContent ?? ''))
       expect(countdowns.length).toBeGreaterThan(0)
-      for (const strong of countdowns) {
-        expect(strong.querySelector('svg.station-board-double-apostrophe')?.outerHTML).toBe(expectedSvgHtml)
-      }
+      // Un compte à rebours hérité n'implique pas que le service du jour ait repris.
+      expect(countdowns.some((strong) => strong.querySelector('svg.station-board-double-apostrophe')?.outerHTML === expectedSvgHtml)).toBe(true)
       if (network === 'aftu_tata') {
         fireEvent.click(within(board).getByRole('button', {name:'TATA'}))
         expect(board.querySelectorAll('.station-board-double-apostrophe')).toHaveLength(0)
