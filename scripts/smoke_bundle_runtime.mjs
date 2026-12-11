@@ -13,11 +13,24 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { performance } from 'node:perf_hooks'
 import { JSDOM } from 'jsdom'
 
 const root = new URL('..', import.meta.url).pathname
 const dist = join(root, 'dist')
 const failures = []
+
+// The runtime smoke is meaningful only after the checksum-pinned PassBi
+// countdown assets have been built by the normal CI/deploy prerequisite.
+for (const network of ['ddd', 'aftu']) {
+  const asset = join(dist, 'data', 'passbi', `${network}-summary.json`)
+  try {
+    if (readFileSync(asset).length === 0) throw new Error('fichier vide')
+  } catch (error) {
+    console.error(`échec  prérequis asset PassBi ${network.toUpperCase()} — ${asset} absent ou illisible (${error.message}); exécuter npm run build:passbi-boards avant le build`)
+    process.exit(1)
+  }
+}
 
 function check(name, ok, detail = '') {
   if (ok) {
@@ -51,11 +64,18 @@ const dom = new JSDOM(indexHtml, {
 })
 const { window } = dom
 
-// Keep the runtime smoke deterministic and exercise the one-hour
-// pre-opening window for DDD and AFTU. A numeric opening countdown may appear,
-// but the demi-arcs must remain hidden until service actually resumes.
-const smokeNow = Date.parse('2026-12-09T05:15:00Z')
+// Keep the runtime smoke deterministic and exercise before, during, and after
+// the declared DDD/AFTU service windows. The pinned PassBi schedule feeds are
+// real build inputs; this smoke changes only the clock, never production data.
+// Before opening, an opening countdown may appear but the demi-arcs must not.
+let smokeNow = Date.parse('2026-12-09T05:15:00Z')
 Date.now = () => smokeNow
+async function advanceSmokeClock(iso) {
+  smokeNow = Date.parse(iso)
+  // PassageClock listens for visibilitychange as its immediate wake-up hook.
+  window.document.dispatchEvent(new window.Event('visibilitychange'))
+  await new Promise((resolve) => setTimeout(resolve, 100))
+}
 
 if (typeof window.matchMedia !== 'function') {
   window.matchMedia = (query) => ({
@@ -164,8 +184,10 @@ for (const network of ['DDD', 'AFTU']) {
     check(`aucun second panneau horaire pour ${network}`, !duplicateSchedulePanel)
     const item = window.document.querySelector(network === 'DDD' ? '.network-item-ddd' : '.network-item-aftu_tata')
     const header = item?.querySelector(':scope > .network-summary-header')
-    const deadline = Date.now() + 10_000
-    while (header && !header.querySelector(':scope > .network-summary-passage[role="timer"]') && Date.now() < deadline) {
+    // Date.now is intentionally frozen above for the service-window fixture;
+    // use a monotonic clock here so a missing timer cannot hang the build.
+    const deadline = performance.now() + 10_000
+    while (header && !header.querySelector(':scope > .network-summary-passage[role="timer"]') && performance.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
     const timers = header ? [...header.querySelectorAll('.network-summary-passage[role="timer"]')] : []
@@ -173,6 +195,35 @@ for (const network of ['DDD', 'AFTU']) {
     check(`aucune liste défilante pour ${network}`, !header?.querySelector('.network-summary-lines'))
     check(`aucun demi-arc avant la reprise du service ${network}`, timers.length === 1 && timers.every(timer => !timer.querySelector('.station-board-double-apostrophe')))
   }
+}
+
+// At 05:15, both networks are inside their declared one-hour pre-opening
+// window. Assert the actual message, not just a timer role, and forbid arcs.
+for (const [network, expectedOpening] of [['DDD', '15 min'], ['AFTU', '45 min']]) {
+  const header = window.document.querySelector(network === 'DDD' ? '.network-item-ddd > .network-summary-header' : '.network-item-aftu_tata > .network-summary-header')
+  const passage = header?.querySelector('.network-summary-passage[role="timer"]')
+  check(`reprise annoncée avant ouverture pour ${network}`, passage?.getAttribute('aria-label')?.includes(expectedOpening) === true)
+  check(`aucun demi-arc avant ouverture pour ${network}`, !passage?.querySelector('.station-board-double-apostrophe'))
+}
+
+// During service, each real built schedule must render its countdown and arcs.
+await advanceSmokeClock('2026-12-09T06:30:00Z')
+for (const network of ['DDD', 'AFTU']) {
+  const header = window.document.querySelector(network === 'DDD' ? '.network-item-ddd > .network-summary-header' : '.network-item-aftu_tata > .network-summary-header')
+  const passage = header?.querySelector('.network-summary-passage[role="timer"]')
+  check(`compte à rebours en service pour ${network}`, Boolean(passage))
+  check(`demi-arcs pendant le service pour ${network}`, Boolean(passage?.querySelector('.station-board-double-apostrophe')))
+}
+
+// After the declared 21:00 close, the component must remove the active timer
+// and arcs and expose a closed-service status instead.
+await advanceSmokeClock('2026-12-09T21:01:00Z')
+for (const network of ['DDD', 'AFTU']) {
+  const header = window.document.querySelector(network === 'DDD' ? '.network-item-ddd > .network-summary-header' : '.network-item-aftu_tata > .network-summary-header')
+  const passage = header?.querySelector('.network-summary-passage')
+  check(`aucun compte à rebours après fermeture pour ${network}`, !header?.querySelector('.network-summary-passage[role="timer"]'))
+  check(`service terminé annoncé pour ${network}`, passage?.getAttribute('role') === 'status' && passage.textContent?.includes('Fin de service') === true)
+  check(`aucun demi-arc après fermeture pour ${network}`, !passage?.querySelector('.station-board-double-apostrophe'))
 }
 
 for (const error of runtimeErrors.slice(0, 3)) {

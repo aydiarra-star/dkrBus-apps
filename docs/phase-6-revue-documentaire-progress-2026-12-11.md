@@ -1,0 +1,70 @@
+# Phase 6 — reprise de la revue documentaire (avancement du 2026-12-11)
+
+## État après les consultations des quatre tranches
+
+Le tracker distingue toujours une identité DDD/AFTU/TATA par numéro et les consultations effectives des simples références connues. Après vingt-cinq consultations directes de fiches AFTU en quatre tranches, dont une ligne déjà ouverte antérieurement : **43 identités ouvertes et 133 non ouvertes sur 176**. La revue de toutes les lignes n’est pas terminée.
+
+Le registre externe a été régénéré : **411 associations, 238 URL distinctes, 59 associations marquées consultation effective le 2026-12-11**. Le total d’associations ne représente ni le nombre de fiches vérifiées ni le nombre de lignes complètes. L’ajout de vingt-cinq consultations fraîches n’a pas modifié les 411 clés existantes, car ces URL étaient déjà présentes comme références archivées; elles sont maintenant distinguées de ces anciennes mentions.
+
+### Sources opérateur AFTU ouvertes individuellement pendant les quatre tranches
+
+Pages ouvertes le 11 décembre 2026; les dates de publication ci-dessous sont affichées par le site. Les descriptions sont des repères/itinéraires publiés dans un seul ordre; aucun retour indépendant, tableau d’horaires ou fréquence n’apparaît dans le contenu consulté. Elles restent donc **PARTIELLES** et ne sont pas transposées en horaires ni dans le catalogue voyageur.
+
+| Ligne | Publication affichée | Extrémités annoncées | Source / résultat direct |
+|---|---|---|---|
+| 1 | 18 mai 2026 | Gare Lat Dior – Espace HLM Grand Médine (face autoroute) | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-1/). L’ordre publié passe par Rue Sandiniery, Rue de la Somme, Rue de Reims prolongée, Dardanelles, Blaise Diagne, Gueule Tapée, Rue 34, Rue 34, Rue 9bis, Rue 11, Rue 9, Rue Abebebikila, Niary Tally, Bourguiba, Jet d’Eau, Liberté VI, VDN et HLM Grand Médine. La répétition « Rue 34 » est dans la source et reste conservée; elle n’est pas dédoublonnée comme une erreur présumée. |
+| 2 | 19 mai 2026 | Route principale des Parcelles Assainies – Gare Petersen | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-2/). La fiche signale localement Rue 39 avec retour par Rue 17 et Rue 25 avec retour par Rue 37; elle ne donne pas la liste complète du retour indépendamment. |
+| 3 | 21 mai 2026 | Yoff-Village – Gare Petersen | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-3/). Repères publiés : autoroute Seydina Limamoulaye, Aéroport LSS, route/village de Ngor, route de l’aéroport, Mamelles, Cité ASECNA, Ouakam, route de Ouakam, avenue Cheikh Anta Diop, Blaise Diagne, Émile Badiane, rue Mangin, Petersen. |
+| 4 | 21 mai 2026 | Yoff-Village – Petersen | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-4/). Repères publiés : autoroute Seydina Limamoulaye, échangeur de la Foire, VDN, carrefour Seydou N Tall, Cheikh Anta Diop, Blaise Diagne, Émile Badiane, rue Mangin, Petersen. |
+| 5 | 21 mai 2026 | Gare des Parcelles Assainies – Petersen | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-5/). La fiche cite Rue 39 / retour Rue 17 et Rue 25 / retour Rue 37, sans séquence complète du retour. |
+| 24 | 21 mai 2026 | Notaire (Guédiawaye) – Université Cheikh Anta Diop | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-24/). Repères publiés : Sapeurs-Pompiers de GW, prolongement rue 10, route des Niayes, Tally Boubess, sortie Pikine, autoroute, échangeur Hann, Front de Terre, Bourguiba, Seydou N Tall, Cheikh Anta Diop, UCAD. |
+| 25 | 21 mai 2026 | Gare des Parcelles Assainies – Gare Petersen | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-25/). Repères publiés : route principale des Parcelles Assainies, École Dior, carrefour HLM Grand Médine/Diamalaye, VDN prolongée, échangeur de la Foire, VDN, carrefour Seydou N Tall, Cheikh Anta Diop, Blaise Diagne, Émile Badiane, rue Mangin, Petersen. |
+| 26 | 21 mai 2026 | Gare des Parcelles Assainies – Guédiawaye | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-26/). Repères publiés : Groupement national des sapeurs-pompiers, unités de voisinage 10/11/7/8, Case de Camberène, unités 5/6/4/3/2, route des Niayes, croisement Béthio, Guédiawaye. |
+| 27 | 24 juin 2026 | Marché Boubess – Gare Petersen | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-27/). Repères publiés : stade Amadou Barry, Djiddah Thiaroye Kao, UE 02, rue Cheikh Ahmadou Bamba prolongée, Pikine Ouest, cité Lobatt Fall, RN1, Camberène, autoroute, Patte d’Oie, rocade Fann Bel Air, SCOA, avenue Malick Sy, port, allées Papa Gueye Fall, rue Marsat, Petersen. |
+| 28 | 25 juin 2026 | Hamo V/VI – Gare Petersen | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-28/). Repères publiés : Hamo IV, croisement Dial Mbaye, Marché Jeudi, Cité Enseignants, Hamo III, croisement Cheikh Béthio, Pharmacie Golf, Cité Fadia, Case Bi, Camberène, Patte d’Oie, Petersen. |
+| 29 | 27 juin 2026 | Cité Nations Unies (Camberène) – Gare Petersen | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-29/). Repères publiés : Golf, Cinéma Parcelles, route des Niayes, rond-point Camberène (Case Bi), Niayes prolongée, pont Stade LSS, Hyacinthe Thiandoum, Liberté VI, piste d’envol, Sacré-Cœur, Bourguiba, Seydou N Tall, Cheikh Anta Diop, Blaise Diagne, Petersen. |
+| 30 | 27 juin 2026 | Gadaye (Guédiawaye) – Gare de Colobane | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-30/). Un seul itinéraire publié avec Wakhinane Nimzatt (rue 212), Marché Ndiarème, rue Cheikh Wade, Sam Notaire, Stade Amadou Barry, Lycée Canada, route des Niayes, Case-Ba/Camberène, Liberté VI, Dieuppeul/Derkle, Niaritally, Bopp, Cité Port, rocade Fann–Bel Air; aucun retour indépendant ni grille horaire. |
+| 31 | 27 juin 2026 | Tally Icotaf × Route des Niayes (Pikine) – Hôpital Abass Ndao | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-31/). Itinéraire publié via sortie Pikine, Khourounar, Cité Lobatt Fall, branche est autoroute, Patte d’Oie, pont Stade LSS, Hyacinthe Thiandom, Liberté VI, piste d’envol, Sacré-Cœur, Dial Diop, canal Gueule Tapée; pas de retour indépendant ni grille horaire. |
+| 32 | 27 juin 2026 | SAHM – Serigne Assane | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-32/). Itinéraire publié via Maison du Parti, HLM, Cité des Eaux, autoroute, Camberène, Lobatt Fall, Tally Boumack, route des Niayes, Canada, Corniche, Hamo 6; aucun retour indépendant ni grille horaire. |
+| 33 | 27 juin 2026 | Colobane – Serigne Assane | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-33/). Itinéraire publié via Maison du Parti, HLM, Front de Terre, Kharyalla, Liberté 6, HLM Grand Yoff, Pont de l’Émergence, Case-Ba, Fadia, Golf, PAI, Lycée Canada, Stade Amadou Barry, Lycée Limamoulaye, Marché Boubess; aucun retour indépendant ni grille horaire. |
+| 34 | 27 juin 2026 | Nord-Foire – Lat-Dior | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-34/). Repères publiés : VDN, deux voies Liberté 6, Sacré-Cœur, rue 10 Grand Dakar, Zone B, Sham, Poste Médina, Blaise Diagne, Lat-Dior. |
+| 35 | 28 juin 2026 | Pikine Texaco – Ngor | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-35/). Repères publiés : Tally Boumack, Khourounar, Cité Lobatt Fall, RN, Camberène, Patte d’Oie, Yoff, Aéroport, Ngor. |
+| 36 | 29 juin 2026 | Marché Ndiarème – Ngor | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-36/). Repères publiés : parc Lambaye, quartier Cheikh Wade, deux voies Notaire, arrêt Dial Mbaye, Cité Enseignants, croisement Béthio, Pharmacie Golf, unité 3/Cinéma, Case-Ba, Parcelles Assainies, Église, caserne des sapeurs-pompiers, École Dior, Centre aéré BCEAO, Yoff Village, Aéroport, Ngor. |
+| 37 | 29 juin 2026 | Terminus APIX – UCAD (Claudel) | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-37/). Itinéraire publié par Tivaouane Peulh, Cité SOTRAC, Aïnoumady, Keur Massar, MTOA, Malika, VDN, Gadaye, terminus 49 et terminus 30/42, Hamo VI, Guédiawaye, rue 10 Pikine, Technopole, Camberène, Maristes, Hann, Colobane, Fass, Gueule Tapée, Abass Ndao et Fann; aucun retour indépendant ni horaire. |
+| 38 | 29 juin 2026 | Cité Enseignants – SAHM | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-38/). Repères publiés dans un sens : PAI, Golf/Fadia, Case-Ba, Patte d’Oie, Grand Yoff, Castors, Bourguiba, École de Police, rond-point Fann, UCAD; pas de retour indépendant ni horaire. |
+| 39 | 29 juin 2026 | Lat-Dior – Diamalaye | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-39/). Repères publiés : Poste Médine, rue 6, Gueule Tapée/Claudel, École normale, Bourguiba, Castors, Liberté 6, Marché Grand Yoff, Pont de l’Émergence, Police Parcelles, croisement 22, Dior; pas de retour indépendant ni horaire. |
+| 40 | 29 juin 2026 | Grand Mbao – Petersen | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-40/). Un seul itinéraire est publié via RN1, Fass Mbao, Poste Thiaroye, Yarakhe, Maristes, échangeur Hann, autoroute et Colobane; pas de retour indépendant ni horaire. |
+| 42 | 30 juin 2026 | Gadaye – Ouakam Baye | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-42/). Repères : Corniche Guédiawaye, Cité des Enseignants, croisement Béthio, route des Niayes, Case-Ba, Police des Parcelles, Tally Boubess, VDN, ancienne piste d’envol, avenue Cheikh Anta Diop, marché de Ouakam, Boutikou Diallo; pas de retour indépendant ni horaire. |
+| 43 | 30 juin 2026 | Ouakam – Thierno Ndiaye | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-43/). Un seul ordre via siège Expresso Ouakam, École normale, Bourguiba, rue 10 Grand Dakar, HLM, Cité des Eaux, Pont Hann, autoroute, Bountou Pikine, Tally Boubess, Police Thiaroye et Tally Diallo; pas de retour indépendant ni horaire. |
+| 44 | 30 juin 2026 | Grand Mbao – Ouakam | [Fiche AFTU](https://aftu-senegal.org/map/dakar-urbain-ligne-44/). Un seul ordre via RN1, Fass/Sicap Mbao, Diamaguène, Poste Thiaroye, autoroute, Patte d’Oie, Pont de l’Émergence, Foire, ancienne piste et Mermoz; pas de retour indépendant ni horaire. |
+
+Ces repères transcrivent le texte publié, non nécessairement chaque point d’arrêt embarquement/débarquement. Ils ne constituent pas des séquences Aller/Retour indépendantes. Les horaires, calendriers et fréquences par ligne restent absents de ces fiches.
+
+### Relecture AFTU prioritaire
+
+- **AFTU 58** : la fiche AFTU directe (publication affichée 7 juillet 2026, [source](https://aftu-senegal.org/map/dakar-urbain-ligne-58/)) affiche un unique texte : Fass Mbao (Rail-Ba) – RN1 – Fass Mbao – Sicap Mbao – Diamaguène – Poste Thiaroye – péage – échangeur Hann – avenue Bourguiba – École normale – UCAD – Terminus SHAM. Elle ne présente ni liste retour indépendante, ni horaire/fréquence. Cette description est maintenue distincte de la référence utilisateur COMICO Yeumbeul ↔ Sham/SAHM, retour 49 arrêts, fréquence communiquée 9 min et des autres références du dépôt; aucune divergence n’est arbitrée par cette seule fiche. Le PR #361 portant séparément les 49 arrêts utilisateur a été constaté comme fusionné sur `main`; il n’est pas présent dans le HEAD local de cette branche.
+- **AFTU 57** : fiche AFTU directe relue : corridor Rufisque Gouye Mouride → Rond-point Liberté 6 et repères publiés; pas d’horaires. L’ordre et les assertions de TransitRun restent à comparer comme source secondaire, pas de fusion de listes.
+- **AFTU 64** : la fiche directe publiée le 8 juillet 2026 affiche une description Diamniadio → Notaire via Bargny, Thiawlène, boulevard Maurice Gueye, Dioutyba, Keur Mbaye Fall, croisement Keur Massar, Poste Thiaroye, Bountou Pikine, Tally Boumack, route des Niayes, Tribunal de Pikine, croisement PAI et Terminus 72. Cette page n’apporte pas d’horaire ni de retour indépendant et reste distincte des variantes TransitRun et de l’index.
+- **AFTU 87/89** : une nouvelle tentative de lecture directe des URL candidates AFTU le 11 décembre a encore renvoyé « Failed to fetch page ». Elles restent NON OUVERTE; cet échec de récupération ne prouve ni l’absence des fiches ni leur contenu.
+
+## Documentation de la progression
+
+Le tracker `docs/progression-fiches-individuelles-ddd-aftu-tata-2026-12-11.csv` a été mis à jour pour les vingt-cinq consultations de fiches effectivement réalisées, en marquant la consultation effective et en gardant les limites. Les échecs 87/89 et la relecture de 58 sont également consignés sans changer leur nombre d’identités ouvertes.
+
+Test ciblé après mise à jour des compteurs et nouvelles assertions de consultation :
+
+```text
+node --test scripts/route_completeness_inventory.node-test.mjs — 10/10
+npm run test:all — succès (Vitest complet, Node 81/81, Python 372 réussis / 1 ignoré)
+npm run build — succès (TypeScript, Vite, smoke bundle et runtime)
+```
+
+Le smoke Chromium `npm run smoke:arena` a réussi sans réduire d’assertions : extraction temporaire de `al2023.tar.br` fourni par `@sparticuz/chromium`, puis `LD_LIBRARY_PATH=/tmp/chromium-al2023-runtime/lib BROWSER_TOOLS=. CHROMIUM_PATH=/tmp/chromium npm run smoke:arena`. Les cinq suites (points de carte, sélections, panneaux bus, trajets, changement multimodal) ont passé les scénarios mobile, tablette et desktop. Aucun paquet système ni dépendance n’a été ajouté au manifeste du projet.
+
+## Prochaines actions phase 6
+
+1. Continuer les ouvertures ligne par ligne; **133 identités restent non ouvertes** après cette tranche.
+2. Pour chaque ouverture, vérifier l’opérateur/numéro et les dates de publication avant toute attribution; consigner une seule description à sens unique comme telle.
+3. Rechercher les horaires/fréquences distinctement et ne les retenir que lorsqu’ils sont réellement publiés pour la bonne ligne, sens et période.
+4. Garder TATA 84 différée tant qu’aucune source actuelle propre à TATA Dakar n’est obtenue; les tarifs de 2020 ne sont pas un itinéraire.
+5. Continuer les phases 7 à 11 indépendantes de ces ouvertures, sans modifier des données publiques sur la seule base de ces sources.
