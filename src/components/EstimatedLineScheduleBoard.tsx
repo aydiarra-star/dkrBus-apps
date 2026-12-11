@@ -30,7 +30,7 @@ function Passage({ passage, now, caption, model = false, countdownEstimate = fal
       : p.state === 'finished' ? 'Fin de service' : p.state === 'closed' ? 'Pas de créneau' : '—'
     const stateClass = p.state === 'upcoming' ? ' is-upcoming' : minutes !== null && withinOpeningWindow ? '' : ' is-undeclared'
     return <span className={`network-summary-passage station-board-passage bus-estimate${stateClass}`} role={minutes !== null && withinOpeningWindow ? 'timer' : undefined} aria-live="off">
-      <strong>{minutes !== null && withinOpeningWindow && <PassageArcs />}{value}</strong>
+      <strong>{p.state === 'active' && <PassageArcs />}{value}</strong>
             <small>{caption ?? 'Estimé'}</small>
     </span>
   }
