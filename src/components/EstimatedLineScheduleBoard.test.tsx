@@ -15,7 +15,7 @@ function withEstimates(node: React.ReactElement) {
 }
 
 describe('panneaux voyageurs des bus', () => {
-  it('affiche les comptes à rebours estimés à l’aller et au retour et les actualise', async () => {
+  it('affiche les comptes à rebours estimés à l’aller et au retour sans secondes secondaires', async () => {
     vi.setSystemTime(new Date('2026-11-19T05:50:00Z'))
     const { container } = withEstimates(<EstimatedLineScheduleBoard network="aftu_tata" />)
     const [out,back] = buttons(container,'84')
@@ -28,10 +28,7 @@ describe('panneaux voyageurs des bus', () => {
     const rows = opened(container); expect(rows).toHaveLength(73)
     expect(rows.map(r => r.querySelector('.bus-rank')!.textContent)).toEqual(Array.from({ length:73 },(_,i) => `${i+1}.`))
     expect(rows[0].textContent).toContain('Delafosse Commerce'); expect(rows.at(-1)?.textContent).toContain('Arrivée au terminus')
-    const before = rows.map(r => Number(r.querySelector('time')?.getAttribute('datetime')?.match(/^PT(\d+)S$/)?.[1] ?? 0))
-    await act(async () => { await vi.advanceTimersByTimeAsync(1_000) })
-    const after = rows.map(r => Number(r.querySelector('time')?.getAttribute('datetime')?.match(/^PT(\d+)S$/)?.[1] ?? 0))
-    expect(after.some((value, i) => before[i] > 0 && value === before[i] - 1)).toBe(true)
+    expect(container.querySelectorAll('.passage-remaining, time')).toHaveLength(0)
     fireEvent.click(out); expect(back.getAttribute('aria-expanded')).toBe('false')
     expect(opened(container)[0].textContent).toContain('Jaxaay 2 Pénitence')
     expect(container.textContent).not.toMatch(/\bFCFA\b|temps réel/i)
@@ -52,7 +49,7 @@ describe('panneaux voyageurs des bus', () => {
     for (const [i,b] of variants.entries()) {
       expect(value(b)).toBe(i ? '15 min' : '2 min') // les prochaines origines imprimées à 07:40 sont 07:55 / 07:42
       fireEvent.click(b); expect(opened(container)).toHaveLength(i ? 43 : 39)
-      expect(container.querySelectorAll('.bus-occurrences time')).toHaveLength(i ? 43 : 39)
+      expect(container.querySelectorAll('.bus-occurrences time, .passage-remaining')).toHaveLength(0)
       expect(opened(container)[i ? 42 : 0].textContent).toContain('Libellé local')
     }
   })
@@ -95,7 +92,7 @@ describe('panneaux voyageurs des bus', () => {
     vi.setSystemTime(new Date('2026-11-19T05:20:00Z'))
     const { container } = withEstimates(<EstimatedLineScheduleBoard network="ddd" />)
     const [a,b] = buttons(container,'7').slice(2); expect(value(a)).toMatch(/^[1-9]\d* min$/); expect(value(b)).toMatch(/^[1-9]\d* min$/)
-    expect(a.querySelector('svg')).not.toBeNull(); expect(b.querySelector('svg')).not.toBeNull()
+    expect(a.querySelector('svg')).toBeNull(); expect(b.querySelector('svg')).toBeNull()
     vi.setSystemTime(new Date('2026-11-19T23:59Z')); act(() => document.dispatchEvent(new Event('visibilitychange')))
     expect(value(a)).toBe('Fin de service'); expect(value(b)).toBe('Fin de service')
   })
@@ -110,22 +107,21 @@ describe('panneaux voyageurs des bus', () => {
     fireEvent.click(buttons(container,'Bus de recette')[0])
     const terminal = opened(container).at(-1)!
     expect(terminal.textContent).toContain('6 min')
-    expect(terminal.querySelector('time')?.textContent).toBe('5:20')
-    expect(terminal.querySelector('time')?.dateTime).toBe('PT320S')
+    expect(terminal.querySelector('time, .passage-remaining')).toBeNull()
+    expect(terminal.querySelector('.station-board-passage strong')?.textContent).toContain('6 min')
     vi.setSystemTime(new Date('2026-11-20T07:40Z')); act(() => document.dispatchEvent(new Event('visibilitychange')))
     expect(buttons(container,'Bus de recette')).toHaveLength(0); expect(fetcher.mock.calls[0]?.[0]).toContain('date=2026-11-20')
   })
 })
 
-it('counts the seconds of both directions and stop occurrences; sleeps when hidden and resyncs to the actual wall clock', () => {
+it('ne rend jamais de seconde horloge sous les comptes à rebours', () => {
   vi.setSystemTime(new Date('2026-11-19T19:00:01Z'))
   const { container, unmount } = render(<EstimatedLineScheduleBoard network="ddd" />)
   const [a, b] = buttons(container, '7').slice(2); fireEvent.click(a)
-  const time = (el: Element) => Number(el.querySelector('time')!.dateTime.match(/^PT(\d+)S$/)![1])
-  const rows = [a, b, ...opened(container)], before = rows.map(time)
-  expect(before.every(s => s > 1)).toBe(true)
+  const rows = [a, b, ...opened(container)]
+  expect(rows.length).toBeGreaterThan(2)
+  expect(container.querySelectorAll('time, .passage-remaining')).toHaveLength(0)
   expect(vi.getTimerCount()).toBe(1)
-  act(() => vi.advanceTimersByTime(1000)); expect(rows.map(time)).toEqual(before.map(s => s - 1))
   fireEvent.click(b); expect(opened(container).length).toBeGreaterThan(0)
   const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
   try {
@@ -133,7 +129,7 @@ it('counts the seconds of both directions and stop occurrences; sleeps when hidd
     vi.setSystemTime(new Date('2026-11-19T23:59:00Z')); hidden.mockReturnValue(false)
     act(() => document.dispatchEvent(new Event('visibilitychange')))
     expect([value(a), value(b)]).toEqual(['Fin de service', 'Fin de service'])
-    for (const el of [a, b, ...opened(container)]) expect(el.querySelector('time, svg.station-board-double-apostrophe')).toBeNull()
+    for (const el of [a, b, ...opened(container)]) expect(el.querySelector('time, .passage-remaining, svg.station-board-double-apostrophe')).toBeNull()
     unmount(); expect(vi.getTimerCount()).toBe(0)
   } finally { hidden.mockRestore() }
 })
