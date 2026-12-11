@@ -2949,7 +2949,7 @@ function JourneyCard({ journey, localDay, now }: { journey: Journey; localDay: s
         {journey.routeLongName && <span className="journey-route-name">{journey.routeLongName}</span>}
         {countdownMinutes !== null && journey.nextDepartureAt && (
           <span className="journey-countdown" role="timer" aria-live="off">
-            Départ programmé · {formatPassageCountdown(countdownMinutes)}
+            <PassageArcs />Départ programmé · {formatPassageCountdown(countdownMinutes)}
           </span>
         )}
         {scheduledDepartureExpired && (
