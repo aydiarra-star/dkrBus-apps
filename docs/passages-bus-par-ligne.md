@@ -10,7 +10,7 @@ Modèle `dakar-bus-board/v1`. [Hypothèses, sources et reproduction](modeles-pas
 
 Une liste de repères peut décrire des rues ou des secteurs historiques, et non des arrêts de montée. « Deux listes » exige des rangs au-delà de l’origine dans chacun des deux sens documentaires. Ils peuvent relever d’éditions différentes ; cela ne certifie ni un aller-retour actuel ni l’identité physique des terminus. Une boucle n’est comptée qu’une fois. Un même numéro dans deux familles ne constitue pas deux services physiques.
 
-Empreinte de toutes les directions (ordre des appels, grilles hebdomadaires, profils et refus) : `600c7534283131fa8e389691b08de3dc92ad48231f1fd4fd4902215bb1438648`. Les bornes du tableau sont le premier et le dernier **créneau calculé à l’origine** le jeudi testé, pas des départs constatés.
+Empreinte de toutes les directions (ordre des appels, grilles hebdomadaires, profils et refus) : `0390f332075ec9571f65f16dc6d1fc67d955fc5c72bfb16f7ade1cbac3e97274`. Les bornes du tableau sont le premier et le dernier **créneau calculé à l’origine** le jeudi testé, pas des départs constatés.
 
 ## DDD
 
@@ -226,6 +226,7 @@ Empreinte de toutes les directions (ordre des appels, grilles hebdomadaires, pro
 | 58 | [Retour · Comico → Sahm](https://aftu-senegal.org/infos-pratiques/) | — | — | Sens non documenté | — |
 | 58 | [Aller · Fass Mbao → Gueule Tapée](https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-0) | 39 arrêts | 04:30–21:54 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-0) | 42.2 min · rang · calibration 84 (80/72) | 1: 6 ; 20: 4 ; 39: 1 |
 | 58 | [Retour · Gueule Tapée → Fass Mbao](https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-1) | 43 arrêts | 04:40–21:55 · [Grille du sens](https://moovitapp.com/index/fr/transport_en_commun-line-58-Dakar-5996-1618038-18051519-1) | 46.7 min · rang · calibration 84 (80/72) | 1: 10 ; 22: 4 ; 43: 12 |
+| 58 | Retour · 49 arrêts validés · SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43 · Séquence transcrite depuis les éléments transmis par l’utilisateur · validée le 08/12/2026 | — | — | Séquence de 49 arrêts validée. Les heures de passage et les temps inter-arrêts ne sont pas documentés : aucun compte à rebours n’est affiché. | — |
 | 59 | [Aller · Terminus Diamalaye → Terminus Cité Gendarmerie](https://aftu-senegal.org/map/dakar-urbain-ligne-59/) | 15 repères | 05:30–21:37 · CETUD · modèle réseau AFTU/TATA | 101 min · longueur médiane de référence · vitesse modèle · rang | 1: 5 ; 8: 6 ; 15: 6 |
 | 59 | [Retour · Cité Gendarmerie (Jaxaay) → Diamalaye](https://aftu-senegal.org/infos-pratiques/) | — | — | Sens non documenté | — |
 | 60 | [Aller · Terminus Colobane → Terminus Bargny](https://aftu-senegal.org/map/dakar-urbain-ligne-60/) | 11 repères | 05:30–21:37 · CETUD · modèle réseau AFTU/TATA | 101 min · longueur médiane de référence · vitesse modèle · rang | 1: 5 ; 6: 6 ; 11: 6 |
