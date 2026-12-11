@@ -22,7 +22,7 @@ describe('panneaux voyageurs des bus', () => {
     for (const direction of [out,back]) {
       expect(direction.querySelector('[role="timer"]')).not.toBeNull()
       expect(direction.querySelector('[role="timer"] strong')?.textContent?.trim()).not.toBe('')
-      expect(direction.querySelector('.station-board-double-apostrophe')).not.toBeNull()
+      expect(direction.querySelector('.passage-remaining, time')).toBeNull()
     }
     fireEvent.click(back)
     const rows = opened(container); expect(rows).toHaveLength(73)
@@ -88,8 +88,8 @@ describe('panneaux voyageurs des bus', () => {
     const [index,,body] = buttons(container,'1'); fireEvent.click(index); expect(opened(container)).toHaveLength(0)
     fireEvent.click(body); expect(opened(container).at(-1)?.textContent).toMatch(/HLM Grand Médine/)
   })
-  it('met une borne avant l’ouverture, sans arc vert ni attente réseau; après fermeture, ne projette pas demain', () => {
-    vi.setSystemTime(new Date('2026-11-19T05:20:00Z'))
+  it('reste sans arc avant l’ouverture; après fermeture, ne projette pas demain', () => {
+    vi.setSystemTime(new Date('2026-11-19T04:20:00Z'))
     const { container } = withEstimates(<EstimatedLineScheduleBoard network="ddd" />)
     const [a,b] = buttons(container,'7').slice(2); expect(value(a)).toMatch(/^[1-9]\d* min$/); expect(value(b)).toMatch(/^[1-9]\d* min$/)
     expect(a.querySelector('svg')).toBeNull(); expect(b.querySelector('svg')).toBeNull()
