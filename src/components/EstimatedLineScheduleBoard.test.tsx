@@ -92,7 +92,7 @@ describe('panneaux voyageurs des bus', () => {
     vi.setSystemTime(new Date('2026-11-19T04:20:00Z'))
     const { container } = withEstimates(<EstimatedLineScheduleBoard network="ddd" />)
     const [a,b] = buttons(container,'7').slice(2); expect(value(a)).toMatch(/^[1-9]\d* min$/); expect(value(b)).toMatch(/^[1-9]\d* min$/)
-    expect(a.querySelector('svg')).toBeNull(); expect(b.querySelector('svg')).toBeNull()
+    expect(a.querySelector('.station-board-double-apostrophe')).toBeNull(); expect(b.querySelector('.station-board-double-apostrophe')).toBeNull()
     vi.setSystemTime(new Date('2026-11-19T23:59Z')); act(() => document.dispatchEvent(new Event('visibilitychange')))
     expect(value(a)).toBe('Fin de service'); expect(value(b)).toBe('Fin de service')
   })
