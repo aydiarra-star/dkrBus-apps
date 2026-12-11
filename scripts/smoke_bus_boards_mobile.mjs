@@ -91,6 +91,19 @@ for (const theme of ['light', 'dark']) {
         }
         assert.equal(await rows.locator('time, .passage-remaining').count(), 0,
           `${networkName} ${code}: aucune horloge secondaire`)
+        const unconfirmed = rows.filter({
+          has: page.getByText('Projection non confirmée', { exact: true })
+        })
+        assert.equal(
+          await unconfirmed.locator('.station-board-double-apostrophe').count(),
+          0,
+          `${networkName} ${code}: aucun demi-arc sur une projection non confirmée`
+        )
+        assert.equal(
+          await unconfirmed.locator('[role="timer"]').count(),
+          0,
+          `${networkName} ${code}: aucune projection non confirmée présentée comme un compte à rebours`
+        )
         for (const timer of await rows.locator('[role="timer"]').all()) {
           const label = await timer.locator('strong').innerText()
           assert.match(label, /^(?:\d+ min|\d+ h(?: \d{1,2})?)$/)
@@ -106,6 +119,10 @@ for (const theme of ['light', 'dark']) {
     for (const code of ['7', '16A', '319']) await inspectLine('ddd', code)
     for (const code of ['58', '57', '84']) await inspectLine('aftu_tata', code)
     await board.getByRole('button', { name: 'TATA', exact: true }).click()
+    // The TATA switch turns the estimates off; re-enable them so the rows
+    // inspected below really contain an unconfirmed projection — otherwise
+    // the targeted assertions would never match anything.
+    await board.getByRole('checkbox', { name: 'Inclure les passages estimés' }).check()
     await inspectLine('aftu_tata', '60')
     await board.getByRole('button', { name: 'AFTU', exact: true }).click()
     for (const code of ['1', '53']) await inspectLine('aftu_tata', code)
