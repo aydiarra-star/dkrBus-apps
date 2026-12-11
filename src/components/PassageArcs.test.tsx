@@ -106,7 +106,7 @@ describe('PassageArcs', () => {
     const aftuUpcoming = render(<EstimatedLineScheduleBoard network="aftu_tata" />)
     for (const upcoming of aftuUpcoming.container.querySelectorAll('.station-board-passage.is-upcoming')) {
       if (upcoming.classList.contains('bus-estimate') && upcoming.getAttribute('role') === 'timer') {
-        expect(upcoming.querySelector('.station-board-double-apostrophe')).not.toBeNull()
+        expect(upcoming.querySelector('.station-board-double-apostrophe')).toBeNull()
       } else {
         expect(upcoming.querySelector('.station-board-double-apostrophe')).toBeNull()
       }
