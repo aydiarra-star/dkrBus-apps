@@ -2444,7 +2444,7 @@ function passageServiceState(
 
 /** Only the network summary takes its colour from today's service window.
  * At a station, a train that departed before closing may still be on its way. */
-function ReferencePassage({ passage, now, summaryStatus, windowState, terminus }: {
+function ReferencePassage({ passage, now: _now, summaryStatus, windowState, terminus }: {
   passage: NextPassage | null; now: number; summaryStatus?: ServiceDisplayStatus
   windowState?: ServiceDisplayState; terminus?: boolean
 }) {
