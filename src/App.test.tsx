@@ -1235,6 +1235,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     vi.setSystemTime(new Date('2026-11-22T23:05:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
+    expect(container.querySelector('.network-summary-heading')).toBeNull()
     for (const id of ['ter', 'brt', 'ddd', 'aftu_tata']) {
       const item = container.querySelector(`.network-item-${id}`)!
       const header = item.querySelector('.network-summary-header')!
