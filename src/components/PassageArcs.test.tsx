@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { cleanup, fireEvent, render, within, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { EstimatedLineScheduleBoard } from './EstimatedLineScheduleBoard'
@@ -73,7 +73,8 @@ describe('PassageArcs', () => {
       }
 
       fireEvent.click(header)
-      await waitFor(() => expect(item.querySelector('.station-board')).not.toBeNull())
+      await act(async () => { await vi.dynamicImportSettled() })
+      expect(item.querySelector('.station-board')).not.toBeNull()
       const board = item.querySelector('.station-board') as HTMLElement
       expect(board).toBeTruthy()
       const countdowns = Array.from(board.querySelectorAll('.station-board-passage strong'))
