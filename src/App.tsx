@@ -55,7 +55,7 @@ import type { ExplorerBusEdition } from './components/EstimatedLineScheduleBoard
 
 // The large bus timetable panel is downloaded only when DDD/AFTU is opened.
 const BusLineScheduleBoard = lazy(() => import('./components/EstimatedLineScheduleBoard').then(({ BusLineScheduleBoard }) => ({ default: BusLineScheduleBoard })))
-import { MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'
+import { isMaritimeServiceFinished, MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'
 import { VerifiedJourneys, type ChooseSection } from './components/VerifiedJourneys'
 import { calculateRoadRoute, parseRoadRouteQuery } from './domain/roadRouting'
 import { TimetablePlanner } from './components/TimetablePlanner'
@@ -2369,7 +2369,7 @@ function ExploreMobilityCountdowns({
             <span className="network-summary-name"><span className="maritime-mobility-badge">MARITIME</span></span>
             <MaritimeFerrySummary now={now} />
           </button>
-          {maritimeOpen && (
+          {maritimeOpen && !isMaritimeServiceFinished(now) && (
             <div className="network-summary-detail">
               <MaritimeFerryBoard />
             </div>
