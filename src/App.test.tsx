@@ -1233,7 +1233,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     vi.useRealTimers()
   })
 
-  it('affiche les deux arcs verts scintillants sur tous les horaires de toutes les mobilités', () => {
+  it('affiche les arcs sur les passages dont le service a effectivement commencé', () => {
     vi.useFakeTimers()
     // Jeudi 8 octobre 2026, 12:00 UTC : TER, BRT, DDD et AFTU/TATA sont en service actif.
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
