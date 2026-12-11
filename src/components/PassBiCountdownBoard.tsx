@@ -4,7 +4,6 @@ import { indexPassBiFeed, nextPassBiDeparturesAtStop, passBiFeedUrl, type PassBi
 import { nextPassBiSummaryDeparture, type PassBiNetworkSummary } from '../domain/passbiNetworkSummary'
 import { getServiceDisplayState } from '../domain/serviceStatus'
 import { NETWORK_REFERENCE_DATA } from '../domain/frequencies'
-import { PassageClock } from './PassageClock'
 import { PassageArcs } from './PassageArcs'
 
 const NETWORK_LABEL: Record<PassBiNetwork, string> = { TER: 'TER', BRT: 'BRT', DDD: 'DDD', AFTU: 'AFTU' }
