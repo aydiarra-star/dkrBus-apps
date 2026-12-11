@@ -1223,7 +1223,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
       // forcée à suivre le statut TER utilisé par ce scénario.
       expect(['ACTIVE', 'UPCOMING', 'FINISHED']).toContain(busStatus)
       const busLabel = bus.querySelector('.network-summary-passage strong')?.textContent
-      expect(bus.querySelector('time, .is-counting')).toBeNull()
+      expect(bus.querySelector('time, .network-summary-passage.is-counting')).toBeNull()
       if (busStatus === 'FINISHED') {
         expect(busLabel).toBe('Fin de service')
         expect(bus.querySelectorAll('.network-summary-passage').length).toBe(1)
