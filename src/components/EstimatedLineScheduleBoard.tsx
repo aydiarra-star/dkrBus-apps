@@ -9,7 +9,7 @@ import { BusCoverageNote } from './BusCoverageNote'
 import { compileSign } from '../domain/busSignReading'
 import { midnight } from '../domain/stopPassageCountdown'
 import type { Network } from '../routing/model'
-import { PassageClock, usePassageClock } from './PassageClock'
+import { usePassageClock } from './PassageClock'
 import { PassageArcs } from './PassageArcs'
 import { formatPassageCountdown } from '../domain/headways'
 import { usePassengerNetwork } from './usePassengerNetwork'
@@ -31,14 +31,13 @@ function Passage({ passage, now, caption, model = false, countdownEstimate = fal
     const stateClass = p.state === 'upcoming' ? ' is-upcoming' : minutes !== null && withinOpeningWindow ? '' : ' is-undeclared'
     return <span className={`network-summary-passage station-board-passage bus-estimate${stateClass}`} role={minutes !== null && withinOpeningWindow ? 'timer' : undefined} aria-live="off">
       <strong>{minutes !== null && withinOpeningWindow && <PassageArcs />}{value}</strong>
-      {at !== null && minutes !== null && withinOpeningWindow && <PassageClock atMs={at} now={now} />}
-      <small>{caption ?? 'Estimé'}</small>
+            <small>{caption ?? 'Estimé'}</small>
     </span>
   }
   const value = minutes !== null ? formatPassageCountdown(minutes)
     : p.state === 'finished' ? 'Fin de service' : p.state === 'closed' ? 'Pas de créneau' : p.state === 'calendar' ? 'Non confirmé' : '—'
   return <span className={`network-summary-passage station-board-passage${p.state === 'active' ? '' : p.state === 'upcoming' ? ' is-upcoming' : p.state === 'finished' ? ' is-finished' : ' is-undeclared'}`} role={minutes !== null ? 'timer' : undefined} aria-live="off">
-    <strong>{p.state === 'active' && <PassageArcs />}{value}</strong>{at !== null && minutes !== null && <PassageClock atMs={at} now={now} />}{caption && <small>{caption}</small>}
+    <strong>{p.state === 'active' && <PassageArcs />}{value}</strong>{caption && <small>{caption}</small>}
   </span>
 }
 
