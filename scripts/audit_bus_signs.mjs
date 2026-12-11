@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { createServer } from 'vite'
 import { busInventory } from './bus_inventory.mjs'
+import { assertWeeklyCellFilesAccounted } from './lib/weekly_cell_accounting.mjs'
 
 const {values} = parseArgs({options:{dir:{type:'string'}}})
 const root=values.dir
@@ -163,7 +164,17 @@ try {
     assert.equal(t.stops,t.weeklyStops+t.onlySamples+t.missing);assert.equal(t.occurrences,t.stops+t.markers+t.origins)
   }
   assert.equal(Object.values(summary).reduce((n,t)=>n+t.stops,0),4986,'Le catalogue M3 compte 4 986 rangs après intégration DDD 233 : ne pas modifier le dénominateur pour atteindre la cible')
-  for(const folder of ['src/data/weekly-cells','src/data/bus-sheets']) for(const file of await readdir(folder)) if(file.endsWith('.json'))assert(attachments.has(`${folder}/${file}`),`${folder}/${file} : fichier sans raccordement de panneau`)
+  const weeklyCellFiles=[]
+  for(const file of await readdir('src/data/weekly-cells')) if(file.endsWith('.json')){
+    const path=`src/data/weekly-cells/${file}`
+    weeklyCellFiles.push({path,data:JSON.parse(await readFile(path,'utf8'))})
+  }
+  assertWeeklyCellFilesAccounted({
+    weeklyFiles:weeklyCellFiles,
+    passengerAttachments:attachments,
+    unassigned:inventory.unassigned,
+  })
+  for(const file of await readdir('src/data/bus-sheets')) if(file.endsWith('.json')) assert(attachments.has(`src/data/bus-sheets/${file}`),`src/data/bus-sheets/${file} : fichier sans raccordement de panneau`)
   if(root){
     await mkdir(root,{recursive:true}); const save=(file,text)=>writeFile(join(root,file),text)
     const md=['# Couverture des panneaux bus par occurrence','',
