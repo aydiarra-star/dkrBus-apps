@@ -25,7 +25,7 @@ export interface BusBoardDirection {
   /** Source caveat retained beside a published direction without suppressing its evidence. */
   sourceDirectionNote?: string
   indexSource?: string
-  partialList?: boolean; sourceHours?: SourceHours; clock: ModelClock | ScheduledClock | null; source: string; reason?: string
+  partialList?: boolean; projectValidated?: boolean; sourceHours?: SourceHours; clock: ModelClock | ScheduledClock | null; source: string; reason?: string
 }
 export interface BusBoardLine { key: string; code: string; family: BusFamily; aliasOf?: string; directions: readonly BusBoardDirection[] }
 export const BUS_BOARD_MODEL = 'dakar-bus-board/v1'
