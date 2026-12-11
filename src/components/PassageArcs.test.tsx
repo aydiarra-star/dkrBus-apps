@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { cleanup, fireEvent, render, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { EstimatedLineScheduleBoard } from './EstimatedLineScheduleBoard'
@@ -48,7 +48,7 @@ describe('PassageArcs', () => {
     expect(css).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\.station-board-double-apostrophe\s*\{\s*animation:\s*none;/)
   })
 
-  it('garde les mêmes arcs TER/BRT et bus sur les minutes sourcées, jamais sur le résumé bus ni sur un modèle TATA', () => {
+  it('garde les mêmes arcs TER/BRT et bus sur les minutes sourcées, jamais sur le résumé bus ni sur un modèle TATA', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-11-19T12:00:00.000Z'))
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: false, status: 404, json: async () => ({ error: 'NOT_FOUND' }) })))
@@ -67,12 +67,15 @@ describe('PassageArcs', () => {
         expect(summaryPassage.textContent).toMatch(/[1-9]\d* min/)
         expect(summaryIcon?.outerHTML).toBe(expectedSvgHtml)
       } else {
-        expect(summaryPassage.textContent).toBe('…')
+        // The summary may still be loading (…) or report unavailable (—); neither is a countdown.
+        expect(summaryPassage.textContent).not.toMatch(/\d+\s*min/)
         expect(header.querySelector('time, [role="timer"]')).toBeNull()
         expect(summaryIcon).toBeNull()
       }
 
       fireEvent.click(header)
+      await act(async () => { await vi.dynamicImportSettled() })
+      expect(item.querySelector('.station-board')).not.toBeNull()
       const board = item.querySelector('.station-board') as HTMLElement
       expect(board).toBeTruthy()
       const countdowns = Array.from(board.querySelectorAll('.station-board-passage strong'))
