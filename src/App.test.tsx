@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, cleanup, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, cleanup, within, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import * as dakarRouting from './routing/dakar'
@@ -1217,13 +1217,13 @@ describe('décomptes dynamiques de l’Explorer', () => {
     }
   })
 
-  it('la fermeture du modèle réseau n’éteint pas les derniers passages dans un sens', () => {
+  it('la fermeture du modèle réseau n’éteint pas les derniers passages dans un sens', async () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-19T23:29:00Z'))
     stubApi([{ match:'/api/network',respond:()=>jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
     const network = container.querySelector<HTMLButtonElement>('.network-item-ddd .network-summary-header')!
     expect(network.textContent).toMatch(/…|\\d+ min/); expect(network.querySelector('.station-board-double-apostrophe')).toBeNull()
-    fireEvent.click(network); const board = container.querySelector('[data-line-code="16B"]')!
+    fireEvent.click(network); await waitFor(() => expect(container.querySelector('[data-line-code="16B"]')).not.toBeNull()); const board = container.querySelector('[data-line-code="16B"]')!
     const row = [...board.querySelectorAll<HTMLButtonElement>('button')].find(b=>b.textContent?.includes('Retour · fiche détaillée · Gare Palais'))!
     expect(row.querySelector('time, .passage-remaining')).toBeNull() // aucun minuteur secondaire
     fireEvent.click(container.querySelector('.bus-model-option input')!); fireEvent.click(row)
@@ -1233,7 +1233,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     vi.useRealTimers()
   })
 
-  it('affiche les arcs sur les passages dont le service a effectivement commencé', () => {
+  it('affiche les arcs sur les passages dont le service a effectivement commencé', async () => {
     vi.useFakeTimers()
     // Jeudi 8 octobre 2026, 12:00 UTC : TER, BRT, DDD et AFTU/TATA sont en service actif.
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
@@ -1258,6 +1258,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     }
     for (const network of ['ter', 'ddd', 'aftu_tata'] as const) {
       fireEvent.click(container.querySelector(`.network-item-${network} .network-summary-header`)!)
+      await waitFor(() => expect(container.querySelector('.station-board')).not.toBeNull())
       const board = container.querySelector('.station-board') as HTMLElement
       expect(board).toBeTruthy()
       expectArcsOnCountdowns(board)
@@ -1266,7 +1267,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     vi.useRealTimers()
   })
 
-  it('ouvre les tableaux horaires existants depuis chaque barre du bandeau de référence', () => {
+  it('ouvre les tableaux horaires existants depuis chaque barre du bandeau de référence', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
@@ -1284,6 +1285,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
       // timetable just expanded (hundreds of unrelated interactive rows).
       const button = legend.getByRole('button', { name: `Afficher les horaires et arrêts ${label}` })
       fireEvent.click(button)
+      if (network === 'ddd' || network === 'aftu_tata') await waitFor(() => expect(container.querySelector(`.network-item-${network} .network-summary-detail .station-board`)).not.toBeNull())
       expect(container.querySelector(`.network-item-${network}`)?.className).toContain('is-selected')
       expect(container.querySelector(`.network-item-${network} .network-summary-detail .station-board`)).not.toBeNull()
       fireEvent.click(button)
@@ -1468,6 +1470,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
 
     for (const network of ['ter', 'brt'] as const) {
       fireEvent.click(container.querySelector(`.network-item-${network} .network-summary-header`)!)
+      await waitFor(() => expect(container.querySelector('.station-board')).not.toBeNull())
       const board = container.querySelector('.station-board') as HTMLElement
       const countdowns = [...board.querySelectorAll('.station-board-passage strong')]
         .filter((strong) => /^\d+ min$/.test(strong.textContent ?? ''))
@@ -1540,13 +1543,14 @@ describe('décomptes dynamiques de l’Explorer', () => {
     vi.useRealTimers()
   })
 
-  it.each(['ddd', 'aftu_tata'] as const)('affiche uniquement les lignes et les comptes à rebours %s', (networkId) => {
+  it.each(['ddd', 'aftu_tata'] as const)('affiche uniquement les lignes et les comptes à rebours %s', async (networkId) => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
 
     fireEvent.click(container.querySelector(`.network-item-${networkId} .network-summary-header`)!)
+    await waitFor(() => expect(container.querySelector('.station-board')).not.toBeNull())
 
     const board = container.querySelector('.station-board') as HTMLElement
     expect(board).toBeTruthy()
@@ -1599,7 +1603,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     vi.useRealTimers()
   })
 
-  it('affiche les tableaux de lignes DDD et AFTU / TATA sans texte parasite', () => {
+  it('affiche les tableaux de lignes DDD et AFTU / TATA sans texte parasite', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
@@ -1607,6 +1611,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
 
     for (const network of ['aftu_tata', 'ddd']) {
       fireEvent.click(container.querySelector(`.network-item-${network} .network-summary-header`)!)
+      await waitFor(() => expect(container.querySelector(`.network-item-${network} .network-summary-detail .station-board`)).not.toBeNull())
       const detail = container.querySelector(`.network-item-${network} .network-summary-detail`) as HTMLElement
       const board = detail.querySelector('.station-board') as HTMLElement
       expect(board).toBeTruthy()
