@@ -85,8 +85,8 @@ for (const theme of ['light', 'dark']) {
           `${networkName} ${code}: aucune horloge secondaire`)
         for (const timer of await rows.locator('[role="timer"]').all()) {
           const label = await timer.locator('strong').innerText()
-          assert.match(label, /^(?:\\d+ min|\\d+ h(?: \\d{1,2})?)$/)
-          assert.doesNotMatch(label, /\\d+:\\d{2}|\\d+ s/i)
+          assert.match(label, /^(?:\d+ min|\d+ h(?: \d{1,2})?)$/)
+          assert.doesNotMatch(label, /\d+:\d{2}|\d+ s/i)
           const arcs = timer.locator('.station-board-double-apostrophe')
           const upcoming = await timer.evaluate(el => el.classList.contains('is-upcoming'))
           assert.equal(await arcs.count(), upcoming ? 0 : 1)
