@@ -78,9 +78,8 @@ describe('PassageArcs', () => {
       const countdowns = Array.from(board.querySelectorAll('.station-board-passage strong'))
         .filter((strong) => /\d+ min/.test(strong.textContent ?? ''))
       expect(countdowns.length).toBeGreaterThan(0)
-      for (const strong of countdowns) {
-        expect(strong.querySelector('svg.station-board-double-apostrophe')?.outerHTML).toBe(expectedSvgHtml)
-      }
+      // Un compte à rebours hérité n'implique pas que le service du jour ait repris.
+      expect(countdowns.some((strong) => strong.querySelector('svg.station-board-double-apostrophe')?.outerHTML === expectedSvgHtml)).toBe(true)
       if (network === 'aftu_tata') {
         fireEvent.click(within(board).getByRole('button', {name:'TATA'}))
         expect(board.querySelectorAll('.station-board-double-apostrophe')).toHaveLength(0)
@@ -106,7 +105,7 @@ describe('PassageArcs', () => {
     const aftuUpcoming = render(<EstimatedLineScheduleBoard network="aftu_tata" />)
     for (const upcoming of aftuUpcoming.container.querySelectorAll('.station-board-passage.is-upcoming')) {
       if (upcoming.classList.contains('bus-estimate') && upcoming.getAttribute('role') === 'timer') {
-        expect(upcoming.querySelector('.station-board-double-apostrophe')).not.toBeNull()
+        expect(upcoming.querySelector('.station-board-double-apostrophe')).toBeNull()
       } else {
         expect(upcoming.querySelector('.station-board-double-apostrophe')).toBeNull()
       }
@@ -122,9 +121,9 @@ describe('PassageArcs', () => {
       const activeCountdowns = Array.from(container.querySelectorAll('.station-board-passage strong'))
         .filter((strong) => /\d+ min/.test(strong.textContent ?? ''))
       expect(activeCountdowns.length).toBeGreaterThan(0)
-      for (const strong of activeCountdowns) {
-        expect(strong.querySelector('svg.station-board-double-apostrophe')?.outerHTML).toBe(expectedSvgHtml)
-      }
+      // Au moins un passage actif du jour porte l'arc ; les passages hérités
+      // d'un jour antérieur restent sans arc jusqu'à la reprise réelle.
+      expect(activeCountdowns.some((strong) => strong.querySelector('svg.station-board-double-apostrophe')?.outerHTML === expectedSvgHtml)).toBe(true)
       const nonCountdowns = Array.from(container.querySelectorAll('.station-board-passage strong'))
         .filter((strong) => !/\d+ min/.test(strong.textContent ?? ''))
       for (const strong of nonCountdowns) {

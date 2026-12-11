@@ -4,7 +4,6 @@ import { indexPassBiFeed, nextPassBiDeparturesAtStop, passBiFeedUrl, type PassBi
 import { nextPassBiSummaryDeparture, type PassBiNetworkSummary } from '../domain/passbiNetworkSummary'
 import { getServiceDisplayState } from '../domain/serviceStatus'
 import { NETWORK_REFERENCE_DATA } from '../domain/frequencies'
-import { PassageClock } from './PassageClock'
 import { PassageArcs } from './PassageArcs'
 
 const NETWORK_LABEL: Record<PassBiNetwork, string> = { TER: 'TER', BRT: 'BRT', DDD: 'DDD', AFTU: 'AFTU' }
@@ -85,7 +84,7 @@ export function PassBiCountdownBoard({ network, now }: { network: PassBiNetwork;
             const direction = item.headsign || ''
             return <li key={`${item.route.id}:${item.directionKey}`}>
               <span className="passbi-countdown-route"><strong>{item.route.short}</strong>{direction && <small>{direction}</small>}</span>
-              <span className="passbi-countdown-time" role="timer"><strong>{formatPassageCountdown(minutes)}</strong><PassageClock atMs={item.at} now={now} /></span>
+              <span className="passbi-countdown-time" role="timer"><strong>{formatPassageCountdown(minutes)}</strong></span>
             </li>
           })}</ul>}
       </div>}
@@ -136,8 +135,8 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
       const minutesUntilOpening = Math.max(1, Math.ceil(remainingUntilOpening / 60_000))
       return <span className="network-summary-passage is-upcoming"
         role="timer" aria-label={`Ouverture du service ${network} dans ${formatPassageCountdown(minutesUntilOpening)}`} aria-live="off">
-        <strong><PassageArcs />{formatPassageCountdown(minutesUntilOpening)}</strong>
-        <PassageClock atMs={serviceStartAt.getTime()} now={now} />
+        <strong>{formatPassageCountdown(minutesUntilOpening)}</strong>
+        
       </span>
     }
     return <span className="network-summary-passage is-undeclared" role="status"><strong>Service non démarré</strong></span>
@@ -153,7 +152,7 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
   const minutes = Math.max(1, Math.ceil((departure.at - now) / 60_000))
   return <span className="network-summary-passage station-board-passage" role="timer" aria-label={`Prochain départ ${network}, ${formatPassageCountdown(minutes)}`} aria-live="off">
     <strong><PassageArcs />{formatPassageCountdown(minutes)}</strong>
-    <PassageClock atMs={departure.at} now={now} />
+    
   </span>
 }
 export default PassBiCountdownBoard

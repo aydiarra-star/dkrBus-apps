@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Anchor } from 'lucide-react'
 import { PassageArcs } from './PassageArcs'
-import { PassageClock, usePassageClock } from './PassageClock'
+import { usePassageClock } from './PassageClock'
 import './MaritimeFerryBoard.css'
 
 type Direction = 'outbound' | 'inbound'
-type Departure = { label: string; minutes: number; timestamp: number }
+type Departure = { label: string; minutes: number; timestamp: number; serviceActive: boolean }
 
 const WEEKEND = [0, 6]
 const F1_DAKAR_WEEKDAY = ['06:15', '07:30', '10:00', '11:00', '12:30', '14:30', '16:00', '17:00', '18:30', '20:00', '22:30']
@@ -50,7 +50,7 @@ function nextIntervalDeparture(
     const candidate = Math.max(first, now <= first ? first : first + Math.ceil((now - first) / (intervalMinutes * 60_000)) * intervalMinutes * 60_000)
     if (candidate <= last && candidate >= now) {
       const seconds = Math.max(0, Math.floor((candidate - now) / 1000))
-      return { label: weekday === 0 || weekday === 6 ? 'Week-end' : 'Semaine', timestamp: candidate, minutes: seconds / 60 }
+      return { label: weekday === 0 || weekday === 6 ? 'Week-end' : 'Semaine', timestamp: candidate, minutes: seconds / 60, serviceActive: now >= first && now <= last }
     }
   }
   return null
@@ -86,19 +86,21 @@ function nextF1Departure(now: number, direction: Direction): Departure | null {
     if (weekday === 1 && direction === 'outbound') candidates.push(timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), '00:00'))
 
     const candidate = candidates.filter((time) => time >= now).sort((a, b) => a - b)[0]
-    if (candidate !== undefined) return { label: isSunday ? 'Dimanche / jour férié' : 'Semaine', timestamp: candidate, minutes: Math.max(0, (candidate - now) / 60_000) }
+    if (candidate !== undefined) {
+      const firstToday = offset === 0 ? Math.min(...candidates) : Infinity
+      const lastToday = offset === 0 ? Math.max(...candidates) : -Infinity
+      return { label: isSunday ? 'Dimanche / jour férié' : 'Semaine', timestamp: candidate, minutes: Math.max(0, (candidate - now) / 60_000), serviceActive: offset === 0 && now >= firstToday && now <= lastToday }
+    }
   }
   return null
 }
 function countdownLabel(departure: Departure | null, now: number) {
   if (!departure) return 'Départ non publié'
-  const seconds = Math.max(0, Math.floor((departure.timestamp - now) / 1000))
-  const hours = Math.floor(seconds / 3600)
-  const minutes = Math.floor((seconds % 3600) / 60)
-  const remainingSeconds = seconds % 60
-  if (hours > 0) return `${hours} h ${String(minutes).padStart(2, '0')} min`
-  if (minutes > 0) return `${minutes} min ${String(remainingSeconds).padStart(2, '0')} s`
-  return `${remainingSeconds} s`
+  const minutes = Math.max(1, Math.ceil((departure.timestamp - now) / 60_000))
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours > 0) return rest > 0 ? `${hours} h ${String(rest).padStart(2, '0')} min` : `${hours} h`
+  return `${minutes} min`
 }
 
 function Clock({ departure, now }: { departure: Departure | null; now: number }) {
@@ -106,8 +108,7 @@ function Clock({ departure, now }: { departure: Departure | null; now: number })
   if (!departure || !withinActivationWindow) return null
   return (
     <div className="maritime-countdown" role="timer" aria-live="off">
-      <strong><PassageArcs />{countdownLabel(departure, now)}</strong>
-      <PassageClock atMs={departure.timestamp} now={now} />
+      <strong>{departure.serviceActive && <PassageArcs />}{countdownLabel(departure, now)}</strong>
     </div>
   )
 }
@@ -126,9 +127,9 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
       (weekday) => WEEKEND.includes(weekday) ? '17:45' : '17:50',
       (weekday) => WEEKEND.includes(weekday) ? 15 : 10),
   }), [now])
-  const nextDeparture = Object.values(departures)
-    .filter((departure): departure is Departure => departure !== null)
-    .sort((a, b) => a.timestamp - b.timestamp)[0] ?? null
+  const allDepartures = Object.values(departures).filter((departure): departure is Departure => departure !== null)
+  const nextDeparture = allDepartures.sort((a, b) => a.timestamp - b.timestamp)[0] ?? null
+  const maritimeServiceActive = allDepartures.some((departure) => departure.serviceActive)
   const withinActivationWindow = nextDeparture !== null && nextDeparture.timestamp - now <= 60 * 60 * 1000
   return (
     <span
@@ -137,8 +138,7 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
       aria-label="Prochain départ maritime"
       aria-live="off"
     >
-      <strong>{nextDeparture && withinActivationWindow && <PassageArcs />}{withinActivationWindow && nextDeparture ? countdownLabel(nextDeparture, now) : ''}</strong>
-      {nextDeparture && withinActivationWindow && <PassageClock atMs={nextDeparture.timestamp} now={now} />}
+      <strong>{maritimeServiceActive && <PassageArcs />}{withinActivationWindow && nextDeparture ? countdownLabel(nextDeparture, now) : ''}</strong>
     </span>
   )
 }

@@ -81,7 +81,7 @@ export function boardDay(dir: BusBoardDirection, day: number): BoardDay | null {
   if (!profiles.length || profiles.some(p => !validOffsets(p.offsets, count))) return null
   return { count, profiles, first: Math.min(...profiles.map(p => p.today?.[0] ?? Infinity)) }
 }
-export type BusPassage = { state: 'active'; minutes: number; at: number } | { state: 'upcoming'; at: number }
+export type BusPassage = { state: 'active'; minutes: number; at: number; serviceStarted: boolean } | { state: 'upcoming'; at: number }
   | { state: 'unknown' | 'calendar' | 'closed' | 'finished' }
 export function busPassage(day: BoardDay | null, index: number, now: number): BusPassage {
   if (!day || !Number.isFinite(now) || !Number.isInteger(index) || index < 0 || index >= day.count) return { state: 'unknown' }
@@ -96,7 +96,7 @@ export function busPassage(day: BoardDay | null, index: number, now: number): Bu
   }
   if (at === Infinity) return { state: day.profiles.some(p => p.today === null) ? 'calendar' : day.first < Infinity ? 'finished' : 'closed' }
   if (!fromPrevious && now < day.first) return { state: 'upcoming', at }
-  return { state: 'active', minutes: Math.ceil((at - now) / MINUTE), at }
+  return { state: 'active', minutes: Math.ceil((at - now) / MINUTE), at, serviceStarted: now >= day.first }
 }
 
 /** Published editions carry their own IDs and ordered calls. Do not guess a

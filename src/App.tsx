@@ -47,7 +47,7 @@ import { TRAFFIC_ALERT_TTL_MS } from './domain/trafficFreshness'
 import { nextTrafficExpiry } from './domain/trafficFeed'
 import { AssistantChat } from './components/AssistantChat'
 import { MobilityBadge, MobilityText } from './components/MobilityBadge'
-import { PassageClock, usePassageClock } from './components/PassageClock'
+import { usePassageClock } from './components/PassageClock'
 import { PassBiCountdownBoard, PassBiNetworkCountdown } from './components/PassBiCountdownBoard'
 import { PassageArcs } from './components/PassageArcs'
 import { publicPassengerText } from './domain/publicText'
@@ -2444,7 +2444,7 @@ function passageServiceState(
 
 /** Only the network summary takes its colour from today's service window.
  * At a station, a train that departed before closing may still be on its way. */
-function ReferencePassage({ passage, now, summaryStatus, windowState, terminus }: {
+function ReferencePassage({ passage, now: _now, summaryStatus, windowState, terminus }: {
   passage: NextPassage | null; now: number; summaryStatus?: ServiceDisplayStatus
   windowState?: ServiceDisplayState; terminus?: boolean
 }) {
@@ -2459,7 +2459,6 @@ function ReferencePassage({ passage, now, summaryStatus, windowState, terminus }
   const missing = '—'
   return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off">
     <strong>{terminus || !passage ? missing : <>{active && <PassageArcs />}{label}</>}</strong>
-    {active && passage && <PassageClock atMs={Date.parse(passage.nextDepartureAt)} now={now} />}
   </span>
 }
 
@@ -2950,8 +2949,7 @@ function JourneyCard({ journey, localDay, now }: { journey: Journey; localDay: s
         {journey.routeLongName && <span className="journey-route-name">{journey.routeLongName}</span>}
         {countdownMinutes !== null && journey.nextDepartureAt && (
           <span className="journey-countdown" role="timer" aria-live="off">
-            <PassageArcs />
-            Départ programmé · {formatPassageCountdown(countdownMinutes)} · <PassageClock atMs={Date.parse(journey.nextDepartureAt)} now={now} />
+            <PassageArcs />Départ programmé · {formatPassageCountdown(countdownMinutes)}
           </span>
         )}
         {scheduledDepartureExpired && (

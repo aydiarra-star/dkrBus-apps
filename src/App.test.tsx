@@ -858,9 +858,9 @@ describe('published snapshot in the app', () => {
       await Promise.resolve()
     })
     expect(screen.getByText(/Départ programmé · 6 min/)).toBeTruthy()
-    expect(view.container.querySelector('.journey-countdown time')?.textContent).toBe('5:01')
+    expect(view.container.querySelector('.journey-countdown time, .journey-countdown .passage-remaining')).toBeNull()
     act(() => vi.advanceTimersByTime(1000))
-    expect(view.container.querySelector('.journey-countdown time')?.textContent).toBe('5:00')
+    expect(view.container.querySelector('.journey-countdown time, .journey-countdown .passage-remaining')).toBeNull()
     await act(async () => {
       await vi.advanceTimersByTimeAsync(31_000)
     })
@@ -1225,15 +1225,15 @@ describe('décomptes dynamiques de l’Explorer', () => {
     expect(network.textContent).toMatch(/…|\\d+ min/); expect(network.querySelector('.station-board-double-apostrophe')).toBeNull()
     fireEvent.click(network); const board = container.querySelector('[data-line-code="16B"]')!
     const row = [...board.querySelectorAll<HTMLButtonElement>('button')].find(b=>b.textContent?.includes('Retour · fiche détaillée · Gare Palais'))!
-    expect(row.querySelector('time')?.dateTime).toBe('PT60S') // 23:30 depuis Gare Palais
+    expect(row.querySelector('time, .passage-remaining')).toBeNull() // aucun minuteur secondaire
     fireEvent.click(container.querySelector('.bus-model-option input')!); fireEvent.click(row)
     expect(board.querySelectorAll('.bus-occurrences li')).toHaveLength(82)
-    expect(board.querySelector<HTMLTimeElement>('.bus-occurrences li:last-child time')?.dateTime).toBe('PT540S') // 23:38 au rang 82
+    expect(board.querySelectorAll('.bus-occurrences time, .bus-occurrences .passage-remaining')).toHaveLength(0)
     expect(board.querySelector('.bus-occurrences li:nth-child(15) time')).toBeNull() // modèle seul, sans compteur
     vi.useRealTimers()
   })
 
-  it('affiche les deux arcs verts scintillants sur tous les horaires de toutes les mobilités', () => {
+  it('affiche les arcs sur les passages dont le service a effectivement commencé', () => {
     vi.useFakeTimers()
     // Jeudi 8 octobre 2026, 12:00 UTC : TER, BRT, DDD et AFTU/TATA sont en service actif.
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
@@ -1253,9 +1253,8 @@ describe('décomptes dynamiques de l’Explorer', () => {
       const countdowns = [...root.querySelectorAll('.station-board-passage strong')]
         .filter((strong) => /\d+ min/.test(strong.textContent ?? ''))
       expect(countdowns.length).toBeGreaterThan(0)
-      for (const strong of countdowns) {
-        expect(strong.querySelector('.station-board-double-apostrophe')).not.toBeNull()
-      }
+      // Un passage hérité d'une journée précédente peut décompter sans reprise du service.
+      expect(countdowns.some((strong) => strong.querySelector('.station-board-double-apostrophe'))).toBe(true)
     }
     for (const network of ['ter', 'ddd', 'aftu_tata'] as const) {
       fireEvent.click(container.querySelector(`.network-item-${network} .network-summary-header`)!)

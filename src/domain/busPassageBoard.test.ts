@@ -29,7 +29,7 @@ describe('time on a bus sign, not a trip planner', () => {
     const [out, back] = dirs('ddd','1'); expect(back.points).toEqual(['Place Leclerc'])
     expect(get(out,0,'05:29')).toEqual({ state:'upcoming', at:at('05:30') })
     expect(get(back,0,'06:29')).toEqual({ state:'upcoming', at:at('06:30') })
-    expect(get(out,0,'20:29:59.999')).toEqual({ state:'active', minutes:1, at:at('20:30') })
+    expect(get(out,0,'20:29:59.999')).toEqual({ state:'active', minutes:1, at:at('20:30'), serviceStarted:true })
     expect(get(out,0,'20:30').state).toBe('finished'); expect(get(back,0,'20:59')).toMatchObject({ minutes:1 })
     expect(get(out,out.points.length-1,'20:30').state).toBe('active')
     expect(get(back,1,'06:35').state).toBe('unknown')
@@ -107,7 +107,7 @@ describe('time on a bus sign, not a trip planner', () => {
     const lac = dirs('aftu','73')[1]; expect(lac.to).toBe('Lac Rose'); expect(get(lac,0,'22:54')).toMatchObject({ minutes:1 })
     expect(get(dirs('aftu','65')[0],0,'22:56')).toMatchObject({ minutes:1 })
     const [out,back] = dirs('aftu','84'); expect(back.points[0]).toMatch(/Delafosse/); expect(out.points.at(-1)).not.toBe(back.points[0])
-    expect([2,3].map(i => get(back,i,'05:50'))).toEqual(Array(2).fill({ state:'active', minutes:1, at:at('05:51') }))
+    expect([2,3].map(i => get(back,i,'05:50'))).toEqual(Array(2).fill({ state:'active', minutes:1, at:at('05:51'), serviceStarted:true }))
     expect(get(back,72,'07:08:59')).toMatchObject({ minutes:1 }); expect(get(back,72,'07:09')).toMatchObject({ minutes:14 })
   })
   it('suit la colonne de la 73 jusqu’au CEM et au terminus, semaine et week-end séparés', () => {
