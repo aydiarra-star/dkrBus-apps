@@ -2346,7 +2346,7 @@ function ExploreMobilityCountdowns({
                   )}
                 </span>
                 {status === 'FINISHED'
-                  ? <span className="network-summary-passage is-finished"><strong>Fin de service</strong></span>
+                  ? <span className="network-summary-passage is-finished" role="status"><strong>Fin de service</strong></span>
                   : referenceNetwork
                     ? <ReferencePassage passage={passage} now={now} summaryStatus={status} />
                     : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
