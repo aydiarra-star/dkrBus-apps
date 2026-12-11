@@ -17,7 +17,8 @@ export function rankCoverage(h: SourceHours | undefined, rank: number): RankCove
 const empty = (): Record<RankCoverage,number> => ({couvert:0, partiel:0, 'non documenté':0})
 export function directionCoverage(d: BusBoardDirection) {
   const counts = empty()
-  if (d.pointKind !== 'arrêts') return counts
+  // User-validated untimed sequences are a separate project layer, not M3 coverage.
+  if (d.projectValidated || d.pointKind !== 'arrêts') return counts
   const h = d.sourceHours && !sourceIssue(d.sourceHours,d.points.length) ? d.sourceHours : undefined
   for(let rank=1; rank<=d.points.length; rank++) counts[rankCoverage(h,rank)]++
   return counts
