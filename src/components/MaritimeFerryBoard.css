@@ -54,3 +54,6 @@
 .maritime-summary-countdown .network-summary-line > .passage-remaining {
   color: var(--passage-green) !important;
 }
+
+/* Fin de service : même rouge que les autres mobilités. */
+.maritime-summary-countdown.is-finished > strong { color: #DC2626; font-size: 12px; font-weight: 700; }
