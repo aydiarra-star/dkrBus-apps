@@ -6,7 +6,7 @@ import { PassBiNetworkCountdown } from './PassBiCountdownBoard'
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 describe.each(['DDD', 'AFTU'] as const)('affichage compact %s', network => {
-  it('conserve une seule affiche fixe avec le prochain compte à rebours, les arcs verts et mm:ss', async () => {
+  it('conserve une seule affiche fixe avec le prochain compte à rebours, les arcs verts uniquement pendant le service, sans secondes', async () => {
     const now = Date.parse('2026-12-06T12:00:00Z')
     const weekdays = Array.from({ length: 7 }, () => []) as [number, string, string, string][][]
     weekdays[6] = [
@@ -24,7 +24,8 @@ describe.each(['DDD', 'AFTU'] as const)('affichage compact %s', network => {
     expect(board.getAttribute('role')).toBe('timer')
     expect(container.querySelectorAll('[role="timer"]')).toHaveLength(1)
     expect(board.querySelector('.station-board-double-apostrophe')).not.toBeNull()
-    expect(board.querySelector('.passage-remaining')?.textContent).toBe('15:00')
+    expect(board.textContent).toContain('15 min')
+    expect(board.querySelector('.passage-remaining, time')).toBeNull()
     expect(container.querySelector('.network-summary-lines')).toBeNull()
     expect(container.querySelector('.network-summary-line')).toBeNull()
     expect(board.textContent).not.toContain('16B')
@@ -59,9 +60,10 @@ describe.each(['DDD', 'AFTU'] as const)('affichage compact %s', network => {
     rerender(<PassBiNetworkCountdown network={network} now={openingAt - 15 * 60_000} />)
     const upcoming = container.querySelector('.network-summary-passage.is-upcoming')!
     expect(upcoming.getAttribute('role')).toBe('timer')
-    expect(upcoming.querySelector('svg')).not.toBeNull()
+    expect(upcoming.querySelector('svg')).toBeNull()
     expect(upcoming.textContent).toContain('15 min')
     expect(upcoming.getAttribute('aria-label')).toContain('Ouverture du service')
+    expect(upcoming.querySelector('.passage-remaining, time')).toBeNull()
 
     rerender(<PassBiNetworkCountdown network={network} now={openingAt} />)
     expect(container.querySelector('.network-summary-passage.is-upcoming')).toBeNull()
