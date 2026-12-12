@@ -2,6 +2,19 @@ export type Direction = 'outbound' | 'inbound'
 export type Departure = { label: string; minutes: number; timestamp: number; serviceActive: boolean }
 
 const WEEKEND = [0, 6]
+
+/** Provenance interne des grilles : aucune source n'est exposée dans l'interface passager. */
+export const MARITIME_SCHEDULE_EVIDENCE = {
+  F1: {
+    status: 'VERIFIED' as const,
+    authority: 'Port Autonome de Dakar',
+    sourceUrl: 'https://www.portdakar.sn/nos-services/trafic-passager/dakar-goree',
+    verifiedAt: '2026-12-12',
+  },
+  F2: { status: 'UNKNOWN' as const, authority: null, sourceUrl: null, verifiedAt: null },
+  F3: { status: 'UNKNOWN' as const, authority: null, sourceUrl: null, verifiedAt: null },
+  F4: { status: 'UNKNOWN' as const, authority: null, sourceUrl: null, verifiedAt: null },
+} as const
 const F1_DAKAR_WEEKDAY = ['06:15', '07:30', '10:00', '11:00', '12:30', '14:30', '16:00', '17:00', '18:30', '20:00', '22:30']
 const F1_GOREE_WEEKDAY = ['06:45', '08:00', '10:30', '12:00', '14:00', '15:00', '16:30', '18:00', '19:00', '20:30', '23:00']
 const F1_DAKAR_SUNDAY = ['07:00', '09:00', '10:00', '12:00', '14:00', '16:00', '17:00', '18:30', '19:30', '20:30', '22:30']
