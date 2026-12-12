@@ -7,7 +7,7 @@ the countdown calculation skips only records whose departure cannot be
 computed unambiguously.
 """
 from __future__ import annotations
-import argparse, csv, gzip, hashlib, io, json, sys, tempfile, urllib.request, zipfile
+import argparse, csv, gzip, hashlib, io, json, sys, tarfile, tempfile, urllib.error, urllib.request, zipfile
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -215,6 +215,83 @@ def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = N
     }
     return payload
 
+class _BoundedArchiveReader:
+    """Cap bytes emitted by gzip before tarfile can consume a decompression bomb."""
+    def __init__(self, stream, limit: int):
+        self.stream = stream
+        self.remaining = limit
+
+    def read(self, size: int = -1) -> bytes:
+        request_size = self.remaining + 1 if size < 0 else min(size, self.remaining + 1)
+        data = self.stream.read(request_size)
+        if len(data) > self.remaining:
+            raise ValueError("Pinned PassBi archive exceeds 128 MiB uncompressed limit")
+        self.remaining -= len(data)
+        return data
+
+
+def fetch_pinned_archive(cache_dir: Path) -> None:
+    """Cache only the four exact, hash-pinned feeds from the immutable archive.
+
+    Both compressed and decompressed archive sizes, member count, aggregate
+    member size, member paths, duplicate targets, per-feed sizes and hashes
+    are bounded/validated before a feed is admitted to the cache.
+    """
+    url = f"https://codeload.github.com/impactsolutionsas/passbi_core/legacy.tar.gz/{COMMIT}"
+    request = urllib.request.Request(url, headers={"User-Agent": "dkrBus-apps-passbi-countdown/1.0"})
+    with urllib.request.urlopen(request, timeout=90) as response:
+        archive_bytes = response.read(32 * 1024 * 1024 + 1)
+    if len(archive_bytes) > 32 * 1024 * 1024:
+        raise ValueError("Pinned PassBi source archive exceeds 32 MiB compressed limit")
+
+    expected = {feed[0]: (feed[2], feed[1]) for feed in FEEDS.values()}
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    found: set[str] = set()
+    extracted: dict[str, bytes] = {}
+    member_count = 0
+    aggregate_member_bytes = 0
+    with gzip.GzipFile(fileobj=io.BytesIO(archive_bytes), mode="rb") as decompressed:
+        bounded = _BoundedArchiveReader(decompressed, 128 * 1024 * 1024)
+        with tarfile.open(fileobj=bounded, mode="r|") as archive:
+            for member in archive:
+                member_count += 1
+                if member_count > 10_000:
+                    raise ValueError("Pinned PassBi archive exceeds 10,000 members")
+                aggregate_member_bytes += max(member.size, 0)
+                if aggregate_member_bytes > 64 * 1024 * 1024:
+                    raise ValueError("Pinned PassBi archive exceeds 64 MiB aggregate member size")
+                parts = Path(member.name).parts
+                if len(parts) < 3 or parts[-2] != "gtfs_folder":
+                    continue
+                filename = parts[-1]
+                if filename not in expected:
+                    continue
+                if len(parts) != 3 or parts[0] != "passbi_core" or not member.isfile():
+                    raise ValueError(f"Pinned PassBi archive member path/type invalid: {member.name}")
+                if filename in found:
+                    raise ValueError(f"Pinned PassBi archive contains duplicate feed: {filename}")
+                expected_size, expected_hash = expected[filename]
+                if member.size != expected_size:
+                    raise ValueError(f"Pinned PassBi archive member size invalid: {member.name}")
+                source = archive.extractfile(member)
+                if source is None:
+                    raise ValueError(f"Cannot read pinned PassBi archive member: {member.name}")
+                with source:
+                    data = source.read(expected_size + 1)
+                if len(data) != expected_size or sha256(data) != expected_hash:
+                    raise ValueError(f"{filename}: pinned source size/SHA-256 mismatch")
+                extracted[filename] = data
+                found.add(filename)
+
+    missing = set(expected) - found
+    if missing:
+        raise ValueError(f"Pinned PassBi archive missing exact feeds: {', '.join(sorted(missing))}")
+
+    # Commit to cache only after the entire archive has passed every check.
+    for filename, data in extracted.items():
+        (cache_dir / filename).write_bytes(data)
+
+
 def fetch_feed(network: str, cache_dir: Path) -> bytes:
     filename, expected, size, *_ = FEEDS[network]
     cached = cache_dir / filename
@@ -222,8 +299,12 @@ def fetch_feed(network: str, cache_dir: Path) -> bytes:
         data = cached.read_bytes()
     else:
         request = urllib.request.Request(f"{BASE}/{filename}", headers={"User-Agent": "dkrBus-apps-passbi-countdown/1.0"})
-        with urllib.request.urlopen(request, timeout=60) as response:
-            data = response.read(size + 1)
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                data = response.read(size + 1)
+        except (urllib.error.URLError, TimeoutError, OSError):
+            fetch_pinned_archive(cache_dir)
+            data = (cache_dir / filename).read_bytes()
         if len(data) == size and sha256(data) == expected:
             cache_dir.mkdir(parents=True, exist_ok=True)
             cached.write_bytes(data)
