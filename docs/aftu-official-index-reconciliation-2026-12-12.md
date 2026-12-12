@@ -59,6 +59,10 @@ La page d’index affiche le libellé « Beaux Maraîchers – Tivaouane Peul »
 
 L’index AFTU et le manifeste concordent sur UCAD–Jaxaay. TransitRun décrit toutefois une autre identité pour son code 84 (index Grand Yoff–Jaxaay, fiche détaillée « Terminus Jaxaay – Terminus », 86 arrêts). Cette divergence concerne TransitRun ; elle ne remet pas en cause la concordance AFTU/manifeste. Ne pas importer les 86 arrêts TransitRun dans la ligne 84.
 
+### Disponibilité des fiches détaillées 84–89 et 91
+
+Dans la page AFTU « Infos pratiques » consultée, les lignes 84 à 89 et 91 sont affichées avec leur libellé, mais les mentions « Voir itinéraire » correspondantes ne sont pas des liens vers des fiches détaillées accessibles depuis cette page. La fiche de la ligne 83 est, elle, accessible. Cela explique pourquoi le manifeste conserve les identités de ces lignes sans importer une séquence de stops non consultable depuis l’index. Il faut chercher une fiche officielle distincte ou une publication opérateur avant de compléter les arrêts.
+
 ### Ligne 90 et ligne 91
 
 L’index AFTU consulté saute le code 90 et affiche APIX–Dougar sous 91. Le manifeste conserve une entrée 90 sans séquence détaillée et une entrée 91 APIX–Dougar. L’absence du code 90 dans cet index n’est pas une preuve d’invalidité de l’entrée 90 ; ne pas supprimer ni renuméroter.
