@@ -1,3 +1,5 @@
+> **Mise à jour du moteur — 11 décembre 2026 :** les candidats, horaires de fiches et rapprochements décrits dans cet audit restent des éléments d'enquête, pas des transferts calculables. L'interface principale utilise `planDakarJourney` et son graphe passager revu ; le planner historique `src/domain/planner.ts` est déprécié. Aucun écart entre cellules horaires, distance à vol d'oiseau, chemin OSM isolé ou poteau portant deux numéros ne suffit à créer une correspondance. Les dossiers directionnels et leurs preuves manquantes sont suivis dans [#358](https://github.com/aydiarra-star/dkrBus-apps/issues/358).
+
 # Quels changements peut-on conseiller à Dakar ?
 
 **Aucun nouveau changement démontré.** Deux heures lues sur des fiches de semaine permettent de poser une question à l’exploitant, pas d’affirmer qu’un voyageur attrapera le second véhicule. La [liste complète par sens](pieces-par-sens.md) distingue les portes déjà identifiées des observations à obtenir ; les fiches ci-dessous précisent quoi chercher en priorité. Aucun de leurs points n’a été ajouté au graphe voyageurs.

@@ -362,7 +362,7 @@ jobs:
 
       - name: Extract candidate Dakar pedestrian graph from Overpass when Geofabrik is unavailable
         id: pedestrian_graph
-        if: steps.pedestrian_geofabrik.outcome != 'success'
+        if: ${{ vars.RUN_OPTIONAL_OSM_PBF_AUDIT == 'true' && steps.pedestrian_geofabrik.outcome != 'success' }}
         continue-on-error: true
         timeout-minutes: 3
         run: node scripts/export_dakar_pedestrian_network.mjs

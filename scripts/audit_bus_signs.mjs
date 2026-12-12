@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { createServer } from 'vite'
 import { busInventory } from './bus_inventory.mjs'
+import { assertWeeklyCellFilesAccounted } from './lib/weekly_cell_accounting.mjs'
 
 const {values} = parseArgs({options:{dir:{type:'string'}}})
 const root=values.dir
@@ -178,24 +179,17 @@ try {
   assert.equal(quarantinedAftuRanks,630,'Les fiches secondaires AFTU 68/70/71/72/73 restent conservées hors catalogue public')
   assert.equal(publishedStopRanks,4356,'Le catalogue public exclut les 630 rangs des fiches secondaires AFTU mises en quarantaine')
   assert.equal(publishedStopRanks + quarantinedAftuRanks,4986,'Le recensement source M3 conserve ses 4 986 rangs, dont 630 hors publication')
-  for(const folder of ['src/data/weekly-cells','src/data/bus-sheets']) {
-    for(const file of await readdir(folder)) if(file.endsWith('.json')) {
-      const relative=`${folder}/${file}`
-      if(attachments.has(relative)) continue
-      // Weekly source grids belonging to the five quarantined AFTU sheets are
-      // retained as audit evidence, but intentionally have no public panel.
-      const quarantined = folder==='src/data/weekly-cells' && /^aftu-(68|70|71|72|73)-(inbound|outbound)\.json$/.test(file)
-      if(quarantined) {
-        const match=file.match(/^aftu-(68|70|71|72|73)-(inbound|outbound)\.json$/)
-        const source=JSON.parse(await readFile(`src/data/aftu-${match[1]}-directions.json`,'utf8'))
-        assert.equal(source.sourceStatus,'quarantined-unverified-secondary-sheets',relative)
-        assert.equal(source.network,'aftu',relative)
-        assert.equal(source.code,match[1],relative)
-        continue
-      }
-      assert(attachments.has(relative),`${relative} : fichier sans raccordement de panneau`)
-    }
+  const weeklyCellFiles=[]
+  for(const file of await readdir('src/data/weekly-cells')) if(file.endsWith('.json')){
+    const path=`src/data/weekly-cells/${file}`
+    weeklyCellFiles.push({path,data:JSON.parse(await readFile(path,'utf8'))})
   }
+  assertWeeklyCellFilesAccounted({
+    weeklyFiles:weeklyCellFiles,
+    passengerAttachments:attachments,
+    unassigned:inventory.unassigned,
+  })
+  for(const file of await readdir('src/data/bus-sheets')) if(file.endsWith('.json')) assert(attachments.has(`src/data/bus-sheets/${file}`),`src/data/bus-sheets/${file} : fichier sans raccordement de panneau`)
   if(root){
     await mkdir(root,{recursive:true}); const save=(file,text)=>writeFile(join(root,file),text)
     const md=['# Couverture des panneaux bus par occurrence','',

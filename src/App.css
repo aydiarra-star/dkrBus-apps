@@ -4502,15 +4502,9 @@ button:disabled { cursor: not-allowed; }
 }
 
 
-/* DDD/AFTU : un service fermé ou pas encore démarré reste neutre, jamais rouge.
-   Le point passe en ambre pendant la dernière heure (état UPCOMING) et en vert
-   à l'ouverture (état ACTIVE). TER/BRT conservent leur code d'état existant. */
-.network-item-ddd .network-summary-header[data-service-status="FINISHED"] .network-summary-dot,
-.network-item-aftu_tata .network-summary-header[data-service-status="FINISHED"] .network-summary-dot {
-  background: #94A3B8;
-  box-shadow: 0 0 0 3px rgba(148, 163, 184, .15);
-  animation: none;
-}
+/* DDD/AFTU suivent le même état FINISHED rouge que TER/BRT.
+   La règle commune .network-summary-header[data-service-status="FINISHED"]
+   ci-dessus reste la seule source de couleur de fin de service. */
 
 
 /* Mobile containment: DDD/AFTU detail boards must stay inside the iPhone panel.

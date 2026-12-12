@@ -55,7 +55,7 @@ import type { ExplorerBusEdition } from './components/EstimatedLineScheduleBoard
 
 // The large bus timetable panel is downloaded only when DDD/AFTU is opened.
 const BusLineScheduleBoard = lazy(() => import('./components/EstimatedLineScheduleBoard').then(({ BusLineScheduleBoard }) => ({ default: BusLineScheduleBoard })))
-import { MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'
+import { isMaritimeServiceFinished, MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'
 import { VerifiedJourneys, type ChooseSection } from './components/VerifiedJourneys'
 import { calculateRoadRoute, parseRoadRouteQuery } from './domain/roadRouting'
 import { TimetablePlanner } from './components/TimetablePlanner'
@@ -2304,11 +2304,19 @@ function ExploreMobilityCountdowns({
   onToggleMaritime: () => void
 }) {
   const now = usePassageClock()
+  const maritimeFinished = isMaritimeServiceFinished(now)
+  const allMobilityServicesFinished = maritimeFinished && MOBILITY_IDS.every((id) => {
+    const network = NETWORK_REFERENCE_DATA[id]
+    const { start, end } = serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.serviceEnd })
+    return getServiceDisplayState(now, start, end).status === 'FINISHED'
+  })
   return (
-    <section className="network-summary-section" aria-label="Prochains passages des mobilités">
-      <div className="network-summary-heading">
-        <strong>Prochains départs</strong>
-      </div>
+    <section className="network-summary-section" aria-label="État des mobilités">
+      {!allMobilityServicesFinished && (
+        <div className="network-summary-heading">
+          <strong>Prochains départs</strong>
+        </div>
+      )}
       <ul className="network-summary-list" aria-label="Comptes à rebours des mobilités">
         {MOBILITY_IDS.map((id) => {
           const network = NETWORK_REFERENCE_DATA[id]
@@ -2337,11 +2345,13 @@ function ExploreMobilityCountdowns({
                     <span className="network-summary-fullname">{network.label}</span>
                   )}
                 </span>
-                {referenceNetwork
-                  ? <ReferencePassage passage={passage} now={now} summaryStatus={status} />
-                  : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
+                {status === 'FINISHED'
+                  ? <span className="network-summary-passage is-finished" role="status"><strong>Fin de service</strong></span>
+                  : referenceNetwork
+                    ? <ReferencePassage passage={passage} now={now} summaryStatus={status} />
+                    : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
               </button>
-              {isSelected && (
+              {isSelected && status !== 'FINISHED' && (
                 <div className="network-summary-detail">
                   {referenceNetwork
                     ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
@@ -2358,16 +2368,17 @@ function ExploreMobilityCountdowns({
           <button
             type="button"
             className="network-summary-header"
+            data-service-status={maritimeFinished ? 'FINISHED' : undefined}
             aria-pressed={maritimeOpen}
             aria-expanded={maritimeOpen}
-            aria-label="Afficher les horaires et comptes à rebours de la mobilité maritime"
+            aria-label={maritimeFinished ? 'Fin de service maritime' : 'Afficher les horaires et comptes à rebours de la mobilité maritime'}
             onClick={onToggleMaritime}
           >
             <span className="network-summary-dot is-referenced" aria-hidden="true" />
             <span className="network-summary-name"><span className="maritime-mobility-badge">MARITIME</span></span>
             <MaritimeFerrySummary now={now} />
           </button>
-          {maritimeOpen && (
+          {maritimeOpen && !maritimeFinished && (
             <div className="network-summary-detail">
               <MaritimeFerryBoard />
             </div>
