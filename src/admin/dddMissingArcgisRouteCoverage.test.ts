@@ -34,8 +34,12 @@ describe('DDD lines without a same-code ArcGIS stop group', () => {
     expect(getDddMissingArcgisRouteCoverage('TAF_TAF')?.stopCount).toBeGreaterThan(1)
   })
 
-  it('uses the official published suburban records for lines 15 and 501–503', () => {
-    for (const line of ['15', '501', '502', '503']) {
+  it('uses the DDD published route record for 501 and official suburban records for 15 and 502–503', () => {
+    expect(getDddMissingArcgisRouteCoverage('501')).toMatchObject({
+      sequenceSource: 'ddd-published-routes',
+      sequenceLine: '501',
+    })
+    for (const line of ['15', '502', '503']) {
       expect(getDddMissingArcgisRouteCoverage(line)).toMatchObject({
         sequenceSource: 'official-published-routes',
         sequenceLine: line,

@@ -6,7 +6,7 @@ describe('DDD published route references', () => {
     expect(DDD_PUBLISHED_ROUTES.map((route) => route.line)).toEqual([
       '1', '4', '7', '8', '9', '10', '13', '18', '20', '23', '121',
       '2', '5', '6', '11', '12', '16A', '16B', '208', '213', '218', '219',
-      '220', '221', '227', '228', '232', '234', '217', '233', '311', '327', 'TO1', '319',
+      '220', '221', '227', '228', '232', '234', '217', '233', '311', '327', 'TO1', '319', '501',
     ])
     for (const route of DDD_PUBLISHED_ROUTES) {
       expect(route.stops.length).toBeGreaterThan(1)
@@ -77,4 +77,22 @@ describe('DDD published route references', () => {
     expect(line327?.stops).toHaveLength(11)
   })
 
+  it('transcribes the official DDD 501 order without inventing a reverse sequence', () => {
+    const line501 = getDddPublishedRoute('501')
+    expect(line501?.origin).toBe('Palais 2')
+    expect(line501?.destination).toBe('Leclerc')
+    expect(line501?.kind).toBe('published_order')
+    expect(line501?.stops).toEqual([
+      'Terminus Palais 2',
+      'Avenue Nelson Mandela',
+      'Avenue Léopold Sédar Senghor',
+      'Place de l’Indépendance',
+      'Esso Port Embarcadère',
+      'Terminus Leclerc',
+    ])
+    expect(line501?.retrievedOn).toBe('2026-12-12')
+    expect(line501?.directionVerified).toBe(false)
+    expect(line501?.coordinatesVerified).toBe(false)
+    expect(line501?.sourceUrl).toBe('https://demdikk.sn/reseau-urbain-dakar/')
+  })
 })

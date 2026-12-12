@@ -20,7 +20,7 @@ export interface DddPublishedRoute {
   stops: readonly string[]
   sourceUrl: string
   sourceLabel: string
-  retrievedOn: '2026-11-09' | '2026-11-10' | '2026-11-13'
+  retrievedOn: '2026-11-09' | '2026-11-10' | '2026-11-13' | '2026-12-12'
   sourceConflict?: string
   sourceDirectionNote?: string
   directionVerified: false
@@ -36,7 +36,7 @@ const route = (
   destination: string,
   kind: DddPublishedRouteKind,
   stops: readonly string[],
-  retrievedOn: '2026-11-09' | '2026-11-10' | '2026-11-13' = '2026-11-09',
+  retrievedOn: '2026-11-09' | '2026-11-10' | '2026-11-13' | '2026-12-12' = '2026-11-09',
   sourceConflict?: string,
   sourceUrlOverride?: string,
   sourceDirectionNote?: string,
@@ -344,6 +344,11 @@ export const DDD_PUBLISHED_ROUTES: readonly DddPublishedRoute[] = [
     'Case des tout-petits', 'Station Shell', 'Lycée d’excellence privé',
     'Boulangerie N’wely', 'Terminus Ouakam',
   ], '2026-11-10'),
+  route('501', 'Palais 2', 'Leclerc', 'published_order', [
+    'Terminus Palais 2', 'Avenue Nelson Mandela',
+    'Avenue Léopold Sédar Senghor', 'Place de l’Indépendance',
+    'Esso Port Embarcadère', 'Terminus Leclerc',
+  ], '2026-12-12'),
 ]
 
 export const getDddPublishedRoute = (line: string) =>
