@@ -91,7 +91,7 @@ import {
 } from './domain/corridors'
 import {
   NEARBY_MOBILITY_KIND,
-  NEARBY_MOBILITY_RADIUS_M,
+  isWithinWalkingLimit,
   absentNearbyLabel,
   absentNearbyNetworks,
   detectNearbyMobilities,
@@ -2109,7 +2109,7 @@ function ExplorerPanel({
   const missingNearby = absentNearbyLabel(absentNearbyNetworks(nearbyGroups))
   /** Arrêts publiés : garde-fou local strict à 1 km, même si l’API renvoie plus loin. */
   const publishedNearby = proximityOpen && gpsState === 'ready' && nearby.status === 'ready'
-    ? nearby.stops.filter((stop) => typeof stop.distanceM === 'number' && Number.isFinite(stop.distanceM) && stop.distanceM <= NEARBY_RADIUS_M)
+    ? nearby.stops.filter((stop) => typeof stop.distanceM === 'number' && isWithinWalkingLimit(stop.distanceM))
     : []
 
   function revealNearby() {
@@ -2175,7 +2175,7 @@ function ExplorerPanel({
           <section className="nearby-mobility-panel" aria-label="Mobilités à proximité">
             <div className="nearby-mobility-head">
               <p className="nearby-mobility-meta" role="status">
-                {proximityStatus ?? `Arrêts de référence dans ${formatDistanceMeters(NEARBY_MOBILITY_RADIUS_M)}${gpsMessage ? ` · ${gpsMessage}` : ''} · pas de position de véhicule.`}
+                {proximityStatus ?? `Arrêts de référence à 15 min à pied maximum${gpsMessage ? ` · ${gpsMessage}` : ''} · pas de position de véhicule.`}
               </p>
               <button
                 type="button"

@@ -1363,7 +1363,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     expect(panel.compareDocumentPosition(destinations!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(destinations!.compareDocumentPosition(networks!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(within(panel).getByText('Arrêts TER')).toBeTruthy()
-    expect(within(panel).getByText(/Aucun arrêt BRT dans ce rayon/i)).toBeTruthy()
+    expect(within(panel).getByText(/Aucun arrêt BRT à 15 min à pied maximum/i)).toBeTruthy()
     expect(within(panel).getByText('Bus DDD')).toBeTruthy()
     expect(within(panel).getByText('Arrêts AFTU / TATA')).toBeTruthy()
     expect(within(panel).getByText(/pas de position de véhicule/i)).toBeTruthy()
@@ -1384,7 +1384,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     render(<App />)
 
     const panel = await screen.findByRole('region', { name: 'Mobilités à proximité' })
-    expect(within(panel).getByText(/Aucun arrêt BRT dans ce rayon/i)).toBeTruthy()
+    expect(within(panel).getByText(/Aucun arrêt BRT à 15 min à pied maximum/i)).toBeTruthy()
     expect(within(panel).getByText('Bus DDD')).toBeTruthy()
   })
 

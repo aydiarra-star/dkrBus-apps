@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { haversineMeters } from './corridors'
 import {
   NEARBY_MOBILITY_RADIUS_M,
+  NEARBY_WALK_LIMIT_MINUTES,
+  isWithinWalkingLimit,
+  walkingMinutesFromDistance,
   absentNearbyLabel,
   absentNearbyNetworks,
   detectNearbyMobilities,
@@ -15,7 +18,12 @@ const COLOMBANE = { lat: 14.7003482, lon: -17.4416523 }
 describe('mobilités à proximité', () => {
   it('couvre les quatre réseaux du catalogue, sans en inventer un cinquième', () => {
     expect(nearbyMobilityCatalogCoversAllNetworks()).toBe(true)
-    expect(NEARBY_MOBILITY_RADIUS_M).toBe(1000)
+    expect(NEARBY_WALK_LIMIT_MINUTES).toBe(15)
+    expect(NEARBY_MOBILITY_RADIUS_M).toBe(923)
+    expect(walkingMinutesFromDistance(923)).toBe(15)
+    expect(walkingMinutesFromDistance(924)).toBe(16)
+    expect(isWithinWalkingLimit(923)).toBe(true)
+    expect(isWithinWalkingLimit(924)).toBe(false)
   })
 
   it('détecte TER, BRT, DDD et AFTU / TATA à Petersen', () => {
@@ -36,7 +44,7 @@ describe('mobilités à proximité', () => {
     const groups = groupNearbyMobilities(detectNearbyMobilities(COLOMBANE))
     expect(groups.map((group) => group.network)).toEqual(['ter', 'ddd', 'aftu_tata'])
     expect(absentNearbyNetworks(groups)).toEqual(['brt'])
-    expect(absentNearbyLabel(absentNearbyNetworks(groups))).toBe('Aucun arrêt BRT dans ce rayon.')
+    expect(absentNearbyLabel(absentNearbyNetworks(groups))).toBe('Aucun arrêt BRT à 15 min à pied maximum.')
     expect(absentNearbyLabel([])).toBeNull()
     for (const group of groups) {
       const distances = group.hits.map((hit) => hit.distanceM)
