@@ -9,8 +9,9 @@ import { pathToFileURL } from 'node:url';
 
 const normalize = (value) => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const isFiniteCoordinateValue = (value) =>
-  value !== null && value !== undefined && value !== '' &&
-  Number.isFinite(typeof value === 'number' ? value : Number(value));
+  typeof value === 'number'
+    ? Number.isFinite(value)
+    : typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value));
 const isCoordinate = (point) => point && typeof point === 'object' &&
   isFiniteCoordinateValue(point.lat ?? point.latitude) &&
   isFiniteCoordinateValue(point.lon ?? point.lng ?? point.longitude);
