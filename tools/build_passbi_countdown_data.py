@@ -247,6 +247,7 @@ def fetch_pinned_archive(cache_dir: Path) -> None:
     expected = {feed[0]: (feed[2], feed[1]) for feed in FEEDS.values()}
     cache_dir.mkdir(parents=True, exist_ok=True)
     found: set[str] = set()
+    extracted: dict[str, bytes] = {}
     member_count = 0
     aggregate_member_bytes = 0
     with gzip.GzipFile(fileobj=io.BytesIO(archive_bytes), mode="rb") as decompressed:
@@ -279,12 +280,16 @@ def fetch_pinned_archive(cache_dir: Path) -> None:
                     data = source.read(expected_size + 1)
                 if len(data) != expected_size or sha256(data) != expected_hash:
                     raise ValueError(f"{filename}: pinned source size/SHA-256 mismatch")
-                (cache_dir / filename).write_bytes(data)
+                extracted[filename] = data
                 found.add(filename)
 
     missing = set(expected) - found
     if missing:
         raise ValueError(f"Pinned PassBi archive missing exact feeds: {', '.join(sorted(missing))}")
+
+    # Commit to cache only after the entire archive has passed every check.
+    for filename, data in extracted.items():
+        (cache_dir / filename).write_bytes(data)
 
 
 def fetch_feed(network: str, cache_dir: Path) -> bytes:
