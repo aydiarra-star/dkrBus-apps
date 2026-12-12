@@ -55,20 +55,18 @@ class PassBiProjectionTests(unittest.TestCase):
         original = builder.FEEDS
         builder.FEEDS = {network: (f"{network}.zip", digest, len(source), "Fixture", "2022-01-01", "2023-12-31") for network in original}
         try:
-            for invalid_case in ("wrong_directory", "duplicate"):
+            for invalid_case in ("wrong_directory", "wrong_root", "duplicate"):
                 archive_bytes = io.BytesIO()
                 with tarfile.open(fileobj=archive_bytes, mode="w:gz") as archive:
                     for network in original:
-                        path = (
-                            f"passbi_core/not_gtfs_folder/{network}.zip"
-                            if invalid_case == "wrong_directory" and network == "TER"
-                            else f"passbi_core/gtfs_folder/{network}.zip"
-                        )
+                        root = "another_root" if invalid_case == "wrong_root" and network == "TER" else "passbi_core"
+                        folder = "not_gtfs_folder" if invalid_case == "wrong_directory" and network == "TER" else "gtfs_folder"
+                        path = f"{root}/{folder}/{network}.zip"
                         info = tarfile.TarInfo(path)
                         info.size = len(source)
                         archive.addfile(info, io.BytesIO(source))
                     if invalid_case == "duplicate":
-                        info = tarfile.TarInfo("another_root/gtfs_folder/TER.zip")
+                        info = tarfile.TarInfo("passbi_core/gtfs_folder/TER.zip")
                         info.size = len(source)
                         archive.addfile(info, io.BytesIO(source))
                 response = unittest.mock.Mock()
@@ -77,7 +75,7 @@ class PassBiProjectionTests(unittest.TestCase):
                 response.read.return_value = archive_bytes.getvalue()
                 with tempfile.TemporaryDirectory() as cache:
                     with patch.object(builder.urllib.request, "urlopen", return_value=response):
-                        with self.assertRaisesRegex(ValueError, "missing exact feeds|duplicate feed"):
+                        with self.assertRaisesRegex(ValueError, "missing exact feeds|invalid|duplicate feed"):
                             builder.fetch_pinned_archive(Path(cache))
         finally:
             builder.FEEDS = original
