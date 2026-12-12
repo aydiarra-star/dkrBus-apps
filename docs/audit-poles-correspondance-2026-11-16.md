@@ -1,3 +1,5 @@
+> **Mise à jour de statut — 11 décembre 2026 :** ce document décrit un audit de pôles et des intentions historiques, pas l'état d'admission du graphe voyageurs courant. Le calculateur réellement utilisé par `App.tsx` appelle `planDakarJourney` (`src/routing/dakar.ts`) et construit son graphe à partir de `REVIEWED_PASSENGER_LINKS`. Les anciens `CORRIDOR_TRANSFERS` et les liens `walkM: 0` du planner historique ne certifient pas un changement passager. **Guédiawaye BRT↔DDD n'est pas activée dans le graphe actif** ; le dossier de vérification indique que les accès BRT examinés ne rejoignent pas le poteau DDD. Petersen reste un pôle multimodal documenté, mais les quais et accès actuels DDD/AFTU ne sont pas liés dans le graphe actif. Voir le suivi consolidé [#358](https://github.com/aydiarra-star/dkrBus-apps/issues/358). Aucune activation ne doit être déduite des formulations historiques ci-dessous.
+
 # Solutions de correspondance multimodale — audit des pôles
 
 Date : 16 novembre 2026  
