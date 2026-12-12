@@ -24,6 +24,21 @@ describe('référentiel central des mobilités', () => {
     expect(referentialConsistencyIssues()).toEqual([])
   })
 
+  it('distingue la preuve du nom, des coordonnées, de la séquence et des alias', () => {
+    const byId = Object.fromEntries(REFERENTIAL_STOPS.map((stop) => [stop.id, stop]))
+    expect(byId['ter-dakar'].propertyEvidence).toEqual({
+      name: 'PUBLISHED',
+      coordinates: 'UNVERIFIED',
+      sequence: 'PUBLISHED',
+      aliases: 'UNVERIFIED',
+    })
+    expect(byId['brt-petersen'].propertyEvidence.coordinates).toBe('UNVERIFIED')
+    expect(byId['ddd-petersen'].propertyEvidence.name).toBe('PUBLISHED')
+    expect(byId['aftu-petersen'].propertyEvidence.name).toBe('UNVERIFIED')
+    expect(REFERENTIAL_STOPS.every((stop) => stop.verification === 'UNVERIFIED')).toBe(true)
+    expect(REFERENTIAL_STOPS.every((stop) => stop.propertyEvidence.coordinates !== 'VERIFIED')).toBe(true)
+  })
+
   it('regroupe AFTU et TATA dans un seul réseau de référence (pointillés légers)', () => {
     const byId = Object.fromEntries(REFERENTIAL_NETWORKS.map((network) => [network.id, network]))
     expect(byId.ter.integrationStatus).toBe('REFERENCE_NETWORK')
