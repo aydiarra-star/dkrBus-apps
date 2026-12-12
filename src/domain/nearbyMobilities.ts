@@ -1,11 +1,9 @@
 /**
  * Détection des mobilités de référence autour d’une position GPS.
  *
- * Le rayon strict de proximité demandé : 1 km : assez serré
- * pour « immédiatement autour », assez large pour croiser TER, BRT, DDD, AFTU
- * et TATA là où leurs arrêts de référence se rencontrent. Aucune position de
- * véhicule n’est inventée : seuls les arrêts déclarés du catalogue entrent
- * dans la liste, et seulement s’ils tombent dans le rayon. AFTU et TATA sont
+ * Seuls les arrêts accessibles en 15 minutes de marche maximum sont retenus.
+ * La distance à vol d'oiseau est convertie avec les hypothèses communes du
+ * calculateur. Aucune position de véhicule n'est inventée ; AFTU et TATA sont
  * regroupés sous un même identifiant de réseau.
  */
 
