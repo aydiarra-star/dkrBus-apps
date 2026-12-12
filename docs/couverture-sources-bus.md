@@ -110,12 +110,12 @@ Les colonnes donnent les nombres d’occurrences par liste, sans additionner les
 | 65 | 2 / 56 / 57 | 57 | 56 | catalogue, descriptif, horaires de référence | — |
 | 66 | 23 / 77 | 77 | 77 | catalogue, descriptif, horaires de référence | — |
 | 67 | 22 / 71 | 71 | 71 | catalogue, descriptif, repères, horaires de référence | — |
-| 68 | 9 / 50 | 50 | 50 | catalogue, descriptif, horaires de référence | — |
+| 68 | 9 / 50 | — | — | catalogue, descriptif | — |
 | 69 | 15 | — | — | catalogue, descriptif | — |
-| 70 | 14 / 57 / 58 | 58 | 57 | catalogue, descriptif, horaires de référence | — |
-| 71 | 18 / 54 / 55 | 54 | 55 | catalogue, descriptif, horaires de référence | — |
-| 72 | 22 / 78 | 78 | 78 | catalogue, descriptif, horaires de référence | — |
-| 73 | 10 / 75 | 75 | 75 | catalogue, descriptif, horaires de référence | — |
+| 70 | 14 / 57 / 58 | — | — | catalogue, descriptif | — |
+| 71 | 18 / 54 / 55 | — | — | catalogue, descriptif | — |
+| 72 | 22 / 78 | — | — | catalogue, descriptif, horaires de référence | — |
+| 73 | 10 / 75 | — | — | catalogue, descriptif, horaires de référence | — |
 | 74 | 14 | 14 | — | catalogue, descriptif, repères, grilles d’un autre parcours, retour non attesté | 1179 m vers Keur Massar ; 1117 m vers Rufisque |
 | 75 | 15 / 51 / 52 | 52 | 51 | catalogue, descriptif, repères, horaires de référence | 917 m vers Front de Terre ; 917 m vers carrefour des Civilisations |
 | 76 | 12 | — | — | catalogue, descriptif, horaires de référence | — |
@@ -211,6 +211,26 @@ Hors attribution :
 - aftu-41-directions.json (41) : outbound, 0 occurrences.
 - aftu-41-directions.json (41) : inbound, 61 occurrences.
 - aftu-41-directions.json (41) : inbound, 0 occurrences.
+- aftu-68-directions.json (68) : outbound, 50 occurrences.
+- aftu-68-directions.json (68) : outbound, 0 occurrences.
+- aftu-68-directions.json (68) : inbound, 50 occurrences.
+- aftu-68-directions.json (68) : inbound, 0 occurrences.
+- aftu-70-directions.json (70) : outbound, 58 occurrences.
+- aftu-70-directions.json (70) : outbound, 0 occurrences.
+- aftu-70-directions.json (70) : inbound, 57 occurrences.
+- aftu-70-directions.json (70) : inbound, 0 occurrences.
+- aftu-71-directions.json (71) : outbound, 54 occurrences.
+- aftu-71-directions.json (71) : outbound, 0 occurrences.
+- aftu-71-directions.json (71) : inbound, 55 occurrences.
+- aftu-71-directions.json (71) : inbound, 0 occurrences.
+- aftu-72-directions.json (72) : outbound, 78 occurrences.
+- aftu-72-directions.json (72) : outbound, 0 occurrences.
+- aftu-72-directions.json (72) : inbound, 78 occurrences.
+- aftu-72-directions.json (72) : inbound, 0 occurrences.
+- aftu-73-directions.json (73) : outbound, 75 occurrences.
+- aftu-73-directions.json (73) : outbound, 0 occurrences.
+- aftu-73-directions.json (73) : inbound, 75 occurrences.
+- aftu-73-directions.json (73) : inbound, 0 occurrences.
 - aftu-85-directions.json (85-unverified) : outbound, 89 occurrences.
 - aftu-85-directions.json (85-unverified) : inbound, 95 occurrences.
 - corridors : as-published, 4 occurrences.

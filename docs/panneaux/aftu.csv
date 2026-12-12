@@ -1904,106 +1904,15 @@ aftu:67/2,67,Retour,68,Arrêt De Bus,arrêts,20,non,aucun,0,0,0,0,non,,oui,aucun
 aftu:67/2,67,Retour,69,Arrêt De Bus,arrêts,21,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,89,0,inconnue,,non documenté,non,non,non
 aftu:67/2,67,Retour,70,Arrêt De Bus,arrêts,22,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,89,0,inconnue,,non documenté,non,non,non
 aftu:67/2,67,Retour,71,Espi,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,89,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,1,Terminus 68,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,2,Arrêt De Bus,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,3,Arrêt De Bus,arrêts,2,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,4,Arrêt De Bus,arrêts,3,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,5,Arrêt De Bus,arrêts,4,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,6,Ccbm Industrie,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,7,Espi,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,8,Arrêt De Bus,arrêts,5,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,9,Arrêt De Bus,arrêts,6,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,10,Arrêt De Bus,arrêts,7,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,11,Arrêt De Bus,arrêts,8,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,12,Commissariat De Police,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,13,Jardín Public,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,14,Arrêt De Bus,arrêts,9,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,15,Arrêt De Bus,arrêts,10,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,16,"N1, 289",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,17,Arrêt De Bus,arrêts,11,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,18,Arrêt De Bus,arrêts,12,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,19,Hotel Castel,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,20,Zac Mbao,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,21,Arrêt De Bus,arrêts,13,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,22,Mairie De Grand Mbao,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,23,Keur Mbaye Mosquée,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,24,Keur Mbaye Centre,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,25,Carrefour Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,26,Arrêt De Bus,arrêts,14,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,27,Garage Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,28,Saint-François D'Assise,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,29,Arrêt De Bus,arrêts,15,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,30,Arrêt De Bus,arrêts,16,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,31,Hopital De Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,32,Arrêt De Bus,arrêts,17,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,33,Route De Malika / Route De Mtoa,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,34,Arrêt De Bus,arrêts,18,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,35,Arrêt De Bus,arrêts,19,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,36,Arrêt De Bus,arrêts,20,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,37,Arrêt De Bus,arrêts,21,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,38,Arrêt De Bus,arrêts,22,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,39,Marché De Malika,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,40,Arrêt De Bus,arrêts,23,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,41,Arrêt De Bus,arrêts,24,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,42,Arrêt De Bus,arrêts,25,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,43,Arrêt De Bus,arrêts,26,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,44,Marché,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,45,École Yeumbeul,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,46,Arrêt De Bus,arrêts,27,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,47,Arret De Bus,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,48,Arrêt De Bus,arrêts,28,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,49,Arrêt De Bus,arrêts,29,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/1,68,Aller,50,Complexe Islamique,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,36,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,1,Complexe Islamique,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,2,Arrêt De Bus,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,3,Arrêt De Bus,arrêts,2,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,4,Arrêt De Bus,arrêts,3,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,5,Arrêt De Bus,arrêts,4,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,6,École Yeumbeul,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,7,Arrêt De Bus,arrêts,5,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,8,Arrêt De Bus,arrêts,6,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,9,Arrêt De Bus,arrêts,7,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,10,Arrêt De Bus,arrêts,8,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,11,Arrêt De Bus,arrêts,9,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,12,Marché De Malika,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,13,Arrêt De Bus,arrêts,10,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,14,Arrêt De Bus,arrêts,11,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,15,Arrêt De Bus,arrêts,12,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,16,Arrêt De Bus,arrêts,13,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,17,Arrêt De Bus,arrêts,14,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,18,Route De Malika / Route De Mtoa,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,19,Arrêt De Bus,arrêts,15,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,20,Hopital De Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,21,Arrêt De Bus,arrêts,16,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,22,Arrêt De Bus,arrêts,17,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,23,Saint-François D'Assise,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,24,Garage Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,25,Arrêt De Bus,arrêts,18,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,26,Carrefour Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,27,Keur Mbaye Centre,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,28,Keur Mbaye Mosquée,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,29,Carrefour Grand Mbao,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,30,Arrêt De Bus,arrêts,19,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,31,Zac Mbao,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,32,Hotel Castel,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,33,Arrêt De Bus,arrêts,20,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,34,Arrêt De Bus,arrêts,21,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,35,Gare Routiere De Rufisque,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,36,Arrêt De Bus,arrêts,22,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,37,Arrêt De Bus,arrêts,23,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,38,Jardín Public,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,39,Commissariat De Police,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,40,Arrêt De Bus,arrêts,24,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,41,Arrêt De Bus,arrêts,25,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,42,Arrêt De Bus,arrêts,26,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,43,Arrêt De Bus,arrêts,27,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,44,Espi,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,45,Ccbm Industrie,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,46,Arrêt De Bus,arrêts,28,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,47,Arrêt De Bus,arrêts,29,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,48,Arrêt De Bus,arrêts,30,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,49,Arrêt De Bus,arrêts,31,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
-aftu:68/2,68,Retour,50,Terminus 68,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,32,0,inconnue,,non documenté,non,non,non
+aftu:68/1,68,Sens cartographique publié,1,Terminus Sébikotane,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:68/1,68,Sens cartographique publié,2,Diamniadio,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:68/1,68,Sens cartographique publié,3,Bargny,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:68/1,68,Sens cartographique publié,4,Rufisque,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:68/1,68,Sens cartographique publié,5,Croisement Keur Massar,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:68/1,68,Sens cartographique publié,6,Station Keur Massar,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:68/1,68,Sens cartographique publié,7,Route de Malika,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:68/1,68,Sens cartographique publié,8,Yeumbeul Bène Baraque,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:68/1,68,Sens cartographique publié,9,Terminus Station Yeumbeul,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
 aftu:69/3,69,Aller · fiche détaillée,1,Terminus Diamalaye,repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,50,0,inconnue,,hors dénominateur,non,non,non
 aftu:69/3,69,Aller · fiche détaillée,2,Croisement Dior,repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,50,0,inconnue,,hors dénominateur,non,non,non
 aftu:69/3,69,Aller · fiche détaillée,3,Sapeurs-pompiers Parcelles,repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,50,0,inconnue,,hors dénominateur,non,non,non
@@ -2019,536 +1928,70 @@ aftu:69/3,69,Aller · fiche détaillée,12,Rond-point Station Shell Keur Massar,
 aftu:69/3,69,Aller · fiche détaillée,13,Terminus P11 Keur Massar,repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,50,0,inconnue,,hors dénominateur,non,non,non
 aftu:69/3,69,Aller · fiche détaillée,14,Terminus Tivaouane Peulh,repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,50,0,inconnue,,hors dénominateur,non,non,non
 aftu:69/3,69,Aller · fiche détaillée,15,Terminus Namora,repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,50,0,inconnue,,hors dénominateur,non,non,non
-aftu:70/1,70,Aller,1,Arrêt De Bus,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,2,Arrêt De Bus,arrêts,2,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,3,Arrêt De Bus,arrêts,3,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,4,Arrêt De Bus,arrêts,4,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,5,Arrêt De Bus,arrêts,5,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,6,Terrain Du Lycée Seydina,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,7,Hospital Roi Baudouin,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,8,Arrêt De Bus,arrêts,6,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,9,Police De Guediawaye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,10,Institut De Pediatrie,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,11,Arrêt De Bus,arrêts,7,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,12,Arrêt De Bus,arrêts,8,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,13,Pikine Marche / Route De Niaye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,14,Arrêt De Bus,arrêts,9,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,15,Arrêt De Bus,arrêts,10,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,16,"Rue Pe 37, 5",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,17,Centre Commerciale De Thiaroye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,18,École Camp Thiaroye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,19,Cem Thiaroye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,20,Arrêt De Bus,arrêts,11,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,21,Arrêt De Bus,arrêts,12,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,22,Poste De Santé Gueye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,23,École Alioune Gaye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,24,Centre De Santé,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,25,Brigade De Gendarmerie,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,26,Carrefour Mbao,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,27,Centre Equestre,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,28,Carrefour Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,29,Gare De Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,30,Arrêt De Bus,arrêts,13,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,31,Garage Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,32,Route De Diakhaye / Route De Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,33,Arrêt De Bus,arrêts,14,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,34,Arrêt De Bus,arrêts,15,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,35,Arrêt De Bus,arrêts,16,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,36,Arrêt De Bus,arrêts,17,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,37,Arrêt De Bus,arrêts,18,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,38,Arrêt De Bus,arrêts,19,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,39,Arrêt De Bus,arrêts,20,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,40,Arrêt De Bus,arrêts,21,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,41,Arrêt De Bus,arrêts,22,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,42,Arrêt De Bus,arrêts,23,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,43,Arrêt De Bus,arrêts,24,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,44,Arrêt De Bus,arrêts,25,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,45,Arrêt De Bus,arrêts,26,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,46,Arrêt De Bus,arrêts,27,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,47,Arrêt De Bus,arrêts,28,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,48,Arrêt De Bus,arrêts,29,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,49,Arrêt De Bus,arrêts,30,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,50,Arrêt De Bus,arrêts,31,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,51,Arrêt De Bus,arrêts,32,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,52,Arrêt De Bus,arrêts,33,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,53,Arrêt De Bus,arrêts,34,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,54,Arrêt De Bus,arrêts,35,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,55,Arrêt De Bus,arrêts,36,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,56,Commune De Jaxaay,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,57,École Jaxaay,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/1,70,Aller,58,Terminus Jaxaay,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,103,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,1,Terminus Jaxaay,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,2,École Jaxaay,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,3,Commune De Jaxaay,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,4,Arrêt De Bus,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,5,Arrêt De Bus,arrêts,2,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,6,Arrêt De Bus,arrêts,3,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,7,Arrêt De Bus,arrêts,4,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,8,Arrêt De Bus,arrêts,5,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,9,Arrêt De Bus,arrêts,6,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,10,Arrêt De Bus,arrêts,7,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,11,Arrêt De Bus,arrêts,8,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,12,Arrêt De Bus,arrêts,9,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,13,Arrêt De Bus,arrêts,10,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,14,Arrêt De Bus,arrêts,11,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,15,Arrêt De Bus,arrêts,12,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,16,Arrêt De Bus,arrêts,13,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,17,Arrêt De Bus,arrêts,14,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,18,Arrêt De Bus,arrêts,15,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,19,Arrêt De Bus,arrêts,16,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,20,Arrêt De Bus,arrêts,17,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,21,Arrêt De Bus,arrêts,18,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,22,Arrêt De Bus,arrêts,19,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,23,Arrêt De Bus,arrêts,20,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,24,Arrêt De Bus,arrêts,21,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,25,Arrêt De Bus,arrêts,22,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,26,Arrêt De Bus,arrêts,23,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,27,Route De Diakhaye / Route De Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,28,Garage Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,29,Arrêt De Bus,arrêts,24,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,30,Carrefour Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,31,Arrêt De Bus,arrêts,25,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,32,Carrefour Mbao,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,33,Brigade De Gendarmerie,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,34,Centre De Santé,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,35,École Alioune Gaye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,36,Poste De Santé Gueye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,37,Arrêt De Bus,arrêts,26,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,38,Arrêt De Bus,arrêts,27,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,39,Cem Thiaroye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,40,École Camp Thiaroye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,41,Centre Commerciale De Thiaroye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,42,Rute De Niaye / Route De Malika,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,43,Arrêt De Bus,arrêts,28,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,44,Arrêt De Bus,arrêts,29,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,45,Grand Mosquée De Pikine,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,46,Arrêt De Bus,arrêts,30,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,47,Arrêt De Bus,arrêts,31,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,48,Institut De Pediatrie,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,49,Police De Guediawaye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,50,Arrêt De Bus,arrêts,32,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,51,Hospital Roi Baudouin,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,52,Terrain Du Lycée Seydina,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,53,Arrêt De Bus,arrêts,33,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,54,Arrêt De Bus,arrêts,34,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,55,Arrêt De Bus,arrêts,35,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,56,Arrêt De Bus,arrêts,36,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:70/2,70,Retour,57,Arrêt De Bus,arrêts,37,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,172,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,1,Terminus 71,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,2,Marché Unité 4,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,3,École Unité 3,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,4,Arrêt De Bus,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,5,Arrêt De Bus,arrêts,2,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,6,Arrêt De Bus,arrêts,3,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,7,Garage Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,8,Arrêt De Bus,arrêts,4,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,9,Carrefour Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,10,Arrêt De Bus,arrêts,5,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,11,Carrefour Mbao,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,12,Brigade De Gendarmerie,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,13,Centre De Santé,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,14,École Alioune Gaye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,15,Poste De Santé Gueye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,16,Arrêt De Bus,arrêts,6,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,17,Arrêt De Bus,arrêts,7,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,18,Arrêt De Bus,arrêts,8,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,19,Arrêt De Bus,arrêts,9,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,20,Sips,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,21,"N1, 2632",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,22,"Pikine Rue 10, 1858",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,23,"N1, 1798",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,24,Arrêt De Bus,arrêts,10,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,25,Arrêt De Bus,arrêts,11,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,26,Arrêt De Bus,arrêts,12,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,27,Arrêt De Bus,arrêts,13,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,28,Collège Mariama Niasse,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,29,Usine Des Eaux,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,30,Av. Abdel Aziz / Av. Bourguiba,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,31,"Rue Dd 06, 7",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,32,"Boulevard Du President Habib Bourguiba, 7",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,33,Ave. Mbacké / Rue 29,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,34,"Rue Hlm 68, 309",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,35,Av. Mbacké / Rue 86,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,36,Mosquée,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,37,"Rue Bis 33, 2747",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,38,"Rue Bis 33, 2767",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,39,"Rue 31, 124",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,40,"Rue Bis 56, 1317",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,41,"Rue Gd 26, 729",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,42,Rue 28 / Rue 23,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,43,Rue 28 / Rue 11,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,44,"Rue Nair, 2",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,45,"Rue Aab 07, 3060",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,46,"Rue Aab 03, 3009",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,47,"Rue Pe 05, 14",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,48,Rue 28 / Rue 2,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,49,"Avenue Cheikh Anta Diop, 20972",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,50,Ucad,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,51,"Avenue Cheikh Anta Diop, 39",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,52,Université Chank Diop,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,53,École Des Sciencies Et Médecine Vétérinaires,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/1,71,Aller,54,Bvard. Canal 4 / Rue Fn-32,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,104,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,1,Rocade Bel Air / Route De Fann,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,2,Arrêt De Bus,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,3,Paroisse Saint Dominique,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,4,"Avenue Cheikh Anta Diop, 39",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,5,Ucad,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,6,"Avenue Cheikh Anta Diop, 20972",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,7,"Rue A, 1",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,8,"Rue 6, 129",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,9,"Allees Seydou Nourou Tall, 4320",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,10,"Rue A, 5",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,11,"Rue Nair, 2",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,12,Rue 28 / Rue 13,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,13,"Rue Gd 26, 729",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,14,Arrêt De Bus,arrêts,2,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,15,"Rue Bis 56, 1317",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,16,Bis-46 / Bis-43,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,17,"Rue 31, 124",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,18,"Rue Bis 33, 2767",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,19,Mosquée,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,20,Av. Mbacké / Rue 86,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,21,"Rue Hlm 68, 309",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,22,Ave. Mbacké / Rue 29,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,23,"Boulevard Du President Habib Bourguiba, 4",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,24,"Rue Dd 06, 7",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,25,Av. Abdel Aziz / Av. Bourguiba,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,26,Usine Des Eaux,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,27,Collège Mariama Niasse,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,28,Arrêt De Bus,arrêts,3,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,29,Arrêt De Bus,arrêts,4,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,30,Arrêt De Bus,arrêts,5,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,31,Arrêt De Bus,arrêts,6,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,32,"N1, 1696",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,33,École 11,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,34,"N1, 2632",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,35,Sips,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,36,Arrêt De Bus,arrêts,7,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,37,Arrêt De Bus,arrêts,8,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,38,Arrêt De Bus,arrêts,9,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,39,Arrêt De Bus,arrêts,10,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,40,Poste De Santé Gueye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,41,École Alioune Gaye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,42,Centre De Santé,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,43,Brigade De Gendarmerie,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,44,Carrefour Mbao,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,45,Centre Equestre,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,46,Carrefour Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,47,Gare De Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,48,Arrêt De Bus,arrêts,11,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,49,Garage Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,50,Roue De Keur Massar / Bvar. Ainoumady,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,51,Arrêt De Bus,arrêts,12,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,52,Arrêt De Bus,arrêts,13,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,53,École Unité 3,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,54,Marché Unité 4,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:71/2,71,Retour,55,Terminus 71,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,86,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,1,Terminus 38 - 72,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,2,Arrêt De Bus,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,3,Arrêt De Bus,arrêts,2,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,4,Route Bethio / Bvar. Tall,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,5,Hopital Dallal Jamm,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,6,Route De Niaye / Las Palmas,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,7,Route De Niaye / Hlm-París,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,8,Arrêt De Bus,arrêts,3,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,9,Centre Sauvegarde De Pikine-Guediawaye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,10,Arrêt De Bus,arrêts,4,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,11,Collége Serigne,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,12,Tribuna De Guediawaye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,13,Arrêt De Bus,arrêts,5,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,14,Grand Mosquée De Pikine,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,15,Arrêt De Bus,arrêts,6,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,16,Arrêt De Bus,arrêts,7,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,17,"Rue Pe 37, 5",arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,18,Centre Commerciale De Thiaroye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,19,École Camp Thiaroye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,20,Cem Thiaroye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,21,Arrêt De Bus,arrêts,8,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,22,Arrêt De Bus,arrêts,9,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,23,Poste De Santé Gueye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,24,École Alioune Gaye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,25,Centre De Santé,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,26,Brigade De Gendarmerie,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,27,Carrefour Mbao,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,28,Centre Equestre,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,29,Carrefour Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,30,Keur Mbaye Centre,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,31,Keur Mbaye Mosquée,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,32,Carrefour Grand Mbao,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,33,Arrêt De Bus,arrêts,10,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,34,Arrêt De Bus,arrêts,11,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,35,Arrêt De Bus,arrêts,12,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,36,Arrêt De Bus,arrêts,13,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,37,Arrêt De Bus,arrêts,14,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,38,Arrêt De Bus,arrêts,15,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,39,Arrêt De Bus,arrêts,16,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,40,Arrêt De Bus,arrêts,17,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,41,Arrêt De Bus,arrêts,18,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,42,Arrêt De Bus,arrêts,19,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,43,Arrêt De Bus,arrêts,20,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,44,Arrêt De Bus,arrêts,21,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,45,Arrêt De Bus,arrêts,22,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,46,Arrêt De Bus,arrêts,23,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,47,Arrêt De Bus,arrêts,24,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,48,Mosquée,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,49,Arrêt De Bus,arrêts,25,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,50,Stade Diouf,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,51,Arrêt De Bus,arrêts,26,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,52,Arrêt De Bus,arrêts,27,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,53,Arrêt De Bus,arrêts,28,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,54,Gare De Rufisque,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,55,Arrêt De Bus,arrêts,29,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,56,Mosquée Jakka,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,57,Arrêt De Bus,arrêts,30,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,58,Arrêt De Bus,arrêts,31,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,59,Hopital De Rufisque,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,60,Arrêt De Bus,arrêts,32,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,61,Arrêt De Bus,arrêts,33,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,62,Arrêt De Bus,arrêts,34,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,63,École Keur Sarr,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,64,Arrêt De Bus,arrêts,35,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,65,Arrêt De Bus,arrêts,36,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,66,Arrêt De Bus,arrêts,37,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,67,Arrêt De Bus,arrêts,38,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,68,Arrêt De Bus,arrêts,39,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,69,Arrêt De Bus,arrêts,40,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,70,Arrêt De Bus,arrêts,41,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,71,Arrêt De Bus,arrêts,42,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,72,Arrêt De Bus,arrêts,43,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,73,Arrêt De Bus,arrêts,44,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,74,Arrêt De Bus,arrêts,45,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,75,Arrêt De Bus,arrêts,46,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,76,Arrêt De Bus,arrêts,47,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,77,Arrêt De Bus,arrêts,48,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/1,72,Aller,78,Terminus 72,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,41,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,1,Terminus 72,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,2,Arrêt De Bus,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,3,Arrêt De Bus,arrêts,2,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,4,Arrêt De Bus,arrêts,3,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,5,Arrêt De Bus,arrêts,4,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,6,Arrêt De Bus,arrêts,5,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,7,Arrêt De Bus,arrêts,6,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,8,Arrêt De Bus,arrêts,7,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,9,Arrêt De Bus,arrêts,8,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,10,Arrêt De Bus,arrêts,9,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,11,Arrêt De Bus,arrêts,10,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,12,Arrêt De Bus,arrêts,11,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,13,Arrêt De Bus,arrêts,12,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,14,Arrêt De Bus,arrêts,13,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,15,Arrêt De Bus,arrêts,14,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,16,École Keur Sarr,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,17,Arrêt De Bus,arrêts,15,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,18,Arrêt De Bus,arrêts,16,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,19,Arrêt De Bus,arrêts,17,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,20,Hopital De Rufisque,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,21,Arrêt De Bus,arrêts,18,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,22,Arrêt De Bus,arrêts,19,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,23,Mosquée Jakka,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,24,Arrêt De Bus,arrêts,20,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,25,Gare De Rufisque,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,26,Arrêt De Bus,arrêts,21,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,27,Arrêt De Bus,arrêts,22,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,28,Pompiers De Rufisque,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,29,Stade Diouf,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,30,Arrêt De Bus,arrêts,23,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,31,Cem Pionnier,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,32,Arrêt De Bus,arrêts,24,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,33,Arrêt De Bus,arrêts,25,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,34,Arrêt De Bus,arrêts,26,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,35,Arrêt De Bus,arrêts,27,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,36,Arrêt De Bus,arrêts,28,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,37,Arrêt De Bus,arrêts,29,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,38,Arrêt De Bus,arrêts,30,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,39,Arrêt De Bus,arrêts,31,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,40,Arrêt De Bus,arrêts,32,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,41,Arrêt De Bus,arrêts,33,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,42,Arrêt De Bus,arrêts,34,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,43,Arrêt De Bus,arrêts,35,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,44,Arrêt De Bus,arrêts,36,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,45,Arrêt De Bus,arrêts,37,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,46,Arrêt De Bus,arrêts,38,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,47,Mairie De Grand Mbao,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,48,Keur Mbaye Mosquée,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,49,Keur Mbaye Centre,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,50,Carrefour Keur Massar,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,51,Arrêt De Bus,arrêts,39,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,52,Carrefour Mbao,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,53,Brigade De Gendarmerie,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,54,Centre De Santé,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,55,École Alioune Gaye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,56,Poste De Santé Gueye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,57,Arrêt De Bus,arrêts,40,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,58,Arrêt De Bus,arrêts,41,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,59,Cem Thiaroye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,60,École Camp Thiaroye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,61,Centre Commerciale De Thiaroye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,62,Rute De Niaye / Route De Malika,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,63,Arrêt De Bus,arrêts,42,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,64,Arrêt De Bus,arrêts,43,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,65,Grand Mosquée De Pikine,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,66,Arrêt De Bus,arrêts,44,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,67,Tribunal De Guediawaye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,68,Collége Serigne,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,69,Arrêt De Bus,arrêts,45,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,70,Centre Sauvegarde De Pikine-Guediawaye,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,71,Arrêt De Bus,arrêts,46,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,72,Route De Niaye / Hlm-París,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,73,Route De Niaye / Las Palmas,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,74,Hopital Dallal Jamm,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,75,Route Bethio / Bvar. Tall,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,76,Arrêt De Bus,arrêts,47,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,77,Arrêt De Bus,arrêts,48,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:72/2,72,Retour,78,Terminus 38 - 72,arrêts,1,non,aucun,0,0,0,0,non,,oui,aucune heure source au rang,inconnu,49,0,inconnue,,non documenté,non,non,non
-aftu:73/1,73,Aller,1,Terminus 73,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,1620,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,2,Arrêt De Bus,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,1680,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,3,École Elémentaire Niaga,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,180,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,4,Cem Niaga,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,240,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,5,Arrêt De Bus,arrêts,2,oui,hebdomadaire,37,27,27,0,oui,300,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,6,Arrêt De Bus,arrêts,3,oui,hebdomadaire,37,27,27,0,oui,360,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,7,Marché De Niaga,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,420,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,8,Arrêt De Bus,arrêts,4,oui,hebdomadaire,37,27,27,0,oui,420,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,9,Arrêt De Bus,arrêts,5,oui,hebdomadaire,37,27,27,0,oui,540,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,10,Arrêt De Bus,arrêts,6,oui,hebdomadaire,37,27,27,0,oui,720,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,11,Arrêt De Bus,arrêts,7,oui,hebdomadaire,37,27,27,0,oui,840,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,12,Arrêt De Bus,arrêts,8,oui,hebdomadaire,37,27,27,0,oui,900,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,13,Arrêt De Bus,arrêts,9,oui,hebdomadaire,37,27,27,0,oui,960,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,14,Route Du Lac Rose / Route De Keur Massar,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,1080,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,15,Arrêt De Bus,arrêts,10,oui,hebdomadaire,37,27,27,0,oui,1140,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,16,Arrêt De Bus,arrêts,11,oui,hebdomadaire,37,27,27,0,oui,1200,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,17,Arrêt De Bus,arrêts,12,oui,hebdomadaire,37,27,27,0,oui,1260,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,18,Mosquée,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,1320,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,19,Arrêt De Bus,arrêts,13,oui,hebdomadaire,37,27,27,0,oui,1380,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,20,Arrêt De Bus,arrêts,14,oui,hebdomadaire,37,27,27,0,oui,1380,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,21,Arrêt De Bus,arrêts,15,oui,hebdomadaire,37,27,27,0,oui,1440,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,22,Arrêt De Bus,arrêts,16,oui,hebdomadaire,37,27,27,0,oui,1560,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,23,Arrêt De Bus,arrêts,17,oui,hebdomadaire,37,27,27,0,oui,1620,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,24,Arrêt De Bus,arrêts,18,oui,hebdomadaire,37,27,27,0,oui,1620,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,25,Arrêt De Bus,arrêts,19,oui,hebdomadaire,37,27,27,0,oui,1680,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,26,Arrêt De Bus,arrêts,20,oui,hebdomadaire,37,27,27,0,oui,180,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,27,Arrêt De Bus,arrêts,21,oui,hebdomadaire,37,27,27,0,oui,240,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,28,Cimetiére De Keur Massar,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,300,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,29,École Keur Massar,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,420,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,30,Arrêt De Bus,arrêts,22,oui,hebdomadaire,37,27,27,0,oui,420,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,31,Arrêt De Bus,arrêts,23,oui,hebdomadaire,37,27,27,0,oui,480,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,32,Arrêt De Bus,arrêts,24,oui,hebdomadaire,37,27,27,0,oui,540,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,33,Arrêt De Bus,arrêts,25,oui,hebdomadaire,37,27,27,0,oui,600,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,34,Arrêt De Bus,arrêts,26,oui,hebdomadaire,37,27,27,0,oui,660,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,35,Arrêt De Bus,arrêts,27,oui,hebdomadaire,37,27,27,0,oui,660,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,36,Saint-François D'Assise,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,720,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,37,Arrêt De Bus,arrêts,28,oui,hebdomadaire,37,27,27,0,oui,780,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,38,Arrêt De Bus,arrêts,29,oui,hebdomadaire,37,27,27,0,oui,780,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,39,Hopital De Keur Massar,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,840,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,40,Arrêt De Bus,arrêts,30,oui,hebdomadaire,37,27,27,0,oui,900,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,41,Route De Malika / Route De Mtoa,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,960,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,42,Arrêt De Bus,arrêts,31,oui,hebdomadaire,37,27,27,0,oui,1020,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,43,Arrêt De Bus,arrêts,32,oui,hebdomadaire,37,27,27,0,oui,1080,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,44,Arrêt De Bus,arrêts,33,oui,hebdomadaire,37,27,27,0,oui,1140,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,45,Arrêt De Bus,arrêts,34,oui,hebdomadaire,37,27,27,0,oui,1200,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,46,Arrêt De Bus,arrêts,35,oui,hebdomadaire,37,27,27,0,oui,1260,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,47,Arrêt De Bus,arrêts,36,oui,hebdomadaire,37,27,27,0,oui,1320,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,48,Arrêt De Bus,arrêts,37,oui,hebdomadaire,37,27,27,0,oui,1380,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,49,Arrêt De Bus,arrêts,38,oui,hebdomadaire,37,27,27,0,oui,1380,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,50,Arrêt De Bus,arrêts,39,oui,hebdomadaire,37,27,27,0,oui,1440,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,51,Arrêt De Bus,arrêts,40,oui,hebdomadaire,37,27,27,0,oui,1500,oui,grille des rangs saisis · libellé local non repris : École Boune,décompte,0,37,semaine,École Boune,couvert,oui,oui,oui
-aftu:73/1,73,Aller,52,École Boune,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,1500,oui,grille des rangs saisis · libellé local non repris : Arrêt De Bus,décompte,0,37,semaine,Arrêt De Bus,couvert,oui,oui,oui
-aftu:73/1,73,Aller,53,Arrêt De Bus,arrêts,41,oui,hebdomadaire,37,27,27,0,oui,1560,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,54,Arrêt De Bus,arrêts,42,oui,hebdomadaire,37,27,27,0,oui,1620,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,55,Arrêt De Bus,arrêts,43,oui,hebdomadaire,37,27,27,0,oui,1680,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,56,Arrêt De Bus,arrêts,44,oui,hebdomadaire,37,27,27,0,oui,1680,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,57,Arrêt De Bus,arrêts,45,oui,hebdomadaire,37,27,27,0,oui,1680,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,58,Arrêt De Bus,arrêts,46,oui,hebdomadaire,37,27,27,0,oui,60,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,59,Arrêt De Bus,arrêts,47,oui,hebdomadaire,37,27,27,0,oui,120,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,60,Arrêt De Bus,arrêts,48,oui,hebdomadaire,37,27,27,0,oui,180,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,61,Arrêt De Bus,arrêts,49,oui,hebdomadaire,37,27,27,0,oui,240,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,62,Arrêt De Bus,arrêts,50,oui,hebdomadaire,37,27,27,0,oui,240,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,63,Arrêt De Bus,arrêts,51,oui,hebdomadaire,37,27,27,0,oui,360,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,64,Mosquée De Yeumbeul,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,420,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,65,Arret De Bus,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,480,oui,grille des rangs saisis · libellé local non repris : Arrêt De Bus,décompte,0,37,semaine,Arrêt De Bus,couvert,oui,oui,oui
-aftu:73/1,73,Aller,66,Route De Malika / Av. Ndiaye,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,540,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,67,Arrêt De Bus,arrêts,52,oui,hebdomadaire,37,27,27,0,oui,660,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,68,Arrêt De Bus,arrêts,53,oui,hebdomadaire,37,27,27,0,oui,720,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,69,Arrêt De Bus,arrêts,54,oui,hebdomadaire,37,27,27,0,oui,780,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,70,Arrêt De Bus,arrêts,55,oui,hebdomadaire,37,27,27,0,oui,840,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,71,Route De Malika / Route De Niaye,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,900,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,72,Centre Commerciale De Thiaroye,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,960,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,73,École Camp Thiaroye,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,1020,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,74,Cem Thiaroye,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,1080,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/1,73,Aller,75,Dépot Thiaroye,arrêts,1,oui,hebdomadaire,37,27,27,0,oui,1200,oui,grille des rangs saisis,décompte,0,37,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,1,Dépot Thiaroye,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,600,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,2,Cem Thiaroye,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,660,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,3,École Camp Thiaroye,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,720,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,4,Centre Commerciale De Thiaroye,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,780,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,5,Rute De Niaye / Route De Malika,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,840,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,6,Arrêt De Bus,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,960,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,7,Arrêt De Bus,arrêts,2,oui,hebdomadaire,42,30,30,0,oui,1020,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,8,Arrêt De Bus,arrêts,3,oui,hebdomadaire,42,30,30,0,oui,1080,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,9,Arret De Bus,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,1140,oui,grille des rangs saisis · libellé local non repris : Arrêt De Bus,décompte,0,42,semaine,Arrêt De Bus,couvert,oui,oui,oui
-aftu:73/2,73,Retour,10,Route De Malika / Av. Ndiaye,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,1200,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,11,Arret De Bus,arrêts,2,oui,hebdomadaire,42,30,30,0,oui,1260,oui,grille des rangs saisis · libellé local non repris : Arrêt De Bus,décompte,0,42,semaine,Arrêt De Bus,couvert,oui,oui,oui
-aftu:73/2,73,Retour,12,Mosquée De Yeumbeul,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,1320,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,13,Arrêt De Bus,arrêts,4,oui,hebdomadaire,42,30,30,0,oui,1440,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,14,Arrêt De Bus,arrêts,5,oui,hebdomadaire,42,30,30,0,oui,1500,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,15,Arrêt De Bus,arrêts,6,oui,hebdomadaire,42,30,30,0,oui,60,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,16,Arrêt De Bus,arrêts,7,oui,hebdomadaire,42,30,30,0,oui,60,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,17,Arrêt De Bus,arrêts,8,oui,hebdomadaire,42,30,30,0,oui,120,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,18,Arrêt De Bus,arrêts,9,oui,hebdomadaire,42,30,30,0,oui,180,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,19,Arrêt De Bus,arrêts,10,oui,hebdomadaire,42,30,30,0,oui,240,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,20,Arrêt De Bus,arrêts,11,oui,hebdomadaire,42,30,30,0,oui,240,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,21,Arrêt De Bus,arrêts,12,oui,hebdomadaire,42,30,30,0,oui,300,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,22,Arrêt De Bus,arrêts,13,oui,hebdomadaire,42,30,30,0,oui,300,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,23,Arrêt De Bus,arrêts,14,oui,hebdomadaire,42,30,30,0,oui,360,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,24,École Boune,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,420,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,25,Arrêt De Bus,arrêts,15,oui,hebdomadaire,42,30,30,0,oui,480,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,26,Arrêt De Bus,arrêts,16,oui,hebdomadaire,42,30,30,0,oui,480,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,27,Arrêt De Bus,arrêts,17,oui,hebdomadaire,42,30,30,0,oui,540,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,28,Arrêt De Bus,arrêts,18,oui,hebdomadaire,42,30,30,0,oui,600,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,29,Arrêt De Bus,arrêts,19,oui,hebdomadaire,42,30,30,0,oui,600,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,30,Arrêt De Bus,arrêts,20,oui,hebdomadaire,42,30,30,0,oui,660,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,31,Arrêt De Bus,arrêts,21,oui,hebdomadaire,42,30,30,0,oui,720,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,32,Arrêt De Bus,arrêts,22,oui,hebdomadaire,42,30,30,0,oui,780,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,33,Arrêt De Bus,arrêts,23,oui,hebdomadaire,42,30,30,0,oui,840,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,34,Arrêt De Bus,arrêts,24,oui,hebdomadaire,42,30,30,0,oui,900,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,35,Arrêt De Bus,arrêts,25,oui,hebdomadaire,42,30,30,0,oui,960,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,36,Arrêt De Bus,arrêts,26,oui,hebdomadaire,42,30,30,0,oui,1020,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,37,Hopital De Keur Massar,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,1080,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,38,Arrêt De Bus,arrêts,27,oui,hebdomadaire,42,30,30,0,oui,1140,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,39,Arrêt De Bus,arrêts,28,oui,hebdomadaire,42,30,30,0,oui,1140,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,40,Saint-François D'Assise,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,1200,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,41,Roue De Keur Massar / Bvar. Ainoumady,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,1260,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,42,Arrêt De Bus,arrêts,29,oui,hebdomadaire,42,30,30,0,oui,1320,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,43,Arrêt De Bus,arrêts,30,oui,hebdomadaire,42,30,30,0,oui,1380,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,44,Arrêt De Bus,arrêts,31,oui,hebdomadaire,42,30,30,0,oui,1380,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,45,Arrêt De Bus,arrêts,32,oui,hebdomadaire,42,30,30,0,oui,1440,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,46,Arrêt De Bus,arrêts,33,oui,hebdomadaire,42,30,30,0,oui,1500,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,47,École Keur Massar,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,60,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,48,Cimetiére De Keur Massar,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,120,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,49,Arrêt De Bus,arrêts,34,oui,hebdomadaire,42,30,30,0,oui,180,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,50,Arrêt De Bus,arrêts,35,oui,hebdomadaire,42,30,30,0,oui,300,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,51,Arrêt De Bus,arrêts,36,oui,hebdomadaire,42,30,30,0,oui,420,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,52,Arrêt De Bus,arrêts,37,oui,hebdomadaire,42,30,30,0,oui,480,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,53,Arrêt De Bus,arrêts,38,oui,hebdomadaire,42,30,30,0,oui,480,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,54,Arrêt De Bus,arrêts,39,oui,hebdomadaire,42,30,30,0,oui,540,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,55,Arrêt De Bus,arrêts,40,oui,hebdomadaire,42,30,30,0,oui,660,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,56,Arrêt De Bus,arrêts,41,oui,hebdomadaire,42,30,30,0,oui,720,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,57,Arrêt De Bus,arrêts,42,oui,hebdomadaire,42,30,30,0,oui,720,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,58,Mosquée,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,780,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,59,Arrêt De Bus,arrêts,43,oui,hebdomadaire,42,30,30,0,oui,840,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,60,Arrêt De Bus,arrêts,44,oui,hebdomadaire,42,30,30,0,oui,900,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,61,Arrêt De Bus,arrêts,45,oui,hebdomadaire,42,30,30,0,oui,960,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,62,Route De Keur Massar / Route Du Lac Rose,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,1020,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,63,Arrêt De Bus,arrêts,46,oui,hebdomadaire,42,30,30,0,oui,1140,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,64,Arrêt De Bus,arrêts,47,oui,hebdomadaire,42,30,30,0,oui,1200,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,65,Arrêt De Bus,arrêts,48,oui,hebdomadaire,42,30,30,0,oui,1260,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,66,Arrêt De Bus,arrêts,49,oui,hebdomadaire,42,30,30,0,oui,1380,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,67,Arrêt De Bus,arrêts,50,oui,hebdomadaire,42,30,30,0,oui,60,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,68,Arrêt De Bus,arrêts,51,oui,hebdomadaire,42,30,30,0,oui,180,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,69,Marché De Niaga,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,240,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,70,Arrêt De Bus,arrêts,52,oui,hebdomadaire,42,30,30,0,oui,240,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,71,Arrêt De Bus,arrêts,53,oui,hebdomadaire,42,30,30,0,oui,300,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,72,Cem Niaga,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,360,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,73,École Elémentaire Niaga,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,420,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,74,Arrêt De Bus,arrêts,54,oui,hebdomadaire,42,30,30,0,oui,600,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
-aftu:73/2,73,Retour,75,Terminus 73,arrêts,1,oui,hebdomadaire,42,30,30,0,oui,720,oui,grille des rangs saisis,décompte,0,42,semaine,,couvert,oui,oui,oui
+aftu:70/1,70,Aller · tracé officiel,1,Terminus Daroukhane (Keur Serigne Assane),repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:70/1,70,Aller · tracé officiel,2,SDE Guédiawaye,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:70/1,70,Aller · tracé officiel,3,Marché Boubess,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:70/1,70,Aller · tracé officiel,4,Boulevard des Martyrs,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:70/1,70,Aller · tracé officiel,5,Poste de Guédiawaye,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:70/1,70,Aller · tracé officiel,6,Route des Niayes prolongée,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:70/1,70,Aller · tracé officiel,7,Police Thiaroye,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:70/1,70,Aller · tracé officiel,8,Poste Thiaroye,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:70/1,70,Aller · tracé officiel,9,Diamaguène,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:70/1,70,Aller · tracé officiel,10,Croisement Keur Massar,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:70/1,70,Aller · tracé officiel,11,Rond-point Station Shell Keur Massar,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:70/1,70,Aller · tracé officiel,12,Route de Jaxaay,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:70/1,70,Aller · tracé officiel,13,Croisement Mame Abdou,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:70/1,70,Aller · tracé officiel,14,Terminus Jaxaay 2,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,1,Terminus Keur Massar Extension,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,2,Station Keur Massar,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,3,Croisement Keur Massar,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,4,Petit Mbao,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,5,Fass Mbao,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,6,Poste Thiaroye,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,7,Bountou Pikine,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,8,Croisement Cambérène,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,9,Castors,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,10,HLM,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,11,Garage Guédiawaye,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,12,Bène Tally,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,13,Niary Tally,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,14,Grand Dakar,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,15,Rue 10,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,16,Poste Fann,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,17,Université,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:71/1,71,Aller · tracé officiel,18,Terminus Claudel,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,1,Terminus Guédiawaye (Cité des Enseignants),repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,2,Avenue Oumar Foutiyou Tall (Golf Nord),repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,3,Route des Niayes,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,4,Police Thiaroye,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,5,Poste Thiaroye,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,6,Route nationale n° 1,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,7,Croisement Keur Massar,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,8,Keur Mbaye Fall,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,9,Croisement ZAC Mbao,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,10,ZAC Mbao,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,11,Allées Médina ZAC,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,12,Cité CAPEC,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,13,Route des HLM Rufisque,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,14,Rond-point Djouti Ba Rufisque,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,15,Boulevard Maurice Guèye,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,16,Sonadis Rufisque,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,17,Hôpital Youssou Mbargane Diop,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,18,Route de Sangalkam,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,19,Keur Daouda Sarr,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,20,Cité SAGEF,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,21,Cité Baba Guisse,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:72/1,72,Aller · tracé officiel,22,Terminus Kounoune (Cité Cardinal Thiandoum),repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:73/1,73,Aller · tracé officiel,1,Terminus Poste Thiaroye,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:73/1,73,Aller · tracé officiel,2,Yeumbeul,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:73/1,73,Aller · tracé officiel,3,Boune,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:73/1,73,Aller · tracé officiel,4,MTOA,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:73/1,73,Aller · tracé officiel,5,Keur Massar,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:73/1,73,Aller · tracé officiel,6,Cité SAFCO,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:73/1,73,Aller · tracé officiel,7,Niakourab,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:73/1,73,Aller · tracé officiel,8,Darou Thioub,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:73/1,73,Aller · tracé officiel,9,Croisement Niagues,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
+aftu:73/1,73,Aller · tracé officiel,10,Terminus Lac Rose,repères,1,non,aucun,0,0,0,0,non,,non,Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée,inconnu,0,0,inconnue,,hors dénominateur,non,non,non
 aftu:74/1,74,Aller,1,Terminus Bargny (Gare ferroviaire),repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,50,0,inconnue,,hors dénominateur,non,non,non
 aftu:74/1,74,Aller,2,Colobane Rufisque,repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,50,0,inconnue,,hors dénominateur,non,non,non
 aftu:74/1,74,Aller,3,Poste Courant,repères,1,non,aucun,0,0,0,0,non,,oui,repère sans heure de passage,inconnu,50,0,inconnue,,hors dénominateur,non,non,non

@@ -5,10 +5,10 @@ Recette hors ligne, heure de Dakar : jeudi 19 novembre 2026, vendredi 20 (grille
 | Famille | Identités | Fiches hors alias (vides incluses) | Sans liste | Rangs d’arrêt | Avec heure fournie¹ | Décomptables en semaine² | % des rangs d’arrêt | Actifs à 19 h | Repères / secteurs exclus | Origines seules exclues |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | DDD | 48 | 113 | 4 | 1402 | 752 | 690 | 49,22 % | 374 | 600 | 53 |
-| AFTU | 73 | 159 | 56 | 3584 | 1175 | 1102 | 30,75 % | 487 | 736 | 0 |
+| AFTU | 73 | 159 | 61 | 2954 | 1025 | 952 | 32,23 % | 337 | 809 | 0 |
 | TATA | 65 | 149 | 9 | 0 | 0 | 0 | non défini | 0 | 1458 | 0 |
 
-**1792 / 4986 = 35,94 %** des occurrences classées « arrêts » ont au moins un décompte de semaine vérifiable. Tous types de rangs affichables inclus, le dénominateur est **7833**. Un même nom ou un même arrêt dans deux fiches conserve ses rangs. Les listes inconnues ne sont pas des arrêts de dénominateur zéro : les sens sans liste figurent ci-dessous. Un alias n’est pas une deuxième fiche. Une liste partielle n’est pas un trajet complet.
+**1642 / 4356 = 37,70 %** des occurrences classées « arrêts » ont au moins un décompte de semaine vérifiable. Tous types de rangs affichables inclus, le dénominateur est **7276**. Un même nom ou un même arrêt dans deux fiches conserve ses rangs. Les listes inconnues ne sont pas des arrêts de dénominateur zéro : les sens sans liste figurent ci-dessous. Un alias n’est pas une deuxième fiche. Une liste partielle n’est pas un trajet complet.
 
 ¹ Au moins une cellule sur fiche, y compris un échantillon non récurrent. ² Au moins un instant après ouverture auquel le panneau peut compter jusqu’à une cellule du rang sans franchir de lacune. Ce n’est pas une couverture de toute la journée. À 19 h, la colonne compte uniquement les temporisations actives par défaut. Une cadence ou le temps interpolé d’un rang ne satisfont pas ce critère. Pour TATA le pourcentage sur les seuls arrêts est indéfini, pas 100 %.
 
@@ -21,9 +21,9 @@ Reproduire sans réseau : `node scripts/audit_bus_signs.mjs --dir /tmp/panneaux`
 | Réseau | Rangs d’arrêt | Couverts | Partiels | Non documentés | Décomptables lun–jeu | Ven | Sam | Dim |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | DDD | 1402 | 305 | 447 | 650 | 690 | 690 | 305 | 221 |
-| AFTU | 3584 | 487 | 688 | 2409 | 1102 | 1102 | 487 | 487 |
+| AFTU | 2954 | 337 | 688 | 1929 | 952 | 952 | 337 | 337 |
 | TATA | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | 4986 | 792 | 1135 | 3059 | 1792 | 1792 | 792 | 708 |
+| **Total** | 4356 | 642 | 1135 | 2579 | 1642 | 1642 | 642 | 558 |
 
 **Couvert** : au moins une cellule au rang et toutes les colonnes de ses jours réguliers présentes, y compris un vendredi distinct si publié. Un jour explicitement sans service est connu, pas manquant. **Partiel** : au moins une heure fournie, sans cette continuité sur toute la semaine type (extrait, jour absent, référence isolée). **Non documenté** : aucune heure fournie au rang. Les trois catégories totalisent les rangs d’arrêt, sans compter les secteurs, origines isolées, bornes théoriques ni liens de consultation. « Décomptable » est une autre mesure : une série courte peut suffire pendant quelques minutes, une date n’est pas garantie.
 
@@ -34,7 +34,7 @@ Reproduire sans réseau : `node scripts/audit_bus_signs.mjs --dir /tmp/panneaux`
 | Famille | Grille semaine | Samedi | Dimanche | Vendredi distinct³ | Références isolées¹ | Observations véhicule | Courses datées | Cellules du modèle jeudi² | Dont proposées avec l’option |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | DDD | 23507 | 11312 | 9608 | 1872 | 262 | 0 | 0 | 145424 | 86324 |
-| AFTU | 38429 | 21142 | 21142 | 0 | 91 | 0 | 0 | 253767 | 186981 |
+| AFTU | 32504 | 16867 | 16867 | 0 | 91 | 0 | 0 | 211298 | 150437 |
 | TATA | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 65400 | 65400 |
 
 ¹ Échantillons et bornes : ils peuvent recouper une colonne de la grille. Ne pas additionner ces catégories pour annoncer des passages uniques. ² Nombre de créneaux × nombre d’occurrences dans chaque variante, y compris les repères. Le choix « estimés » ne remplace jamais une grille épuisée ; le CSV par fiche distingue le modèle brut des estimations effectivement proposées. ³ Uniquement les cellules d’une grille de vendredi explicitement distincte ; ailleurs la grille « semaine » inclut le vendredi. Dans `heures.csv`, `monday-thursday` ne vaut jamais pour `friday`. Les heures de service 24:xx et 25:xx tombent le lendemain civil. Une case vide à 19 h n’est pas zéro minute.
@@ -168,9 +168,9 @@ Rangs d’arrêt exclus : Liste de l’opérateur · aucune heure par arrêt : 4
 
 ## AFTU
 
-Deux listes avec au moins deux appels (inclut variantes et listes partielles) : **30, 42, 57, 58, 60, 62, 64, 65, 66, 67, 68, 70, 71, 72, 73, 75, 79, 81, 82, 83, 84, 90, 86, 87, 88, 89, 91**. Deux sens avec au moins un rang décomptable en semaine : **30, 42, 57, 58, 60, 65, 66, 73, 75**.
+Deux listes avec au moins deux appels (inclut variantes et listes partielles) : **30, 42, 57, 58, 60, 62, 64, 65, 66, 67, 75, 79, 81, 82, 83, 84, 90, 86, 87, 88, 89, 91**. Deux sens avec au moins un rang décomptable en semaine : **30, 42, 57, 58, 60, 65, 66, 75**.
 
-Rangs d’arrêt exclus : aucune heure source au rang : 2138 ; heures isolées sans continuité : 73 ; Variante à confirmer : 271.
+Rangs d’arrêt exclus : aucune heure source au rang : 1658 ; heures isolées sans continuité : 73 ; Variante à confirmer : 271.
 
 | Fiche | Sens / variante | De → vers | Rangs | Avec heure | Décompte semaine | Modèle séparé | Portée / manque |
 |---|---|---|---|---:|---:|---:|---|
@@ -284,19 +284,19 @@ Rangs d’arrêt exclus : aucune heure source au rang : 2138 ; heures isolées s
 | aftu:66/2 | Retour | Gorom → Yoff | 77 arrêts | 77 | 77 | 77 | liste de la fiche |
 | aftu:67/1 | Aller | Rufisque → Ouakam | 71 arrêts | 0 | 0 | 71 | liste de la fiche |
 | aftu:67/2 | Retour | Ouakam → Rufisque | 71 arrêts | 0 | 0 | 71 | liste de la fiche |
-| aftu:68/1 | Aller | Bargny → Yeumbeul | 50 arrêts | 0 | 0 | 50 | liste de la fiche |
-| aftu:68/2 | Retour | Yeumbeul → Bargny | 50 arrêts | 0 | 0 | 50 | liste de la fiche |
+| aftu:68/1 | Sens cartographique publié | Terminus Sébikotane → Terminus Station Yeumbeul | 9 repères | 0 | 0 | 0 | repères / secteurs · Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée |
+| aftu:68/2 | Retour | Terminus Station Yeumbeul → Terminus Sébikotane | 0 arrêts | 0 | 0 | 0 | sans liste · Retour non confirmé |
 | aftu:69/1 | Aller | Diamalaye → Terminus Tivaouane Peul | 0 arrêts | 0 | 0 | 0 | sans liste · Sens non documenté |
 | aftu:69/2 | Retour | Terminus Tivaouane Peul → Diamalaye | 0 arrêts | 0 | 0 | 0 | sans liste · Sens non documenté |
 | aftu:69/3 | Aller · fiche détaillée | Terminus Diamalaye → Terminus Namora | 15 repères | 0 | 0 | 15 | repères / secteurs |
-| aftu:70/1 | Aller | Guédiawaye → Jaxaay | 58 arrêts | 0 | 0 | 58 | liste de la fiche |
-| aftu:70/2 | Retour | Jaxaay → Guédiawaye | 57 arrêts | 0 | 0 | 57 | liste de la fiche |
-| aftu:71/1 | Aller | Keur Massar → Fann Hock / Claudel | 54 arrêts | 0 | 0 | 54 | liste de la fiche |
-| aftu:71/2 | Retour | Fann Hock / Claudel → Keur Massar | 55 arrêts | 0 | 0 | 55 | liste de la fiche |
-| aftu:72/1 | Aller | Guédiawaye → Kounoune | 78 arrêts | 0 | 0 | 78 | liste de la fiche |
-| aftu:72/2 | Retour | Kounoune → Guédiawaye | 78 arrêts | 0 | 0 | 78 | liste de la fiche |
-| aftu:73/1 | Aller | Lac Rose → Thiaroye | 75 arrêts | 75 | 75 | 75 | liste de la fiche |
-| aftu:73/2 | Retour | Thiaroye → Lac Rose | 75 arrêts | 75 | 75 | 75 | liste de la fiche |
+| aftu:70/1 | Aller · tracé officiel | Terminus Daroukhane (Keur Serigne Assane) → Terminus Jaxaay 2 | 14 repères | 0 | 0 | 0 | repères / secteurs · Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée |
+| aftu:70/2 | Retour | Terminus Jaxaay 2 → Terminus Daroukhane (Keur Serigne Assane) | 0 arrêts | 0 | 0 | 0 | sans liste · Retour non confirmé |
+| aftu:71/1 | Aller · tracé officiel | Terminus Keur Massar Extension → Terminus Claudel | 18 repères | 0 | 0 | 0 | repères / secteurs · Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée |
+| aftu:71/2 | Retour | Terminus Claudel → Terminus Keur Massar Extension | 0 arrêts | 0 | 0 | 0 | sans liste · Retour non confirmé |
+| aftu:72/1 | Aller · tracé officiel | Terminus Guédiawaye (Cité des Enseignants) → Terminus Kounoune (Cité Cardinal Thiandoum) | 22 repères | 0 | 0 | 0 | repères / secteurs · Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée |
+| aftu:72/2 | Retour | Terminus Kounoune (Cité Cardinal Thiandoum) → Terminus Guédiawaye (Cité des Enseignants) | 0 arrêts | 0 | 0 | 0 | sans liste · Retour non confirmé |
+| aftu:73/1 | Aller · tracé officiel | Terminus Poste Thiaroye → Terminus Lac Rose | 10 repères | 0 | 0 | 0 | repères / secteurs · Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée |
+| aftu:73/2 | Retour | Terminus Lac Rose → Terminus Poste Thiaroye | 0 arrêts | 0 | 0 | 0 | sans liste · Retour non confirmé |
 | aftu:74/1 | Aller | Terminus Bargny (Gare ferroviaire) → Terminus Cité COCEHAS | 14 repères | 0 | 0 | 14 | repères / secteurs |
 | aftu:74/2 | Retour | Terminus Cité COCEHAS → Terminus Bargny (Gare ferroviaire) | 0 arrêts | 0 | 0 | 0 | sans liste · Retour non confirmé |
 | aftu:75/1 | Aller | Yeumbeul → Gare de Colobane | 52 arrêts | 52 | 52 | 52 | liste de la fiche |

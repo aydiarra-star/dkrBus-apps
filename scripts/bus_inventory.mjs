@@ -64,7 +64,7 @@ export async function busInventory(load) {
     // candidates. Keep their two stop lists and schedules visible only in
     // the unassigned evidence register; do not make the reverse audit demand
     // a passenger-catalogue match for an unverified corridor.
-    if (r.sourceStatus === 'unverified-terminal-crosswalk') {
+    if (['unverified-terminal-crosswalk', 'quarantined-unverified-secondary-sheets'].includes(r.sourceStatus)) {
       for (const side of sides) {
         const labels = side === 'outbound' ? r.waypoints : r.inboundWaypoints
         const schedule = r[`${side}Schedule`]

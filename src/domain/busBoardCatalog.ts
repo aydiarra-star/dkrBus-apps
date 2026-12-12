@@ -79,7 +79,7 @@ function aftuDirections(r: PublicBusLineReference): BusBoardDirection[] {
     }
     return d
   })
-  if (s && (flatAxes[c] || s.sourceStatus === 'secondary-numbered-directional-sheets')) {
+  if (s && s.sourceStatus !== 'quarantined-unverified-secondary-sheets' && (flatAxes[c] || s.sourceStatus === 'secondary-numbered-directional-sheets')) {
     const dirs = sides.map((side, i) => {
       const pts = i === 0 ? s.waypoints : s.inboundWaypoints
       const grid = i === 0 ? s.outboundSchedule : s.inboundSchedule
@@ -112,6 +112,16 @@ function aftuDirections(r: PublicBusLineReference): BusBoardDirection[] {
   const base = mobility.find(f => f.network === 'aftu' && f.code === c)
   if (!base?.waypoints.length || c === '58') return pair
   const points = stripReturnNotes(base.waypoints), source = base.detailSourceUrl ?? r.sourceUrl
+  // Keep the published operator corridor visible, but do not expose secondary
+  // numbered sheets or their grids until their full direction is corroborated.
+  if (s?.sourceStatus === 'quarantined-unverified-secondary-sheets') {
+    const official = direction('aftu', c, 'outbound', points, 'repères', source)
+    pair[0] = { ...official, label: c === '68' ? 'Sens cartographique publié' : 'Aller · tracé officiel',
+      from: points[0], to: points.at(-1)!, clock: null,
+      reason: 'Fiche directionnelle secondaire non publiée ; tracé officiel conservé sans grille validée' }
+    pair[1] = missing('inbound', points.at(-1)!, points[0], source, 'Retour non confirmé')
+    return pair
+  }
   if (c === '74' || c === '80') {
     pair[0] = direction('aftu', c, 'outbound', points, 'repères', source)
     pair[1] = missing('inbound', points.at(-1)!, points[0], source, 'Retour non confirmé')
