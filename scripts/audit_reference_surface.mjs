@@ -42,9 +42,11 @@ try {
   const result = {at, pairs, points:options.length, ok, allOutcomesSha256:journeys.digest('hex'), instants, boards, stationRows, allBoardsSha256:panels.digest('hex'), trainBoardsSha256:trainBoards.digest('hex')}
   console.log(JSON.stringify(result, null, 2))
   if (process.argv.includes('--check')) {
-    // Independent parent witnesses (see docs/recette-275): journeys from Arena,
-    // both kinds of rail board from main after the Diamniadio anchor correction.
-    assert.equal(result.allOutcomesSha256, '507b06642798dfc72d62a475fb90a2b5071cc48d76561db220648149a37d5351', 'Arena journey responses changed')
+    // See docs/recette-275 for the rail controls. Against 9d67dde, restoring
+    // the AFTU quarantine and the isolated 58 changed only the documentation
+    // and changesToCheck fields of refusals, not a single complete journey.
+    assert.equal(result.ok, 745, 'Complete passenger journey count changed')
+    assert.equal(result.allOutcomesSha256, '3c10b52f734e63326ecc59afbe031a4ff3eb2b2a35e32c1acaa7cc55d7d71480', 'Arena journey responses changed')
     assert.equal(result.allBoardsSha256, 'b3e748f721a3eb8c5700a927c3de0272c375d56d6e301eedb93a273888bffbb9', 'TER/BRT reference boards changed')
     assert.equal(result.trainBoardsSha256, '06b4a54d0744b28e427e1ace866f5b5b8eb8722ab89a11aebe964fff32174d49', 'Dakar–Diamniadio train boards changed')
   }

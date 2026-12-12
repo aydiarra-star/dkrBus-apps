@@ -3,6 +3,11 @@
  * courses. Aucun horaire, sens retour ou transfert pédestre n'en est déduit.
  * Voir docs/mobility-research-2026-10-10.md pour les vérifications et lacunes.
  */
+import { DDD_PUBLISHED_ROUTES } from '../data/dddPublishedRoutes'
+import { DDD_TERMINUS_NOTICES } from '../data/dddTerminusNotices'
+import { DDD_233_SERVICE } from '../data/ddd233ServiceCadence'
+import { DDD_PUBLISHED_DEPARTURE_WINDOWS } from '../data/dddPublishedDepartureWindows'
+import { DDD1_TOWARD_PARCELLES } from '../data/ddd1OperatorStops'
 import catalog from '../data/mobility-lines.json'
 import tataCatalog from '../data/tata-lines.json'
 import { AFTU_TATA_PUBLIC_LINE_CATALOG, AFTU_TATA_SHARED_ROUTE_KEYS, detailedRouteIdentity, detailedRouteKey } from './publicBusLineCatalog'
@@ -340,10 +345,14 @@ function validatedDirectionalDetail(line: BusLine, text: string): string | null 
   const documented = sides.filter(([, sheet]) => sheet)
   if (documented.length === 0) return null
   const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens|aller retour|aller-retour/.test(text)
-  const listed = returnOnly ? documented.filter(([label]) => label === 'retour') : documented
+  const outboundOnly = /\baller\b/.test(text) && !/\bretour\b|deux sens/.test(text)
+  const listed = documented.filter(([label]) => (!returnOnly || label === 'retour') && (!outboundOnly || label === 'aller'))
+  if (!listed.length) return null
   const blocks = listed.map(([label, sheet]) => {
     const labels = sheet!.labels
-    return `${label === 'aller' ? 'Sens aller' : 'Sens retour'} (${labels.length} arrêts, ${labels[0]} → ${labels[labels.length - 1]}) :\n${labels.join(' → ')}`
+    const variant = sheet!.variant
+    const axis = variant ? `Variante distincte : ${variant.origin} → ${variant.destination}.\n` : ''
+    return `${axis}${label === 'aller' ? 'Sens aller' : 'Sens retour'} (${labels.length} arrêts, ${labels[0]} → ${labels[labels.length - 1]}) :\n${labels.join(' → ')}`
   })
   const both = documented.length === 2
   const caveat = both
@@ -352,10 +361,48 @@ function validatedDirectionalDetail(line: BusLine, text: string): string | null 
   return `${blocks.join('\n\n')}\nCes libellés sont des repères d’itinéraire dans l’ordre validé, pas des quais géolocalisés ni des horaires de passage. ${caveat}`
 }
 
+/** A title is not evidence of an order. Only reuse a published description
+ * with the same two endpoints; keep conflicting and circular records separate. */
+export function publishedDddOrder(line: BusLine) {
+  if (line.network !== 'ddd' || isRemoteCandidate(line)) return null
+  return DDD_PUBLISHED_ROUTES.find(r => r.line === line.code && r.kind === 'published_order'
+    && !r.sourceConflict && r.origin === line.origin && r.destination === line.destination) ?? null
+}
+
+// The reviewed conflicts are not resolved by a matching number. See
+// docs/aftu-official-index-reconciliation-2026-12-12.md and the 11/12 external review.
+const corridorCautions: Readonly<Record<string, string>> = {
+  'aftu:58': 'SAHM–COMICO et Fass Mbao–Sham ne sont pas interchangeables. L’aller depuis COMICO et les heures du retour vers COMICO ne sont pas établis.',
+  'aftu:87': 'Une autre fiche indique Terminus 79 87 ↔ Maristes (68 et 71 libellés). Les terminus ne concordent pas : je ne fusionne pas ces parcours.',
+  'aftu:89': 'L’équivalence entre Terminus 89 et Croisement Niague n’est pas confirmée. La proximité de la gare de Bargny ne valide pas une correspondance TER.',
+  'ddd:217': 'Divergence dans la source : le titre annonce Ouakam, mais les repères vont à Aéroport LSS comme sur la 218. Une variante part de Rufisque vers Stade Municipal. Arrêts et sens à confirmer.',
+  'ddd:218': 'Ces repères sont aussi attribués à la 217 malgré son terminus différent. La variante depuis Rufisque ne confirme pas celle depuis Thiaroye.',
+  'ddd:233': 'Divergence dans la source : le titre indique Palais 1, mais le détail reprend le parcours de la 232 vers Aéroport LSS. Aucun arrêt de la 232 n’est repris ici.',
+}
+
+function serviceInformation(line: BusLine): string {
+  const unavailable = 'Aucun prochain départ fiable ni compte à rebours pour cette fiche.'
+  if (line.network !== 'ddd' || isRemoteCandidate(line)) return unavailable
+  if (line.code === '233') {
+    const { weekday, saturday, sunday } = DDD_233_SERVICE.days
+    const period = (p: typeof weekday | typeof saturday | typeof sunday) => `${p.first}–${p.last}, ${p.headwayMinutes} min`
+    return `Cadence indicative dans les deux sens : semaine ${period(weekday)} ; samedi ${period(saturday)} ; dimanche ${period(sunday)}. Ce ne sont pas des heures de passage. ${unavailable}`
+  }
+  const notice = DDD_TERMINUS_NOTICES.find(n => n.code === line.code && !n.separateVariant && n.kind === 'bounds')
+  const bounds = line.code === '1'
+    ? DDD_PUBLISHED_DEPARTURE_WINDOWS.filter(w => w.service === 'Ligne 1').map(w => `${w.origin} : ${w.firstDeparture}–${w.lastDeparture}`)
+    : notice?.facts.map(f => `${f.from} : ${f.morning}–${f.evening}`)
+  if (!bounds?.length) return unavailable
+  return `Premiers et derniers départs annoncés aux terminus${notice ? ` le ${notice.publication}` : ''} : ${bounds.join(' ; ')}. À revérifier pour le jour demandé ; aucune heure intermédiaire n’en découle. ${unavailable}`
+}
+
 function lineReply(line: BusLine, question: string): KnowledgeReply {
   const text = normalizeMobility(question)
   let detail: string
-  const validatedDetail = /\b(prochain|prochaine|attente|passage|frequence|horaire|horaires|heure|depart|prix|tarif|ticket|cout|coute|payer)\b/.test(text)
+  const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens/.test(text)
+  const published = publishedDddOrder(line)
+  const caution = corridorCautions[key(line)] ?? line.note
+  const validatedDetail = /\b(prochain|prochaine|attente|passage|frequence|horaire|horaires|heure|depart|dernier|derniere|prix|tarif|ticket|cout|coute|payer|correspondances?|changer|transfert)\b/.test(text)
     ? null
     : validatedDirectionalDetail(line, text)
   if (validatedDetail) {
@@ -364,34 +411,29 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
     detail = line.waypoints.some((point) => /gare (ter|de dakar)/i.test(point))
       ? 'La fiche mentionne la gare TER / gare de Dakar comme point de passage. Cela fournit un repère pour rejoindre le TER, mais l’arrêt bus précis, le chemin piéton, les horaires coordonnés et le billet combiné ne sont pas validés ici.'
       : 'Aucune correspondance garantie documentée. Un quartier commun ne confirme ni le même arrêt, ni un chemin piéton sûr, ni des horaires coordonnés.'
-  } else if (/\b(prochain|prochaine|attente|passage|frequence|horaire|horaires|heure|depart)\b/.test(text) && !/\b(ou|arrets|itineraire|parcours)\b/.test(text)) {
-    detail = 'Aucun prochain départ fiable ni fréquence par ligne dans cette fiche. Je ne peux pas calculer un compte à rebours.'
+  } else if (/\b(prochain|prochaine|attente|passage|frequence|horaire|horaires|heure|depart|dernier|derniere)\b/.test(text) && !/\b(ou|arrets|itineraire|parcours)\b/.test(text)) {
+    detail = serviceInformation(line)
   } else if (/\b(prix|tarif|ticket|cout|coute|payer)\b/.test(text)) {
     detail = 'Tarif de cette ligne non documenté dans la base consultée : à confirmer auprès du receveur ou de l’opérateur.'
+  } else if (returnOnly && key(line) === 'ddd:1') {
+    detail = `Retour partiel après Leclerc, ${DDD1_TOWARD_PARCELLES.length} libellés dans l’ordre publié :\n${DDD1_TOWARD_PARCELLES.join(' → ')}\nLa portion calculable ne couvre que PMI Médina → Rue 37 × Blaise Diagne, sans horaire observé.`
+  } else if (returnOnly) {
+    const hasGraphReturn = graphDirectionsFor(line).some(({ direction, valid }) => valid && isReturnDirection(direction.direction_code, direction.direction_method))
+    detail = hasGraphReturn ? 'Liste retour documentaire uniquement.' : 'Le détail du sens retour n’est pas confirmé. Je n’inverse pas la liste aller.'
   } else if (line.waypoints.length) {
-    const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens|aller retour/.test(text)
-    const graphDetails = graphDirectionsFor(line)
-    const hasGraphReturn = graphDetails.some((item) =>
-      isReturnDirection(item.direction.direction_code, item.direction.direction_method) && item.valid
-    )
-    const hasInvalidGraphReturn = graphDetails.some((item) =>
-      isReturnDirection(item.direction.direction_code, item.direction.direction_method) && !item.valid
-    )
-    detail = returnOnly && hasGraphReturn
-      ? 'Séquence retour disponible dans le graphe central.'
-      : returnOnly && hasInvalidGraphReturn
-        ? 'Aucune séquence retour cohérente n’est disponible dans le graphe central pour cette ligne.'
-        : `Points de passage dans le sens publié :\n${line.waypoints.join(' → ')}\nCe sont des repères d’itinéraire, pas une liste d’arrêts géolocalisés. Le détail du sens retour n’est pas confirmé.`
-
+    detail = `Points de passage dans le sens publié :\n${line.waypoints.join(' → ')}\nCe sont des repères d’itinéraire, pas une liste d’arrêts géolocalisés. Le détail du sens retour n’est pas confirmé.`
+  } else if (published) {
+    detail = `${published.stops.length} repères dans l’ordre publié :\n${published.stops.join(' → ')}\nOrdre documentaire seulement, pas des quais ni des horaires vérifiés. Retour non établi.`
+      + source(published.sourceUrl, null, published.retrievedOn)
   } else {
-    detail = 'Terminaux documentés ; arrêts intermédiaires pas encore transcrits. Consultez l’opérateur pour le parcours complet.'
+    detail = 'Terminaux documentés ; arrêts intermédiaires pas encore transcrits pour ce parcours. Consultez l’opérateur pour le détail.'
   }
   const supplement = graphSupplement(line, text)
   if (supplement) detail += `\n\n${supplement}`
   const candidateNote = isRemoteCandidate(line)
     ? 'Fiche candidate de la mémoire centrale : elle complète le catalogue hors ligne, sans remplacer les fiches déjà validées.\n'
     : ''
-  return { text: `${candidateNote}${label(line)}\n${detail}${line.note ? `\nAttention : ${line.note}` : ''}${source(line.detailSourceUrl ?? line.sourceUrl, line.publishedAt, line.consultedAt)}`, lineId: key(line) }
+  return { text: `${candidateNote}${label(line)}\n${detail}${caution ? `\nAttention : ${caution}` : ''}${source(line.detailSourceUrl ?? line.sourceUrl, line.publishedAt, line.consultedAt)}`, lineId: key(line) }
 }
 
 
@@ -408,7 +450,8 @@ function groupedLineReply(matches: readonly BusLine[], question: string, code: s
     groups.set(groupKey, group)
   }
 
-  const includeStops = /\b(itineraire|parcours|arrets|aller|retour)\b/.test(normalizeMobility(question))
+  const text = normalizeMobility(question)
+  const includeStops = /\b(itineraire|parcours|arrets|aller)\b/.test(text) && !/\bretour\b/.test(text)
   const appendVariants = (variants: readonly BusLine[]) => {
     if (variants.length <= 1) return ''
     const details = variants.slice(1).map((line) =>

@@ -154,6 +154,8 @@ Une ligne du tableau est un **couple provenance/code**, pas forcément un servic
 | **90** · Terminus 90 (Départ) → Deni Birame Ndao Nord (Terminus) | Non · 82 noms | Non · 82 noms | Non établi | Non établi | Aucun dossier ciblé | 0 · indicatif seul | Non · 2 portion(s) seulement |
 | **91** · Losso (Départ) → Terminus 91 (Terminus) | Non · 70 noms | Non · 70 noms | Non établi | Non établi | Aucun dossier ciblé | 0 | Non · 2 portion(s) seulement |
 
+- **AFTU 58 — autre axe non compté sous l’axe du tableau :** [Sham Terminus 38 45 58 → Terminus 43 Yeumbeul Nord](https://github.com/aydiarra-star/dkrBus-apps/blob/6fcc2b09a5289d5445243bdca476d7aa1f53cceb/src/data/aftu-58-directions.json), 49 repères documentaires sans horaires.
+
 **Pièces avec leur orientation propre.** Pas de rapprochement sur le seul numéro : un terminus différent peut désigner une variante. Les écarts portent sur le dessin dans son sens marqué ; aucune archive n’est utilisée comme service du jour.
 
 - **AFTU 1** : start « Terminus Gare de Lat-Dior », finish « TERMINUS ESPACE HLM GD MEDINE (FACE AUTOROUTE) ». 139 sommets, 14490 m ; sans chaussée compatible : 39 segment(s), rang(s) 1, 20, 21, 22, 23… ; rupture : 14 segment(s), rang(s) 69, 79, 80, 81, 89…. 0/2 suites historiques compatibles à 20 m (de bout en bout).

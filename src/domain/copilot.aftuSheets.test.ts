@@ -91,6 +91,7 @@ describe('copilote : les séquences AFTU déjà validées sont accessibles', () 
 
   it('n’admet que les fiches validées, jamais une fiche non vérifiée', () => {
     expect(VALIDATED_AFTU_DIRECTIONAL_SHEETS.map((sheet) => `${sheet.line}:${sheet.side}`).sort()).toEqual([
+      '58:inbound',
       '83:inbound', '83:outbound',
       '84:inbound', '84:outbound',
       '88:inbound', '88:outbound',
@@ -104,4 +105,39 @@ describe('copilote : les séquences AFTU déjà validées sont accessibles', () 
       expect(ask(`AFTU ${line}`)).not.toContain('Sens aller')
     }
   })
+})
+
+it('isole le seul retour 58 validé pour COMICO et demande une vérification des terminus', () => {
+  const { inbound, outbound } = validatedDirectionalSheetsFor('58')
+  expect(outbound).toBeNull()
+  expect(inbound?.labels).toHaveLength(49)
+  const sheet = PASSENGER_LINE_SHEETS.find(s => s.labels === inbound?.labels)
+  expect(sheet?.line).toBe('58')
+  expect(sheet?.schedule).toBeUndefined()
+  const reply = ask('TATA 58 retour')
+  expect(reply).toContain('AFTU / TATA 58')
+  expect(reply).toContain('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43')
+  expect(reply).toContain('Sens retour (49 arrêts')
+  expect(reply).toContain('Sham → Sham → Eglise Saint Joseph')
+  expect(reply).not.toMatch(/Sens aller|\b\d+ min|\d{2}:\d{2}/)
+  expect(ask('AFTU 58 aller')).not.toContain('Sham → Sham')
+  expect(ask('AFTU 58 aller')).toMatch(/Fass Mbao/)
+  expect(ask('fréquence ligne 58')).not.toMatch(/\b(9|12|15) min/)
+  expect(ask('ligne 87')).toMatch(/Maristes/)
+  expect(ask('AFTU 89')).toMatch(/équivalence.*pas (établie|confirmée)/i)
+})
+
+it('distingue le sens publié DDD 218 des terminus incompatibles et des horaires aux arrêts', () => {
+  const reply = ask('DDD 218')
+  expect(reply).toMatch(/15 repères/)
+  expect(reply).toMatch(/217/)
+  expect(reply).toMatch(/Rufisque/)
+  expect(ask('DDD 218 retour')).not.toMatch(/15 repères dans l’ordre|Patte d/)
+  expect(ask('Dernier départ DDD 218')).toMatch(/19:30[\s\S]+20:30/)
+  expect(ask('Dernier départ DDD 218')).toMatch(/25\/06\/2025/)
+  expect(ask('Dernier départ DDD 217')).not.toMatch(/19:30|20:30/)
+  expect(ask('DDD 217')).not.toMatch(/→.*→/)
+  expect(ask('DDD 233')).not.toMatch(/→.*→/)
+  expect(ask('Fréquence DDD 233')).toMatch(/15 min.*20 min.*25 min/s)
+  expect(ask('Fréquence DDD 233')).toMatch(/pas des heures de passage/)
 })

@@ -56,8 +56,21 @@ export function busReadiness(inventory, observations, dossiers, replay, at, link
       // Do not move an explicitly labelled return into outbound merely because
       // the TITLE is backwards. Unventilated lists need both literal ends.
       const lists = text.filter(v => v.side === side || (v.side === 'as-published' && sideOf(endpoints(v)) === side))
-      const full = active.filter(p => p.side === side && p.scope === 'whole')
-      return [side, { physical: full.some(p => p.physicalCallRanks.length === p.calls), fullShape: !!full.length,
+      const admitted = active.filter(p => p.side === side)
+      const full = admitted.filter(p => p.scope === 'whole')
+      // For this exact query time, a validated pattern and an actual trip are
+      // separate properties. A witness for a portion never covers its parent.
+      const witnessed = admitted.filter(p => p.witness?.odPairs > 0)
+      const status = witnessed.some(p => p.scope === 'whole') ? 'WHOLE_WITNESS'
+        : witnessed.length ? 'SECTION_WITNESS' : admitted.length ? 'NO_WITNESS_AT_TIME'
+          : lists.length ? 'DOCUMENTARY_ONLY' : 'ORDER_NOT_ESTABLISHED'
+      return [side, { status,
+        reviewedCalls: admitted.map(p => ({ scope:p.scope, stops:p.calls, physical:p.physicalCallRanks.length,
+          reviewedAt:p.source?.date, service:p.service, pairs:p.witness?.odPairs ?? 0, withChange:p.witness?.withChange ?? 0 })),
+        orders: lists.map(l => ({ source:l.source, kind:l.kind, count:l.labels.length, ends:endpoints(l), url:l.url,
+          consultedAt:l.consultedAt, validatedAt:l.validatedAt, partial:l.partialList, conflict:l.conflict,
+          anonymousRanks:l.labels.flatMap((s, i) => !norm(s) || /^arret (de )?bus$/.test(norm(s)) ? [i+1] : []) })),
+        physical: full.some(p => p.physicalCallRanks.length === p.calls), fullShape: !!full.length,
         textCounts: unique(lists.map(v => v.labels.length)).sort((a,b)=>a-b),
         unconfirmed: e.some(v => v.kind === 'unconfirmed-return' && v.side === side),
         mapMeasured: mapSide === side, relations: relations.filter(r => sideOf([r.from,r.to]) === side).map(r => r.id) }]
