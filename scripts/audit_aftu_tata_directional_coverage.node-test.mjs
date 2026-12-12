@@ -37,6 +37,8 @@ test('does not count null, empty or partial coordinate pairs as geocoded', () =>
       waypoints: [
         { lat: null, lon: null },
         { lat: '', lon: '' },
+        { lat: '   ', lon: ' ' },
+        { lat: false, lon: false },
         { lat: 14.7, lon: null },
         { lat: '14.7', lon: '-17.4' },
         { latitude: 14.71, longitude: -17.41 },
