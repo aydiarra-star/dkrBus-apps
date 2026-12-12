@@ -10,13 +10,14 @@ import { formatFrequencyPeriod, NETWORK_REFERENCE_DATA } from './frequencies'
 import { searchCorridorStops } from './corridors'
 import { BUS_OPERATOR_CONTACTS } from './busOperatorContacts'
 import { validatedDirectionalSheetsFor } from './validatedAftuDirectionalSheets'
-import { remoteMobilityGraph, remoteCandidateLines } from './mobilityGraphState'
+import { remoteMobilityGraph, remoteCandidateLines, setLocalLineKeys } from './mobilityGraphState'
 import type { RemoteMobilityGraph } from './mobilityGraphState'
 export { setRemoteMobilityGraph, setRemoteCandidateLines } from './mobilityGraphState'
 export type { RemoteMobilityGraph } from './mobilityGraphState'
 
 export const KNOWLEDGE_CHECKED_AT = '2026-10-10'
 export const BUS_LINES = catalog
+setLocalLineKeys(BUS_LINES.map((line) => `${line.network}:${line.code}`))
 export type BusLine = typeof BUS_LINES[number] | (Omit<typeof BUS_LINES[number], 'network'> & { network: 'tata' })
 export const TATA_BUS_LINES = tataCatalog as unknown as readonly BusLine[]
 const detailedTataCodes = new Set(TATA_BUS_LINES.map((line) => line.code))

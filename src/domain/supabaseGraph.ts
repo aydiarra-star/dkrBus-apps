@@ -1,6 +1,5 @@
-import catalog from '../data/mobility-lines.json'
 import type { BusLine } from './mobilityKnowledge'
-import { setRemoteCandidateLines, setRemoteMobilityGraph, type RemoteMobilityGraph } from './mobilityGraphState'
+import { getLocalLineKeys, setRemoteCandidateLines, setRemoteMobilityGraph, type RemoteMobilityGraph } from './mobilityGraphState'
 import { SUPABASE_KNOWLEDGE_ENDPOINT, SUPABASE_PUBLISHABLE_KEY } from './supabaseConfig'
 
 const DATABASE_NAME = 'dakar-bus-supabase-memory'
@@ -63,7 +62,7 @@ function uniqueById<T extends { id: string }>(rows: T[]): T[] {
 }
 
 function deriveCandidateLines(graph: RemoteMobilityGraph): BusLine[] {
-  const localKeys = new Set(catalog.map((line) => `${line.network}:${line.code}`))
+  const localKeys = getLocalLineKeys()
   const networkById = new Map(graph.networks.map((network) => [network.id, network]))
   return graph.lines.flatMap((line) => {
     const network = networkById.get(line.network_id)?.code

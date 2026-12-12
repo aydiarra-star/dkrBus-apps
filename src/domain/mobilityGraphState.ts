@@ -68,6 +68,14 @@ export interface RemoteMobilityGraph {
   mobility_sources: Array<{ id: string; name: string; url?: string | null; reliability_level?: string | null }>
 }
 
+let localLineKeys = new Set<string>()
+export function setLocalLineKeys(keys: readonly string[]): void {
+  localLineKeys = new Set(keys)
+}
+export function getLocalLineKeys(): ReadonlySet<string> {
+  return localLineKeys
+}
+
 export let remoteMobilityGraph: RemoteMobilityGraph | null = null
 export function setRemoteMobilityGraph(graph: RemoteMobilityGraph | null): void {
   remoteMobilityGraph = graph
