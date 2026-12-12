@@ -43,6 +43,22 @@ export type VerificationLevel =
   | 'COMMUNITY'
   | 'UNVERIFIED'
 
+/**
+ * Preuve portée séparément par chaque propriété d'un arrêt.
+ * PUBLISHED signifie qu'une référence publiée est consignée, sans garantir
+ * une revérification actuelle. UNVERIFIED signifie qu'une valeur existe mais
+ * que sa preuve indépendante est insuffisante. UNKNOWN signifie que sa
+ * provenance n'est pas documentée. VERIFIED exige une vérification datée.
+ */
+export type PropertyEvidenceStatus = 'VERIFIED' | 'PUBLISHED' | 'UNVERIFIED' | 'UNKNOWN'
+
+export interface StopPropertyEvidence {
+  name: PropertyEvidenceStatus
+  coordinates: PropertyEvidenceStatus
+  sequence: PropertyEvidenceStatus
+  aliases: PropertyEvidenceStatus
+}
+
 export interface ReferentialSource {
   authority: string
   sourceUrl: string
@@ -96,7 +112,9 @@ export interface ReferentialStop {
   order: number
   aliases: readonly string[]
   note?: string
+  /** @deprecated Utiliser propertyEvidence : un statut global masque les preuves distinctes. */
   verification: VerificationLevel
+  propertyEvidence: StopPropertyEvidence
   source: ReferentialSource
 }
 
@@ -233,7 +251,15 @@ export const REFERENTIAL_STOPS: readonly ReferentialStop[] = ALL_CORRIDOR_STOPS.
     order: stop.order,
     aliases: stop.aliases,
     ...(stop.note ? { note: stop.note } : {}),
-    verification: 'OFFICIAL_REFERENCE' as const,
+    // La valeur historique est conservée pour compatibilité, mais ne certifie
+    // plus globalement l'arrêt : chaque propriété expose sa preuve propre.
+    verification: 'UNVERIFIED' as const,
+    propertyEvidence: {
+      name: networkId === 'ter' || networkId === 'brt' || networkId === 'ddd' ? 'PUBLISHED' : 'UNVERIFIED',
+      coordinates: 'UNVERIFIED',
+      sequence: networkId === 'ter' || networkId === 'brt' ? 'PUBLISHED' : 'UNVERIFIED',
+      aliases: 'UNVERIFIED',
+    },
     source,
   }
 })
