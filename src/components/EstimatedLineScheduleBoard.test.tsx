@@ -156,14 +156,17 @@ it('does not expose external map or timetable links in DDD, AFTU or TATA details
   expect(container.querySelectorAll('a[href^="http"]')).toHaveLength(0)
 })
 
-it('keeps bus timetable panels free of source-specific annotations and external links', () => {
+it('keeps quarantined AFTU 73 source sheets out of public timetable panels', () => {
   const { container } = render(<EstimatedLineScheduleBoard network="aftu_tata" />)
-  for (const b of buttons(container,'73')) {
-    fireEvent.click(b)
-    expect(container.querySelectorAll('a[href^="http"]')).toHaveLength(0)
-    expect(container.querySelector('.bus-occurrences .bus-survey-note')).toBeNull()
-  }
-  expect(opened(container).length).toBeGreaterThan(0)
+  const [official, back] = buttons(container,'73')
+  expect(buttons(container,'73')).toHaveLength(2)
+  fireEvent.click(official)
+  expect(opened(container)).toHaveLength(10)
+  expect(container.querySelectorAll('a[href^="http"], .bus-occurrences time, .passage-remaining')).toHaveLength(0)
+  expect(container.querySelector('.bus-occurrences .bus-survey-note')).toBeNull()
+  fireEvent.click(back)
+  expect(opened(container)).toHaveLength(0)
+  expect(container.querySelectorAll('a[href^="http"]')).toHaveLength(0)
 })
 
 it('does not render source-specific survey or terminus notes in bus details', () => {

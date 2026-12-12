@@ -17,6 +17,15 @@ describe('AFTU direction integrity', () => {
     expect(route.inboundWaypoints.filter((stop: string) => stop === 'Arrêt De Bus').length).toBeGreaterThan(1)
   })
 
+  it('retains AFTU 68–73 source sheets internally but marks all secondary directions quarantined', () => {
+    for (const code of ['68','70','71','72','73']) {
+      const route = loadRoute(`./aftu-${code}-directions.json`)
+      expect(route.sourceStatus).toBe('quarantined-unverified-secondary-sheets')
+      expect(route.waypoints.length).toBeGreaterThan(0)
+      expect(route.outboundSchedule ?? route.detailSourceUrl).toBeTruthy()
+    }
+  })
+
   it('keeps the two line 66 sequences as separately sourced lists', () => {
     const route = loadRoute('./aftu-66-return.json')
     expect(route.waypoints).toHaveLength(77)
