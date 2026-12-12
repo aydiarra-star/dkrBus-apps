@@ -44,6 +44,39 @@ class PassBiProjectionTests(unittest.TestCase):
         finally:
             builder.FEEDS = original
 
+    def test_pinned_archive_rejects_wrong_directory_and_duplicate_feed_members(self):
+        source = b"fixed source archive bytes"
+        digest = hashlib.sha256(source).hexdigest()
+        original = builder.FEEDS
+        builder.FEEDS = {network: (f"{network}.zip", digest, len(source), "Fixture", "2022-01-01", "2023-12-31") for network in original}
+        try:
+            for invalid_case in ("wrong_directory", "duplicate"):
+                archive_bytes = io.BytesIO()
+                with tarfile.open(fileobj=archive_bytes, mode="w:gz") as archive:
+                    for network in original:
+                        path = (
+                            f"passbi_core/not_gtfs_folder/{network}.zip"
+                            if invalid_case == "wrong_directory" and network == "TER"
+                            else f"passbi_core/gtfs_folder/{network}.zip"
+                        )
+                        info = tarfile.TarInfo(path)
+                        info.size = len(source)
+                        archive.addfile(info, io.BytesIO(source))
+                    if invalid_case == "duplicate":
+                        info = tarfile.TarInfo("another_root/gtfs_folder/TER.zip")
+                        info.size = len(source)
+                        archive.addfile(info, io.BytesIO(source))
+                response = unittest.mock.Mock()
+                response.__enter__ = lambda self: self
+                response.__exit__ = lambda *args: None
+                response.read.return_value = archive_bytes.getvalue()
+                with tempfile.TemporaryDirectory() as cache:
+                    with patch.object(builder.urllib.request, "urlopen", return_value=response):
+                        with self.assertRaisesRegex(ValueError, "missing exact feeds|duplicate feed"):
+                            builder.fetch_pinned_archive(Path(cache))
+        finally:
+            builder.FEEDS = original
+
     def parse(self, network: str, data: bytes, valid_from: str = "2022-01-01", valid_to: str = "2023-12-31"):
         original = builder.FEEDS
         builder.FEEDS = {**original, network: ("fixture.zip", hashlib.sha256(data).hexdigest(), len(data), "Fixture operator", valid_from, valid_to)}
