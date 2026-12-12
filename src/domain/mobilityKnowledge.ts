@@ -14,6 +14,8 @@ import { AFTU_TATA_PUBLIC_LINE_CATALOG, AFTU_TATA_SHARED_ROUTE_KEYS, detailedRou
 import { formatFrequencyPeriod, NETWORK_REFERENCE_DATA } from './frequencies'
 import { searchCorridorStops } from './corridors'
 import { BUS_OPERATOR_CONTACTS } from './busOperatorContacts'
+import { documentaryDirections } from './documentaryGraph'
+import { isFreshTrafficInstant, trafficInstant, TRAFFIC_ALERT_TTL_MS } from './trafficFreshness'
 import { validatedDirectionalSheetsFor } from './validatedAftuDirectionalSheets'
 
 export const KNOWLEDGE_CHECKED_AT = '2026-10-10'
@@ -39,7 +41,7 @@ export const TATA_CATALOG_FALLBACK_LINES: readonly BusLine[] = AFTU_TATA_PUBLIC_
   }))
 /** Tous les itinéraires détaillés et les fiches de terminus TATA manquantes. */
 export const UNIFIED_BUS_LINES: readonly BusLine[] = uniqueEquivalentLines([...BUS_LINES, ...TATA_BUS_LINES, ...TATA_CATALOG_FALLBACK_LINES])
-export interface KnowledgeReply { text: string; lineId?: string }
+export interface KnowledgeReply { text: string; lineId?: string; traffic?: true }
 
 export interface RemoteTrafficIncident {
   id: string
@@ -142,8 +144,29 @@ export function setRemoteMobilityGraph(graph: RemoteMobilityGraph | null): void 
   remoteMobilityGraph = graph
 }
 let remoteTrafficSnapshot: RemoteTrafficSnapshot | null = null
+const trafficListeners = new Set<() => void>()
 export function setRemoteTrafficSnapshot(snapshot: RemoteTrafficSnapshot | null): void {
   remoteTrafficSnapshot = snapshot
+  for (const notify of trafficListeners) notify()
+}
+/** A traffic bubble may expire while the tab is idle or offline. The timer
+ * is driven by the evidence, never by the time we read the cache. */
+export function subscribeTraffic(notify: () => void) {
+  trafficListeners.add(notify)
+  return () => { trafficListeners.delete(notify) }
+}
+export function nextTrafficExpiry(now: number): number {
+  const snapshot = remoteTrafficSnapshot
+  if (!snapshot || !isFreshTrafficInstant(snapshot.generated_at, now)) return Infinity
+  let end = trafficInstant(snapshot.generated_at)! + TRAFFIC_ALERT_TTL_MS
+  for (const row of [...snapshot.confirmed_traffic_incidents, ...snapshot.traffic_candidates]) {
+    for (const date of [row.observed_at, row.source_published_at]) {
+      if (isFreshTrafficInstant(date, now)) end = Math.min(end, trafficInstant(date)! + TRAFFIC_ALERT_TTL_MS)
+    }
+    const explicit = trafficInstant(row.expires_at)
+    if (explicit !== null && explicit > now) end = Math.min(end, explicit)
+  }
+  return end
 }
 
 /** Complément distant candidat : il ne remplace jamais les fiches locales validées. */
@@ -178,7 +201,7 @@ export function normalizeMobility(text: string): string {
 }
 function key(line: BusLine): string { return `${line.network}:${line.code}` }
 function isRemoteCandidate(line: BusLine): boolean {
-  return remoteCandidateLines.some((candidate) => key(candidate) === key(line))
+  return remoteCandidateLines.includes(line)
 }
 function graphLineFor(line: BusLine) {
   if (!remoteMobilityGraph) return undefined
@@ -189,34 +212,17 @@ function graphLineFor(line: BusLine) {
 function graphDirectionsFor(line: BusLine) {
   const graphLine = graphLineFor(line)
   if (!remoteMobilityGraph || !graphLine) return []
-  const stopById = new Map(remoteMobilityGraph.reference_stops.map((stop) => [stop.id, stop]))
-  const directions = remoteMobilityGraph.directions.filter((direction) => direction.line_id === graphLine.id)
-  const outbound = directions.find((direction) => direction.direction_method === 'source_documented')
-  const outboundStopIds = outbound
-    ? remoteMobilityGraph.ordered_line_stops
-      .filter((row) => row.direction_id === outbound.id)
-      .sort((a, b) => a.stop_sequence - b.stop_sequence)
-      .map((row) => row.stop_id)
-    : []
-  return directions.map((direction) => {
-    const orderedRows = remoteMobilityGraph!.ordered_line_stops
-      .filter((row) => row.direction_id === direction.id)
-      .sort((a, b) => a.stop_sequence - b.stop_sequence)
-    const stopIds = orderedRows.map((row) => row.stop_id)
-    const stops = orderedRows
-      .map((row) => row.stop?.canonical_name ?? stopById.get(row.stop_id)?.canonical_name ?? '')
-      .filter(Boolean)
-    const isDerivedReturn = direction.direction_method === 'reverse_derived'
-    const valid = !isDerivedReturn || (
-      outboundStopIds.length > 0
-      && stopIds.length === outboundStopIds.length
-      && stopIds.every((stopId, index) => stopId === outboundStopIds[outboundStopIds.length - index - 1])
-    )
-    return { direction, stops, stopIds, valid }
+  // Do not attach centrally keyed grids to a different local corridor by number.
+  if (corridorCautions[key(line)] || (line.network === 'aftu' && validatedDirectionalSheetsFor(line.code).inbound)) return []
+  return documentaryDirections(remoteMobilityGraph, graphLine.id).map(item => {
+    if (!item.valid) return item
+    const { origin_label, destination_label } = item.direction
+    const a = item.isReturn ? line.destination : line.origin
+    const b = item.isReturn ? line.origin : line.destination
+    const valid = normalizeMobility(origin_label || item.stops[0]) === normalizeMobility(a)
+      && normalizeMobility(destination_label || item.stops.at(-1)!) === normalizeMobility(b)
+    return valid ? item : { ...item, valid: false }
   })
-}
-function isReturnDirection(directionCode: string, method?: string | null): boolean {
-  return /return|inbound|retour/i.test(directionCode) || /return|reverse/i.test(method ?? '')
 }
 function formatPattern(pattern: RemoteMobilityGraph['service_patterns'][number]): string {
   const period = pattern.period_label === 'peak' ? 'pointe'
@@ -246,53 +252,51 @@ function graphSupplement(line: BusLine, text: string): string {
   const asksFrequency = /\b(prochain|attente|passage|frequence|horaire|horaires|heure|depart)\b/.test(text)
   const asksTransfer = /\b(correspondance|correspondances|changer|transfert)\b/.test(text)
 
+  const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens|aller retour/.test(text)
+  const outboundOnly = /\baller\b/.test(text) && !/\bretour\b|deux sens/.test(text)
+  const accepted = details.filter(item => item.valid && (!returnOnly || item.isReturn) && (!outboundOnly || !item.isReturn))
   if (asksStops) {
-    const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens|aller retour/.test(text)
-    const stopLines = details.flatMap(({ direction, stops, valid }) => {
-      const isReturn = isReturnDirection(direction.direction_code, direction.direction_method)
-      if (returnOnly && !isReturn) return []
-      if (isReturn && !valid) return []
+    const stopLines = accepted.flatMap(({ direction, stops, isReturn }) => {
       // La fiche locale validée reste prioritaire pour son sens aller.
       if (line.waypoints.length && !isReturn) return []
       if (!stops.length) return []
-      const label = isReturn ? 'Retour' : /outbound|aller/i.test(direction.direction_code) ? 'Aller' : direction.direction_code
+      const label = isReturn ? 'Retour' : 'Aller'
       const status = direction.status === 'verified' ? 'validé' : 'à confirmer'
-      const method = /reverse/i.test(direction.direction_method ?? '') ? ' — ordre inverse de référence' : ''
-      return [`${label} (${status}${method}) : ${stops.join(' → ')}`]
+      return [`${label} (${status}, ordre documentaire uniquement) : ${stops.join(' → ')}`]
     })
-    if (stopLines.length) sections.push(`Séquences d’arrêts du graphe central :\n${stopLines.join('\n')}`)
-    if (details.some((item) => isReturnDirection(item.direction.direction_code, item.direction.direction_method) && !item.valid)) {
-      sections.push('Sens retour masqué : sa séquence ne correspond pas exactement à l’inverse du sens source. Elle ne sera pas présentée comme un itinéraire.')
+    if (stopLines.length) sections.push(`Repères documentaires, sans garantie de desserte :\n${stopLines.join('\n')}`)
+    if (!outboundOnly && details.some((item) => item.isReturn && !item.valid)) {
+      sections.push('Sens retour masqué : il manque une séquence indépendante et complète pour ce parcours.')
     }
   }
 
   if (asksFrequency) {
-    const patternLines = details.flatMap(({ direction }) => {
-      const patterns = remoteMobilityGraph!.service_patterns.filter((pattern) => pattern.direction_id === direction.id)
-      const label = isReturnDirection(direction.direction_code, direction.direction_method) ? 'Retour' : 'Aller'
+    const patternLines = accepted.flatMap(({ direction, isReturn }) => {
+      const patterns = remoteMobilityGraph!.service_patterns.filter((pattern) => pattern.direction_id === direction.id && ['verified', 'candidate'].includes(pattern.status))
+      const label = isReturn ? 'Retour' : 'Aller'
       return patterns.map((pattern) => `${label} — ${formatPattern(pattern)}`)
     })
     if (patternLines.length) sections.push(`Repères de fréquence centralisés (ils ne donnent pas le prochain passage en direct) :\n${patternLines.join('\n')}`)
   }
 
   if (asksTransfer) {
-    const stopIds = new Set(details.filter((item) => item.valid).flatMap(({ stopIds }) => stopIds))
+    const stopIds = new Set(accepted.flatMap(({ stopIds }) => stopIds))
     const shared = remoteMobilityGraph.stop_network_memberships.filter((item) =>
-      stopIds.has(item.stop_id) && item.network_codes.length > 1
+      stopIds.has(item.stop_id) && new Set(item.network_codes.map(networkLabel)).size > 1
     )
     const transfers = remoteMobilityGraph.transfers.filter((item) =>
-      stopIds.has(item.from_stop_id) || stopIds.has(item.to_stop_id)
+      ['candidate', 'verified'].includes(item.status) && (stopIds.has(item.from_stop_id) || stopIds.has(item.to_stop_id))
     )
     const sharedText = shared.slice(0, 8).map((item) =>
-      `${item.canonical_name ?? item.stop_id} (${item.network_codes.join('/')})`
+      `${item.canonical_name ?? 'Repère partagé'} (${[...new Set(item.network_codes.map(networkLabel))].join(', ')})`
     )
     const transferText = transfers.slice(0, 5).map((item) =>
-      `${item.label ?? `${item.from_stop?.canonical_name ?? 'arrêt'} ↔ ${item.to_stop?.canonical_name ?? 'arrêt'}`} — ${item.walking_distance_m != null ? `${item.walking_distance_m} m` : 'distance non précisée'} (${item.status})`
+      `${item.label ?? `${item.from_stop?.canonical_name ?? 'arrêt'} ↔ ${item.to_stop?.canonical_name ?? 'arrêt'}`} — ${item.walking_distance_m != null ? `${item.walking_distance_m} m` : 'distance non précisée'} (à vérifier)`
     )
     if (sharedText.length || transferText.length) {
       sections.push(`Correspondances potentielles, non confirmées sur le terrain :\n${[...sharedText, ...transferText].join('\n')}\nUn nom partagé ou une distance indicative ne garantit pas un chemin piéton praticable.`)
     } else {
-      sections.push('Aucune correspondance piétonne vérifiée dans le graphe central pour cette ligne.')
+      sections.push('Aucune correspondance piétonne vérifiée dans le parcours documenté pour cette ligne.')
     }
   }
 
@@ -300,7 +304,7 @@ function graphSupplement(line: BusLine, text: string): string {
 }
 /** Libellé voyageur d'un réseau ; l'identifiant interne `aftu_tata` ne s'affiche jamais. */
 function networkLabel(network: string): string {
-  return network === 'aftu_tata' ? 'AFTU / TATA' : network.toUpperCase()
+  return ['aftu', 'tata', 'aftu_tata'].includes(network) ? 'AFTU / TATA' : network.toUpperCase()
 }
 
 /** Numéros documentés, dédoublonnés et triés pour rester lisibles. */
@@ -418,7 +422,7 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
   } else if (returnOnly && key(line) === 'ddd:1') {
     detail = `Retour partiel après Leclerc, ${DDD1_TOWARD_PARCELLES.length} libellés dans l’ordre publié :\n${DDD1_TOWARD_PARCELLES.join(' → ')}\nLa portion calculable ne couvre que PMI Médina → Rue 37 × Blaise Diagne, sans horaire observé.`
   } else if (returnOnly) {
-    const hasGraphReturn = graphDirectionsFor(line).some(({ direction, valid }) => valid && isReturnDirection(direction.direction_code, direction.direction_method))
+    const hasGraphReturn = graphDirectionsFor(line).some(item => item.valid && item.isReturn)
     detail = hasGraphReturn ? 'Liste retour documentaire uniquement.' : 'Le détail du sens retour n’est pas confirmé. Je n’inverse pas la liste aller.'
   } else if (line.waypoints.length) {
     detail = `Points de passage dans le sens publié :\n${line.waypoints.join(' → ')}\nCe sont des repères d’itinéraire, pas une liste d’arrêts géolocalisés. Le détail du sens retour n’est pas confirmé.`
@@ -489,21 +493,23 @@ function formatTrafficDate(value?: string | null): string {
   if (!value) return 'date non précisée'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' }).format(date)
+  return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Dakar' }).format(date)
 }
 
-function trafficKnowledgeReply(): string {
+function trafficKnowledgeReply(now: number): string {
   const snapshot = remoteTrafficSnapshot
   if (!snapshot) {
     return `Aucun flux de circulation en temps réel n’est connecté. Les indicateurs CETUD consultés sont des statistiques historiques (2020–2024), pas l’état actuel d’une rue. Je ne peux pas annoncer qu’une route est fluide ni chiffrer un retard actuel. Les signalements de l’onglet Alertes restent des témoignages non vérifiés.${source(SOURCES.traffic)}`
   }
 
-  const now = Date.now()
-  const active = (rows: RemoteTrafficIncident[]) => rows.filter((row) =>
-    !row.expires_at || new Date(row.expires_at).getTime() > now
-  )
-  const confirmed = active(snapshot.confirmed_traffic_incidents)
-  const candidates = active(snapshot.traffic_candidates)
+  if (!isFreshTrafficInstant(snapshot.generated_at, now)) {
+    return 'Aucune synthèse trafic récente et datée. Les anciennes informations sont écartées ; je ne peux pas confirmer l’état actuel des routes.'
+  }
+  const active = (row: RemoteTrafficIncident) => isFreshTrafficInstant(row.observed_at, now)
+    && (row.expires_at == null || (trafficInstant(row.expires_at) ?? -Infinity) > now)
+  const confirmed = snapshot.confirmed_traffic_incidents.filter(row => row.status === 'confirmed' && active(row))
+  const candidates = snapshot.traffic_candidates.filter(row => ['candidate', 'unverified'].includes(row.status)
+    && active(row) && (row.source_published_at == null || isFreshTrafficInstant(row.source_published_at, now)))
 
   if (confirmed.length) {
     return `Alertes routières confirmées dans Dakar Bus :\n${confirmed.slice(0, 5).map((incident) =>
@@ -518,7 +524,7 @@ function trafficKnowledgeReply(): string {
   }
 
   const monitoredNews = snapshot.traffic_sources.filter((item) =>
-    item.status === 'partial' && /rss|news/i.test(item.source_type ?? '')
+    item.status === 'partial' && isFreshTrafficInstant(item.last_checked_at, now) && /rss|news/i.test(item.source_type ?? '')
   )
   const checkedTimes = monitoredNews
     .map((item) => item.last_checked_at)
@@ -562,7 +568,6 @@ function practicalReply(text: string): string | null {
     if (/\b(commerce|commerces|service|services|kiosque|senter)\b/.test(text)) return `SENTER indique 83 espaces commerciaux répartis sur 13 gares et haltes entre Dakar et Diamniadio, dont 58 kiosques sur les parvis. Contact : contact@senter.sn. Le site institutionnel présente aussi des chiffres de projet plus larges : je ne les transforme pas en desserte aujourd’hui confirmée vers l’AIBD.${source(SOURCES.terServices)}`
     if (/\b(aibd|aeroport|14 gares)\b/.test(text)) return `La carte et les tableaux TER vont de Dakar à AIBD via Diamniadio. Un arrêt de référence n’est pas une garantie de trajet calculable ni de service en temps réel. Les présentations SENTER mentionnent 14 gares et l’AIBD, tandis que sa page Services en gare décrit 13 gares et haltes Dakar–Diamniadio. Ces pages seules ne suffisent pas à confirmer l’ouverture et les horaires d’une extension vers l’aéroport.${source(SOURCES.terStations)}`
   }
-  if (/\b(circulation|embouteillage|embouteillages|trafic routier|trafic|accident|travaux routiers|route fermée)\b/.test(text)) return trafficKnowledgeReply()
   return null
 }
 
@@ -584,10 +589,10 @@ function busRouteReply(question: string, networks: string[]): KnowledgeReply | n
       sequences.push({ label: 'sens publié', stops: line.waypoints, candidate: isRemoteCandidate(line) })
     }
     for (const item of graphDetails) {
-      const isReturn = isReturnDirection(item.direction.direction_code, item.direction.direction_method)
+      const { isReturn } = item
       // La fiche locale reste prioritaire pour le sens aller ; le graphe complète le retour.
       if (line.waypoints.length && !isReturn) continue
-      if (isReturn && !item.valid) continue
+      if (!item.valid) continue
       if (!item.stops.length) continue
       sequences.push({
         label: isReturn ? 'retour' : 'sens de référence',
@@ -595,7 +600,7 @@ function busRouteReply(question: string, networks: string[]): KnowledgeReply | n
         candidate: item.direction.status !== 'verified',
       })
     }
-    if (!sequences.length) sequences.push({ label: 'terminus uniquement', stops: [line.origin, line.destination], candidate: true })
+
     return sequences.flatMap((sequence) => {
       const startIndex = sequence.stops.findIndex((point) => mentions(from, normalizeMobility(point)))
       const endIndex = sequence.stops.findIndex((point) => mentions(to, normalizeMobility(point)))
@@ -628,7 +633,7 @@ function busRouteReply(question: string, networks: string[]): KnowledgeReply | n
   }
 }
 
-export function answerMobilityKnowledge(question: string, lastLineId?: string | null): KnowledgeReply | null {
+export function answerMobilityKnowledge(question: string, lastLineId?: string | null, now = Date.now()): KnowledgeReply | null {
   const text = normalizeMobility(question)
   const networks = explicitNetworks(text)
   const code = /\b(?:ligne|bus|ddd|aftu|tata)\s*(?:numero\s*|n\s*)?0*(\d+[ab]?|to1)\b/.exec(text)?.[1]?.toUpperCase()
@@ -643,6 +648,9 @@ export function answerMobilityKnowledge(question: string, lastLineId?: string | 
     const line = UNIFIED_BUS_LINES.find((entry) => key(entry) === lastLineId)
       ?? remoteCandidateLines.find((entry) => key(entry) === lastLineId)
     if (line) return lineReply(line, question)
+  }
+  if (/\b(circulation|embouteillages?|trafic|accident|travaux routiers|route fermee)\b/.test(text)) {
+    return { text: trafficKnowledgeReply(now), traffic: true }
   }
   const practical = practicalReply(text)
   if (practical) return { text: practical }

@@ -7,6 +7,8 @@ import { assistantBounds } from './assistantBounds'
 import { copilotAnswer } from '../domain/copilot'
 import { createConversationMemory, detectFollowUp, type ConversationMemory } from '../domain/conversation'
 import { type AssistantLanguagePreference } from '../domain/language'
+import { nextTrafficExpiry, subscribeTraffic } from '../domain/mobilityKnowledge'
+import { trafficInstant } from '../domain/trafficFreshness'
 import { ensureMobilityGraphLoaded } from '../domain/lazyMobilityGraph'
 import { getPreferences, updatePreferences, usePreferences } from '../domain/preferences'
 import type { PlannerEndpoint } from '../domain/planner'
@@ -95,20 +97,41 @@ export function AssistantChat({ context, onOpenJourney }: { context: AssistantCo
     preferenceRef.current = preference
   }, [preference])
 
-  // Les réponses trafic suivent les preuves courantes : un accident résolu
-  // ne reste pas dans une ancienne bulle. Les autres échanges sont inchangés.
+  // Recompute only traffic answers, on a change of evidence or its next
+  // expiry. No polling, no re-planning on every parent render or keystroke.
+  const [revision, refreshTraffic] = useState(0)
+  const { trafficSummaryFr, trafficSummaryWo, trafficSummaryValidUntil, adminOnline } = context
+  const watching = open && exchanges.some(message => message.trafficQuestion)
+  const nowAtRender = Date.now()
+  const summaryExpired = !trafficSummaryValidUntil || trafficInstant(trafficSummaryValidUntil) === null
+    || trafficInstant(trafficSummaryValidUntil)! <= nowAtRender
+  useEffect(() => {
+    if (!watching) return
+    const update = () => refreshTraffic(n => n + 1)
+    const unsubscribe = subscribeTraffic(update)
+    const now = Date.now()
+    const end = trafficInstant(trafficSummaryValidUntil)
+    const expiry = Math.min(end && end > now ? end : Infinity, nextTrafficExpiry(now))
+    const timer = Number.isFinite(expiry) ? window.setTimeout(update, Math.min(expiry - now, 3_600_000)) : undefined
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      unsubscribe()
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [watching, revision, trafficSummaryValidUntil, trafficSummaryFr, trafficSummaryWo, adminOnline])
   const messages = useMemo(() => {
-    if (!exchanges.some((message) => message.trafficQuestion)) return exchanges
-    const current = exchanges.map((message) => {
+    if (!watching) return exchanges
+    const current = { trafficSummaryFr, trafficSummaryWo, trafficSummaryValidUntil, adminOnline, publishedAvailable: false }
+    return exchanges.map(message => {
       if (!message.trafficQuestion) return message
       try {
-        return { ...message, text: copilotAnswer(message.trafficQuestion, context, createConversationMemory(), message.lang ?? 'fr', Date.now()).text }
+        return { ...message, text: copilotAnswer(message.trafficQuestion, current, createConversationMemory(), message.lang ?? 'fr', Date.now()).text }
       } catch {
         return { ...message, text: 'Informations trafic indisponibles. Vérifiez auprès de votre opérateur.' }
       }
     })
-    return current.every((message, index) => message.text === exchanges[index].text) ? exchanges : current
-  }, [exchanges, context])
+  }, [watching, exchanges, revision, trafficSummaryFr, trafficSummaryWo, summaryExpired, adminOnline])
   const toggleRef = useRef<HTMLButtonElement | null>(null)
   const [position, setPosition] = useState({ top: 12, left: 12, width: 360, maxHeight: 360 })
 
@@ -155,7 +178,7 @@ export function AssistantChat({ context, onOpenJourney }: { context: AssistantCo
       document.removeEventListener('keydown', dismiss)
       observer?.disconnect()
     }
-  }, [open, close, context])
+  }, [open, close])
 
   useEffect(() => {
     if (open) inputRef.current?.focus({ preventScroll: true })
@@ -212,7 +235,7 @@ export function AssistantChat({ context, onOpenJourney }: { context: AssistantCo
         failed = true
         text = 'Une erreur est survenue en préparant cette réponse. Réessayez : la carte, la recherche et le calcul de trajet restent disponibles pendant ce temps.'
       }
-      const trafficQuestion = failed ? undefined : repeatedTraffic ?? (contextRef.current.trafficSummaryFr && text.includes(contextRef.current.trafficSummaryFr) ? trimmed : undefined)
+      const trafficQuestion = failed ? undefined : repeatedTraffic ?? (reply?.traffic || (contextRef.current.trafficSummaryFr && text.includes(contextRef.current.trafficSummaryFr)) ? trimmed : undefined)
       lastTrafficQuestionRef.current = trafficQuestion ?? null
       const journey: AssistantMessage['journey'] = reply ? reply.journey : extractJourneyRequest(trimmed) ?? undefined
       const countdownMinutes = reply?.countdownMinutes

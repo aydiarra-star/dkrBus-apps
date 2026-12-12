@@ -222,15 +222,15 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
       networks: [{ id: 'network-ddd', code: 'ddd', name: 'DDD' }, { id: 'network-aftu', code: 'aftu', name: 'AFTU' }],
       lines: [{ id: 'line-ddd-999', network_id: 'network-ddd', code: '999', status: 'candidate' }],
       directions: [
-        { id: 'direction-out', line_id: 'line-ddd-999', direction_code: 'outbound_candidate', origin_label: 'Dakar', destination_label: 'Rufisque', status: 'candidate' },
-        { id: 'direction-return', line_id: 'line-ddd-999', direction_code: 'return_reverse_candidate', origin_label: 'Rufisque', destination_label: 'Dakar', status: 'candidate', direction_method: 'reverse_order_candidate' },
+        { id: 'direction-out', line_id: 'line-ddd-999', direction_code: 'outbound_candidate', origin_label: 'Dakar', destination_label: 'Rufisque', status: 'candidate', direction_method: 'source_documented' },
+        { id: 'direction-return', line_id: 'line-ddd-999', direction_code: 'inbound', origin_label: 'Rufisque', destination_label: 'Dakar', status: 'candidate', direction_method: 'source_documented' },
       ],
       ordered_line_stops: [
         { id: 'seq-1', direction_id: 'direction-out', stop_id: 'stop-dakar', stop_sequence: 1, stop: { id: 'stop-dakar', canonical_name: 'Dakar' } },
         { id: 'seq-2', direction_id: 'direction-out', stop_id: 'stop-colobane', stop_sequence: 2, stop: { id: 'stop-colobane', canonical_name: 'Colobane' } },
         { id: 'seq-3', direction_id: 'direction-out', stop_id: 'stop-rufisque', stop_sequence: 3, stop: { id: 'stop-rufisque', canonical_name: 'Rufisque' } },
         { id: 'seq-4', direction_id: 'direction-return', stop_id: 'stop-rufisque', stop_sequence: 1, stop: { id: 'stop-rufisque', canonical_name: 'Rufisque' } },
-        { id: 'seq-5', direction_id: 'direction-return', stop_id: 'stop-colobane', stop_sequence: 2, stop: { id: 'stop-colobane', canonical_name: 'Colobane' } },
+        { id: 'seq-5', direction_id: 'direction-return', stop_id: 'stop-hann', stop_sequence: 2, stop: { id: 'stop-hann', canonical_name: 'Hann' } },
         { id: 'seq-6', direction_id: 'direction-return', stop_id: 'stop-dakar', stop_sequence: 3, stop: { id: 'stop-dakar', canonical_name: 'Dakar' } },
       ],
       reference_stops: [
@@ -273,12 +273,12 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     setRemoteMobilityGraph(graph)
     const stopsReply = ask('arrêts aller retour DDD 999')
     expect(stopsReply).toContain('Dakar → Colobane → Rufisque')
-    expect(stopsReply).toContain('Rufisque → Colobane → Dakar')
+    expect(stopsReply).toContain('Rufisque → Hann → Dakar')
     const frequencyReply = ask('fréquence DDD 999')
     expect(frequencyReply).toContain('pointe : 7–10 min')
     const transferReply = ask('correspondance DDD 999')
     expect(transferReply).toContain('Correspondances potentielles')
-    expect(transferReply).toContain('Colobane (aftu/ddd)')
+    expect(transferReply).toContain('Colobane (AFTU / TATA, DDD)')
     expect(transferReply).toContain('120 m')
     setRemoteMobilityGraph(null)
     setRemoteCandidateLines([])
@@ -361,7 +361,8 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
         last_checked_at: '2026-11-12T06:45:00.000Z',
       }],
     })
-    const candidateReply = ask('circulation à Dakar')
+    const when = Date.parse('2026-11-12T06:47:00Z')
+    const candidateReply = answerMobilityKnowledge('circulation à Dakar', null, when)!.text
     expect(candidateReply).toContain('Informations routières à vérifier')
     expect(candidateReply).toContain('PAS des alertes confirmées')
     // Le générateur documentaire garde l'URL pour la traçabilité interne ;
@@ -385,7 +386,7 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
       traffic_candidates: [],
       traffic_sources: [],
     })
-    const confirmedReply = ask('circulation à Dakar')
+    const confirmedReply = answerMobilityKnowledge('circulation à Dakar', null, when)!.text
     expect(confirmedReply).toContain('Alertes routières confirmées')
     expect(confirmedReply).toContain('Accident confirmé')
     expect(confirmedReply).toContain('VDN')

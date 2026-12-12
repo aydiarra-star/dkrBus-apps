@@ -45,3 +45,11 @@ Sur les **99 groupes DDD et 135 AFTU** des deux archives, les 99 + 131 suites sa
 ### Effet sur les réponses
 
 Le panneau connaissait déjà le retour 58 depuis #361. L’inventaire, les fiches de lecture et le copilote le lisent désormais comme **un autre axe**. Les dix listes secondaires mises en quarantaine sur 68, 70, 71, 72 et 73 ne sont plus proposées en passant par les fiches de lecture. Les descriptions officielles restent présentes. Comparaison champ par champ avec `9d67dde` à l’instant du rejeu de novembre : aucun changement sur les 745 succès ; seuls les champs `documentation` (36 refus) et `changesToCheck` (85 refus, ensembles non additifs) diffèrent. Les reçus 144/150/154 conservent les empreintes des voyages et des mouvements. La signature de **toutes** les réponses est donc mise à jour séparément (`507b0664…` → `3c10b52f…`), sans modifier les contrôles TER/BRT.
+
+## Résilience du graphe distant et du copilote
+
+Le graphe servi par Supabase n’est plus une aide à la lecture mais un document à valider à la frontière. Chaque réponse doit être rejetée avant présentation si un arrêt, une séquence contiguë, un sens, une source ou un transfert est incohérent. Le cache IndexedDB est vérifié avec le même validateur : une entrée non conforme n’est jamais rejouée comme une fiche valide, et aucun `lines[0]` ou `directions[0]` ne sert de contournement. Un retour qualifié `reverse_derived` ou `reverse_order_candidate` reste absent des réponses et des candidats ; seulement les sens documentés par l’`source_documented` sont honorés. Les fréquences centralisées restent des repères candidates, jamais la promesse d’un prochain départ, et les correspondances restent à vérifier sur le terrain.
+
+Les réponses trafic reprennent la vérification de fraîcheur à l’instant de la question, puis sont recalculées à la seconde d’expiration prévue du snapshot ou du flux. Les vieux snapshots cachés et malformés sont écartés. Sur la voix, un événement d’erreur de synthèse arrête l’état d’écoute et ne laisse pas la liste affichée faire croire à une lecture réussie.
+
+Aucun succès de calcul, aucune correspondance et aucune direction ne sont ajoutés par ce durcissement : la 58, la 87, la 89, la 217, la 218 et la 233 gardent exactement les limites ci-dessus.

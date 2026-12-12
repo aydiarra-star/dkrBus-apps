@@ -84,6 +84,7 @@ import {
 } from './wolof'
 
 export interface CopilotReply {
+  traffic?: true
   text: string
   language: ResponseLanguage
   /** Trajet injectable dans l'onglet Trajet, si la réponse en produit un. */
@@ -650,7 +651,7 @@ function copilotReply(
 
   // Consultation documentaire avant le parseur de trajets TER/BRT : les noms
   // de quartiers et numéros bus ne doivent pas être interprétés comme du rail.
-  const knowledge = answerMobilityKnowledge(question, memory.lastKnowledgeLineId)
+  const knowledge = answerMobilityKnowledge(question, memory.lastKnowledgeLineId, now)
   if (knowledge) {
     memory.lastKnowledgeLineId = knowledge.lineId ?? null
     memory.lastAnswer = knowledge.text
@@ -660,7 +661,7 @@ function copilotReply(
       memory.lastOrigin = null
       memory.lastDestination = null
     }
-    return { text: language === 'wo' ? woFrenchFallbackPrefix() + knowledge.text : knowledge.text, language: 'fr' }
+    return { text: language === 'wo' ? woFrenchFallbackPrefix() + knowledge.text : knowledge.text, language: 'fr', ...(knowledge.traffic && { traffic: true }) }
   }
 
   // 1) Questions de suivi, résolues avec le contexte précédent.

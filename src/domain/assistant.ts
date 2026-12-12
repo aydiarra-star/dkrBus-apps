@@ -281,7 +281,7 @@ export function answerAssistant(question: string, context: AssistantContext, now
   const text = normalize(question)
   if (!text) return 'Posez-moi une question sur les transports de Dakar : arrêts BRT, gares TER, itinéraires, fréquences ou perturbations.'
 
-  const knowledge = answerMobilityKnowledge(question)
+  const knowledge = answerMobilityKnowledge(question, null, now)
   if (knowledge) return knowledge.text
 
   // La mémoire embarquée reste consultable sans API ni fichier GTFS.
