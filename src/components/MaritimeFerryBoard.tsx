@@ -4,7 +4,10 @@ import { PassageArcs } from './PassageArcs'
 import { usePassageClock } from './PassageClock'
 import './MaritimeFerryBoard.css'
 
-import { countdownLabel, isMaritimeServiceFinished, nextF1Departure, nextIntervalDeparture, type Departure, type Direction } from '../domain/maritime'
+import { countdownLabel, isMaritimeServiceFinished, nextF1Departure, nextIntervalDeparture, WEEKEND, type Departure, type Direction } from '../domain/maritime'
+
+// Compatibility export: App.tsx and existing tests still import this helper here.
+export { isMaritimeServiceFinished }
 
 function Clock({ departure, now }: { departure: Departure | null; now: number }) {
   const withinActivationWindow = departure !== null && departure.timestamp - now <= 60 * 60 * 1000
