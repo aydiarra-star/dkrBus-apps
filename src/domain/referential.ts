@@ -151,10 +151,13 @@ function fromFrequencySource(source: FrequencySource): ReferentialSource {
   }
 }
 
-export const REFERENTIAL_SOURCES: Readonly<Record<'ter' | 'brt' | 'cetud', ReferentialSource>> = {
+export const REFERENTIAL_SOURCES: Readonly<Record<'ter' | 'brt' | 'ddd' | 'aftu_tata' | 'cetud', ReferentialSource>> = {
   ter: fromFrequencySource(NETWORK_REFERENCE_DATA.ter.source),
   brt: fromFrequencySource(NETWORK_REFERENCE_DATA.brt.source),
-  cetud: fromFrequencySource(NETWORK_REFERENCE_DATA.ddd.source),
+  ddd: fromFrequencySource(NETWORK_REFERENCE_DATA.ddd.source),
+  aftu_tata: fromFrequencySource(NETWORK_REFERENCE_DATA.aftu_tata.source),
+  /** Alias historique conservé : CETUD est l'autorité de référence AFTU/TATA. */
+  cetud: fromFrequencySource(NETWORK_REFERENCE_DATA.aftu_tata.source),
 }
 
 export const REFERENTIAL_NETWORKS: readonly ReferentialNetwork[] = [
@@ -207,7 +210,7 @@ export const REFERENTIAL_NETWORKS: readonly ReferentialNetwork[] = [
       'Ampleur déclarée (38 lignes, ~400 bus) + 14 arrêts principaux de référence géolocalisés  en pointillés légers + pastilles pour éviter la surcharge carte.',
     missing:
       'Fréquences par ligne non publiées : pas de prochain passage temps réel, uniquement des repères géographiques légers.',
-    source: REFERENTIAL_SOURCES.cetud,
+    source: REFERENTIAL_SOURCES.ddd,
   },
   {
     id: 'aftu_tata',
@@ -240,7 +243,9 @@ export const REFERENTIAL_STOPS: readonly ReferentialStop[] = ALL_CORRIDOR_STOPS.
     ? REFERENTIAL_SOURCES.ter
     : networkId === 'brt'
       ? REFERENTIAL_SOURCES.brt
-      : REFERENTIAL_SOURCES.cetud
+      : networkId === 'ddd'
+        ? REFERENTIAL_SOURCES.ddd
+        : REFERENTIAL_SOURCES.aftu_tata
   return {
     id: stop.id,
     networkId,
