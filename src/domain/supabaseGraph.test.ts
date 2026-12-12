@@ -66,6 +66,16 @@ describe('remote mobility graph validation', () => {
     expect(result.graph).toBeUndefined()
   })
 
+  it('rejects a valid graph returned for the wrong requested network', async () => {
+    const result = await refreshSupabaseGraph(
+      config,
+      fetcherFor((network) => graphFor(network === 'aftu' ? 'ddd' : network)),
+    )
+
+    expect(result.ok).toBe(false)
+    expect(result.networks).toBe(2)
+  })
+
   it('rejects payloads missing a collection consumed by the merge', async () => {
     const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
       const payload = graphFor(network) as Record<string, unknown>
