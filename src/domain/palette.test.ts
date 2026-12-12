@@ -105,7 +105,7 @@ describe('contraste des minutes d’attente', () => {
   })
   it('rend les vrais comptes à rebours maritimes dans la barre des mobilités', () => {
     const maritimeItem = appSource.slice(appSource.indexOf('network-item-maritime'), appSource.indexOf('</li>', appSource.indexOf('network-item-maritime')))
-    expect(appSource).toContain("import { MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'")
+    expect(appSource).toContain("import { isMaritimeServiceFinished, MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'")
     expect(maritimeItem).toContain('<MaritimeFerrySummary now={now} />')
     expect(maritimeItem).not.toContain('Voir départs et retours')
   })

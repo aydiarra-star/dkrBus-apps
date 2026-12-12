@@ -128,6 +128,22 @@ try {
       // buttons to recenter. Independent Web Mercator projection checks the
       // map's final position, rather than assuming that the UI finished a flyTo.
       if (width===393 || width===1366) {
+        // The station board is intentionally hidden after service closure.
+        // Freeze the browser clock at midday so this interaction audit remains
+        // deterministic even when CI runs overnight in Dakar.
+        await page.addInitScript(() => {
+          const RealDate = Date
+          const fixedNow = Date.UTC(2026, 11, 12, 12, 0, 0)
+          const clockStartedAt = performance.now()
+          class FixedDate extends RealDate {
+            constructor(...args) { super(...(args.length ? args : [FixedDate.now()])) }
+            // Keep the application clock at the deterministic test date while
+            // allowing Leaflet's requestAnimationFrame-based flyTo to progress.
+            static now() { return fixedNow + (performance.now() - clockStartedAt) }
+          }
+          Object.setPrototypeOf(FixedDate, RealDate)
+          window.Date = FixedDate
+        })
         await page.reload(); await count(expected.length+4)
         const localBus = stops.filter(s=>! /^(ter|brt)-/.test(s.id)).map(s=>({...s,key:`ref:${s.id}`})).concat(
           coverage.map(p=>({...p,key:`landmark:${p.id}`})), roads.map(r=>({...r.marker,key:r.marker.id})))
@@ -136,15 +152,28 @@ try {
         let audited=0, nearby=0
         for (const mode of ['ter','brt']) {
           await tap(page.getByRole('button',{name:`Voir le réseau ${mode.toUpperCase()}`,exact:true}))
-          const board=page.locator('.station-board .station-direction-outbound').first()
+          const board=page.locator('.station-board')
           for (const hub of stops.filter(s=>s.id.startsWith(mode+'-'))) {
-            await tap(board.getByText(hub.name,{exact:true}))
+            const stationRow = board.locator('.station-board-row').nth(hub.order)
+            assert.ok((await stationRow.innerText()).includes(hub.name), `${mode.toUpperCase()} · rang ${hub.order} : station attendue ${hub.name}`)
+            await tap(stationRow)
             const [hx,hy]=project(hub)
-            await page.waitForFunction(({airportTitle,x,y})=>{
-              const map=document.querySelector('.leaflet-map'); if(map.getAttribute('aria-busy')!=='false') return false
-              const m=map.getBoundingClientRect(), p=[...document.querySelectorAll('.map-point-marker')].find(e=>e.title===airportTitle)?.getBoundingClientRect()
-              return p && Math.abs(p.x+p.width/2-m.x-m.width/2-x)<2 && Math.abs(p.y+p.height/2-m.y-m.height/2-y)<2
-            },{airportTitle,x:airport[0]-hx,y:airport[1]-hy})
+            try {
+              await page.waitForFunction(({airportTitle,x,y})=>{
+                const map=document.querySelector('.leaflet-map'); if(map?.getAttribute('aria-busy')!=='false') return false
+                const m=map.getBoundingClientRect(), p=[...document.querySelectorAll('.map-point-marker')].find(e=>e.title===airportTitle)?.getBoundingClientRect()
+                return p && Math.abs(p.x+p.width/2-m.x-m.width/2-x)<2 && Math.abs(p.y+p.height/2-m.y-m.height/2-y)<2
+              },{airportTitle,x:airport[0]-hx,y:airport[1]-hy})
+            } catch (error) {
+              const diagnostic = await page.evaluate(({airportTitle}) => {
+                const map=document.querySelector('.leaflet-map')
+                const point=[...document.querySelectorAll('.map-point-marker')].find(e=>e.title===airportTitle)
+                const rect=e=>{const r=e?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height}:null}
+                return {busy:map?.getAttribute('aria-busy')??null,map:rect(map),airport:rect(point),zoom:map?.dataset?.zoom??null}
+              },{airportTitle})
+              console.error('Échec du recentrage station',JSON.stringify({width,mode,hub:{id:hub.id,name:hub.name,lat:hub.lat,lon:hub.lon},airportTitle,expectedOffset:{x:airport[0]-hx,y:airport[1]-hy},diagnostic}))
+              throw error
+            }
             const m=await page.locator('.leaflet-map').boundingBox(), cx=m.x+m.width/2, cy=m.y+m.height/2
             const neighbors=localBus.filter(p=>haversineMeters(hub,p)<=300)
             const needed=new Set([`ref:${hub.id}`,...neighbors.map(p=>p.key)]), items=await readPins(); assert.deepEqual(collisions(items),[])
