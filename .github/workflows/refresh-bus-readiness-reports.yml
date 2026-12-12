@@ -1,0 +1,59 @@
+name: Refresh source coverage and readiness reports
+on:
+  push:
+    branches:
+      - fix/quarantine-aftu-68-73-public-board-2026-12-11
+    paths:
+      - .github/workflows/refresh-bus-readiness-reports.yml
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Regenerate source-union coverage table
+        run: node scripts/audit_bus_networks.mjs --markdown docs/couverture-sources-bus.md
+      - name: Regenerate dated passenger readiness table
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs'
+          import { createServer } from 'vite'
+          import { busInventory } from './scripts/bus_inventory.mjs'
+          import { busReadiness, readinessTable } from './scripts/lib/busReadiness.mjs'
+          const observations = JSON.parse(readFileSync('data/bus-review/sources-2026-11-19.json', 'utf8'))
+          const matrix = JSON.parse(readFileSync('data/bus-review/replay-calculateur-2026-11-19.json', 'utf8'))
+          const bindings = JSON.parse(readFileSync('data/bus-review/local-pattern-bindings.json', 'utf8'))
+          const server = await createServer({ configFile: false, appType: 'custom', logLevel: 'error', server: { middlewareMode: true, watch: null, hmr: false, ws: false } })
+          try {
+            const load = p => server.ssrLoadModule(p)
+            const inventory = await busInventory(load)
+            const { dakarNetwork } = await load('/src/routing/dakar.ts')
+            const { dakarTransferReport } = await load('/src/admin/dakarTransferDossiers.ts')
+            const dossiers = dakarTransferReport(dakarNetwork, Date.parse(matrix.atDakar + 'Z') / 1000)
+            const report = busReadiness(inventory, observations, dossiers, matrix, matrix.atDakar, bindings)
+            writeFileSync('docs/etat-par-ligne-2026-11-19.md', readinessTable(report))
+          } finally {
+            await server.close()
+          }
+          NODE
+      - name: Commit only regenerated source and readiness reports
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/couverture-sources-bus.md docs/etat-par-ligne-2026-11-19.md
+          if git diff --cached --quiet; then
+            echo "Source and readiness reports already match."
+            exit 0
+          fi
+          git commit -m "docs: refresh AFTU quarantine source and readiness reports"
+          git push
