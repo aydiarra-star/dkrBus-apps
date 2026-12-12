@@ -52,6 +52,14 @@ describe('référentiel central des mobilités', () => {
     expect(byId.aftu_tata.frequencyStatus).toBe('UNKNOWN')
   })
 
+  it('conserve la provenance propre à DDD et AFTU/TATA', () => {
+    const byId = Object.fromEntries(REFERENTIAL_STOPS.map((stop) => [stop.id, stop]))
+    expect(byId['ddd-petersen'].source.authority).toBe('DDD')
+    expect(byId['ddd-petersen'].source.sourceUrl).toContain('demdikk.sn')
+    expect(byId['aftu-petersen'].source.authority).toBe('CETUD')
+    expect(byId['aftu-petersen'].source.sourceUrl).toContain('cetud.sn')
+  })
+
   it('retrouve un arrêt par nom, alias et variante orthographique', () => {
     expect(findReferentialStops('petersen')[0]?.id).toBe('brt-petersen')
     expect(findReferentialStops('Gare de Petersen')[0]?.id).toBe('brt-petersen')
