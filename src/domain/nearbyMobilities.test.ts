@@ -30,7 +30,7 @@ describe('mobilités à proximité', () => {
     const hits = detectNearbyMobilities(PETERSEN)
     const networks = new Set(hits.map((hit) => hit.network))
     expect(networks).toEqual(new Set(['ter', 'brt', 'ddd', 'aftu_tata']))
-    expect(hits.every((hit) => hit.distanceM <= NEARBY_MOBILITY_RADIUS_M)).toBe(true)
+    expect(hits.every((hit) => hit.distanceM <= NEARBY_MOBILITY_RADIUS_M && hit.walkMinutes <= NEARBY_WALK_LIMIT_MINUTES)).toBe(true)
     expect(hits.map((hit) => hit.distanceM)).toEqual([...hits.map((hit) => hit.distanceM)].sort((a, b) => a - b))
     const brt = hits.find((hit) => hit.stop.id === 'brt-petersen')
     expect(brt?.distanceM).toBe(0)
