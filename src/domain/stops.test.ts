@@ -64,6 +64,14 @@ describe('index de recherche du Trajet', () => {
     expect(labels('hann')[0]).toBe('Hann')
   })
 
+  it('tolère une faute isolée ou une inversion de lettres sans déclasser les correspondances exactes', () => {
+    expect(labels('guediawye')).toContain('Guédiawaye')
+    expect(labels('petersne')).toContain('Petersen')
+    expect(labels('keurr massar')).toContain('Keur Massar')
+    expect(labels('petersen')[0]).toMatch(/Petersen/)
+    expect(labels('zzzzzz')).toEqual([])
+  })
+
   it('classe les correspondances exactes avant les partielles', () => {
     expect(labels('dakar')[0]).toBe('Dakar')
   })
