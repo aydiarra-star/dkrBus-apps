@@ -44,6 +44,11 @@ class PassBiProjectionTests(unittest.TestCase):
         finally:
             builder.FEEDS = original
 
+    def test_pinned_archive_reader_rejects_decompressed_byte_limit(self):
+        reader = builder._BoundedArchiveReader(io.BytesIO(b"123456"), 5)
+        with self.assertRaisesRegex(ValueError, "128 MiB uncompressed limit"):
+            reader.read(6)
+
     def test_pinned_archive_rejects_wrong_directory_and_duplicate_feed_members(self):
         source = b"fixed source archive bytes"
         digest = hashlib.sha256(source).hexdigest()
