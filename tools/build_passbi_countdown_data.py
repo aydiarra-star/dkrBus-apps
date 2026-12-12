@@ -246,6 +246,10 @@ def fetch_pinned_archive(cache_dir: Path) -> None:
 
     expected = {feed[0]: (feed[2], feed[1]) for feed in FEEDS.values()}
     cache_dir.mkdir(parents=True, exist_ok=True)
+    # GitHub legacy.tar.gz currently prefixes files with owner-repo-shortSHA.
+    # Accept only this pinned root or the original literal root, never a mix.
+    roots = {"passbi_core", f"impactsolutionsas-passbi_core-{COMMIT[:7]}"}
+    feed_root: str | None = None
     found: set[str] = set()
     extracted: dict[str, bytes] = {}
     member_count = 0
@@ -266,8 +270,10 @@ def fetch_pinned_archive(cache_dir: Path) -> None:
                 filename = parts[-1]
                 if filename not in expected:
                     continue
-                if len(parts) != 3 or parts[0] != "passbi_core" or not member.isfile():
+                if (len(parts) != 3 or parts[0] not in roots or feed_root not in (None, parts[0])
+                        or member.name != f"{parts[0]}/gtfs_folder/{filename}" or not member.isfile()):
                     raise ValueError(f"Pinned PassBi archive member path/type invalid: {member.name}")
+                feed_root = parts[0]
                 if filename in found:
                     raise ValueError(f"Pinned PassBi archive contains duplicate feed: {filename}")
                 expected_size, expected_hash = expected[filename]

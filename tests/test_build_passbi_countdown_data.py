@@ -22,27 +22,23 @@ class PassBiProjectionTests(unittest.TestCase):
     def test_pinned_codeload_archive_extracts_only_hash_verified_feed_bytes(self):
         source = b"fixed source archive bytes"
         digest = hashlib.sha256(source).hexdigest()
-        original = builder.FEEDS
-        builder.FEEDS = {network: (f"{network}.zip", digest, len(source), "Fixture", "2022-01-01", "2023-12-31") for network in original}
-        archive_bytes = io.BytesIO()
-        with tarfile.open(fileobj=archive_bytes, mode="w:gz") as archive:
-            for network in original:
-                info = tarfile.TarInfo(f"passbi_core/gtfs_folder/{network}.zip")
-                info.size = len(source)
-                archive.addfile(info, io.BytesIO(source))
-        response = unittest.mock.Mock()
-        response.__enter__ = lambda self: self
-        response.__exit__ = lambda *args: None
-        response.read.return_value = archive_bytes.getvalue()
-        try:
-            with tempfile.TemporaryDirectory() as cache:
-                with patch.object(builder.urllib.request, "urlopen", return_value=response):
-                    builder.fetch_pinned_archive(Path(cache))
-                for network in original:
-                    self.assertEqual((Path(cache) / f"{network}.zip").read_bytes(), source)
-                    self.assertEqual(builder.fetch_feed(network, Path(cache)), source)
-        finally:
-            builder.FEEDS = original
+        feeds = {network: (f"{network}.zip", digest, len(source), "Fixture", "2022-01-01", "2023-12-31") for network in builder.FEEDS}
+        for root in ("passbi_core", "impactsolutionsas-passbi_core-7a2b998"):
+            with self.subTest(root=root), tempfile.TemporaryDirectory() as cache:
+                archive_bytes = io.BytesIO()
+                with tarfile.open(fileobj=archive_bytes, mode="w:gz") as archive:
+                    for network in feeds:
+                        info = tarfile.TarInfo(f"{root}/gtfs_folder/{network}.zip")
+                        info.size = len(source)
+                        archive.addfile(info, io.BytesIO(source))
+                with patch.object(builder, "FEEDS", feeds), patch.object(builder.urllib.request, "urlopen", side_effect=[
+                    builder.urllib.error.URLError("EOF"), io.BytesIO(archive_bytes.getvalue()),
+                ]) as fetch:
+                    for network in feeds:
+                        self.assertEqual(builder.fetch_feed(network, Path(cache)), source)
+                        self.assertEqual((Path(cache) / f"{network}.zip").read_bytes(), source)
+                    self.assertEqual(fetch.call_count, 2)
+                    self.assertTrue(fetch.call_args.args[0].full_url.endswith(f"/legacy.tar.gz/{builder.COMMIT}"))
 
     def test_pinned_archive_reader_rejects_decompressed_byte_limit(self):
         reader = builder._BoundedArchiveReader(io.BytesIO(b"123456"), 5)
@@ -55,11 +51,15 @@ class PassBiProjectionTests(unittest.TestCase):
         original = builder.FEEDS
         builder.FEEDS = {network: (f"{network}.zip", digest, len(source), "Fixture", "2022-01-01", "2023-12-31") for network in original}
         try:
-            for invalid_case in ("wrong_directory", "wrong_root", "duplicate"):
+            for invalid_case in ("wrong_directory", "wrong_root", "wrong_commit", "mixed_roots", "duplicate"):
                 archive_bytes = io.BytesIO()
                 with tarfile.open(fileobj=archive_bytes, mode="w:gz") as archive:
                     for network in original:
                         root = "another_root" if invalid_case == "wrong_root" and network == "TER" else "passbi_core"
+                        if invalid_case == "wrong_commit":
+                            root = "impactsolutionsas-passbi_core-7a2b999"
+                        if invalid_case == "mixed_roots" and network == "AFTU":
+                            root = f"impactsolutionsas-passbi_core-{builder.COMMIT[:7]}"
                         folder = "not_gtfs_folder" if invalid_case == "wrong_directory" and network == "TER" else "gtfs_folder"
                         path = f"{root}/{folder}/{network}.zip"
                         info = tarfile.TarInfo(path)

@@ -14,3 +14,7 @@ __pycache__/
 !.env.example
 /data/reference/
 /data/traffic/
+
+# Projections et archives GTFS régénérées et contrôlées au build
+/public/data/passbi/
+/.cache/passbi/
