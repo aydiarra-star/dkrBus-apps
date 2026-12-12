@@ -134,9 +134,12 @@ try {
         await page.addInitScript(() => {
           const RealDate = Date
           const fixedNow = Date.UTC(2026, 11, 12, 12, 0, 0)
+          const clockStartedAt = performance.now()
           class FixedDate extends RealDate {
-            constructor(...args) { super(...(args.length ? args : [fixedNow])) }
-            static now() { return fixedNow }
+            constructor(...args) { super(...(args.length ? args : [FixedDate.now()])) }
+            // Keep the application clock at the deterministic test date while
+            // allowing Leaflet's requestAnimationFrame-based flyTo to progress.
+            static now() { return fixedNow + (performance.now() - clockStartedAt) }
           }
           Object.setPrototypeOf(FixedDate, RealDate)
           window.Date = FixedDate
