@@ -77,6 +77,7 @@ class PassBiProjectionTests(unittest.TestCase):
                     with patch.object(builder.urllib.request, "urlopen", return_value=response):
                         with self.assertRaisesRegex(ValueError, "missing exact feeds|invalid|duplicate feed"):
                             builder.fetch_pinned_archive(Path(cache))
+                    self.assertEqual(list(Path(cache).glob("*.zip")), [])
         finally:
             builder.FEEDS = original
 
