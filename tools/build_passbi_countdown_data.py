@@ -265,7 +265,7 @@ def fetch_pinned_archive(cache_dir: Path) -> None:
                 filename = parts[-1]
                 if filename not in expected:
                     continue
-                if len(parts) != 3 or not parts[0] or not member.isfile():
+                if len(parts) != 3 or parts[0] != "passbi_core" or not member.isfile():
                     raise ValueError(f"Pinned PassBi archive member path/type invalid: {member.name}")
                 if filename in found:
                     raise ValueError(f"Pinned PassBi archive contains duplicate feed: {filename}")
