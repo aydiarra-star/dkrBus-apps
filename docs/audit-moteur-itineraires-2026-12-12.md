@@ -78,6 +78,7 @@ Cas testés : « guediawye » → Guédiawaye, « petersne » → Petersen, « k
 - `npm run build` : **réussi** après production des assets requis ; TypeScript, Vite, smoke statique et smoke d’exécution du vrai bundle réussis. Le smoke monte Explorer, Trajet, Alertes et Paramètres et contrôle les compteurs DDD/AFTU. Les assets générés ont ensuite été retirés du workspace : ils sont régénérables, non suivis dans Git, et ne font pas partie de ce changement.
 - `npm audit --omit=dev --audit-level=moderate` : 0 vulnérabilité de production signalée. L’audit complet npm n’a pas été exigé par le script de cette phase ; l’audit npm couvre uniquement les dépendances installées.
 - Tests mobiles React/jsdom inclus dans les 1 370 Vitest ; aucun test sur appareil iOS/Android ni inspection Safari/WebKit réelle n’a pu être effectuée ici.
-- Le dernier run CI de `main` est vert, mais aucun run CI n’a été déclenché sur les changements locaux de cette branche. Pas de PR ouverte par cette session, donc pas d’état CI de PR ni de fusion à rapporter.
+- CI GitHub sur la tête de code `f5e6c16` : le run push initial `48981709422` a échoué au smoke Chromium. Le run de PR #388 `48982512194` a ensuite réussi : build/tests/audits, migration SQL, fonctions Deno et job OSM optionnel au vert, y compris Chromium et jeux de tests front/data locaux.
+- PR #388 ouverte vers `main`, état `MERGEABLE`, non fusionnée. Pas d’ancienne PR mise à jour ou fusionnée par cette session. La PR reste à relire avant toute fusion ; la mission de couverture multimodale complète n’est pas achevée par cette amélioration ciblée.
 
-La CI et le rendu réel GitHub Pages restent à vérifier sur cette branche avant fusion/déploiement ; le smoke du bundle n’est pas une preuve de test réel sur appareil.
+La CI est verte sur le commit de code actuel. Le smoke du bundle n’est pas une preuve de test sur appareil ni une preuve que des correspondances bus inter-réseaux sont utilisables en conditions réelles.
