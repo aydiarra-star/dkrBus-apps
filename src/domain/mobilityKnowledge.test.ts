@@ -34,6 +34,8 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(UNIFIED_BUS_LINES.some((line) => line.network === 'tata' && line.code === '69')).toBe(false)
     expect(UNIFIED_BUS_LINES.some((line) => line.network === 'tata' && line.code === '70')).toBe(false)
     expect(UNIFIED_BUS_LINES.find((line) => line.code === '39')?.waypoints.length).toBeGreaterThan(0)
+    expect(busKnowledgeSummary()).toContain('Fiches consultées du 2026-10-10 au 2026-11-14.')
+    expect(busKnowledgeSummary()).not.toContain('Consultation du 2026-10-10')
     expect(busKnowledgeSummary()).toContain('restent à compléter')
     for (const line of BUS_LINES) {
       expect(line.consultedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/)
