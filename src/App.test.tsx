@@ -749,7 +749,7 @@ describe('published snapshot in the app', () => {
 
   it('limits published nearby stops to the 15-minute walking range', async () => {
     stubApi([
-      { match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) },
+      { match: '/api/network', respond: () => jsonResponse(NETWORK_PUBLISHED) },
       { match: '/api/routes', respond: () => jsonResponse(ROUTES_PAYLOAD) },
       { match: '/api/stops/near', respond: () => jsonResponse(NEARBY_PAYLOAD) },
       { match: '/api/stops/D2', respond: () => jsonResponse(STOP_D2_DETAIL) },
