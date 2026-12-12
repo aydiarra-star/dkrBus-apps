@@ -212,8 +212,12 @@ async function fetchNetworkGraph(
     )
     if (!response.ok) throw new Error(`Supabase graph request failed: ${response.status}`)
     const payload: unknown = await response.json()
-    if (!isMobilityGraph(payload) || !isFreshGraph(payload)) {
-      throw new Error('Invalid or stale Supabase mobility graph response')
+    if (
+      !isMobilityGraph(payload)
+      || !isFreshGraph(payload)
+      || !payload.networks.some((item) => item.code === network)
+    ) {
+      throw new Error('Invalid, stale or mismatched Supabase mobility graph response')
     }
     return payload
   } finally {
