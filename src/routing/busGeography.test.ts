@@ -144,7 +144,12 @@ it('retains source-only directional sheets: no boarding time, fictitious return 
     expect(transcriptions.map(s => s.labels.length)).toEqual(lens)
     expect(transcriptions.every(s => !s.schedule && s.url.endsWith(`aftu-${code}-directions.json`))).toBe(true)
   }
-  expect(sheets('ddd','501').map(s => [s.labels[0],s.labels.at(-1)])).toEqual([['Port De Dakar','Terminus Palais 2'],['Terminus Palais 2','Port De Dakar']])
+  expect(sheets('ddd','501').map(s => [s.source,s.labels[0],s.labels.at(-1)])).toEqual([
+    ['Dakar Dem Dikk · Réseau urbain de Dakar','Terminus Palais 2','Terminus Leclerc'],
+    ['Fiche de l’application DDD transmise au projet · variante Port / Palais 2, sans horaires','Port De Dakar','Terminus Palais 2'],
+    ['Fiche de l’application DDD transmise au projet · variante Port / Palais 2, sans horaires','Terminus Palais 2','Port De Dakar'],
+  ])
+  expect(sheets('ddd','501').every(s => !s.schedule)).toBe(true)
   expect(sheets('aftu','85')).toHaveLength(0); expect(sheets('aftu','85-unverified')).toHaveLength(0)
   const operator = sheets('aftu','40').find(s => s.url.startsWith('https://aftu-senegal.org/'))!
   expect(operator.labels).toHaveLength(11); expect(operator.labels.slice(-2)).toEqual(['Colobane','Terminus Petersen'])
