@@ -257,7 +257,7 @@ export const REFERENTIAL_STOPS: readonly ReferentialStop[] = ALL_CORRIDOR_STOPS.
     propertyEvidence: {
       name: networkId === 'ter' || networkId === 'brt' || networkId === 'ddd' ? 'PUBLISHED' : 'UNVERIFIED',
       coordinates: 'UNVERIFIED',
-      sequence: networkId === 'ter' || networkId === 'brt' ? 'PUBLISHED' : 'UNVERIFIED',
+      sequence: 'UNVERIFIED',
       aliases: 'UNVERIFIED',
     },
     source,
