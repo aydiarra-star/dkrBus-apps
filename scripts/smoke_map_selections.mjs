@@ -21,8 +21,23 @@ const sorted = xs => [...xs].sort()
 async function verify(page, touch) {
   const activate = el => touch ? el.tap() : el.click({ noWaitAfter:true })
   const pins = page.locator('.map-point-marker'), dialog = page.getByRole('dialog', { name:'Points sur la carte' })
-  const count = n => page.waitForFunction(n => [...document.querySelectorAll('.map-point-marker')]
-    .reduce((sum, p) => sum + 1 + Number(p.querySelector('.map-point-count')?.textContent ?? 0), 0) === n, n)
+  const count = async (n, context = 'map points') => {
+    try {
+      await page.waitForFunction(n => [...document.querySelectorAll('.map-point-marker')]
+        .reduce((sum, p) => sum + 1 + Number(p.querySelector('.map-point-count')?.textContent ?? 0), 0) === n, n)
+    } catch (error) {
+      const snapshot = await pins.evaluateAll(markers => ({
+        total: markers.reduce((sum, marker) => sum + 1 + Number(marker.querySelector('.map-point-count')?.textContent ?? 0), 0),
+        markers: markers.map(marker => ({
+          keys: marker.querySelector('.map-point-face')?.dataset.pointKeys ?? '',
+          badges: [...marker.querySelectorAll('.map-point-stripe i')].map(badge => badge.className),
+          count: marker.querySelector('.map-point-count')?.textContent ?? '+0',
+        })),
+      }))
+      console.error(`Map point count timeout (${context}): expected ${n}, actual ${snapshot.total}; markers=${JSON.stringify(snapshot.markers)}`)
+      throw error
+    }
+  }
   // Leaflet can replace a marker during a responsive map-layout refresh.
   // Retry the same stable-key click once instead of failing on a transient miss.
   async function openDialog(marker) {
@@ -68,7 +83,7 @@ async function verify(page, touch) {
     }
     return rows
   }
-  await count(137)
+  await count(137, 'initial map')
   const all = await readLists()
   assert.deepEqual(sorted([...all.keys()].filter(k => k.startsWith('ref:'))), sorted(stops.map(refKey)))
   const layers = page.getByRole('button', {name:'Couches', exact:true})
@@ -83,16 +98,16 @@ async function verify(page, touch) {
     ['Dakar Dem Dikk', ['DDD'], 56], ['AFTU / TATA', ['AFTU','TATA','AFTU/TATA'], 51]]) {
     await toggle(name, true)
     const wanted = [...all.values()].map(p => ({...p, badges:p.badges.filter(b => !hidden.includes(b))})).filter(p => p.badges.length)
-    await count(wanted.length)
+    await count(wanted.length, `after hiding ${name}`)
     const visible = await readLists()
     assert.deepEqual(sorted(visible.keys()), sorted(wanted.map(p => p.key)), name)
     for (const p of wanted) assert.deepEqual(visible.get(p.key).badges, p.badges, p.key)
     assert.equal([...visible.keys()].filter(k => k.startsWith('ref:')).length, remaining)
-    await toggle(name, false); await count(137)
+    await toggle(name, false); await count(137, `after restoring ${name}`)
   }
 
   await activate(touch ? page.locator('.mobile-nav').getByRole('button', {name:/trajet/i}) : page.getByRole('tab', {name:/trajet/i}))
-  await count(137)
+  await count(137, 'journey tab')
   const map = page.locator('.leaflet-map')
   for (const [i,s] of stops.entries()) {
     // Marker ownership is exposed as non-visual data on the icon, avoiding
@@ -122,7 +137,7 @@ async function verify(page, touch) {
     await field.getByText(s.name, {exact:true}).waitFor()
     assert.equal(await field.locator('.combobox-picked small').innerText(), `${badge(s)} · référence · ${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}`, id)
     assert.equal(await page.getByRole('button', {name:'Rechercher mon itinéraire'}).isEnabled(), false)
-    await activate(field.getByRole('button', {name:origin ? 'Retirer le départ' : 'Retirer la destination'})); await count(137)
+    await activate(field.getByRole('button', {name:origin ? 'Retirer le départ' : 'Retirer la destination'})); await count(137, `after clearing ${id}`)
   }
 }
 
