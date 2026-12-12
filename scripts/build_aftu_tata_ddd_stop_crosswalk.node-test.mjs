@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { buildAftuTataDddCrosswalk, normalizeStopName } from './build_aftu_tata_ddd_stop_crosswalk.node.mjs';
 
 test('normalizes accented and generic stop prefixes', () => {
-  assert.equal(normalizeStopName('Arrêt Terminus UCAD'), 'terminus ucad');
-  assert.equal(normalizeStopName('Gare de Keur Massar'), 'gare keur massar');
-  assert.equal(normalizeStopName('Terminus Keur Massar'), 'terminus keur massar');
+  assert.equal(normalizeStopName('Arrêt Terminus UCAD'), 'ucad');
+  assert.equal(normalizeStopName('Gare de Keur Massar'), 'gare de keur massar');
+  assert.equal(normalizeStopName('Terminus Keur Massar'), 'keur massar');
   assert.equal(normalizeStopName('Marché Tilène'), 'marche tilene');
 });
 
@@ -61,4 +61,12 @@ test('keeps Gare and Terminus Keur Massar as distinct stop identities', () => {
   assert.equal(report.matches[0].status, 'NO_EXACT_DDD_MATCH');
   assert.equal(report.matches[0].candidateLocation, null);
   assert.equal(report.matches[0].routingAdmission, 'REVIEW_ONLY');
+});
+
+
+test('preserves meaningful articles and prepositions inside stop names', () => {
+  assert.equal(normalizeStopName('Rue de la Paix'), 'rue de la paix');
+  assert.notEqual(normalizeStopName('Rue de la Paix'), normalizeStopName('Rue Paix'));
+  assert.equal(normalizeStopName('Arrêt de bus'), '');
+  assert.equal(normalizeStopName('Arrêt Terminus UCAD'), 'ucad');
 });
