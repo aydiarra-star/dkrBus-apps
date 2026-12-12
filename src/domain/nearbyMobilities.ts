@@ -21,8 +21,21 @@ import {
   type CorridorStop,
 } from './corridors'
 import { MOBILITY_IDS, mobilityFromStopId, type MobilityId } from './mobilityColors'
+import { CROW_FLIES_TO_WALK_FACTOR, MAX_ACCESS_M, WALK_SPEED_MPM } from './assumptions'
 
-export const NEARBY_MOBILITY_RADIUS_M = 1000
+/** Limite utilisateur : 15 minutes de marche maximum. */
+export const NEARBY_WALK_LIMIT_MINUTES = 15
+export const NEARBY_MOBILITY_RADIUS_M = Math.floor(MAX_ACCESS_M / CROW_FLIES_TO_WALK_FACTOR)
+
+export function walkingMinutesFromDistance(distanceM: number): number | null {
+  if (!Number.isFinite(distanceM) || distanceM < 0) return null
+  return Math.ceil((distanceM * CROW_FLIES_TO_WALK_FACTOR) / WALK_SPEED_MPM)
+}
+
+export function isWithinWalkingLimit(distanceM: number): boolean {
+  const minutes = walkingMinutesFromDistance(distanceM)
+  return minutes !== null && minutes <= NEARBY_WALK_LIMIT_MINUTES
+}
 
 /** Ordre d’affichage demandé : TER, BRT, DDD, puis AFTU / TATA. */
 export const NEARBY_MOBILITY_ORDER = ['ter', 'brt', 'ddd', 'aftu_tata'] as const satisfies readonly MobilityId[]
@@ -70,7 +83,7 @@ export function detectNearbyMobilities(
     for (const stop of STOPS_BY_NETWORK[network]) {
       if (mobilityFromStopId(stop.id) !== network) continue
       const distanceM = haversineMeters(point, stop)
-      if (distanceM > radiusM) continue
+      if (distanceM > radiusM || !isWithinWalkingLimit(distanceM)) continue
       hits.push({
         stop,
         network,
@@ -118,7 +131,7 @@ export function absentNearbyLabel(networks: readonly CorridorNetworkId[]): strin
   const joined = labels.length === 1
     ? labels[0]
     : `${labels.slice(0, -1).join(', ')} ni ${labels[labels.length - 1]}`
-  return `Aucun arrêt ${joined} dans ce rayon.`
+  return `Aucun arrêt ${joined} à 15 min à pied maximum.`
 }
 
 /** Garde-fou : les quatre identifiants de mobilité restent ceux du catalogue. */
