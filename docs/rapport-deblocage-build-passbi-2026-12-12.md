@@ -4,7 +4,7 @@
 
 Le téléchargement direct du premier flux épinglé échoue dans cet environnement avec `urllib.error.URLError` dont la cause est `ssl.SSLZeroReturnError: TLS/SSL connection has been closed (EOF)` pendant le handshake de `raw.githubusercontent.com`. Ce n’est pas un rejet du contenu ni une erreur de checksum. Le dépôt de données se trouve sur GitHub; l’archive de commit est accessible via `codeload.github.com`.
 
-Le générateur conserve la source directe comme premier choix. Si l’accès réseau échoue, il télécharge l’archive tar.gz du commit immuable `7a2b99824699cb10daf69852c8fbecb746200d77`, limite sa taille, lit uniquement les quatre membres ZIP attendus et valide chacun contre la taille et SHA-256 déjà épinglés avant mise en cache. La validation aval du générateur reste inchangée. Aucune vérification n’a été désactivée et aucun asset n’a été synthétisé.
+Le générateur conserve la source directe comme premier choix. Si l’accès réseau échoue, il télécharge l’archive tar.gz du commit immuable `7a2b99824699cb10daf69852c8fbecb746200d77`. Le repli borne l’archive à 32 MiB compressés et 128 MiB décompressés, à 10 000 membres et 64 MiB cumulés de tailles de membres. Il n’accepte que le chemin exact `racine/gtfs_folder/<nom-du-flux>`, rejette les doublons, puis valide chaque ZIP par taille et SHA-256 avant mise en cache. La lecture tar est en flux afin d’appliquer la limite décompressée pendant le parcours, et non après extraction complète. La validation aval du générateur reste inchangée. Aucune vérification n’a été désactivée et aucun asset n’a été synthétisé.
 
 ## Caches et intégrité contrôlée
 
@@ -25,6 +25,6 @@ Le test de repli couvre l’extraction et l’admission par hash sans dépendre 
 - `npm run build` : réussi, compilation, smoke bundle et smoke runtime complets.
 - `npm run test:all` : réussi après ajout du test; 389 tests Python (1 ignoré), et toutes les suites Vitest/Node réussies.
 - `git diff --check` : réussi.
-- CI GitHub : à exécuter sur la PR de cette correction.
+- CI GitHub : exécution PR requise après les derniers commits de durcissement.
 
 Cette correction concerne la disponibilité reproductible des assets du build seulement. Elle ne promeut aucun flux PassBi en itinéraire routable et ne modifie ni la couverture AFTU/TATA/DDD ni les correspondances passagers.
