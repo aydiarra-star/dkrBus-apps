@@ -200,6 +200,51 @@ export function buildStopIndex(publishedStops: readonly PublishedStop[], reviewe
   return catalogue
 }
 
+/** Bounded Damerau-Levenshtein distance for short search tokens. A single
+ * adjacent transposition counts as one typo; the bound keeps the combobox scan
+ * cheap even when a published snapshot contains many stops. */
+function editDistanceWithin(a: string, b: string, limit: number): number | null {
+  if (Math.abs(a.length - b.length) > limit) return null
+  let previousPrevious: number[] | undefined
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i]
+    let rowMinimum = i
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      let value = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost)
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        value = Math.min(value, (previousPrevious?.[j - 2] ?? Infinity) + 1)
+      }
+      current[j] = value
+      rowMinimum = Math.min(rowMinimum, value)
+    }
+    if (rowMinimum > limit) return null
+    previousPrevious = previous
+    previous = current
+  }
+  return previous[b.length] <= limit ? previous[b.length] : null
+}
+
+function fuzzyTokenScore(option: StopOption, needle: string): number | null {
+  const terms = needle.split(' ').filter(Boolean)
+  // Short words such as « de » or a line code are too ambiguous for typo
+  // correction. Every substantial query word must match, not just one.
+  if (!terms.length || terms.some(term => term.length < 4)) return null
+  const candidates = [option.label, ...option.keywords]
+    .flatMap(value => normalizeSearchTerm(value).split(' '))
+    .filter(word => word.length >= 4)
+  let edits = 0
+  for (const term of terms) {
+    const limit = term.length >= 10 ? 2 : 1
+    const distances = candidates.map(candidate => candidate === term ? 0 : editDistanceWithin(term, candidate, limit))
+      .filter((distance): distance is number => distance !== null)
+    if (!distances.length) return null
+    edits += Math.min(...distances)
+  }
+  return edits ? 5 + edits : null
+}
+
 function scoreOption(option: StopOption, needle: string): number | null {
   if (!needle) return 0
   const label = normalizeSearchTerm(option.label)
@@ -213,7 +258,7 @@ function scoreOption(option: StopOption, needle: string): number | null {
     if (normalized.includes(needle)) return 4
   }
   if (label.includes(needle)) return 4
-  return null
+  return fuzzyTokenScore(option, needle)
 }
 
 const GROUP_ORDER: readonly string[] = [GROUP_MOBILITY, GROUP_LANDMARKS, 'Portions de bus cartographiées', GROUP_ACCESSES, GROUP_PUBLISHED, GROUP_TER, GROUP_BRT, GROUP_DDD, GROUP_AFTU_TATA, 'Fiches sans coordonnées']

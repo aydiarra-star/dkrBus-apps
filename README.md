@@ -4,6 +4,8 @@ Web app mobile-first qui guide les déplacements à Dakar. Dans Explorer, la car
 
 ## Planifier un trajet sur tracés vérifiés
 
+[Audit du moteur, couverture active, correspondances et limites au 12/12/2026](docs/audit-moteur-itineraires-2026-12-12.md).
+
 Dans **Trajet → Sur la carte**, choisissez un départ, une destination et une heure à Dakar. Sans édition opérateur, le calcul admet le TER **Dakar → Diamniadio**, B1 **Préfecture de Guédiawaye → Petersen** et **Petersen → Gueule Tapée**, ainsi que deux portions de la **DDD 1** : huit quais de l’École Manguiers à El Malick Sandaga **vers Leclerc**, deux de PMI Médina à Rue 37 **vers les Parcelles**. Les heures sont estimées. Un trajet de quai à quai suppose que l’on est déjà au quai ; un point GPS n’acquiert pas cet accès.
 
 **Comparer deux bus aux Maristes.** Dans **Trajet → Sur horaires · Maristes**, essayer Terminus Guédiawaye → Gare de Colobane le 19/11/2026 à 05:00 : DDD 12 à 05:00, arrivée à 05:26 ; AFTU 75 à 05:34, arrivée à 05:46. Les 8 min entre les passages sur la même fiche ne prouvent ni le même quai ni le temps nécessaire pour changer. [Exemples dans les deux ordres, sources et limites](docs/trajets-bus-medina-maristes.md).
