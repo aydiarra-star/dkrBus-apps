@@ -56,6 +56,8 @@ export interface NearbyMobilityHit {
   stop: CorridorStop
   network: CorridorNetworkId
   distanceM: number
+  /** Temps de marche estimé avec les hypothèses communes du calculateur. */
+  walkMinutes: number
   /** Sigles des lignes de référence qui desservent l’arrêt. Vide si aucune n’est déclarée. */
   lineNames: readonly string[]
 }
@@ -81,11 +83,13 @@ export function detectNearbyMobilities(
     for (const stop of STOPS_BY_NETWORK[network]) {
       if (mobilityFromStopId(stop.id) !== network) continue
       const distanceM = haversineMeters(point, stop)
-      if (distanceM > radiusM || !isWithinWalkingLimit(distanceM)) continue
+      const walkMinutes = walkingMinutesFromDistance(distanceM)
+      if (distanceM > radiusM || walkMinutes === null || walkMinutes > NEARBY_WALK_LIMIT_MINUTES) continue
       hits.push({
         stop,
         network,
         distanceM,
+        walkMinutes,
         lineNames: linesServingStop(stop.id).map((line) => line.shortName),
       })
     }
