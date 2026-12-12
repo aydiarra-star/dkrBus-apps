@@ -138,6 +138,25 @@ const NEARBY_PAYLOAD = {
   ],
 }
 
+const STOP_D2_DETAIL = {
+  stop: {
+    stop_id: 'D2',
+    stop_name: 'Démo — Plateau Sud',
+    stop_lat: 14.7053,
+    stop_lon: -17.4601,
+    location_type: '0',
+    parent_station: null,
+    routes: [
+      { route_id: 'L2', route_short_name: 'L2', route_long_name: 'Démo — Médina ↔ Guédiawaye', route_type: '3', trip_count: 2 },
+    ],
+    scheduled_time_window: {
+      first_declared_departure: '07:05:00',
+      last_declared_departure: '07:20:00',
+      note: 'Heures théoriques déclarées dans stop_times (GTFS Static) ; ce n’est ni une position, ni un temps réel.',
+    },
+  },
+}
+
 const STOP_D6_DETAIL = {
   stop: {
     stop_id: 'D6',
@@ -726,6 +745,28 @@ describe('published snapshot in the app', () => {
     expect(await screen.findByText('Démo — Plateau Sud')).toBeTruthy()
     expect(screen.getByText(/à 24 m/)).toBeTruthy()
     expect(screen.getByTestId('mapped-stops').textContent).toBe('Démo — Plateau Sud | Démo — Yoff Aéroport')
+  })
+
+  it('limits published nearby stops to the 15-minute walking range', async () => {
+    stubApi([
+      { match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) },
+      { match: '/api/routes', respond: () => jsonResponse(ROUTES_PAYLOAD) },
+      { match: '/api/stops/near', respond: () => jsonResponse(NEARBY_PAYLOAD) },
+      { match: '/api/stops/D2', respond: () => jsonResponse(STOP_D2_DETAIL) },
+    ])
+    stubGeolocation()
+    render(<App />)
+    await openReadApiState()
+
+    fireEvent.click(screen.getByRole('tab', { name: /^explorer$/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^ma position$/i }))
+
+    const nearbyPanel = await screen.findByRole('region', { name: 'Mobilités à proximité' })
+    expect(within(nearbyPanel).getByRole('button', { name: /démo — plateau sud/i })).toBeTruthy()
+    expect(within(nearbyPanel).queryByText('Démo — Yoff Aéroport')).toBeNull()
+
+    fireEvent.click(within(nearbyPanel).getByRole('button', { name: /démo — plateau sud/i }))
+    expect(await screen.findByRole('region', { name: /arrêt démo — plateau sud/i })).toBeTruthy()
   })
 
   it('opens a stop card with the lines and the theoretical window, then uses it as a destination', async () => {
