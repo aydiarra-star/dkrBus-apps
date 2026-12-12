@@ -1,6 +1,5 @@
 import type { BusLine } from './mobilityKnowledge'
 import type { RemoteMobilityGraph } from './mobilityKnowledge'
-import { SUPABASE_KNOWLEDGE_ENDPOINT, SUPABASE_PUBLISHABLE_KEY } from './supabaseConfig'
 
 const DATABASE_NAME = 'dakar-bus-supabase-memory'
 const STORE_NAME = 'snapshots'
@@ -145,15 +144,16 @@ function mergeGraphs(graphs: RemoteMobilityGraph[]): RemoteMobilityGraph {
 async function fetchNetworkGraph(
   network: typeof NETWORKS_TO_SYNC[number],
   fetcher: typeof fetch,
+  config: { endpoint: string; publishableKey: string },
 ): Promise<RemoteMobilityGraph> {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 15_000)
   try {
     const response = await fetcher(
-      `${SUPABASE_KNOWLEDGE_ENDPOINT}?graph_only=1&network=${network}`,
+      `${config.endpoint}?graph_only=1&network=${network}`,
       {
         method: 'GET',
-        headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Accept: 'application/json' },
+        headers: { apikey: config.publishableKey, Accept: 'application/json' },
         cache: 'no-store',
         credentials: 'omit',
         signal: controller.signal,
@@ -189,11 +189,12 @@ export async function hydrateSupabaseGraphFromCache(
 
 /** Synchronise les séquences DDD/AFTU, les retours, fréquences et correspondances candidates. */
 export async function refreshSupabaseGraph(
+  config: { endpoint: string; publishableKey: string },
   fetcher: typeof fetch = fetch,
   localKeys: ReadonlySet<string> = new Set(),
 ): Promise<{ ok: boolean; networks: number; lines: number; directions: number; stops: number; graph?: RemoteMobilityGraph; candidateLines?: BusLine[] }> {
   const results = await Promise.allSettled(
-    NETWORKS_TO_SYNC.map((network) => fetchNetworkGraph(network, fetcher)),
+    NETWORKS_TO_SYNC.map((network) => fetchNetworkGraph(network, fetcher, config)),
   )
   const graphs = results
     .filter((result): result is PromiseFulfilledResult<RemoteMobilityGraph> => result.status === 'fulfilled')

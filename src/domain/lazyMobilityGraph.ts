@@ -4,6 +4,7 @@
  * Le module et ses données sont chargés à la première ouverture du copilote.
  */
 import { BUS_LINES, setRemoteCandidateLines, setRemoteMobilityGraph } from './mobilityKnowledge'
+import { SUPABASE_KNOWLEDGE_ENDPOINT, SUPABASE_PUBLISHABLE_KEY } from './supabaseConfig'
 
 const localLineKeys = new Set(BUS_LINES.map((line) => `${line.network}:${line.code}`))
 let loading: Promise<void> | null = null
@@ -17,7 +18,7 @@ export function ensureMobilityGraphLoaded(): Promise<void> {
           setRemoteMobilityGraph(cached.graph)
           setRemoteCandidateLines(cached.candidateLines)
         }
-        const result = await refreshSupabaseGraph(fetch, localLineKeys)
+        const result = await refreshSupabaseGraph({ endpoint: SUPABASE_KNOWLEDGE_ENDPOINT, publishableKey: SUPABASE_PUBLISHABLE_KEY }, fetch, localLineKeys)
         if (result.ok && result.graph) {
           setRemoteMobilityGraph(result.graph)
           setRemoteCandidateLines(result.candidateLines ?? [])
