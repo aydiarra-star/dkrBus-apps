@@ -128,6 +128,19 @@ try {
       // buttons to recenter. Independent Web Mercator projection checks the
       // map's final position, rather than assuming that the UI finished a flyTo.
       if (width===393 || width===1366) {
+        // The station board is intentionally hidden after service closure.
+        // Freeze the browser clock at midday so this interaction audit remains
+        // deterministic even when CI runs overnight in Dakar.
+        await page.addInitScript(() => {
+          const RealDate = Date
+          const fixedNow = Date.UTC(2026, 11, 12, 12, 0, 0)
+          class FixedDate extends RealDate {
+            constructor(...args) { super(...(args.length ? args : [fixedNow])) }
+            static now() { return fixedNow }
+          }
+          Object.setPrototypeOf(FixedDate, RealDate)
+          window.Date = FixedDate
+        })
         await page.reload(); await count(expected.length+4)
         const localBus = stops.filter(s=>! /^(ter|brt)-/.test(s.id)).map(s=>({...s,key:`ref:${s.id}`})).concat(
           coverage.map(p=>({...p,key:`landmark:${p.id}`})), roads.map(r=>({...r.marker,key:r.marker.id})))
