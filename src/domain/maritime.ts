@@ -1,7 +1,7 @@
 export type Direction = 'outbound' | 'inbound'
 export type Departure = { label: string; minutes: number; timestamp: number; serviceActive: boolean }
 
-const WEEKEND = [0, 6]
+export const WEEKEND = [0, 6] as const
 
 /** Provenance interne des grilles : aucune source n'est exposée dans l'interface passager. */
 export const MARITIME_SCHEDULE_EVIDENCE = {
