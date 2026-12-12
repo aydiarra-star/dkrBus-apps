@@ -29,7 +29,7 @@ describe('référentiel central des mobilités', () => {
     expect(byId['ter-dakar'].propertyEvidence).toEqual({
       name: 'PUBLISHED',
       coordinates: 'UNVERIFIED',
-      sequence: 'PUBLISHED',
+      sequence: 'UNVERIFIED',
       aliases: 'UNVERIFIED',
     })
     expect(byId['brt-petersen'].propertyEvidence.coordinates).toBe('UNVERIFIED')
