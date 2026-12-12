@@ -136,7 +136,7 @@ try {
         let audited=0, nearby=0
         for (const mode of ['ter','brt']) {
           await tap(page.getByRole('button',{name:`Voir le réseau ${mode.toUpperCase()}`,exact:true}))
-          const board=page.locator('.station-board .station-direction-outbound').first()
+          const board=page.locator('.station-board')
           for (const hub of stops.filter(s=>s.id.startsWith(mode+'-'))) {
             const stationRow = board.locator('.station-board-row').nth(hub.order)
             assert.ok((await stationRow.innerText()).includes(hub.name), `${mode.toUpperCase()} · rang ${hub.order} : station attendue ${hub.name}`)
