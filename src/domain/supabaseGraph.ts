@@ -1,5 +1,5 @@
 import type { BusLine } from './mobilityKnowledge'
-import { getLocalLineKeys, setRemoteCandidateLines, setRemoteMobilityGraph, type RemoteMobilityGraph } from './mobilityGraphState'
+import type { RemoteMobilityGraph } from './mobilityKnowledge'
 import { SUPABASE_KNOWLEDGE_ENDPOINT, SUPABASE_PUBLISHABLE_KEY } from './supabaseConfig'
 
 const DATABASE_NAME = 'dakar-bus-supabase-memory'
@@ -61,8 +61,7 @@ function uniqueById<T extends { id: string }>(rows: T[]): T[] {
   return [...byId.values()]
 }
 
-function deriveCandidateLines(graph: RemoteMobilityGraph): BusLine[] {
-  const localKeys = getLocalLineKeys()
+function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet<string>): BusLine[] {
   const networkById = new Map(graph.networks.map((network) => [network.id, network]))
   return graph.lines.flatMap((line) => {
     const network = networkById.get(line.network_id)?.code
@@ -176,22 +175,23 @@ async function fetchNetworkGraph(
 }
 
 /** Recharge le graphe sauvegardé dans IndexedDB avant de tenter le réseau. */
-export async function hydrateSupabaseGraphFromCache(): Promise<boolean> {
+export async function hydrateSupabaseGraphFromCache(
+  localKeys: ReadonlySet<string> = new Set(),
+): Promise<{ graph: RemoteMobilityGraph; candidateLines: BusLine[] } | null> {
   try {
     const cached = await readCache()
-    if (!cached || Date.now() - cached.savedAt > CACHE_MAX_AGE_MS) return false
-    setRemoteMobilityGraph(cached.graph)
-    setRemoteCandidateLines(deriveCandidateLines(cached.graph))
-    return true
+    if (!cached || Date.now() - cached.savedAt > CACHE_MAX_AGE_MS) return null
+    return { graph: cached.graph, candidateLines: deriveCandidateLines(cached.graph, localKeys) }
   } catch {
-    return false
+    return null
   }
 }
 
 /** Synchronise les séquences DDD/AFTU, les retours, fréquences et correspondances candidates. */
 export async function refreshSupabaseGraph(
   fetcher: typeof fetch = fetch,
-): Promise<{ ok: boolean; networks: number; lines: number; directions: number; stops: number }> {
+  localKeys: ReadonlySet<string> = new Set(),
+): Promise<{ ok: boolean; networks: number; lines: number; directions: number; stops: number; graph?: RemoteMobilityGraph; candidateLines?: BusLine[] }> {
   const results = await Promise.allSettled(
     NETWORKS_TO_SYNC.map((network) => fetchNetworkGraph(network, fetcher)),
   )
@@ -202,8 +202,7 @@ export async function refreshSupabaseGraph(
   if (!graphs.length) return { ok: false, networks: 0, lines: 0, directions: 0, stops: 0 }
 
   const merged = mergeGraphs(graphs)
-  setRemoteMobilityGraph(merged)
-  setRemoteCandidateLines(deriveCandidateLines(merged))
+  const candidateLines = deriveCandidateLines(merged, localKeys)
   try {
     await writeCache(merged)
   } catch {
@@ -216,5 +215,7 @@ export async function refreshSupabaseGraph(
     lines: merged.lines.length,
     directions: merged.directions.length,
     stops: merged.ordered_line_stops.length,
+    graph: merged,
+    candidateLines,
   }
 }

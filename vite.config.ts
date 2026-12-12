@@ -66,13 +66,6 @@ export default defineConfig({
               test: /[\\/]src[\\/]admin[\\/]|[\\/]src[\\/]domain[\\/](bidirectionalBusLines|publicBusLineCatalog)|[\\/]src[\\/]data[\\/](aftuOfficialPageAudit|cetudFrequencyObservations|dddBanlieueArcgisRegistry|aftuPublishedRouteCandidates|tataPublishedRouteCandidates|dddPublishedDepartureWindows|dddOfficialPublishedRoutes|aftuScheduleSettings)/,
             },
             {
-              name: 'mobility-graph-state',
-              priority: 16,
-              includeDependenciesRecursively: false,
-              // Tiny state shared by the entry and deferred graph; it has no runtime imports.
-              test: /[\\/]src[\\/]domain[\\/]mobilityGraphState\\.ts$/,
-            },
-            {
               name: 'bus-line-catalog',
               priority: 16,
               // Shared by the application and the lazily loaded route-audit panel.
