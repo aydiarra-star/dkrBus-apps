@@ -77,8 +77,14 @@ async function verify(page, touch) {
       }
       // The panel may already have been dismissed by a map-layout refresh.
       // Close it through its stable DOM selector when it is still mounted.
-      const close = dialog.locator('header button[aria-label="Fermer les points"]')
-      if (await close.count()) await close.evaluateAll(els => els[0]?.click())
+      // Read and click in one browser-side operation: between count() and
+      // evaluate(), Leaflet can detach the dialog during a layout refresh.
+      // A detached dialog is already closed, so tolerate that race and still
+      // wait for the detached state before continuing.
+      await dialog.evaluate(d => {
+        const close = d.querySelector('header button[aria-label="Fermer les points"]')
+        if (close?.isConnected) close.click()
+      }).catch(() => {})
       await dialog.waitFor({state:'detached'})
     }
     return rows
