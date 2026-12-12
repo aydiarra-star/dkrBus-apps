@@ -54,6 +54,56 @@ async function writeCache(graph: RemoteMobilityGraph): Promise<void> {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function hasStringFields(rows: unknown, fields: readonly string[]): boolean {
+  return Array.isArray(rows) && rows.every((row) =>
+    isRecord(row) && fields.every((field) => typeof row[field] === 'string' && row[field] !== ''),
+  )
+}
+
+function hasStringArrayFields(rows: unknown, fields: readonly string[]): boolean {
+  return Array.isArray(rows) && rows.every((row) =>
+    isRecord(row) && fields.every((field) =>
+      Array.isArray(row[field]) && (row[field] as unknown[]).every((item) => typeof item === 'string'),
+    ),
+  )
+}
+
+/** Vérifie tous les tableaux consommés ensuite par le merge et le copilote. */
+function isMobilityGraph(value: unknown): value is RemoteMobilityGraph {
+  if (!isRecord(value) || value.graph_only !== true) return false
+  if (typeof value.generated_at !== 'string' || !Number.isFinite(Date.parse(value.generated_at))) return false
+  return hasStringFields(value.networks, ['id', 'code'])
+    && hasStringFields(value.lines, ['id', 'network_id', 'code', 'status'])
+    && hasStringFields(value.directions, ['id', 'line_id', 'direction_code', 'status'])
+    && hasStringFields(value.reference_stops, ['id', 'canonical_name'])
+    && hasStringFields(value.transfers, ['id', 'from_stop_id', 'to_stop_id', 'status'])
+    && hasStringFields(value.mobility_sources, ['id', 'name'])
+    && hasStringFields(value.service_patterns, ['id', 'direction_id', 'pattern_type', 'status'])
+    && Array.isArray(value.ordered_line_stops)
+    && value.ordered_line_stops.every((row) =>
+      isRecord(row)
+      && typeof row.id === 'string'
+      && typeof row.direction_id === 'string'
+      && typeof row.stop_id === 'string'
+      && typeof row.stop_sequence === 'number'
+      && Number.isFinite(row.stop_sequence),
+    )
+    && hasStringFields(value.stop_network_memberships, ['stop_id', 'interchange_status'])
+    && hasStringArrayFields(value.stop_network_memberships, ['network_codes', 'line_codes', 'direction_codes'])
+    && Array.isArray(value.data_assertions)
+    && value.data_assertions.every(isRecord)
+}
+
+/** Un snapshot trop ancien ou daté dans le futur ne peut pas hydrater le copilote. */
+function isFreshGraph(graph: RemoteMobilityGraph, now = Date.now()): boolean {
+  const generatedAt = Date.parse(graph.generated_at)
+  return generatedAt <= now + 5 * 60 * 1000 && now - generatedAt <= CACHE_MAX_AGE_MS
+}
+
 function uniqueById<T extends { id: string }>(rows: T[]): T[] {
   const byId = new Map<string, T>()
   for (const row of rows) byId.set(row.id, row)
@@ -69,9 +119,10 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
 
     const directions = graph.directions.filter((direction) => direction.line_id === line.id)
     const outbound = directions.find((direction) =>
-      !/return|inbound|retour/i.test(direction.direction_code)
+      direction.direction_method === 'source_documented'
+      && !/return|inbound|retour/i.test(direction.direction_code)
       && !/return|reverse/i.test(direction.direction_method ?? '')
-    ) ?? directions[0]
+    )
     if (!outbound) return []
 
     const stops = graph.ordered_line_stops
@@ -160,15 +211,11 @@ async function fetchNetworkGraph(
       },
     )
     if (!response.ok) throw new Error(`Supabase graph request failed: ${response.status}`)
-    const graph = await response.json() as RemoteMobilityGraph
-    if (
-      graph.graph_only !== true
-      || !Array.isArray(graph.lines)
-      || !Array.isArray(graph.directions)
-      || !Array.isArray(graph.ordered_line_stops)
-      || !Array.isArray(graph.service_patterns)
-    ) throw new Error('Invalid Supabase mobility graph response')
-    return graph
+    const payload: unknown = await response.json()
+    if (!isMobilityGraph(payload) || !isFreshGraph(payload)) {
+      throw new Error('Invalid or stale Supabase mobility graph response')
+    }
+    return payload
   } finally {
     clearTimeout(timeout)
   }
@@ -180,7 +227,15 @@ export async function hydrateSupabaseGraphFromCache(
 ): Promise<{ graph: RemoteMobilityGraph; candidateLines: BusLine[] } | null> {
   try {
     const cached = await readCache()
-    if (!cached || Date.now() - cached.savedAt > CACHE_MAX_AGE_MS) return null
+    const now = Date.now()
+    if (
+      !cached
+      || !Number.isFinite(cached.savedAt)
+      || cached.savedAt > now + 5 * 60 * 1000
+      || now - cached.savedAt > CACHE_MAX_AGE_MS
+      || !isMobilityGraph(cached.graph)
+      || !isFreshGraph(cached.graph, now)
+    ) return null
     return { graph: cached.graph, candidateLines: deriveCandidateLines(cached.graph, localKeys) }
   } catch {
     return null
@@ -200,7 +255,10 @@ export async function refreshSupabaseGraph(
     .filter((result): result is PromiseFulfilledResult<RemoteMobilityGraph> => result.status === 'fulfilled')
     .map((result) => result.value)
 
-  if (!graphs.length) return { ok: false, networks: 0, lines: 0, directions: 0, stops: 0 }
+  // Ne jamais écraser le cache complet par un instantané auquel il manque un réseau.
+  if (graphs.length !== NETWORKS_TO_SYNC.length) {
+    return { ok: false, networks: graphs.length, lines: 0, directions: 0, stops: 0 }
+  }
 
   const merged = mergeGraphs(graphs)
   const candidateLines = deriveCandidateLines(merged, localKeys)
