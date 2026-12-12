@@ -1,6 +1,9 @@
 import hashlib
 import io
+import tarfile
+import tempfile
 import unittest
+from pathlib import Path
 import zipfile
 from unittest.mock import patch
 
@@ -16,6 +19,31 @@ def make_zip(tables: dict[str, str]) -> bytes:
 
 
 class PassBiProjectionTests(unittest.TestCase):
+    def test_pinned_codeload_archive_extracts_only_hash_verified_feed_bytes(self):
+        source = b"fixed source archive bytes"
+        digest = hashlib.sha256(source).hexdigest()
+        original = builder.FEEDS
+        builder.FEEDS = {network: (f"{network}.zip", digest, len(source), "Fixture", "2022-01-01", "2023-12-31") for network in original}
+        archive_bytes = io.BytesIO()
+        with tarfile.open(fileobj=archive_bytes, mode="w:gz") as archive:
+            for network in original:
+                info = tarfile.TarInfo(f"passbi_core/gtfs_folder/{network}.zip")
+                info.size = len(source)
+                archive.addfile(info, io.BytesIO(source))
+        response = unittest.mock.Mock()
+        response.__enter__ = lambda self: self
+        response.__exit__ = lambda *args: None
+        response.read.return_value = archive_bytes.getvalue()
+        try:
+            with tempfile.TemporaryDirectory() as cache:
+                with patch.object(builder.urllib.request, "urlopen", return_value=response):
+                    builder.fetch_pinned_archive(Path(cache))
+                for network in original:
+                    self.assertEqual((Path(cache) / f"{network}.zip").read_bytes(), source)
+                    self.assertEqual(builder.fetch_feed(network, Path(cache)), source)
+        finally:
+            builder.FEEDS = original
+
     def parse(self, network: str, data: bytes, valid_from: str = "2022-01-01", valid_to: str = "2023-12-31"):
         original = builder.FEEDS
         builder.FEEDS = {**original, network: ("fixture.zip", hashlib.sha256(data).hexdigest(), len(data), "Fixture operator", valid_from, valid_to)}

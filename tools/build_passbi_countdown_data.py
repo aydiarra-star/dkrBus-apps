@@ -7,7 +7,7 @@ the countdown calculation skips only records whose departure cannot be
 computed unambiguously.
 """
 from __future__ import annotations
-import argparse, csv, gzip, hashlib, io, json, sys, tempfile, urllib.request, zipfile
+import argparse, csv, gzip, hashlib, io, json, sys, tarfile, tempfile, urllib.error, urllib.request, zipfile
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -215,6 +215,42 @@ def parse_feed(network: str, zip_bytes: bytes, *, source_bytes: bytes | None = N
     }
     return payload
 
+def fetch_pinned_archive(cache_dir: Path) -> None:
+    """Cache all feeds from the same immutable GitHub commit archive.
+
+    The raw.githubusercontent.com endpoint may be unavailable in restricted
+    build environments. codeload.github.com is the controlled fallback; each
+    extracted feed is still admitted only by its pinned size and SHA-256.
+    """
+    url = f"https://codeload.github.com/impactsolutionsas/passbi_core/legacy.tar.gz/{COMMIT}"
+    request = urllib.request.Request(url, headers={"User-Agent": "dkrBus-apps-passbi-countdown/1.0"})
+    with urllib.request.urlopen(request, timeout=90) as response:
+        archive_bytes = response.read(32 * 1024 * 1024 + 1)
+    if len(archive_bytes) > 32 * 1024 * 1024:
+        raise ValueError("Pinned PassBi source archive exceeds 32 MiB limit")
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    found: set[str] = set()
+    with tarfile.open(fileobj=io.BytesIO(archive_bytes), mode="r:gz") as archive:
+        for member in archive.getmembers():
+            filename = Path(member.name).name
+            if filename not in {feed[0] for feed in FEEDS.values()}:
+                continue
+            expected_size, expected_hash = next((feed[2], feed[1]) for feed in FEEDS.values() if feed[0] == filename)
+            if not member.isfile() or member.size != expected_size:
+                raise ValueError(f"Pinned PassBi archive member invalid: {member.name}")
+            source = archive.extractfile(member)
+            if source is None:
+                raise ValueError(f"Cannot read pinned PassBi archive member: {member.name}")
+            data = source.read(expected_size + 1)
+            if len(data) != expected_size or sha256(data) != expected_hash:
+                raise ValueError(f"{filename}: pinned source size/SHA-256 mismatch")
+            (cache_dir / filename).write_bytes(data)
+            found.add(filename)
+    missing = {feed[0] for feed in FEEDS.values()} - found
+    if missing:
+        raise ValueError(f"Pinned PassBi archive missing feeds: {', '.join(sorted(missing))}")
+
+
 def fetch_feed(network: str, cache_dir: Path) -> bytes:
     filename, expected, size, *_ = FEEDS[network]
     cached = cache_dir / filename
@@ -222,8 +258,12 @@ def fetch_feed(network: str, cache_dir: Path) -> bytes:
         data = cached.read_bytes()
     else:
         request = urllib.request.Request(f"{BASE}/{filename}", headers={"User-Agent": "dkrBus-apps-passbi-countdown/1.0"})
-        with urllib.request.urlopen(request, timeout=60) as response:
-            data = response.read(size + 1)
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                data = response.read(size + 1)
+        except (urllib.error.URLError, TimeoutError, OSError):
+            fetch_pinned_archive(cache_dir)
+            data = (cache_dir / filename).read_bytes()
         if len(data) == size and sha256(data) == expected:
             cache_dir.mkdir(parents=True, exist_ok=True)
             cached.write_bytes(data)
