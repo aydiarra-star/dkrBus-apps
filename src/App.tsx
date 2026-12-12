@@ -2107,7 +2107,7 @@ function ExplorerPanel({
   }, [proximityOpen, gpsState, location])
   const nearbyGroups = useMemo(() => groupNearbyMobilities(nearbyHits), [nearbyHits])
   const missingNearby = absentNearbyLabel(absentNearbyNetworks(nearbyGroups))
-  /** Arrêts publiés : garde-fou local strict à 1 km, même si l’API renvoie plus loin. */
+  /** Arrêts publiés : garde-fou local à 15 min de marche, même si l’API renvoie plus loin. */
   const publishedNearby = proximityOpen && gpsState === 'ready' && nearby.status === 'ready'
     ? nearby.stops.filter((stop) => typeof stop.distanceM === 'number' && isWithinWalkingLimit(stop.distanceM))
     : []
@@ -2187,7 +2187,7 @@ function ExplorerPanel({
             </div>
 
             {gpsState === 'ready' && nearbyGroups.length === 0 && !proximityStatus && (
-              <p className="nearby-mobility-status" role="status">Aucune mobilité de référence dans ce rayon.</p>
+              <p className="nearby-mobility-status" role="status">Aucune mobilité de référence à 15 min à pied maximum.</p>
             )}
 
             {nearbyGroups.length > 0 && (
@@ -2215,7 +2215,7 @@ function ExplorerPanel({
                             <span className="nearby-mobility-lines">
                               {hit.lineNames.length > 0 ? hit.lineNames.join(' · ') : 'Réseau de référence'}
                             </span>
-                            <small>{formatDistance(hit.distanceM) ?? ''}</small>
+                            <small>{hit.walkMinutes} min à pied</small>
                           </button>
                         </li>
                       ))}
