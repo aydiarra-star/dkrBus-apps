@@ -435,7 +435,11 @@ function groupedLineReply(matches: readonly BusLine[], question: string, code: s
 export function busKnowledgeSummary(): string {
   const ddd = UNIFIED_BUS_LINES.filter((line) => line.network === 'ddd').length
   const aftuTata = new Set(UNIFIED_BUS_LINES.filter((line) => belongsToNetwork(line, 'aftu_tata')).map((line) => line.code)).size
-  return `Mémoire documentaire DDD / AFTU / TATA : ${ddd} fiches DDD et ${aftuTata} numéros de ligne AFTU / TATA, dont ${UNIFIED_BUS_LINES.filter((line) => line.waypoints.length).length} parcours avec points de passage transcrits. Consultation du ${KNOWLEDGE_CHECKED_AT}. Ce référentiel n’est pas exhaustif. Les parcours AFTU et TATA sont présentés dans un seul réseau ; les fiches sources restent conservées pour leur provenance. Les tarifs par bus, arrêts géolocalisés et correspondances garanties restent à compléter.`
+  const consultedDates = [...new Set(UNIFIED_BUS_LINES.map((line) => line.consultedAt).filter(Boolean))].sort()
+  const consultation = consultedDates.length
+    ? `Fiches consultées du ${consultedDates[0]} au ${consultedDates.at(-1)}.`
+    : `Date de consultation des fiches non précisée (référence documentaire générale : ${KNOWLEDGE_CHECKED_AT}).`
+  return `Mémoire documentaire DDD / AFTU / TATA : ${ddd} fiches DDD et ${aftuTata} numéros de ligne AFTU / TATA, dont ${UNIFIED_BUS_LINES.filter((line) => line.waypoints.length).length} parcours avec points de passage transcrits. ${consultation} Ce référentiel n’est pas exhaustif. Les parcours AFTU et TATA sont présentés dans un seul réseau ; les fiches sources restent conservées pour leur provenance. Les tarifs par bus, arrêts géolocalisés et correspondances garanties restent à compléter.`
 }
 
 export function generalFareReply(): string {
