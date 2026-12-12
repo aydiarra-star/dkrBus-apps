@@ -75,11 +75,6 @@ export function setRemoteTrafficSnapshot(snapshot: RemoteTrafficSnapshot | null)
   remoteTrafficSnapshot = snapshot
 }
 
-/** Complément distant candidat : il ne remplace jamais les fiches locales validées. */
-let remoteCandidateLines: BusLine[] = []
-export function setRemoteCandidateLines(lines: readonly BusLine[]): void {
-  remoteCandidateLines = [...lines]
-}
 
 const SOURCES = {
   ddd: BUS_OPERATOR_CONTACTS.ddd.sourceUrl,
