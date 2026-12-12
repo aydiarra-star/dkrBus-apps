@@ -2,11 +2,21 @@ import { describe, expect, it } from 'vitest'
 import {
   countdownLabel,
   isMaritimeServiceFinished,
+  MARITIME_SCHEDULE_EVIDENCE,
   nextF1Departure,
   nextIntervalDeparture,
 } from './maritime'
 
 describe('maritime departure calculations', () => {
+  it('records official evidence for F1 without pretending F2-F4 are verified', () => {
+    expect(MARITIME_SCHEDULE_EVIDENCE.F1.status).toBe('VERIFIED')
+    expect(MARITIME_SCHEDULE_EVIDENCE.F1.authority).toBe('Port Autonome de Dakar')
+    expect(MARITIME_SCHEDULE_EVIDENCE.F1.verifiedAt).toBe('2026-12-12')
+    expect(MARITIME_SCHEDULE_EVIDENCE.F2.status).toBe('UNKNOWN')
+    expect(MARITIME_SCHEDULE_EVIDENCE.F3.status).toBe('UNKNOWN')
+    expect(MARITIME_SCHEDULE_EVIDENCE.F4.status).toBe('UNKNOWN')
+  })
+
   it('uses Dakar time and returns the first published interval departure', () => {
     const beforeOpening = Date.parse('2026-12-06T05:45:00Z')
     const waiting = nextIntervalDeparture(beforeOpening, '06:00', '18:00', 60)
