@@ -155,11 +155,22 @@ try {
             assert.ok((await stationRow.innerText()).includes(hub.name), `${mode.toUpperCase()} · rang ${hub.order} : station attendue ${hub.name}`)
             await tap(stationRow)
             const [hx,hy]=project(hub)
-            await page.waitForFunction(({airportTitle,x,y})=>{
-              const map=document.querySelector('.leaflet-map'); if(map.getAttribute('aria-busy')!=='false') return false
-              const m=map.getBoundingClientRect(), p=[...document.querySelectorAll('.map-point-marker')].find(e=>e.title===airportTitle)?.getBoundingClientRect()
-              return p && Math.abs(p.x+p.width/2-m.x-m.width/2-x)<2 && Math.abs(p.y+p.height/2-m.y-m.height/2-y)<2
-            },{airportTitle,x:airport[0]-hx,y:airport[1]-hy})
+            try {
+              await page.waitForFunction(({airportTitle,x,y})=>{
+                const map=document.querySelector('.leaflet-map'); if(map?.getAttribute('aria-busy')!=='false') return false
+                const m=map.getBoundingClientRect(), p=[...document.querySelectorAll('.map-point-marker')].find(e=>e.title===airportTitle)?.getBoundingClientRect()
+                return p && Math.abs(p.x+p.width/2-m.x-m.width/2-x)<2 && Math.abs(p.y+p.height/2-m.y-m.height/2-y)<2
+              },{airportTitle,x:airport[0]-hx,y:airport[1]-hy})
+            } catch (error) {
+              const diagnostic = await page.evaluate(({airportTitle}) => {
+                const map=document.querySelector('.leaflet-map')
+                const point=[...document.querySelectorAll('.map-point-marker')].find(e=>e.title===airportTitle)
+                const rect=e=>{const r=e?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height}:null}
+                return {busy:map?.getAttribute('aria-busy')??null,map:rect(map),airport:rect(point),zoom:map?.dataset?.zoom??null}
+              },{airportTitle})
+              console.error('Échec du recentrage station',JSON.stringify({width,mode,hub:{id:hub.id,name:hub.name,lat:hub.lat,lon:hub.lon},airportTitle,expectedOffset:{x:airport[0]-hx,y:airport[1]-hy},diagnostic}))
+              throw error
+            }
             const m=await page.locator('.leaflet-map').boundingBox(), cx=m.x+m.width/2, cy=m.y+m.height/2
             const neighbors=localBus.filter(p=>haversineMeters(hub,p)<=300)
             const needed=new Set([`ref:${hub.id}`,...neighbors.map(p=>p.key)]), items=await readPins(); assert.deepEqual(collisions(items),[])
