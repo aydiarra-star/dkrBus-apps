@@ -24,9 +24,14 @@ export function sheetWeek(s: EstimatedLineSchedule): Week {
   const convert = (w: EstimatedLineSchedule['weekday']) => {
     if (!w) return null
     const match = /^(\d+(?:[.,]\d+)?)\s*min$/i.exec(w.interval)
-    if (!match || clockMinutes(w.start) === null || (w.end !== '24:00' && clockMinutes(w.end) === null)) return null
+    const start = clockMinutes(w.start)
+    const end = w.end === '24:00' ? 1440 : clockMinutes(w.end)
+    const every = match ? Number(match[1].replace(',', '.')) : Number.NaN
+    // Match originSlots' one-second minimum step and reject reversed or
+    // malformed windows before they enter the public board model.
+    if (start === null || end === null || end < start || !Number.isFinite(every) || every * MINUTE < 1000) return null
     // Ceiling on origin slots, not on vehicles already on the road.
-    return [window(w.start, w.end, Number(match[1].replace(',', '.')))]
+    return [window(w.start, w.end, every)]
   }
   return { weekday: convert(s.weekday), saturday: convert(s.saturday), sunday: convert(s.sunday) }
 }
