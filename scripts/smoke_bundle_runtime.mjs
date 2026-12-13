@@ -95,6 +95,19 @@ for (const network of ['DDD', 'AFTU']) {
   const button = [...window.document.querySelectorAll('button')].find((candidate) => { const label = (candidate.getAttribute('aria-label') || '').toUpperCase(); return network === 'DDD' ? label.includes('DDD') : label.includes('AFTU') })
   check(`bouton réseau ${network}`, Boolean(button))
   if (!button) continue
+  const summaryPath = join(dist, 'data', 'passbi', `${network.toLowerCase()}-summary.json`)
+  const summary = JSON.parse(readFileSync(summaryPath, 'utf8'))
+  const smokeDayStart = Date.parse('2026-12-09T00:00:00Z')
+  const smokeWeekday = 2 // mercredi 9 décembre 2026
+  const scheduledRows = summary.weekdays?.[smokeWeekday] ?? []
+  const scheduledSeconds = scheduledRows.map(row => Number(row[0])).filter(Number.isFinite)
+  if (scheduledSeconds.length === 0) {
+    check(`départs programmés disponibles pour ${network}`, false, 'aucun départ dans le résumé du jour')
+    continue
+  }
+  const firstScheduledAt = smokeDayStart + Math.min(...scheduledSeconds) * 1000
+  const lastScheduledAt = smokeDayStart + Math.max(...scheduledSeconds) * 1000
+  await advanceSmokeClock(new Date(firstScheduledAt - 15 * 60_000).toISOString())
   button.click()
   await new Promise((resolve) => setTimeout(resolve, 250))
   const pageText = window.document.body.textContent || ''
@@ -110,30 +123,35 @@ for (const network of ['DDD', 'AFTU']) {
   check(`aucun demi-arc avant la reprise du service ${network}`, timers.length === 1 && timers.every(timer => !timer.querySelector('.station-board-double-apostrophe')))
 }
 
-// À 05:15, DDD ouvre à 05:30 et AFTU également : les deux compteurs annoncent 15 min.
-for (const [network, expectedOpening] of [['DDD', '15 min'], ['AFTU', '15 min']]) {
-  const header = window.document.querySelector(network === 'DDD' ? '.network-item-ddd > .network-summary-header' : '.network-item-aftu_tata > .network-summary-header')
-  const passage = header?.querySelector('.network-summary-passage[role="timer"]')
-  check(`reprise annoncée avant ouverture pour ${network}`, passage?.getAttribute('aria-label')?.includes(expectedOpening) === true)
-  check(`aucun demi-arc avant ouverture pour ${network}`, !passage?.querySelector('.station-board-double-apostrophe'))
-}
-
-await advanceSmokeClock('2026-12-09T06:30:00Z')
+// Les frontières sont dérivées des départs réellement présents dans chaque résumé
+// horaire de build : aucun horaire de première/dernière course n'est supposé.
 for (const network of ['DDD', 'AFTU']) {
+  const summaryPath = join(dist, 'data', 'passbi', `${network.toLowerCase()}-summary.json`)
+  const summary = JSON.parse(readFileSync(summaryPath, 'utf8'))
+  const smokeDayStart = Date.parse('2026-12-09T00:00:00Z')
+  const scheduledRows = summary.weekdays?.[2] ?? []
+  const scheduledSeconds = scheduledRows.map(row => Number(row[0])).filter(Number.isFinite)
+  if (scheduledSeconds.length === 0) continue
+  const firstScheduledAt = smokeDayStart + Math.min(...scheduledSeconds) * 1000
+  const lastScheduledAt = smokeDayStart + Math.max(...scheduledSeconds) * 1000
   const header = window.document.querySelector(network === 'DDD' ? '.network-item-ddd > .network-summary-header' : '.network-item-aftu_tata > .network-summary-header')
-  const passage = header?.querySelector('.network-summary-passage[role="timer"]')
-  check(`compte à rebours en service pour ${network}`, Boolean(passage))
-  check(`demi-arcs pendant le service pour ${network}`, Boolean(passage?.querySelector('.station-board-double-apostrophe')))
-}
 
-// DDD ferme à 21:00 ; AFTU ferme à 22:00. Vérifier séparément chaque frontière.
-for (const [network, closeTime] of [['DDD', '2026-12-09T21:01:00Z'], ['AFTU', '2026-12-09T22:01:00Z']]) {
-  await advanceSmokeClock(closeTime)
-  const header = window.document.querySelector(network === 'DDD' ? '.network-item-ddd > .network-summary-header' : '.network-item-aftu_tata > .network-summary-header')
-  const passage = header?.querySelector('.network-summary-passage')
-  check(`aucun compte à rebours après fermeture pour ${network}`, !header?.querySelector('.network-summary-passage[role="timer"]'))
-  check(`service terminé annoncé pour ${network}`, passage?.getAttribute('role') === 'status' && passage.textContent?.includes('Fin de service') === true)
-  check(`aucun demi-arc après fermeture pour ${network}`, !passage?.querySelector('.station-board-double-apostrophe'))
+  await advanceSmokeClock(new Date(firstScheduledAt - 15 * 60_000).toISOString())
+  let passage = header?.querySelector('.network-summary-passage[role="timer"]')
+  check(`reprise annoncée 15 minutes avant le premier départ pour ${network}`, passage?.getAttribute('aria-label')?.includes('15 min') === true || passage?.textContent?.includes('15 min') === true)
+  check(`aucun demi-arc avant le premier départ pour ${network}`, !passage?.querySelector('.station-board-double-apostrophe'))
+
+  const duringServiceAt = firstScheduledAt + Math.max(1, Math.floor((lastScheduledAt - firstScheduledAt) / 2))
+  await advanceSmokeClock(new Date(duringServiceAt).toISOString())
+  passage = header?.querySelector('.network-summary-passage[role="timer"]')
+  check(`compte à rebours pendant la plage programmée pour ${network}`, passage?.getAttribute('role') === 'timer')
+  check(`demi-arcs pendant la plage programmée pour ${network}`, Boolean(passage?.querySelector('.station-board-double-apostrophe')))
+
+  await advanceSmokeClock(new Date(lastScheduledAt + 60_000).toISOString())
+  passage = header?.querySelector('.network-summary-passage')
+  check(`aucun compte à rebours après le dernier départ pour ${network}`, !header?.querySelector('.network-summary-passage[role="timer"]'))
+  check(`fin de service après le dernier départ pour ${network}`, passage?.getAttribute('role') === 'status' && passage.textContent?.includes('Fin de service') === true)
+  check(`aucun demi-arc après le dernier départ pour ${network}`, !passage?.querySelector('.station-board-double-apostrophe'))
 }
 
 for (const error of runtimeErrors.slice(0, 3)) console.error(error)
