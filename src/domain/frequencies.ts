@@ -130,22 +130,49 @@ const WEEKDAYS_AND_SATURDAY: readonly ServiceDay[] = ['MON', 'TUE', 'WED', 'THU'
 const SUNDAY: readonly ServiceDay[] = ['SUN']
 
 export const OFFICIAL_REFERENCE_FREQUENCIES: Readonly<Record<'brt' | 'ter', readonly OfficialFrequency[]>> = {
-  // La fiche détaillée B1 confirme 6 min du lundi au samedi.
-  // Le dimanche reste exclu : le guide général annonce 6 min/jour, alors que
-  // la fiche B1 annonce 10 min (06–11) puis 7 min (11–21). Contradiction ouverte.
-  brt: [{
-    status: 'SCHEDULED',
-    headwayMinutes: 6,
-    serviceStart: '06:00',
-    serviceEnd: '21:00',
-    days: WEEKDAYS_AND_SATURDAY,
-    excludesPublicHolidays: true,
-    source: FREQUENCY_SOURCES.brt,
-    operator: 'Dakar Mobilité / SunuBRT',
-    scope: 'B1 · Guédiawaye ↔ Petersen · jours ouvrés et samedi',
-    label: 'Toutes les 6 minutes',
-    validityPeriod: NO_CALENDAR_VALIDITY,
-  }],
+  // La fiche détaillée B1 confirme 6 min lun.–sam. et 10/7 min dimanches/fériés.
+  // Le guide général annonce 6 min/jour : la divergence dominicale reste tracée.
+  brt: [
+    {
+      status: 'SCHEDULED',
+      headwayMinutes: 6,
+      serviceStart: '06:00',
+      serviceEnd: '21:00',
+      days: WEEKDAYS_AND_SATURDAY,
+      excludesPublicHolidays: true,
+      source: FREQUENCY_SOURCES.brt,
+      operator: 'Dakar Mobilité / SunuBRT',
+      scope: 'B1 · Guédiawaye ↔ Petersen · lundi au samedi',
+      label: 'Toutes les 6 minutes',
+      validityPeriod: NO_CALENDAR_VALIDITY,
+    },
+    {
+      status: 'SCHEDULED',
+      headwayMinutes: 10,
+      serviceStart: '06:00',
+      serviceEnd: '11:00',
+      days: SUNDAY,
+      appliesToPublicHolidays: true,
+      source: FREQUENCY_SOURCES.brt,
+      operator: 'Dakar Mobilité / SunuBRT',
+      scope: 'B1 · dimanche et jours fériés · matin',
+      label: 'Toutes les 10 minutes',
+      validityPeriod: NO_CALENDAR_VALIDITY,
+    },
+    {
+      status: 'SCHEDULED',
+      headwayMinutes: 7,
+      serviceStart: '11:00',
+      serviceEnd: '21:00',
+      days: SUNDAY,
+      appliesToPublicHolidays: true,
+      source: FREQUENCY_SOURCES.brt,
+      operator: 'Dakar Mobilité / SunuBRT',
+      scope: 'B1 · dimanche et jours fériés · après-midi',
+      label: 'Toutes les 7 minutes',
+      validityPeriod: NO_CALENDAR_VALIDITY,
+    },
+  ],
   ter: [
     {
       status: 'SCHEDULED',
@@ -228,7 +255,7 @@ export const NETWORK_REFERENCE_DATA: Readonly<Record<ReferenceNetworkId, Network
     serviceEnd: '21:00',
     serviceWindow: '06:00–21:00 · tous les jours',
     frequencyStatus: 'SCHEDULED',
-    frequencyLabel: '6 min lun.–sam. · dimanches et jours fériés à confirmer',
+    frequencyLabel: '6 min lun.–sam. · 10 min (06–11) / 7 min (11–21) dimanches et jours fériés',
     officialFrequencies: OFFICIAL_REFERENCE_FREQUENCIES.brt,
     sourceAuthority: 'CETUD',
     source: FREQUENCY_SOURCES.brt,
