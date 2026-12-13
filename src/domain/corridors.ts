@@ -287,7 +287,7 @@ export const CORRIDOR_LINES: readonly CorridorLine[] = [
     stopIds: BRT_STOPS.map((stop) => stop.id),
     // Le routeur n'a pas le jour/heure de départ pour appliquer la grille
     // BRT variable : conserver un repli prudent, explicitement estimatif.
-    headwayMin: 12,
+    headwayMin: 10,
     frequencyStatus: 'UNKNOWN',
     frequencySource: FREQUENCY_SOURCES.brt,
     officialFrequencies: [],
