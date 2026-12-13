@@ -123,7 +123,7 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
     [summary, now],
   )
   const service = network === 'DDD' ? NETWORK_REFERENCE_DATA.ddd : NETWORK_REFERENCE_DATA.aftu_tata
-  const serviceState = getServiceDisplayState(now, service.serviceStart, service.serviceEnd)
+  const serviceState = getServiceDisplayState(now, service.serviceStart, service.displayServiceEnd ?? service.serviceEnd)
   if (error) return <span className="network-summary-passage is-undeclared"><strong>—</strong></span>
   if (!summary) return <span className="network-summary-passage is-undeclared"><strong>…</strong></span>
   if (serviceState.status === 'UPCOMING') {
