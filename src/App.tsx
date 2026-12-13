@@ -2317,10 +2317,10 @@ function ExploreMobilityCountdowns({
     <section className="network-summary-section" aria-label="État des mobilités">
       {!allMobilityServicesFinished && (
         <div className="network-summary-heading">
-          <strong>Prochains départs</strong>
+          <strong>État des services</strong>
         </div>
       )}
-      <ul className="network-summary-list" aria-label="Comptes à rebours des mobilités">
+      <ul className="network-summary-list" aria-label="État des services de mobilité">
         {MOBILITY_IDS.map((id) => {
           const network = NETWORK_REFERENCE_DATA[id]
           const referenceNetwork = id === 'ter' || id === 'brt'
