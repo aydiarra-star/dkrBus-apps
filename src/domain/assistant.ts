@@ -184,8 +184,14 @@ function officialFrequencyAnswer(network: 'brt' | 'ter'): string {
   const verification = formatSourceVerification(reference.source)
   const information = reference.officialFrequencies.map(formatFrequencyPeriod).join('; ')
   if (network === 'brt') {
-    const frequencies = reference.officialFrequencies.map(formatFrequencyPeriod).join('; ')
-    return `La ligne B1 du BRT dessert 21 stations entre Guédiawaye et Petersen, de 06:00 à 21:00. Fréquences publiées : ${frequencies}. Source : ${source} (${reference.source.sourceUrl}). ${verification}. Il s’agit de fréquences de service, pas d’heures de passage individuelles ni d’une position en temps réel.`
+    const [weekday, sundayMorning, sundayAfternoon] = reference.officialFrequencies
+    const frequencies = [
+      weekday ? `${weekday.headwayMinutes} min du lundi au samedi` : null,
+      sundayMorning && sundayAfternoon
+        ? `${sundayMorning.headwayMinutes} min de ${sundayMorning.serviceStart} à ${sundayMorning.serviceEnd}, puis ${sundayAfternoon.headwayMinutes} min de ${sundayAfternoon.serviceStart} à ${sundayAfternoon.serviceEnd} le dimanche et les jours fériés`
+        : null,
+    ].filter(Boolean).join(' ; ')
+    return `La fiche opérateur B1 annonce 21 stations entre Guédiawaye et Petersen (21 stations desservies), de 06:00 à 21:00. Fréquences publiées : ${frequencies}. Un schéma réseau 2025 et le référentiel cartographique du projet présentent 23 points d’infrastructure sur B1 : cet écart n’est pas résolu. Les fréquences publiées ne constituent pas des heures de passage individuelles ni une position en temps réel. Source : ${source} (${reference.source.sourceUrl}). ${verification}.`
   }
   return `Le TER fonctionne selon des fréquences officielles de référence selon la période : ${information}. Source : ${source} (${reference.source.sourceUrl}). ${verification}. Il ne s’agit pas d’une information temps réel.`
 }
