@@ -440,7 +440,7 @@ ${HONEST_LIMIT}`
   // 5) Listes et comptes.
   if (includesAny(text, ['liste', 'quelles sont', 'quels sont', 'combien', 'enumerer', 'toutes les stations', 'toutes les gares'])) {
     if (wantsBrt && !wantsTer) {
-      return `La ligne B1 de SunuBRT dessert 21 stations entre la Préfecture de Guédiawaye et Papa Gueye Fall (Petersen). Le référentiel cartographique du projet contient 23 points d’infrastructure, mais la fiche opérateur ne nomme pas les deux points qui ne sont pas dans la desserte active. Je ne présente donc pas ces 23 points comme une liste validée des stations voyageurs. Source : ${NETWORK_REFERENCE_DATA.brt.source.sourceUrl}.`
+      return `La fiche opérateur B1 annonce 21 stations entre la Préfecture de Guédiawaye et Papa Gueye Fall (Petersen). Le schéma réseau 2025 et le référentiel cartographique du projet présentent 23 points d’infrastructure sur B1 : cet écart n’est pas résolu. Je ne présente donc pas ces 23 points comme une liste validée des stations voyageurs.`
     }
     if (includesAny(text, ['ddd', 'dakar dem dikk'])) {
       const reference = NETWORK_REFERENCE_DATA.ddd
