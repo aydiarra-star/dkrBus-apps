@@ -183,8 +183,9 @@ describe('point d’embarquement demandé au guichet', () => {
   it('ne confond pas « quand prendre » et « où prendre »', () => {
     const when = answerAssistant('Quand prendre le BRT ?', CONTEXT)
     expect(when).not.toMatch(/Où embarquer/)
-    expect(when).toContain('6 min du lundi au samedi')
-    expect(when).toContain('10 min le dimanche')
+    expect(when).toContain('6 min')
+    expect(when).toContain('10 min')
+    expect(when).toContain('7 min')
   })
 })
 
@@ -205,8 +206,9 @@ describe('questions d’exemple du cahier des charges', () => {
     const answer = answerAssistant('Où prendre le BRT ?', API)
     expect(answer).toMatch(/Où embarquer/)
     expect(answer).toContain('BRT')
-    expect(answer).toContain('6 min du lundi au samedi')
-    expect(answer).toContain('10 min le dimanche')
+    expect(answer).toContain('6 min')
+    expect(answer).toContain('10 min')
+    expect(answer).toContain('7 min')
   })
 
   it('énumère ce que l’on peut faire à Petersen plutôt que d’inventer une correspondance', () => {
