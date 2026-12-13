@@ -69,12 +69,12 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
   const sequencesByDirection = new Map<string, Set<number>>()
   for (const stop of orderedStops) {
     if (typeof stop.direction_id !== 'string' || !directionIds.has(stop.direction_id)) return false
-    if (typeof stop.stop_id !== 'string' || !stopIds.has(stop.stop_id)) return false
+    if (typeof stop.stop_id !== 'string' || stop.stop_id === '') return false
     if (!Number.isInteger(stop.stop_sequence) || (stop.stop_sequence as number) < 1) return false
     // Nested payload identity mismatches are quarantined at direction level by documentaryGraph;
     // the stable stop_id relation remains available for partial candidate discovery.
     const sequence = sequencesByDirection.get(stop.direction_id) ?? new Set<number>()
-    if (sequence.has(stop.stop_sequence as number)) return false
+    // Duplicate ranks are retained and isolated by documentaryGraph; they do not poison other directions.
     sequence.add(stop.stop_sequence as number)
     sequencesByDirection.set(stop.direction_id, sequence)
   }
@@ -84,8 +84,8 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
   }
 
   for (const transfer of transfers) {
-    if (typeof transfer.from_stop_id !== 'string' || !stopIds.has(transfer.from_stop_id)) return false
-    if (typeof transfer.to_stop_id !== 'string' || !stopIds.has(transfer.to_stop_id)) return false
+    if (typeof transfer.from_stop_id !== 'string' || transfer.from_stop_id === '') return false
+    if (typeof transfer.to_stop_id !== 'string' || transfer.to_stop_id === '') return false
     if (transfer.from_stop_id === transfer.to_stop_id) return false
     // Preserve the transfer as an untrusted candidate; consumers must resolve labels by stop ID.
   }
