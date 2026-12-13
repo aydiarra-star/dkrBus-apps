@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { answerMobilityKnowledge, setRemoteCandidateLines, setRemoteMobilityGraph, type BusLine, type RemoteMobilityGraph } from './mobilityKnowledge'
 import { documentaryDirections } from './documentaryGraph'
 import { refreshSupabaseGraph } from './supabaseGraph'
+import { hasValidMobilityGraphRelations } from './mobilityGraphIntegrity'
 
 afterEach(() => {
   setRemoteMobilityGraph(null)
@@ -95,7 +96,14 @@ describe('documentary direction sequence gate', () => {
 
     const mismatched = graphFor()
     mismatched.ordered_line_stops[1].stop!.id = 'another-stop'
-    expect(documentaryDirections(mismatched, 'ddd-line')[0]).toMatchObject({ valid: false, stops: [] })
+    // One ambiguous call is quarantined; it must not discard the whole snapshot.
+    expect(hasValidMobilityGraphRelations(mismatched)).toBe(true)
+    expect(documentaryDirections(mismatched, 'ddd-line')[0]).toMatchObject({
+      valid: false,
+      calculable: false,
+      missingSequences: [2],
+      stops: [],
+    })
   })
 
   it('does not expose a candidate line when its sequence is incomplete', async () => {
