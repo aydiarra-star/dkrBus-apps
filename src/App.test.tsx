@@ -1195,7 +1195,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
     expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(2)
-    expect(document.querySelector('.reference-brt .network-reference-frequency')?.textContent).toContain('6 min du lundi au samedi')
+    expect(document.querySelector('.reference-brt .network-reference-frequency')?.textContent).toContain('6 min lun.–sam.')
     const readMinutes = (network: string) => {
       const value = document.querySelector(`.network-item-${network} .network-summary-passage strong`)?.textContent ?? ''
       expect(value).toMatch(/^\d+ min$/)
