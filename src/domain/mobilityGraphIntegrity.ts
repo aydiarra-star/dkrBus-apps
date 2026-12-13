@@ -79,7 +79,8 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
     if (typeof stop.direction_id !== 'string' || !directionIds.has(stop.direction_id)) return false
     if (typeof stop.stop_id !== 'string' || !stopIds.has(stop.stop_id)) return false
     if (!Number.isInteger(stop.stop_sequence) || (stop.stop_sequence as number) < 1) return false
-    if (!hasMatchingNestedStop(stop.stop, stop.stop_id)) return false
+    // Nested payload identity mismatches are quarantined at direction level by documentaryGraph;
+    // the stable stop_id relation remains available for partial candidate discovery.
     const sequence = sequencesByDirection.get(stop.direction_id) ?? new Set<number>()
     if (sequence.has(stop.stop_sequence as number)) return false
     sequence.add(stop.stop_sequence as number)
@@ -94,8 +95,7 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
     if (typeof transfer.from_stop_id !== 'string' || !stopIds.has(transfer.from_stop_id)) return false
     if (typeof transfer.to_stop_id !== 'string' || !stopIds.has(transfer.to_stop_id)) return false
     if (transfer.from_stop_id === transfer.to_stop_id) return false
-    if (!hasMatchingNestedStop(transfer.from_stop, transfer.from_stop_id)) return false
-    if (!hasMatchingNestedStop(transfer.to_stop, transfer.to_stop_id)) return false
+    // Preserve the transfer as an untrusted candidate; consumers must resolve labels by stop ID.
   }
 
   if (!Array.isArray(memberships)) return false
