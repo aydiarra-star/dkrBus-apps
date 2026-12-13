@@ -63,7 +63,6 @@ describe('documentary direction sequence gate', () => {
       valid: false,
       stops: ['Dakar', 'Colobane', 'Rufisque'],
       stopIds: ['ddd-stop-1', 'ddd-stop-2', 'ddd-stop-3'],
-      valid: false,
     })
   })
 
@@ -127,6 +126,53 @@ describe('documentary direction sequence gate', () => {
     expect(result.candidateLines).toHaveLength(4)
     expect(result.candidateLines?.filter((line) => line.network === 'ddd')).toHaveLength(2)
   })
+  it('keeps a snapshot when one nested stop identity is inconsistent', async () => {
+    const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
+    payloads[0].ordered_line_stops[1].stop!.id = 'wrong-nested-id'
+    const fetcher = (async (input: RequestInfo | URL) => {
+      const network = new URL(input.toString()).searchParams.get('network')
+      return Response.json(payloads.find((item) => item.networks[0].code === network)!)
+    }) as typeof fetch
+
+    const result = await refreshSupabaseGraph(
+      { endpoint: 'https://example.org/graph', publishableKey: 'test-key' },
+      fetcher,
+    )
+    expect(result.ok).toBe(true)
+    expect(result.networks).toBe(3)
+    expect(result.candidateLines?.some((line) => line.network === 'ddd' && line.waypoints.length === 0)).toBe(true)
+  })
+
+  it('resolves candidate transfer labels by canonical stop IDs, not mismatched nested labels', () => {
+    const candidate = {
+      network: 'ddd',
+      code: '999',
+      origin: 'Dakar',
+      destination: 'Rufisque',
+      waypoints: [],
+      sourceUrl: 'https://example.org/source',
+      detailSourceUrl: 'https://example.org/source',
+      consultedAt: '',
+      publishedAt: null,
+      note: 'Fiche candidate de test.',
+    } as BusLine
+    const graph = graphFor()
+    graph.transfers.push({
+      id: 'candidate-transfer',
+      from_stop_id: 'ddd-stop-1',
+      to_stop_id: 'ddd-stop-3',
+      walking_distance_m: 250,
+      status: 'candidate',
+      from_stop: { id: 'wrong-id', canonical_name: 'Nom imbriqué erroné' },
+      to_stop: { id: 'ddd-stop-3', canonical_name: 'Nom imbriqué destination' },
+    })
+    setRemoteCandidateLines([candidate])
+    setRemoteMobilityGraph(graph)
+    const reply = answerMobilityKnowledge('correspondance DDD 999')?.text ?? ''
+    expect(reply).toContain('Dakar ↔ Rufisque')
+    expect(reply).not.toContain('Nom imbriqué erroné')
+  })
+
   it('keeps partial stop fragments and independent frequency candidates visible', () => {
     const candidate = {
       network: 'ddd',
