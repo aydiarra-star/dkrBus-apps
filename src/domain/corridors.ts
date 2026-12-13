@@ -123,9 +123,9 @@ export const CORRIDOR_NETWORKS: Record<CorridorNetworkId, CorridorNetwork> = {
     id: 'brt',
     label: 'BRT (SunuBRT)',
     operator: 'Dakar Mobilité (CETUD)',
-    description: 'Bus à haut niveau de service Petersen ↔ Préfecture de Guédiawaye — 18,3 km, 23 stations.',
+    description: 'Bus à haut niveau de service Petersen ↔ Préfecture de Guédiawaye — 18,3 km ; 21 stations voyageurs annoncées et 23 points d’infrastructure référencés.',
     provenance:
-      'Stations : référence CETUD / sunubrt.sn (23 stations entre Petersen – Papa Gueye Fall et la Préfecture de Guédiawaye). Le projet consigne des coordonnées et identifiants de nœuds OpenStreetMap de la relation B1 (19961937/19961993, network=SunuBRT) ; leur date de vérification externe n’est pas documentée. Tracé : liaison des arrêts dans l’ordre de desserte, pas le tracé métrique des voies.',
+      'La fiche opérateur annonce 21 stations entre la Préfecture de Guédiawaye et Papa Gueye Fall. Le référentiel du projet conserve 23 points d’infrastructure issus des relations OpenStreetMap B1 (19961937/19961993, network=SunuBRT) ; ils ne constituent pas une liste de 23 arrêts voyageurs actifs. Tracé : liaison des points dans l’ordre de la relation, pas le tracé métrique des voies.',
   },
   ddd: {
     id: 'ddd',
@@ -279,8 +279,8 @@ export const CORRIDOR_LINES: readonly CorridorLine[] = [
     shortName: 'B1',
     // La presse récente annonce « 21 stations desservies » par la B1 sans
     // nommer les arrêts écartés ; la relation OpenStreetMap B1 (network=SunuBRT)
-    // et la modélisation « omnibus » retiennent, elles, les 23 stations du
-    // corridor. Aucun arrêt n'est retiré sur une base non nommée : l'écart
+    // et la modélisation « omnibus » retiennent, elles, 23 points d’infrastructure du
+    // corridor. Aucun point n'est retiré sur une base non nommée : l'écart
     // reste signalé ici plutôt que deviné.
     longName: 'Petersen – Papa Gueye Fall ↔ Préfecture de Guédiawaye (omnibus)',
     color: MOBILITY_PALETTE.brt.core,
