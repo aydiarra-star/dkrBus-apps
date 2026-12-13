@@ -4,6 +4,8 @@ type Direction = RemoteMobilityGraph['directions'][number]
 
 export type DocumentaryIssue =
   | 'sequence_gap'
+  | 'duplicate_sequence'
+  | 'unknown_stop_reference'
   | 'missing_stop_label'
   | 'nested_stop_identity_mismatch'
   | 'reverse_derived'
@@ -68,18 +70,26 @@ export function documentaryDirections(
       const stops: string[] = []
       for (const row of ordered) {
         stopIds.push(row.stop_id)
+        const duplicateRank = (sequenceCounts.get(row.stop_sequence) ?? 0) > 1
         if (previousSequence !== undefined && row.stop_sequence !== previousSequence + 1) {
-          issues.push('sequence_gap')
+          if (row.stop_sequence !== previousSequence) issues.push('sequence_gap')
           if (segment.length) segments.push(segment)
           segment = []
         }
         const nestedMismatch = row.stop != null && row.stop.id !== row.stop_id
         const name = nestedMismatch ? references.get(row.stop_id) : (row.stop?.canonical_name ?? references.get(row.stop_id))
+        if (!references.has(row.stop_id)) issues.push('unknown_stop_reference')
         if (nestedMismatch) issues.push('nested_stop_identity_mismatch')
         if (typeof name === 'string' && name.trim()) {
           const clean = name.trim()
           stops.push(clean)
-          segment.push(clean)
+          if (duplicateRank) {
+            if (segment.length) segments.push(segment)
+            segments.push([clean])
+            segment = []
+          } else {
+            segment.push(clean)
+          }
         } else {
           issues.push('missing_stop_label')
           if (segment.length) segments.push(segment)
