@@ -261,7 +261,9 @@ function graphSupplement(line: BusLine, text: string): string {
     const transfers = remoteMobilityGraph.transfers.filter((item) =>
       stopIds.has(item.from_stop_id) || stopIds.has(item.to_stop_id)
     )
-    const referenceNames = new Map(remoteMobilityGraph.reference_stops.map((stop) => [stop.id, stop.canonical_name]))
+    const referenceNames = new Map(remoteMobilityGraph.reference_stops
+      .filter((stop) => typeof stop.canonical_name === 'string' && stop.canonical_name.trim())
+      .map((stop) => [stop.id, stop.canonical_name]))
     const sharedText = shared.slice(0, 8).map((item) =>
       `${item.canonical_name ?? referenceNames.get(item.stop_id) ?? item.stop_id} (${item.network_codes.join('/')})`
     )
