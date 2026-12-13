@@ -9,7 +9,7 @@ describe.each(['DDD', 'AFTU'] as const)('affichage compact %s', network => {
   it('conserve une seule affiche fixe avec le prochain compte à rebours, les arcs verts uniquement pendant le service, sans secondes', async () => {
     const now = Date.parse('2026-12-06T12:00:00Z')
     const weekdays = Array.from({ length: 7 }, () => []) as [number, string, string, string][][]
-    const firstDeparture = network === 'DDD' ? 5 * 3600 + 30 * 60 : 6 * 3600
+    const firstDeparture = 4 * 3600 + 45 * 60
     weekdays[6] = [
       [firstDeparture, '16B', 'Premier départ', 'route-16b'],
       [12 * 3600 + 15 * 60, '16B', 'Gare Palais', 'route-16b'],
@@ -45,7 +45,7 @@ describe.each(['DDD', 'AFTU'] as const)('affichage compact %s', network => {
     const [startHour, startMinute] = start.split(':').map(Number)
     const [endHour, endMinute] = end.split(':').map(Number)
     weekdays[6] = [
-      [startHour * 3600 + startMinute * 60, '16B', 'Départ réseau', 'route-16b'],
+      [4 * 3600 + 45 * 60, '16B', 'Départ candidat antérieur à la plage réseau', 'route-16b'],
       [12 * 3600 + 15 * 60, '73', 'Gare Palais', 'route-73'],
       [endHour * 3600 + endMinute * 60, '16B', 'Dernier passage', 'route-16b'],
     ]
