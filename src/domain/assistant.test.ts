@@ -4,11 +4,13 @@ import { answerAssistant, extractJourneyRequest, getAssistantCountdownMinutes, t
 const CONTEXT: AssistantContext = { publishedAvailable: false, adminOnline: true }
 
 describe('assistant mobilité', () => {
-  it('maîtrise les 23 stations BRT et les 14 gares TER', () => {
+  it('distingue les 21 stations BRT annoncées des 23 points d’infrastructure et des 14 gares TER', () => {
     const brt = answerAssistant('Quelles sont les stations du BRT ?', CONTEXT)
     expect(brt).toContain('21')
     expect(brt).toContain('Préfecture de Guédiawaye')
-    expect(brt).toContain('Petersen')
+    expect(brt).toContain('Papa Gueye Fall')
+    expect(brt).toContain('23 points d’infrastructure')
+    expect(brt).not.toContain('23 arrêts déclarés')
     const ter = answerAssistant('liste des gares TER', CONTEXT)
     expect(ter).toContain('14')
     expect(ter).toContain('Aéroport de Dakar – AIBD')
