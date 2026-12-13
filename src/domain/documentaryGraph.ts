@@ -59,6 +59,7 @@ export function documentaryDirections(
         ? 'reverse_derived' : 'not_source_documented')
       if (direction.status !== 'candidate' && direction.status !== 'verified') issues.push('unsupported_status')
       if (ordered.length < 2) issues.push('too_few_stops')
+      if (ordered.length && ordered[0].stop_sequence !== 1) issues.push('sequence_gap')
 
       const segments: string[][] = []
       let segment: string[] = []
