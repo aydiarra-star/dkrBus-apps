@@ -189,6 +189,9 @@ function graphDirectionsFor(line: BusLine) {
     direction: entry.direction,
     stops: entry.stops,
     stopIds: entry.stopIds,
+    segments: entry.segments,
+    missingSequences: entry.missingSequences,
+    calculable: entry.calculable,
     valid: entry.valid,
   }))
 }
@@ -225,22 +228,21 @@ function graphSupplement(line: BusLine, text: string): string {
 
   if (asksStops) {
     const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens|aller retour/.test(text)
-    const stopLines = details.flatMap(({ direction, stops, valid }) => {
+    const stopLines = details.flatMap(({ direction, stops, segments, missingSequences, valid, calculable }) => {
       const isReturn = isReturnDirection(direction.direction_code, direction.direction_method)
       if (returnOnly && !isReturn) return []
-      if (!valid) return []
       // La fiche locale validée reste prioritaire pour son sens aller.
       if (line.waypoints.length && !isReturn) return []
-      if (!stops.length) return []
       const label = isReturn ? 'Retour' : /outbound|aller/i.test(direction.direction_code) ? 'Aller' : direction.direction_code
-      const status = direction.status === 'verified' ? 'validé' : 'à confirmer'
-      const method = /reverse/i.test(direction.direction_method ?? '') ? ' — ordre inverse de référence' : ''
-      return [`${label} (${status}${method}) : ${stops.join(' → ')}`]
+      const status = valid ? (direction.status === 'verified' ? 'vérifié' : 'documenté, à confirmer') : 'candidat partiel'
+      const method = /reverse|derived/i.test(direction.direction_method ?? '') ? ' — sens inverse candidat, non certifié' : ''
+      if (valid && stops.length) return [`${label} (${status}${method}) : ${stops.join(' → ')}`]
+      if (!calculable) return []
+      const partial = segments.map((segment) => segment.stops.join(' → ')).join(' … ')
+      const gaps = missingSequences.length ? ` ; rang(s) manquant(s) : ${missingSequences.join(', ')}` : ''
+      return [`${label} (${status}${method}) : ${partial}${gaps}. Les segments ne sont pas raccordés entre eux.`]
     })
-    if (stopLines.length) sections.push(`Séquences d’arrêts du graphe central :\n${stopLines.join('\n')}`)
-    if (details.some((item) => isReturnDirection(item.direction.direction_code, item.direction.direction_method) && !item.valid)) {
-      sections.push('Sens retour masqué : sa séquence n’est pas complète et indépendamment documentée. Elle ne sera pas présentée comme un itinéraire.')
-    }
+    if (stopLines.length) sections.push(`Séquences et segments candidats du graphe central :\n${stopLines.join('\n')}`)
   }
 
   if (asksFrequency) {
@@ -254,7 +256,7 @@ function graphSupplement(line: BusLine, text: string): string {
   }
 
   if (asksTransfer) {
-    const stopIds = new Set(details.filter((item) => item.valid).flatMap(({ stopIds }) => stopIds))
+    const stopIds = new Set(details.flatMap((item) => item.valid ? item.stopIds : item.segments.flatMap((segment) => segment.stopIds)))
     const shared = remoteMobilityGraph.stop_network_memberships.filter((item) =>
       stopIds.has(item.stop_id) && item.network_codes.length > 1
     )
