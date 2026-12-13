@@ -533,12 +533,24 @@ function busRouteReply(question: string, networks: string[]): KnowledgeReply | n
       const isReturn = isReturnDirection(item.direction.direction_code, item.direction.direction_method)
       // La fiche locale reste prioritaire pour le sens aller ; le graphe complète le retour.
       if (line.waypoints.length && !isReturn) continue
-      if (!item.valid || !item.stops.length) continue
-      sequences.push({
-        label: isReturn ? 'retour' : 'sens de référence',
-        stops: item.stops,
-        candidate: item.direction.status !== 'verified',
-      })
+      if (item.valid && item.stops.length) {
+        sequences.push({
+          label: isReturn ? 'retour' : 'sens de référence',
+          stops: item.stops,
+          candidate: item.direction.status !== 'verified',
+        })
+      } else {
+        // Each known contiguous segment is independently searchable. Never
+        // join two segments across a missing stop or sequence rank.
+        for (const segment of item.segments) {
+          if (segment.stops.length < 2) continue
+          sequences.push({
+            label: isReturn ? 'retour candidat partiel' : 'sens candidat partiel',
+            stops: segment.stops,
+            candidate: true,
+          })
+        }
+      }
     }
     if (!sequences.length) sequences.push({ label: 'terminus uniquement', stops: [line.origin, line.destination], candidate: true })
     return sequences.flatMap((sequence) => {
