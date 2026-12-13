@@ -2,18 +2,32 @@ import type { RemoteMobilityGraph } from './mobilityKnowledge'
 
 type Direction = RemoteMobilityGraph['directions'][number]
 
+export type DocumentaryIssue =
+  | 'sequence_gap'
+  | 'missing_stop_label'
+  | 'nested_stop_identity_mismatch'
+  | 'reverse_derived'
+  | 'not_source_documented'
+  | 'unsupported_status'
+  | 'too_few_stops'
+
 export interface DocumentaryDirection {
   direction: Direction
   isReturn: boolean
+  /** valid means independently documented and structurally complete. */
   valid: boolean
+  /** All individually named calls, not proof that adjacent calls are connected. */
   stops: string[]
   stopIds: string[]
+  /** Only contiguous, named fragments. Never join across a gap or unknown call. */
+  segments: string[][]
+  issues: DocumentaryIssue[]
 }
 
 /**
- * Builds a per-snapshot index of independently documented, contiguous stop
- * sequences. Invalid rows are rejected as a whole: missing labels are never
- * filtered out because doing so could join two non-adjacent calls.
+ * Indexes documented direction claims without discarding useful partial evidence.
+ * Invalid directions remain candidates, but their known calls are split into
+ * contiguous segments so a missing rank/name is never silently bridged.
  */
 const indexes = new WeakMap<RemoteMobilityGraph, Map<string, DocumentaryDirection[]>>()
 
@@ -40,27 +54,50 @@ export function documentaryDirections(
       const independentlyDocumented = direction.direction_method === 'source_documented'
         && !/reverse|derived/i.test(direction.direction_method ?? '')
         && !/reverse|derived/i.test(direction.direction_code)
-      const names = ordered.map((row) => {
-        if (!row.stop_id || (row.stop && row.stop.id !== row.stop_id)) return null
-        const name = row.stop?.canonical_name ?? references.get(row.stop_id)
-        return typeof name === 'string' && name.trim() ? name.trim() : null
-      })
-      const valid = independentlyDocumented
-        && (direction.status === 'candidate' || direction.status === 'verified')
-        && ordered.length >= 2
-        && ordered.every((row, position) =>
-          Number.isSafeInteger(row.stop_sequence)
-          && row.stop_sequence >= 1
-          && row.stop_sequence === ordered[0].stop_sequence + position,
-        )
-        && names.every((name): name is string => name !== null)
+      const issues: DocumentaryIssue[] = []
+      if (!independentlyDocumented) issues.push(/reverse|derived/i.test(direction.direction_method ?? direction.direction_code)
+        ? 'reverse_derived' : 'not_source_documented')
+      if (direction.status !== 'candidate' && direction.status !== 'verified') issues.push('unsupported_status')
+      if (ordered.length < 2) issues.push('too_few_stops')
 
+      const segments: string[][] = []
+      let segment: string[] = []
+      let previousSequence: number | undefined
+      const stopIds: string[] = []
+      const stops: string[] = []
+      for (const row of ordered) {
+        stopIds.push(row.stop_id)
+        if (previousSequence !== undefined && row.stop_sequence !== previousSequence + 1) {
+          issues.push('sequence_gap')
+          if (segment.length) segments.push(segment)
+          segment = []
+        }
+        const nestedMismatch = row.stop != null && row.stop.id !== row.stop_id
+        const name = nestedMismatch ? references.get(row.stop_id) : (row.stop?.canonical_name ?? references.get(row.stop_id))
+        if (nestedMismatch) issues.push('nested_stop_identity_mismatch')
+        if (typeof name === 'string' && name.trim()) {
+          const clean = name.trim()
+          stops.push(clean)
+          segment.push(clean)
+        } else {
+          issues.push('missing_stop_label')
+          if (segment.length) segments.push(segment)
+          segment = []
+        }
+        previousSequence = row.stop_sequence
+      }
+      if (segment.length) segments.push(segment)
+
+      const uniqueIssues = [...new Set(issues)]
+      const valid = uniqueIssues.length === 0
       const entry: DocumentaryDirection = {
         direction,
         isReturn,
         valid,
-        stops: valid ? names : [],
-        stopIds: valid ? ordered.map((row) => row.stop_id) : [],
+        stops,
+        stopIds,
+        segments,
+        issues: uniqueIssues,
       }
       const group = index.get(direction.line_id) ?? []
       group.push(entry)
