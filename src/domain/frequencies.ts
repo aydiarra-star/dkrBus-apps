@@ -66,6 +66,8 @@ export interface NetworkReferenceData {
   gieCount: number | null
   serviceStart: string
   serviceEnd: string
+  /** Optional UI-only ceiling; does not rewrite the operator's published reference window. */
+  displayServiceEnd?: string
   serviceWindow: string
   frequencyStatus: FrequencyStatus
   frequencyLabel: string
@@ -281,6 +283,7 @@ export const NETWORK_REFERENCE_DATA: Readonly<Record<ReferenceNetworkId, Network
     gieCount: 14,
     serviceStart: '06:00',
     serviceEnd: '21:00',
+    displayServiceEnd: '22:50',
     serviceWindow: '06:00–21:00 · référence CETUD',
     frequencyStatus: 'UNKNOWN',
     frequencyLabel: 'Intervalle moyen partagé : 11,6 min · créneau projeté : 12 min',
