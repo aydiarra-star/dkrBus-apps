@@ -10,24 +10,15 @@ import {
 } from './frequencies'
 
 describe('références officielles de fréquence', () => {
-  it('enregistre le BRT B1 à six minutes sans le confondre avec un prochain passage', () => {
-    const [brt] = OFFICIAL_REFERENCE_FREQUENCIES.brt
-    expect(brt).toMatchObject({
-      status: 'OFFICIAL_REFERENCE',
-      headwayMinutes: 6,
-      serviceStart: '06:00',
-      serviceEnd: '21:00',
-      scope: 'B1 · Guédiawaye ↔ Petersen · 23 stations',
+  it('n’expose aucune fréquence ou amplitude BRT tant que la source officielle n’est pas vérifiée', () => {
+    expect(OFFICIAL_REFERENCE_FREQUENCIES.brt).toEqual([])
+    expect(NETWORK_REFERENCE_DATA.brt).toMatchObject({
+      frequencyStatus: 'UNKNOWN',
+      frequencyLabel: 'Fréquence non vérifiée',
+      serviceWindow: 'Amplitude horaire à confirmer',
+      officialFrequencies: [],
+      source: { authority: 'CETUD', sourceUrl: 'https://www.sunubrt.sn', verifiedAt: null, verificationStatus: 'UNVERIFIED_IN_REPOSITORY' },
     })
-    expect(brt.days).toEqual(['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'])
-    expect(brt.source).toMatchObject({
-      authority: 'CETUD',
-      sourceUrl: 'https://www.sunubrt.sn',
-      verifiedAt: null,
-      verificationStatus: 'UNVERIFIED_IN_REPOSITORY',
-    })
-    expect(formatFrequencyPeriod(brt)).toContain('06:00–21:00 · 6 min')
-    expect(brt.label).toBe('Toutes les 6 minutes')
   })
 
   it('distingue les fréquences TER par segment et par jour', () => {
