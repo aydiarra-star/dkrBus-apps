@@ -10,12 +10,19 @@ export const phaseOneService: Service = {
     weekdays: f.days.map(d => weekdays.indexOf(d)), holidays: f.appliesToPublicHolidays ? 'include' : f.excludesPublicHolidays ? 'exclude' : 'as-weekday',
   })),
 }
-// Scoped to passenger routing. The existing BRT display/grid is frozen.
+// B1 reprend la grille détaillée publiée par l'opérateur. Le guide général
+// annonce une cadence dominicale différente : la divergence est documentée
+// dans frequencies.ts et la fiche détaillée B1 sert ici de référence de calcul.
 const weekday: FrequencyWindow = { start: 6 * 3600, end: 21 * 3600, every: 360, weekdays: [1,2,3,4,5,6], holidays: 'exclude' }
 export function brtService(line: 'B1' | 'B2'): Service {
-  return { kind: 'frequency', source: `Référence de calcul ${line} · mission Dakar Bus du 18/11/2026`,
-    windows: line === 'B2' ? [weekday] : [weekday,
-      { start: 6 * 3600, end: 11 * 3600, every: 600, weekdays: [0], holidays: 'include' },
-      { start: 11 * 3600, end: 21 * 3600, every: 420, weekdays: [0], holidays: 'include' },
-    ] }
+  const windows: FrequencyWindow[] = line === 'B2'
+    ? [weekday]
+    : OFFICIAL_REFERENCE_FREQUENCIES.brt.map(frequency => ({
+      start: seconds(frequency.serviceStart),
+      end: seconds(frequency.serviceEnd),
+      every: frequency.headwayMinutes * 60,
+      weekdays: frequency.days.map(day => weekdays.indexOf(day)),
+      holidays: frequency.appliesToPublicHolidays ? 'include' : frequency.excludesPublicHolidays ? 'exclude' : 'as-weekday',
+    }))
+  return { kind: 'frequency', source: `Fiche opérateur ${line} · SunuBRT`, windows }
 }
