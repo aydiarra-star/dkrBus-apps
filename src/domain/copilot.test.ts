@@ -310,6 +310,8 @@ describe('copilote wolof : questions locales comprises et réponses calculées',
     expect(fare).toMatch(/amul bu ñu publié/)
     const frequency = ask('Ñaata la fréquence BRT ?').reply.text
     expect(frequency).toContain('6 minit')
+    expect(frequency).toContain('10 minit')
+    expect(frequency).toContain('7 minit')
     expect(frequency).toMatch(/amul fii|du temps réel/)
   })
 
