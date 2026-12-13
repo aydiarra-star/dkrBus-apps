@@ -575,7 +575,7 @@ function wolofIntentReply(question: string, context: AssistantContext, memory: C
       if (target === 'brt') {
         const [weekday, sundayMorning, sundayAfternoon] = OFFICIAL_REFERENCE_FREQUENCIES.brt
         return {
-          text: `BRT B1 bi am na 21 stations ci Guédiawaye ak Petersen, 06:00–21:00. Fréquence bi : ${weekday.headwayMinutes} minit lundi ba samedi ; dimanche ak jours fériés, ${sundayMorning.headwayMinutes} minit 06:00–11:00, topp ${sundayAfternoon.headwayMinutes} minit 11:00–21:00. Loolu fréquence publiée la, du heure de passage bu prochain bus, du itime réel.`,
+          text: `BRT B1 bi am na 21 stations ci Guédiawaye ak Petersen, 06:00–21:00. Fréquence bi : ${weekday.headwayMinutes} minit lundi ba samedi ; dimanche ak jours fériés, ${sundayMorning.headwayMinutes} minit 06:00–11:00, topp ${sundayAfternoon.headwayMinutes} minit 11:00–21:00. Loolu fréquence publiée la, du heure de passage bu prochain bus, du temps réel.`,
           language: 'wo',
         }
       }
