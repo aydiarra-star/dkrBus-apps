@@ -324,8 +324,10 @@ export function linesForStop(stopId: string): ReferentialLine[] {
 }
 
 /**
- * Arrêts desservis entre deux arrêts d'une même ligne, dans le sens demandé.
- * Renvoie null si les deux arrêts ne sont pas sur la ligne (rien n'est deviné).
+ * Arrêts entre deux points d'une ligne, dans l'ordre de déplacement demandé.
+ * Le sens inversé est généré comme ITINÉRAIRE CANDIDAT à explorer, pas comme
+ * preuve d'une fiche retour opérée. La validation directionnelle reste séparée.
+ * Renvoie null uniquement si les arrêts ne figurent pas sur cette ligne.
  */
 export function stopsBetween(line: ReferentialLine, fromStopId: string, toStopId: string): ReferentialStop[] | null {
   const fromIndex = line.stopIds.indexOf(fromStopId)
