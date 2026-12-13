@@ -28,14 +28,14 @@ function graphFor(network: 'ddd' | 'aftu' | 'tata' = 'ddd', method = 'source_doc
       destination_label: 'Rufisque',
     }],
     ordered_line_stops: [
-      { id: 'call-1', direction_id: directionId, stop_id: 'stop-1', stop_sequence: 1, stop: { id: 'stop-1', canonical_name: 'Dakar' } },
-      { id: 'call-2', direction_id: directionId, stop_id: 'stop-2', stop_sequence: 2, stop: { id: 'stop-2', canonical_name: 'Colobane' } },
-      { id: 'call-3', direction_id: directionId, stop_id: 'stop-3', stop_sequence: 3, stop: { id: 'stop-3', canonical_name: 'Rufisque' } },
+      { id: `${network}-call-1`, direction_id: directionId, stop_id: `${network}-stop-1`, stop_sequence: 1, stop: { id: `${network}-stop-1`, canonical_name: 'Dakar' } },
+      { id: `${network}-call-2`, direction_id: directionId, stop_id: `${network}-stop-2`, stop_sequence: 2, stop: { id: `${network}-stop-2`, canonical_name: 'Colobane' } },
+      { id: `${network}-call-3`, direction_id: directionId, stop_id: `${network}-stop-3`, stop_sequence: 3, stop: { id: `${network}-stop-3`, canonical_name: 'Rufisque' } },
     ],
     reference_stops: [
-      { id: 'stop-1', canonical_name: 'Dakar' },
-      { id: 'stop-2', canonical_name: 'Colobane' },
-      { id: 'stop-3', canonical_name: 'Rufisque' },
+      { id: `${network}-stop-1`, canonical_name: 'Dakar' },
+      { id: `${network}-stop-2`, canonical_name: 'Colobane' },
+      { id: `${network}-stop-3`, canonical_name: 'Rufisque' },
     ],
     stop_network_memberships: [],
     service_patterns: [],
@@ -52,7 +52,7 @@ describe('documentary direction sequence gate', () => {
       valid: true,
       isReturn: false,
       stops: ['Dakar', 'Colobane', 'Rufisque'],
-      stopIds: ['stop-1', 'stop-2', 'stop-3'],
+      stopIds: ['ddd-stop-1', 'ddd-stop-2', 'ddd-stop-3'],
     })
   })
 
@@ -75,7 +75,7 @@ describe('documentary direction sequence gate', () => {
   it('rejects a missing stop name and a mismatched nested stop identity', () => {
     const missing = graphFor()
     missing.ordered_line_stops[1].stop = null
-    missing.reference_stops = missing.reference_stops.filter((stop) => stop.id !== 'stop-2')
+    missing.reference_stops = missing.reference_stops.filter((stop) => stop.id !== 'ddd-stop-2')
     expect(documentaryDirections(missing, 'ddd-line')[0]).toMatchObject({ valid: false, stops: [] })
 
     const mismatched = graphFor()
