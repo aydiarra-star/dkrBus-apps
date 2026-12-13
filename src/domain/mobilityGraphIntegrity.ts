@@ -98,7 +98,7 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
       || !stopIds.has(membership.stop_id) || membershipStopIds.has(membership.stop_id)) return false
     const referenceStop = referenceStopById.get(membership.stop_id)
     // Validate each source membership before mergeGraphs can hide a later conflict.
-    if (membership.canonical_name != null && membership.canonical_name !== referenceStop?.canonical_name) return false
+    if (membership.canonical_name != null && referenceStop?.canonical_name && membership.canonical_name !== referenceStop.canonical_name) return false
     membershipStopIds.add(membership.stop_id)
   }
 
@@ -160,7 +160,7 @@ export function hasValidMergedMobilityMemberships(graph: unknown): boolean {
     if (!isRow(membership) || typeof membership.stop_id !== 'string') return false
     const stop = stopById.get(membership.stop_id)
     if (!stop) return false
-    if (membership.canonical_name != null && membership.canonical_name !== stop.canonical_name) return false
+    if (membership.canonical_name != null && stop.canonical_name && membership.canonical_name !== stop.canonical_name) return false
     if (typeof membership.has_geolocation !== 'boolean'
       || typeof membership.physical_interchange_verified !== 'boolean'
       || typeof membership.interchange_status !== 'string') return false
