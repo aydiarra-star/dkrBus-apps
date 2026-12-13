@@ -285,11 +285,13 @@ export const CORRIDOR_LINES: readonly CorridorLine[] = [
     longName: 'Petersen – Papa Gueye Fall ↔ Préfecture de Guédiawaye (omnibus)',
     color: MOBILITY_PALETTE.brt.core,
     stopIds: BRT_STOPS.map((stop) => stop.id),
-    headwayMin: maxOfficialHeadway(OFFICIAL_REFERENCE_FREQUENCIES.brt),
+    // Le routeur n'a pas le jour/heure de départ pour appliquer la grille
+    // BRT variable : conserver un repli prudent, explicitement estimatif.
+    headwayMin: 12,
     frequencyStatus: 'UNKNOWN',
     frequencySource: FREQUENCY_SOURCES.brt,
-    officialFrequencies: OFFICIAL_REFERENCE_FREQUENCIES.brt,
-    serviceWindow: 'Amplitude et fréquence à confirmer',
+    officialFrequencies: [],
+    serviceWindow: '06:00–21:00 · amplitude publiée ; fréquence variable',
     speedKph: REFERENCE_COMMERCIAL_SPEED_KPH.brt,
     // Desserte annoncée du service semi-express B3 (SunuBRT, octobre 2025),
     // remise dans l’ordre de parcours Petersen → Guédiawaye.
