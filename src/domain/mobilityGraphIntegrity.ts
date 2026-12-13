@@ -14,14 +14,6 @@ function hasUniqueIds(rows: unknown, key = 'id'): rows is Row[] {
   return true
 }
 
-function hasMatchingNestedStop(value: unknown, expectedId: string): boolean {
-  if (value === undefined || value === null) return true
-  return isRow(value)
-    && value.id === expectedId
-    && typeof value.canonical_name === 'string'
-    && value.canonical_name.trim() !== ''
-}
-
 /**
  * Vérifie les relations internes d'un instantané avant toute fusion/cache.
  * Cette validation ne certifie ni les données publiées ni les correspondances :
