@@ -553,14 +553,13 @@ describe('structure en quatre piliers', () => {
     render(<App />)
 
     expect(screen.getByRole('region', { name: 'Réseaux de référence' })).toBeTruthy()
-    // Les résumés TER/BRT gardent leurs horloges ; aucune horloge globale pour les bus.
+    // Seul le TER a un prochain passage individuel calculable ; le BRT affiche sa fréquence publiée.
     expect(document.querySelectorAll('.network-summary-dot.is-referenced')).toHaveLength(5)
-    expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(2)
-    for (const network of ['ter', 'brt']) {
-      const passage = document.querySelector(`.network-item-${network} .network-summary-passage`)
-      expect(passage?.querySelector('strong')?.textContent).toMatch(/^\d+ min$/)
-      expect(passage?.querySelector('small')).toBeNull()
-    }
+    expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(1)
+    const terPassage = document.querySelector('.network-item-ter .network-summary-passage')
+    expect(terPassage?.querySelector('strong')?.textContent).toMatch(/^\d+ min$/)
+    expect(terPassage?.querySelector('small')).toBeNull()
+    expect(document.querySelector('.network-item-brt .network-summary-passage')?.textContent).toContain('Fréquence publiée')
     // DDD et le réseau unifié AFTU / TATA invitent à choisir un arrêt, sans phase réseau inventée.
     for (const network of ['ddd','aftu_tata']) {
       const passage = document.querySelector(`.network-item-${network} .network-summary-passage`)
@@ -690,9 +689,9 @@ describe('structure en quatre piliers', () => {
     fireEvent.submit(search.closest('form')!)
 
     expect(await screen.findByText(/assistant mobilité/i)).toBeTruthy()
-    // L’assistant énumère les 23 stations officielles, dans l’ordre.
-    expect(screen.getByText(/1\. Petersen – Papa Gueye Fall/)).toBeTruthy()
-    expect(screen.getByText(/23\. Préfecture de Guédiawaye/)).toBeTruthy()
+    // L’assistant distingue les 21 stations annoncées par l’opérateur des 23 points de référence.
+    expect(screen.getByText(/21 stations entre Guédiawaye et Petersen/)).toBeTruthy()
+    expect(screen.getByText(/23 points d’infrastructure/)).toBeTruthy()
 expect(screen.getByRole('button', { name: /rechercher mon itinéraire/i })).toBeTruthy()
 expect(screen.queryByRole('search')).toBeNull()
   })
@@ -1196,7 +1195,9 @@ describe('décomptes dynamiques de l’Explorer', () => {
     render(<App />)
     expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(1)
     expect(document.querySelector('.network-item-brt .network-summary-passage')?.textContent).toContain('Fréquence publiée')
-    expect(document.querySelector('.reference-brt .network-reference-frequency')?.textContent).toContain('6 min lun.–sam.')
+    fireEvent.click(document.querySelector('.network-item-brt .network-summary-header')!)
+    expect(document.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('6 min du lundi au samedi')
+    expect(document.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('10 min de 06:00 à 11:00')
     const readMinutes = (network: string) => {
       const value = document.querySelector(`.network-item-${network} .network-summary-passage strong`)?.textContent ?? ''
       expect(value).toMatch(/^\d+ min$/)
@@ -2234,7 +2235,7 @@ fireEvent.change(input, { target: { value: 'Trajet de Petersen à Rufisque' } })
     fireEvent.submit(input.closest('form')!)
     const panel = screen.getByRole('region', { name: /assistant mobilité/i })
     const log = within(panel).getByRole('log')
-    expect(await within(log).findByText(/fréquence officielle de référence du BRT/i)).toBeTruthy()
+    expect(await within(log).findByText(/fréquences publiées de la ligne B1/i)).toBeTruthy()
     expect(within(log).queryByText(/aucune heure de prochain passage fiable/i)).toBeTruthy()
   })
 
