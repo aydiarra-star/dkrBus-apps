@@ -35,6 +35,7 @@ describe('références officielles de fréquence', () => {
       frequencyStatus: 'SCHEDULED',
       frequencyLabel: '6 min lun.–sam. · 10 min (06–11) / 7 min (11–21) dimanches et jours fériés',
       serviceWindow: '06:00–21:00 · tous les jours',
+      stationCount: 21,
     })
   })
 
