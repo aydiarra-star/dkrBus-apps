@@ -88,7 +88,7 @@ function aftuDirections(r: PublicBusLineReference): BusBoardDirection[] {
       const origin = i === 0 ? s.outboundOrigin ?? from : s.inboundOrigin ?? to
       const destination = i === 0 ? s.outboundDestination ?? to : s.inboundDestination ?? from
       if (!grid || grid.line !== c || !pts?.length || grid.sourceUrl !== source || !origin || !destination) return pair[i]
-      const d = { ...direction('aftu', c, side, pts, 'arrêts', source, { week: sheetWeek(grid), originBasis: source, duration: i === 0 ? s.outboundDurationMinutes : s.inboundDurationMinutes }),
+      const d = { ...direction('aftu', c, side, pts, 'arrêts', source, { week: sheetWeek(grid, '22:50'), originBasis: source, duration: i === 0 ? s.outboundDurationMinutes : s.inboundDurationMinutes }),
         from: origin, to: destination, directionPage: source }
       return c === '73' ? thiaroyeCheckpoints(d) : d
     })
