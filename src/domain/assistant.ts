@@ -141,6 +141,9 @@ function whereToBoardReply(question: string, text: string, context: AssistantCon
       .map((stopId) => getCorridorStop(stopId!)?.name ?? stopId!)
     // Arrêts distincts : deux lignes qui partagent un arrêt ne le comptent pas deux fois.
     const stopCount = new Set(lines.flatMap((line) => [...line.stopIds])).size
+    const countLabel = id === 'brt'
+      ? `${stopCount} points d’infrastructure référencés`
+      : `${stopCount} arrêts déclarés`
     const frequency = id === 'brt' || id === 'ter'
       ? officialFrequencyAnswer(id)
       : (() => {
@@ -150,7 +153,7 @@ function whereToBoardReply(question: string, text: string, context: AssistantCon
           : `${reference.operator} : fréquence par ligne non publiée dans cette mémoire.`
       })()
     const access = lines.length > 0
-      ? `${lines.length} ligne${lines.length > 1 ? 's' : ''} de référence, ${stopCount} arrêts déclarés — accès et quai à vérifier.${termini.length > 0 ? ` Pôles principaux : ${termini.slice(0, 4).join(', ')}.` : ''}`
+      ? `${lines.length} ligne${lines.length > 1 ? 's' : ''} de référence, ${countLabel} — accès et quai à vérifier.${termini.length > 0 ? ` Pôles principaux : ${termini.slice(0, 4).join(', ')}.` : ''}`
       : 'Aucun tracé de référence pour ce réseau : impossible d’indiquer un point d’embarquement précis.'
     // Arrêts du réseau seulement : le point le plus proche de l'usager peut
     // appartenir à un autre réseau, ce n'est pas une réponse à la question posée.
