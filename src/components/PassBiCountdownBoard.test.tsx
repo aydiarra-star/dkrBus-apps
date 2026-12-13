@@ -37,7 +37,13 @@ describe.each(['DDD', 'AFTU'] as const)('affichage compact %s', network => {
     const openingAt = Date.parse(`2026-12-06T${start}:00Z`)
     const closingAt = Date.parse(`2026-12-06T${end}:00Z`)
     const weekdays = Array.from({ length: 7 }, () => []) as [number, string, string, string][][]
-    weekdays[6] = [[12 * 3600 + 15 * 60, '16B', 'Gare Palais', 'route-16b']]
+    const [startHour, startMinute] = start.split(':').map(Number)
+    const [endHour, endMinute] = end.split(':').map(Number)
+    weekdays[6] = [
+      [startHour * 3600 + startMinute * 60, '16B', 'Départ réseau', 'route-16b'],
+      [12 * 3600 + 15 * 60, '73', 'Gare Palais', 'route-73'],
+      [endHour * 3600 + endMinute * 60, '16B', 'Dernier passage', 'route-16b'],
+    ]
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ network, calendar_mode: 'ROLLING', time_semantics: 'SCHEDULED_ONLY', weekdays }),
