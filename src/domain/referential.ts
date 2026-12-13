@@ -43,6 +43,22 @@ export type VerificationLevel =
   | 'COMMUNITY'
   | 'UNVERIFIED'
 
+/**
+ * Preuve portée séparément par chaque propriété d'un arrêt.
+ * PUBLISHED signifie qu'une référence publiée est consignée, sans garantir
+ * une revérification actuelle. UNVERIFIED signifie qu'une valeur existe mais
+ * que sa preuve indépendante est insuffisante. UNKNOWN signifie que sa
+ * provenance n'est pas documentée. VERIFIED exige une vérification datée.
+ */
+export type PropertyEvidenceStatus = 'VERIFIED' | 'PUBLISHED' | 'UNVERIFIED' | 'UNKNOWN'
+
+export interface StopPropertyEvidence {
+  name: PropertyEvidenceStatus
+  coordinates: PropertyEvidenceStatus
+  sequence: PropertyEvidenceStatus
+  aliases: PropertyEvidenceStatus
+}
+
 export interface ReferentialSource {
   authority: string
   sourceUrl: string
@@ -96,7 +112,9 @@ export interface ReferentialStop {
   order: number
   aliases: readonly string[]
   note?: string
+  /** @deprecated Utiliser propertyEvidence : un statut global masque les preuves distinctes. */
   verification: VerificationLevel
+  propertyEvidence: StopPropertyEvidence
   source: ReferentialSource
 }
 
@@ -133,10 +151,13 @@ function fromFrequencySource(source: FrequencySource): ReferentialSource {
   }
 }
 
-export const REFERENTIAL_SOURCES: Readonly<Record<'ter' | 'brt' | 'cetud', ReferentialSource>> = {
+export const REFERENTIAL_SOURCES: Readonly<Record<'ter' | 'brt' | 'ddd' | 'aftu_tata' | 'cetud', ReferentialSource>> = {
   ter: fromFrequencySource(NETWORK_REFERENCE_DATA.ter.source),
   brt: fromFrequencySource(NETWORK_REFERENCE_DATA.brt.source),
-  cetud: fromFrequencySource(NETWORK_REFERENCE_DATA.ddd.source),
+  ddd: fromFrequencySource(NETWORK_REFERENCE_DATA.ddd.source),
+  aftu_tata: fromFrequencySource(NETWORK_REFERENCE_DATA.aftu_tata.source),
+  /** Alias historique conservé : CETUD est l'autorité de référence AFTU/TATA. */
+  cetud: fromFrequencySource(NETWORK_REFERENCE_DATA.aftu_tata.source),
 }
 
 export const REFERENTIAL_NETWORKS: readonly ReferentialNetwork[] = [
@@ -189,7 +210,7 @@ export const REFERENTIAL_NETWORKS: readonly ReferentialNetwork[] = [
       'Ampleur déclarée (38 lignes, ~400 bus) + 14 arrêts principaux de référence géolocalisés  en pointillés légers + pastilles pour éviter la surcharge carte.',
     missing:
       'Fréquences par ligne non publiées : pas de prochain passage temps réel, uniquement des repères géographiques légers.',
-    source: REFERENTIAL_SOURCES.cetud,
+    source: REFERENTIAL_SOURCES.ddd,
   },
   {
     id: 'aftu_tata',
@@ -222,7 +243,9 @@ export const REFERENTIAL_STOPS: readonly ReferentialStop[] = ALL_CORRIDOR_STOPS.
     ? REFERENTIAL_SOURCES.ter
     : networkId === 'brt'
       ? REFERENTIAL_SOURCES.brt
-      : REFERENTIAL_SOURCES.cetud
+      : networkId === 'ddd'
+        ? REFERENTIAL_SOURCES.ddd
+        : REFERENTIAL_SOURCES.aftu_tata
   return {
     id: stop.id,
     networkId,
@@ -233,7 +256,15 @@ export const REFERENTIAL_STOPS: readonly ReferentialStop[] = ALL_CORRIDOR_STOPS.
     order: stop.order,
     aliases: stop.aliases,
     ...(stop.note ? { note: stop.note } : {}),
-    verification: 'OFFICIAL_REFERENCE' as const,
+    // La valeur historique est conservée pour compatibilité, mais ne certifie
+    // plus globalement l'arrêt : chaque propriété expose sa preuve propre.
+    verification: 'UNVERIFIED' as const,
+    propertyEvidence: {
+      name: networkId === 'ter' || networkId === 'brt' || networkId === 'ddd' ? 'PUBLISHED' : 'UNVERIFIED',
+      coordinates: 'UNVERIFIED',
+      sequence: 'UNVERIFIED',
+      aliases: 'UNVERIFIED',
+    },
     source,
   }
 })

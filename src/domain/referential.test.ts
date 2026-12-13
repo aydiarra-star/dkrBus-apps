@@ -24,6 +24,21 @@ describe('référentiel central des mobilités', () => {
     expect(referentialConsistencyIssues()).toEqual([])
   })
 
+  it('distingue la preuve du nom, des coordonnées, de la séquence et des alias', () => {
+    const byId = Object.fromEntries(REFERENTIAL_STOPS.map((stop) => [stop.id, stop]))
+    expect(byId['ter-dakar'].propertyEvidence).toEqual({
+      name: 'PUBLISHED',
+      coordinates: 'UNVERIFIED',
+      sequence: 'UNVERIFIED',
+      aliases: 'UNVERIFIED',
+    })
+    expect(byId['brt-petersen'].propertyEvidence.coordinates).toBe('UNVERIFIED')
+    expect(byId['ddd-petersen'].propertyEvidence.name).toBe('PUBLISHED')
+    expect(byId['aftu-petersen'].propertyEvidence.name).toBe('UNVERIFIED')
+    expect(REFERENTIAL_STOPS.every((stop) => stop.verification === 'UNVERIFIED')).toBe(true)
+    expect(REFERENTIAL_STOPS.every((stop) => stop.propertyEvidence.coordinates !== 'VERIFIED')).toBe(true)
+  })
+
   it('regroupe AFTU et TATA dans un seul réseau de référence (pointillés légers)', () => {
     const byId = Object.fromEntries(REFERENTIAL_NETWORKS.map((network) => [network.id, network]))
     expect(byId.ter.integrationStatus).toBe('REFERENCE_NETWORK')
@@ -35,6 +50,14 @@ describe('référentiel central des mobilités', () => {
     expect(byId.aftu_tata.classification).toBe('MINIBUS')
     expect(byId.ddd.frequencyStatus).toBe('UNKNOWN')
     expect(byId.aftu_tata.frequencyStatus).toBe('UNKNOWN')
+  })
+
+  it('conserve la provenance propre à DDD et AFTU/TATA', () => {
+    const byId = Object.fromEntries(REFERENTIAL_STOPS.map((stop) => [stop.id, stop]))
+    expect(byId['ddd-petersen'].source.authority).toBe('DDD')
+    expect(byId['ddd-petersen'].source.sourceUrl).toContain('demdikk.sn')
+    expect(byId['aftu-petersen'].source.authority).toBe('CETUD')
+    expect(byId['aftu-petersen'].source.sourceUrl).toContain('cetud.sn')
   })
 
   it('retrouve un arrêt par nom, alias et variante orthographique', () => {
