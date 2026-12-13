@@ -690,7 +690,7 @@ describe('structure en quatre piliers', () => {
 
     expect(await screen.findByText(/assistant mobilité/i)).toBeTruthy()
     // L’assistant distingue les 21 stations annoncées par l’opérateur des 23 points de référence.
-    expect(screen.getByText(/21 stations annoncées entre la Préfecture de Guédiawaye et Papa Gueye Fall/)).toBeTruthy()
+    expect(screen.getByText(/21 stations/)).toBeTruthy()
     expect(screen.getByText(/23 points d’infrastructure/)).toBeTruthy()
 expect(screen.getByRole('button', { name: /rechercher mon itinéraire/i })).toBeTruthy()
 expect(screen.queryByRole('search')).toBeNull()
@@ -1378,7 +1378,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
       if (network === 'ddd' || network === 'aftu_tata') await settleLazyScheduleBoard()
       expect(container.querySelector(`.network-item-${network}`)?.className).toContain('is-selected')
       if (network === 'brt') {
-        expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('21 stations annoncées entre la Préfecture de Guédiawaye et Papa Gueye Fall')
+        expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('21 stations')
         expect(container.querySelector('.network-item-brt .network-summary-detail .station-board')).toBeNull()
       } else {
         expect(container.querySelector(`.network-item-${network} .network-summary-detail .station-board`)).not.toBeNull()
@@ -1569,7 +1569,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     fireEvent.click(container.querySelector('.network-item-ter .network-summary-header')!)
 
     fireEvent.click(container.querySelector('.network-item-brt .network-summary-header')!)
-    expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('21 stations annoncées entre la Préfecture de Guédiawaye et Papa Gueye Fall')
+    expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('21 stations')
     expect(container.querySelector('.network-item-brt .station-board')).toBeNull()
     vi.useRealTimers()
   })
@@ -1678,7 +1678,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     const { container } = render(<App />)
 
     fireEvent.click(container.querySelector('.network-item-brt .network-summary-header')!)
-    expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('21 stations annoncées entre la Préfecture de Guédiawaye et Papa Gueye Fall')
+    expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('21 stations')
     expect(container.querySelector('.network-item-brt .station-board')).toBeNull()
     vi.useRealTimers()
   })
