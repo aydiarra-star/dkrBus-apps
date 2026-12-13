@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { formatPassageCountdown } from '../domain/headways'
 import { indexPassBiFeed, nextPassBiDeparturesAtStop, passBiFeedUrl, type PassBiFeed, type PassBiNetwork } from '../domain/passbiCountdown'
 import { nextPassBiSummaryDeparture, type PassBiNetworkSummary } from '../domain/passbiNetworkSummary'
-import { dakarDayStart } from '../domain/passbiCountdown'
+import { getServiceDisplayState } from '../domain/serviceStatus'
+import { NETWORK_REFERENCE_DATA } from '../domain/frequencies'
 import { PassageArcs } from './PassageArcs'
 
 const NETWORK_LABEL: Record<PassBiNetwork, string> = { TER: 'TER', BRT: 'BRT', DDD: 'DDD', AFTU: 'AFTU' }
@@ -121,31 +122,18 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
     () => summary ? nextPassBiSummaryDeparture(summary, now) : null,
     [summary, now],
   )
-  // The countdown must follow the first and last departures actually present
-  // in the scheduled feed. The general CETUD network reference window is not
-  // a substitute for line-level scheduled departures.
-  const scheduledWindow = useMemo(() => {
-    if (!summary) return null
-    const dayStart = dakarDayStart(now)
-    const weekday = (new Date(dayStart).getUTCDay() + 6) % 7
-    const rows = summary.weekdays[weekday] ?? []
-    if (rows.length === 0) return null
-    let first = Number.POSITIVE_INFINITY
-    let last = Number.NEGATIVE_INFINITY
-    for (const [seconds] of rows) {
-      if (!Number.isFinite(seconds)) continue
-      first = Math.min(first, seconds)
-      last = Math.max(last, seconds)
-    }
-    return Number.isFinite(first) && Number.isFinite(last)
-      ? { startAt: dayStart + first * 1000, endAt: dayStart + last * 1000 }
-      : null
-  }, [summary, now])
+  // The network opening/closing window is an operator-level reference.
+  // Candidate or partial feed rows must never redefine when the whole network
+  // is considered open. The next scheduled departure remains a separate datum.
+  const service = network === 'DDD' ? NETWORK_REFERENCE_DATA.ddd : NETWORK_REFERENCE_DATA.aftu_tata
+  const serviceState = getServiceDisplayState(now, service.serviceStart, service.serviceEnd)
   if (error) return <span className="network-summary-passage is-undeclared"><strong>—</strong></span>
   if (!summary) return <span className="network-summary-passage is-undeclared"><strong>…</strong></span>
-  if (!scheduledWindow) return <span className="network-summary-passage is-undeclared" role="status"><strong>Pas de service programmé</strong></span>
-  if (now < scheduledWindow.startAt) {
-    const remainingUntilOpening = scheduledWindow.startAt - now
+  if (serviceState.status === 'UPCOMING') {
+    const [startHour, startMinute] = service.serviceStart.split(':').map(Number)
+    const serviceStartAt = new Date(now)
+    serviceStartAt.setUTCHours(startHour, startMinute, 0, 0)
+    const remainingUntilOpening = serviceStartAt.getTime() - now
     if (remainingUntilOpening < 60 * 60_000) {
       const minutesUntilOpening = Math.max(1, Math.ceil(remainingUntilOpening / 60_000))
       return <span className="network-summary-passage is-upcoming"
@@ -156,8 +144,12 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
     }
     return <span className="network-summary-passage is-undeclared" role="status"><strong>Service non démarré</strong></span>
   }
-  if (now >= scheduledWindow.endAt) {
-    return <span className="network-summary-passage is-undeclared" role="status"><strong>Fin de service</strong></span>
+  if (serviceState.status === 'FINISHED') {
+    const [startHour, startMinute] = service.serviceStart.split(':').map(Number)
+    const current = new Date(now)
+    const isBeforeOpening = current.getUTCHours() * 60 + current.getUTCMinutes() < startHour * 60 + startMinute
+    const label = isBeforeOpening ? 'Service non démarré' : 'Fin de service'
+    return <span className="network-summary-passage is-undeclared" role="status"><strong>{label}</strong></span>
   }
   if (!departure) return <span className="network-summary-passage is-undeclared"><strong>—</strong></span>
   const minutes = Math.max(1, Math.ceil((departure.at - now) / 60_000))
