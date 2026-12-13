@@ -21,6 +21,7 @@ export function publishedBounds(start: string, end: string): Week {
   return everyDay(boundedDddWindows(start, end))
 }
 /** `latestEnd` limits the projection only; the candidate source sheet is never rewritten. */
+/** `latestEnd` caps the projection only; it never rewrites the candidate source sheet. */
 export function sheetWeek(s: EstimatedLineSchedule, latestEnd?: string): Week {
   const cap = latestEnd === undefined ? null : clockMinutes(latestEnd)
   const convert = (w: EstimatedLineSchedule['weekday']) => {
