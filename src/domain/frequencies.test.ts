@@ -76,8 +76,9 @@ describe('références officielles de fréquence', () => {
       lineCount: 72,
       vehicleCount: 2300,
       gieCount: 14,
-      serviceStart: '06:00',
-      serviceEnd: '21:00',
+      serviceStart: '05:30',
+      serviceEnd: '22:00',
+      serviceWindow: '05:30–22:00 · référence CETUD',
       sourceAuthority: 'CETUD',
       frequencyStatus: 'UNKNOWN',
       frequencyLabel: 'Intervalle moyen partagé : 11,6 min · créneau projeté : 12 min',
@@ -98,7 +99,8 @@ describe('références officielles de fréquence', () => {
       lineCount: 72,
       vehicleCount: 2300,
       frequencyStatus: 'UNKNOWN',
-      serviceEnd: '21:00',
+      serviceStart: '05:30',
+      serviceEnd: '22:00',
     })
   })
 
