@@ -4,7 +4,6 @@ import {
   NETWORK_REFERENCE_DATA,
   OFFICIAL_FREQUENCY_VARIANTS,
   OFFICIAL_REFERENCE_FREQUENCIES,
-  formatFrequencyPeriod,
   formatVerificationDate,
   type OfficialFrequency,
 } from './frequencies'
