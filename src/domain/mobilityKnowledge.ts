@@ -552,7 +552,8 @@ function busRouteReply(question: string, networks: string[]): KnowledgeReply | n
         }
       }
     }
-    if (!sequences.length) sequences.push({ label: 'terminus uniquement', stops: [line.origin, line.destination], candidate: true })
+    // Do not turn a partial graph direction into a fictitious terminus-to-terminus route.
+    if (!sequences.length && graphDetails.length === 0) sequences.push({ label: 'terminus uniquement', stops: [line.origin, line.destination], candidate: true })
     return sequences.flatMap((sequence) => {
       const startIndex = sequence.stops.findIndex((point) => mentions(from, normalizeMobility(point)))
       const endIndex = sequence.stops.findIndex((point) => mentions(to, normalizeMobility(point)))
