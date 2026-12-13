@@ -22,8 +22,9 @@ it('keeps the 13 phase-one and 23 B1 calls, adding only the eight southbound and
   expect(net.places.has('ter-aibd')).toBe(false)
   expect(TER_STOPS).toHaveLength(14); expect(BRT_STOPS).toHaveLength(23)
   expect(CORRIDOR_TRANSFERS).toHaveLength(6)
-  expect(OFFICIAL_REFERENCE_FREQUENCIES.brt[0].days).toHaveLength(7)
+  expect(OFFICIAL_REFERENCE_FREQUENCIES.brt[0].days).toHaveLength(6)
   expect(OFFICIAL_REFERENCE_FREQUENCIES.brt[0].headwayMinutes).toBe(6)
+  expect(OFFICIAL_REFERENCE_FREQUENCIES.brt.slice(1).map(f => f.headwayMinutes)).toEqual([10, 7])
 })
 
 it.each([
