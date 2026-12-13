@@ -226,4 +226,49 @@ describe('remote mobility graph validation', () => {
     expect(result.graph).toBeUndefined()
   })
 
+
+  it('rejects merged stop memberships that reference unknown network codes', async () => {
+    const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+      const payload = graphFor(network) as Record<string, unknown>
+      if (network === 'ddd') {
+        payload.stop_network_memberships = [{
+          stop_id: 'ddd-stop-1',
+          canonical_name: 'Origin',
+          network_codes: ['unknown-network'],
+          line_codes: ['TEST'],
+          direction_codes: ['outbound'],
+          has_geolocation: false,
+          interchange_status: 'shared_name_reference_only',
+          physical_interchange_verified: false,
+        }]
+      }
+      return payload
+    }))
+
+    expect(result.ok).toBe(false)
+    expect(result.graph).toBeUndefined()
+  })
+
+  it('rejects merged stop memberships whose canonical name conflicts with the reference stop', async () => {
+    const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+      const payload = graphFor(network) as Record<string, unknown>
+      if (network === 'ddd') {
+        payload.stop_network_memberships = [{
+          stop_id: 'ddd-stop-1',
+          canonical_name: 'Unrelated place',
+          network_codes: ['ddd'],
+          line_codes: ['TEST'],
+          direction_codes: ['outbound'],
+          has_geolocation: false,
+          interchange_status: 'single_network_reference',
+          physical_interchange_verified: false,
+        }]
+      }
+      return payload
+    }))
+
+    expect(result.ok).toBe(false)
+    expect(result.graph).toBeUndefined()
+  })
+
 })
