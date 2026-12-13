@@ -41,7 +41,7 @@ try {
   process.exit(1)
 }
 
-const entryMatch = indexHtml.match(/assets\\/(index-[^\"]+\\.js)/)
+const entryMatch = indexHtml.match(/assets\/(index-[^\"]+\.js)/)
 if (!entryMatch) {
   check('chunk d’entrée', false, 'script index introuvable dans dist/index.html')
   process.exit(1)
@@ -65,7 +65,7 @@ window.HTMLCanvasElement.prototype.toDataURL = function toDataURL() { return 'da
 window.DecompressionStream = globalThis.DecompressionStream
 window.fetch = async function fetch(input) {
   const pathname = new URL(String(input), window.location.href).pathname
-  const match = pathname.match(/data\\/passbi\\/(ddd|aftu)(-summary)?\\.json(\\.gz)?$/)
+  const match = pathname.match(/data\/passbi\/(ddd|aftu)(-summary)?\.json(\.gz)?$/)
   if (!match) return new Response('Not found', { status: 404 })
   const file = join(dist, 'data', 'passbi', `${match[1]}${match[2] || ''}.json${match[3] || ''}`)
   try { return new Response(readFileSync(file), { status: 200 }) } catch { return new Response('Missing countdown asset', { status: 404 }) }
