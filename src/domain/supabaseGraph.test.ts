@@ -207,4 +207,23 @@ describe('remote mobility graph validation', () => {
     })
   })
 
+
+  it('rejects conflicting duplicate records shared by network snapshots', async () => {
+    const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+      const payload = graphFor(network) as Record<string, unknown>
+      if (network === 'aftu') {
+        const sources = payload.mobility_sources as Array<Record<string, unknown>>
+        sources[0].id = 'ddd-source'
+        sources[0].name = 'Conflicting source identity'
+        const lines = payload.lines as Array<Record<string, unknown>>
+        lines[0].source_id = 'ddd-source'
+      }
+      return payload
+    }))
+
+    expect(result.ok).toBe(false)
+    expect(result.networks).toBe(3)
+    expect(result.graph).toBeUndefined()
+  })
+
 })
