@@ -2366,14 +2366,14 @@ function ExploreMobilityCountdowns({
                       : id === 'ter'
                         ? passage
                           ? <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
-                          : <span className="network-summary-passage is-unknown" role="status"><strong>Passage non disponible</strong></span>
+                          : <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
                         : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
               </button>
               {isSelected && status !== 'FINISHED' && (
                 <div className="network-summary-detail">
                   {referenceNetwork
                     ? id === 'brt'
-                      ? <p className="network-summary-loading" role="status">La fiche B1 annonce 21 stations desservies, tandis que le référentiel d’infrastructure en compte 23. Le sens retour n’est pas encore raccordé aux arrêts vérifiés : aucun horaire par station n’est publié.</p>
+                      ? <p className="network-summary-loading" role="status">La fiche opérateur B1 annonce 21 stations et un service quotidien de 06:00 à 21:00. Fréquences publiées : 6 min du lundi au samedi ; 10 min de 06:00 à 11:00 puis 7 min de 11:00 à 21:00 le dimanche et les jours fériés. Un schéma réseau 2025 et le référentiel cartographique du projet présentent 23 stations sur B1 : cet écart n’est pas résolu. La liste active et les deux sens ne sont pas raccordés avec assez de certitude pour publier des passages par station.</p>
                       : <ReferenceStationBoard network="ter" now={now} onSelectStop={onFocusNearbyStop} />
                     : <Suspense fallback={<p className="network-summary-loading" role="status">Chargement des horaires…</p>}><BusLineScheduleBoard now={now} network={id} published={busEdition} /></Suspense>}
                   {id === 'ter' && <PassBiCountdownBoard network="TER" now={now} />}
