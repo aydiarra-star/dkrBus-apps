@@ -66,17 +66,12 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
     if (typeof direction.line_id !== 'string' || !lineIds.has(direction.line_id)) return false
   }
 
-  const sequencesByDirection = new Map<string, Set<number>>()
   for (const stop of orderedStops) {
     if (typeof stop.direction_id !== 'string' || !directionIds.has(stop.direction_id)) return false
     if (typeof stop.stop_id !== 'string' || stop.stop_id === '') return false
     if (!Number.isInteger(stop.stop_sequence) || (stop.stop_sequence as number) < 1) return false
     // Nested payload identity mismatches are quarantined at direction level by documentaryGraph;
     // the stable stop_id relation remains available for partial candidate discovery.
-    const sequence = sequencesByDirection.get(stop.direction_id) ?? new Set<number>()
-    // Duplicate ranks are retained and isolated by documentaryGraph; they do not poison other directions.
-    sequence.add(stop.stop_sequence as number)
-    sequencesByDirection.set(stop.direction_id, sequence)
   }
 
   for (const pattern of patterns) {
