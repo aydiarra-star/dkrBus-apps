@@ -17,18 +17,21 @@ export const DDD_MODEL_WEEK = everyDay(DDD_ORIGIN_WINDOWS)
 export function publishedBounds(start: string, end: string): Week {
   return everyDay(boundedDddWindows(start, end))
 }
-export function sheetWeek(s: EstimatedLineSchedule): Week {
+export function sheetWeek(s: EstimatedLineSchedule, latestEnd?: string): Week {
+  const cap = latestEnd === undefined ? null : clockMinutes(latestEnd)
   const convert = (w: EstimatedLineSchedule['weekday']) => {
     if (!w) return null
     const match = /^(\d+(?:[.,]\d+)?)\s*min$/i.exec(w.interval)
     const start = clockMinutes(w.start)
     const end = w.end === '24:00' ? 1440 : clockMinutes(w.end)
+    const effectiveEnd = cap === null ? end : end === null ? null : Math.min(end, cap)
+    const boundedEnd = cap !== null && end !== null && end > cap ? latestEnd! : w.end
     const every = match ? Number(match[1].replace(',', '.')) : Number.NaN
     // Match originSlots' one-second minimum step and reject reversed or
     // malformed windows before they enter the public board model.
-    if (start === null || end === null || end < start || !Number.isFinite(every) || every * MINUTE < 1000) return null
+    if (start === null || end === null || effectiveEnd === null || effectiveEnd < start || (latestEnd !== undefined && cap === null) || !Number.isFinite(every) || every * MINUTE < 1000) return null
     // Ceiling on origin slots, not on vehicles already on the road.
-    return [window(w.start, w.end, every)]
+    return [window(w.start, boundedEnd, every)]
   }
   return { weekday: convert(s.weekday), saturday: convert(s.saturday), sunday: convert(s.sunday) }
 }
