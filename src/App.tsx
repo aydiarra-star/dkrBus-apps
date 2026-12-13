@@ -2355,15 +2355,17 @@ function ExploreMobilityCountdowns({
                   : status === 'FINISHED'
                     ? <span className="network-summary-passage is-finished" role="status"><strong>Fin de service</strong></span>
                     : referenceNetwork
-                      ? <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
+                      ? passage
+                        ? <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
+                        : <span className="network-summary-passage is-unknown" role="status"><strong>Fréquence à confirmer</strong></span>
                       : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
               </button>
               {isSelected && status !== 'FINISHED' && (
                 <div className="network-summary-detail">
                   {referenceNetwork
-                    ? scheduleVerified
-                      ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
-                      : <p className="network-summary-loading" role="status">Horaires et passages non vérifiés : aucun tableau de départ n’est publié pour ce réseau.</p>
+                    ? id === 'brt'
+                      ? <p className="network-summary-loading" role="status">La fiche B1 annonce 21 stations desservies, tandis que le référentiel d’infrastructure en compte 23. Le sens retour n’est pas encore raccordé aux arrêts vérifiés : aucun horaire par station n’est publié.</p>
+                      : <ReferenceStationBoard network="ter" now={now} onSelectStop={onFocusNearbyStop} />
                     : <Suspense fallback={<p className="network-summary-loading" role="status">Chargement des horaires…</p>}><BusLineScheduleBoard now={now} network={id} published={busEdition} /></Suspense>}
                   {id === 'ter' && <PassBiCountdownBoard network="TER" now={now} />}
                 </div>
@@ -2627,12 +2629,14 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
               <div className={`network-reference-frequency${network.frequencyStatus === 'UNKNOWN' ? ' is-unknown' : ''}`}>
                 <strong>{network.source.verificationStatus !== 'VERIFIED_OFFICIAL'
                   ? 'Non vérifiée'
-                  : network.frequencyStatus === 'OFFICIAL_REFERENCE' ? network.frequencyLabel : 'Estimation'}</strong>
+                  : network.frequencyStatus === 'OFFICIAL_REFERENCE' || network.frequencyStatus === 'SCHEDULED' ? network.frequencyLabel : 'Estimation'}</strong>
                 {network.source.verificationStatus !== 'VERIFIED_OFFICIAL'
                   ? <span>Source officielle à vérifier</span>
                   : network.frequencyStatus === 'OFFICIAL_REFERENCE'
                     ? <span>Fréquence officielle de référence</span>
-                    : <span>{estimatedFrequencyReference(id) ?? (estimatedWaitMinutes(id, now) === null ? 'Estimation' : `${estimatedWaitMinutes(id, now)} min d’attente moyenne`)}</span>}
+                    : network.frequencyStatus === 'SCHEDULED'
+                      ? <span>Fréquence publiée par l’opérateur</span>
+                      : <span>{estimatedFrequencyReference(id) ?? (estimatedWaitMinutes(id, now) === null ? 'Estimation' : `${estimatedWaitMinutes(id, now)} min d’attente moyenne`)}</span>}
               </div>
               <p className="network-reference-service">Service {network.serviceWindow}</p>
               {network.officialFrequencies.length > 1 && (
