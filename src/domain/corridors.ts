@@ -165,16 +165,16 @@ export const TER_STOPS: readonly CorridorStop[] = [
   { id: 'ter-aibd', name: 'Aéroport de Dakar – AIBD', shortName: 'AIBD', lat: 14.67227, lon: -17.06456, order: 13, aliases: ['aibd', 'aeroport blaise diagne', 'aéroport blaise diagne', 'gare aibd'], note: 'Terminus', osmNodeId: 14160412786 },
 ]
 
-/** Référence de 23 stations BRT, Petersen – Papa Gueye Fall → Préfecture de Guédiawaye.
+/** Référentiel d'infrastructure BRT : 23 points, Petersen → Préfecture.
  *
- *  La séquence et les coordonnées sont des valeurs statiques conservées dans le
- *  dépôt ; les identifiants OSM sont consignés comme provenance de ces données,
- *  mais leur exactitude et leur date de vérification externe ne sont pas
- *  attestées ici. Les positions ne sont pas interpolées par l'application.
+ *  La fiche opérateur B1 décrit 21 stations effectivement desservies. Les deux
+ *  points qui distinguent l'infrastructure de la desserte active ne sont pas
+ *  identifiés dans la fiche publique : cette liste ne peut donc pas servir de
+ *  tableau voyageurs B1 tant que le rapprochement n'est pas résolu.
  *
- *  Deux identifiants sont commentés comme variantes de sens ou de pôle dans les
- *  données de référence : les éventuelles distances entre ces points ne sont
- *  pas utilisées pour calculer des horaires ou une position véhicule. */
+ *  La séquence et les coordonnées restent des références statiques issues
+ *  d'OSM ; elles ne certifient ni les quais actifs, ni la desserte des 23 points,
+ *  ni les temps de passage. */
 export const BRT_STOPS: readonly CorridorStop[] = [
   { id: 'brt-petersen', name: 'Petersen – Papa Gueye Fall', shortName: 'Petersen', lat: 14.6766438, lon: -17.4406354, order: 0, aliases: ['petersen', 'papa gueye fall', 'gare de petersen', 'gare routiere de petersen', 'terminal cabral', 'pem petersen'], note: 'Pôle d’échange · terminus', osmNodeId: 13376764678 },
   { id: 'brt-grande-mosquee', name: 'Grande Mosquée', lat: 14.6824846, lon: -17.4443248, order: 1, aliases: ['mosquee de dakar', 'grande mosquee'], note: undefined, osmNodeId: 13376766853 },
