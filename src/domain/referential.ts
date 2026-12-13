@@ -330,10 +330,10 @@ export function linesForStop(stopId: string): ReferentialLine[] {
 export function stopsBetween(line: ReferentialLine, fromStopId: string, toStopId: string): ReferentialStop[] | null {
   const fromIndex = line.stopIds.indexOf(fromStopId)
   const toIndex = line.stopIds.indexOf(toStopId)
-  if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return null
-  const ordered = fromIndex < toIndex
-    ? line.stopIds.slice(fromIndex, toIndex + 1)
-    : [...line.stopIds.slice(toIndex, fromIndex + 1)].reverse()
+  // Une séquence encodée dans un sens ne prouve jamais le sens inverse.
+  // Sans fiche directionnelle distincte, refuser plutôt que renverser l'ordre.
+  if (fromIndex < 0 || toIndex < 0 || fromIndex >= toIndex) return null
+  const ordered = line.stopIds.slice(fromIndex, toIndex + 1)
   return ordered
     .map((id) => getReferentialStop(id))
     .filter((stop): stop is ReferentialStop => stop !== null)
