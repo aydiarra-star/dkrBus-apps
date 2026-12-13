@@ -89,12 +89,13 @@ export function documentaryDirections(
         current.lastSequence = row.stop_sequence
       }
       const presentSequences = new Set(ordered.map((row) => row.stop_sequence))
+      const invalidSequences = new Set(ordered.flatMap((row, position) => resolved[position] ? [] : [row.stop_sequence]))
       const firstSequence = ordered.length ? Math.min(...ordered.map((row) => row.stop_sequence)) : 1
       const lastSequence = ordered.length ? Math.max(...ordered.map((row) => row.stop_sequence)) : 0
       const missingSequences = Array.from(
         { length: Math.max(0, lastSequence - firstSequence + 1) },
         (_, index) => firstSequence + index,
-      ).filter((sequence) => !presentSequences.has(sequence))
+      ).filter((sequence) => !presentSequences.has(sequence) || invalidSequences.has(sequence))
       const reverseCandidate = /reverse|derived/i.test(direction.direction_method ?? '')
         || /reverse|derived/i.test(direction.direction_code)
       const candidateSegments = reverseCandidate
