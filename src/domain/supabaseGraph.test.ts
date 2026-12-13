@@ -54,6 +54,16 @@ function fetcherFor(
 
 const config = { endpoint: 'https://example.org/mobility-graph', publishableKey: 'public-test-key' }
 
+async function expectInvalidGraph(mutator: (payload: Record<string, unknown>) => void) {
+  const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+    const payload = graphFor(network) as unknown as Record<string, unknown>
+    mutator(payload)
+    return payload
+  }))
+  expect(result.ok).toBe(false)
+  expect(result.graph).toBeUndefined()
+}
+
 describe('remote mobility graph validation', () => {
   it('refuses a partial refresh instead of replacing the complete cache', async () => {
     const result = await refreshSupabaseGraph(
@@ -134,4 +144,86 @@ describe('remote mobility graph validation', () => {
     expect(result.ok).toBe(false)
     expect(result.graph).toBeUndefined()
   })
+
+  it('rejects lines that reference a network absent from the snapshot', async () => {
+    await expectInvalidGraph((payload) => {
+      const lines = payload.lines as Array<Record<string, unknown>>
+      lines[0].network_id = 'missing-network'
+    })
+  })
+
+  it('rejects directions that reference an absent line', async () => {
+    await expectInvalidGraph((payload) => {
+      const directions = payload.directions as Array<Record<string, unknown>>
+      directions[0].line_id = 'missing-line'
+    })
+  })
+
+  it('rejects ordered stops with missing stop identities or non-integer ranks', async () => {
+    await expectInvalidGraph((payload) => {
+      const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
+      stops[0].stop_id = 'missing-stop'
+    })
+    await expectInvalidGraph((payload) => {
+      const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
+      stops[0].stop_sequence = 1.5
+    })
+  })
+
+  it('rejects duplicate identifiers and duplicate sequence ranks within a direction', async () => {
+    await expectInvalidGraph((payload) => {
+      const lines = payload.lines as Array<Record<string, unknown>>
+      lines.push({ ...lines[0] })
+    })
+    await expectInvalidGraph((payload) => {
+      const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
+      stops[1].stop_sequence = stops[0].stop_sequence
+    })
+  })
+
+  it('rejects service patterns and transfers with orphaned references', async () => {
+    await expectInvalidGraph((payload) => {
+      const patterns = payload.service_patterns as Array<Record<string, unknown>>
+      patterns.push({ id: 'pattern', direction_id: 'missing-direction', pattern_type: 'weekday', status: 'candidate' })
+    })
+    await expectInvalidGraph((payload) => {
+      const transfers = payload.transfers as Array<Record<string, unknown>>
+      transfers.push({ id: 'transfer', from_stop_id: 'ddd-stop-1', to_stop_id: 'missing-stop', status: 'candidate' })
+    })
+  })
+
+  it('rejects orphaned stop memberships, source references and mismatched nested stops', async () => {
+    await expectInvalidGraph((payload) => {
+      const memberships = payload.stop_network_memberships as Array<Record<string, unknown>>
+      memberships.push({ stop_id: 'missing-stop', network_codes: [], line_codes: [], direction_codes: [] })
+    })
+    await expectInvalidGraph((payload) => {
+      const lines = payload.lines as Array<Record<string, unknown>>
+      lines[0].source_id = 'missing-source'
+    })
+    await expectInvalidGraph((payload) => {
+      const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
+      stops[0].stop = { id: 'different-stop', canonical_name: 'Origin' }
+    })
+  })
+
+
+  it('rejects conflicting duplicate records shared by network snapshots', async () => {
+    const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+      const payload = graphFor(network) as Record<string, unknown>
+      if (network === 'aftu') {
+        const sources = payload.mobility_sources as Array<Record<string, unknown>>
+        sources[0].id = 'ddd-source'
+        sources[0].name = 'Conflicting source identity'
+        const lines = payload.lines as Array<Record<string, unknown>>
+        lines[0].source_id = 'ddd-source'
+      }
+      return payload
+    }))
+
+    expect(result.ok).toBe(false)
+    expect(result.networks).toBe(3)
+    expect(result.graph).toBeUndefined()
+  })
+
 })
