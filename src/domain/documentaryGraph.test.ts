@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest'
-import type { RemoteMobilityGraph } from './mobilityKnowledge'
+import { afterEach, describe, expect, it } from 'vitest'
+import { answerMobilityKnowledge, setRemoteCandidateLines, setRemoteMobilityGraph, type BusLine, type RemoteMobilityGraph } from './mobilityKnowledge'
 import { documentaryDirections } from './documentaryGraph'
 import { refreshSupabaseGraph } from './supabaseGraph'
+
+afterEach(() => {
+  setRemoteMobilityGraph(null)
+  setRemoteCandidateLines([])
+})
 
 function graphFor(network: 'ddd' | 'aftu' | 'tata' = 'ddd', method = 'source_documented'): RemoteMobilityGraph {
   const networkId = `${network}-network`
@@ -121,4 +126,54 @@ describe('documentary direction sequence gate', () => {
     expect(result.candidateLines).toHaveLength(2)
     expect(result.candidateLines?.some((line) => line.network === 'ddd')).toBe(false)
   })
+  it('uses the same strict sequence gate for stop and frequency answers', () => {
+    const candidate = {
+      network: 'ddd',
+      code: '999',
+      origin: 'Dakar',
+      destination: 'Rufisque',
+      waypoints: [],
+      sourceUrl: 'https://example.org/source',
+      detailSourceUrl: 'https://example.org/source',
+      consultedAt: '',
+      publishedAt: null,
+      note: 'Fiche candidate de test.',
+    } as BusLine
+    const complete = graphFor()
+    complete.service_patterns.push({
+      id: 'pattern-ddd',
+      direction_id: 'ddd-outbound',
+      pattern_type: 'estimated_frequency',
+      headway_min_minutes: 7,
+      headway_max_minutes: 10,
+      status: 'candidate',
+    })
+    setRemoteCandidateLines([candidate])
+    setRemoteMobilityGraph(complete)
+
+    expect(answerMobilityKnowledge('arrêts DDD 999')?.text).toContain('Dakar → Colobane → Rufisque')
+    expect(answerMobilityKnowledge('fréquence DDD 999')?.text).toContain('7–10 min')
+
+    const incomplete = graphFor()
+    incomplete.ordered_line_stops[1].stop_sequence = 4
+    incomplete.service_patterns.push({
+      id: 'pattern-ddd',
+      direction_id: 'ddd-outbound',
+      pattern_type: 'estimated_frequency',
+      headway_min_minutes: 7,
+      headway_max_minutes: 10,
+      status: 'candidate',
+    })
+    setRemoteMobilityGraph(incomplete)
+    expect(answerMobilityKnowledge('arrêts DDD 999')?.text).not.toContain('Dakar → Colobane → Rufisque')
+    expect(answerMobilityKnowledge('fréquence DDD 999')?.text).not.toContain('7–10 min')
+
+    const derivedReturn = graphFor('ddd', 'reverse_derived')
+    derivedReturn.directions[0].direction_code = 'return_reverse_candidate'
+    setRemoteMobilityGraph(derivedReturn)
+    const returnReply = answerMobilityKnowledge('arrêts retour DDD 999')?.text ?? ''
+    expect(returnReply).toContain('Sens retour masqué')
+    expect(returnReply).not.toContain('Rufisque → Colobane → Dakar')
+  })
+
 })
