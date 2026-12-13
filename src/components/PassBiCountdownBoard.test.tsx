@@ -34,12 +34,15 @@ describe.each(['DDD', 'AFTU'] as const)('affichage compact %s', network => {
   })
   
   it('retire les arcs verts hors service et les réactive exactement à l’ouverture', async () => {
-    const start = network === 'DDD' ? '05:30' : '06:00'
+    const start = '05:30'
     const end = network === 'AFTU' ? '22:50' : '21:00'
     const openingAt = Date.parse(`2026-12-06T${start}:00Z`)
     const closingAt = Date.parse(`2026-12-06T${end}:00Z`)
     const weekdays = Array.from({ length: 7 }, () => []) as [number, string, string, string][][]
-    weekdays[6] = [[12 * 3600 + 15 * 60, '16B', 'Gare Palais', 'route-16b']]
+    weekdays[6] = [
+      [4 * 3600 + 45 * 60, '16B', 'Départ candidat antérieur à la plage réseau', 'route-16b'],
+      [12 * 3600 + 15 * 60, '73', 'Gare Palais', 'route-73'],
+    ]
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ network, calendar_mode: 'ROLLING', time_semantics: 'SCHEDULED_ONLY', weekdays }),
