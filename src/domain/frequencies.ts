@@ -131,20 +131,8 @@ const WEEKDAYS_AND_SATURDAY: readonly ServiceDay[] = ['MON', 'TUE', 'WED', 'THU'
 const SUNDAY: readonly ServiceDay[] = ['SUN']
 
 export const OFFICIAL_REFERENCE_FREQUENCIES: Readonly<Record<'brt' | 'ter', readonly OfficialFrequency[]>> = {
-  brt: [
-    {
-      status: 'OFFICIAL_REFERENCE',
-      headwayMinutes: 6,
-      serviceStart: '06:00',
-      serviceEnd: '21:00',
-      days: ALL_DAYS,
-      source: FREQUENCY_SOURCES.brt,
-      operator: 'CETUD / Dakar Mobilité (SunuBRT)',
-      scope: 'B1 · Guédiawaye ↔ Petersen · 23 stations',
-      label: 'Toutes les 6 minutes',
-      validityPeriod: NO_CALENDAR_VALIDITY,
-    },
-  ],
+  // Aucune grille BRT vérifiée n'est disponible dans le dépôt.
+  brt: [],
   ter: [
     {
       status: 'SCHEDULED',
@@ -225,9 +213,9 @@ export const NETWORK_REFERENCE_DATA: Readonly<Record<ReferenceNetworkId, Network
     gieCount: null,
     serviceStart: '06:00',
     serviceEnd: '21:00',
-    serviceWindow: '06:00–21:00 · tous les jours',
-    frequencyStatus: 'OFFICIAL_REFERENCE',
-    frequencyLabel: '6 min',
+    serviceWindow: 'Amplitude horaire à confirmer',
+    frequencyStatus: 'UNKNOWN',
+    frequencyLabel: 'Fréquence non vérifiée',
     officialFrequencies: OFFICIAL_REFERENCE_FREQUENCIES.brt,
     sourceAuthority: 'CETUD',
     source: FREQUENCY_SOURCES.brt,
