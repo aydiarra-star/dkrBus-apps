@@ -22,6 +22,8 @@ describe.each(['DDD', 'AFTU'] as const)('affichage compact %s', network => {
     await act(async () => { await Promise.resolve(); await Promise.resolve() })
     const board = container.querySelector('.network-summary-passage')!
     expect(board.getAttribute('role')).toBe('timer')
+    expect(board.getAttribute('aria-label')).toContain('Horaire de référence, pas une information en temps réel')
+    expect(board.getAttribute('title')).toContain('ne confirme pas le service réel')
     expect(container.querySelectorAll('[role="timer"]')).toHaveLength(1)
     expect(board.querySelector('.station-board-double-apostrophe')).not.toBeNull()
     expect(board.textContent).toContain('15 min')
