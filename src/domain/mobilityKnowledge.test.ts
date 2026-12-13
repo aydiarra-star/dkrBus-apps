@@ -224,7 +224,7 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
       networks: [{ id: 'network-ddd', code: 'ddd', name: 'DDD' }, { id: 'network-aftu', code: 'aftu', name: 'AFTU' }],
       lines: [{ id: 'line-ddd-999', network_id: 'network-ddd', code: '999', status: 'candidate' }],
       directions: [
-        { id: 'direction-out', line_id: 'line-ddd-999', direction_code: 'outbound_candidate', origin_label: 'Dakar', destination_label: 'Rufisque', status: 'candidate' },
+        { id: 'direction-out', line_id: 'line-ddd-999', direction_code: 'outbound_candidate', origin_label: 'Dakar', destination_label: 'Rufisque', status: 'candidate', direction_method: 'source_documented' },
         { id: 'direction-return', line_id: 'line-ddd-999', direction_code: 'return_reverse_candidate', origin_label: 'Rufisque', destination_label: 'Dakar', status: 'candidate', direction_method: 'reverse_order_candidate' },
       ],
       ordered_line_stops: [
@@ -275,7 +275,8 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     setRemoteMobilityGraph(graph)
     const stopsReply = ask('arrêts aller retour DDD 999')
     expect(stopsReply).toContain('Dakar → Colobane → Rufisque')
-    expect(stopsReply).toContain('Rufisque → Colobane → Dakar')
+    expect(stopsReply).not.toContain('Rufisque → Colobane → Dakar')
+    expect(stopsReply).toContain('Sens retour masqué')
     const frequencyReply = ask('fréquence DDD 999')
     expect(frequencyReply).toContain('pointe : 7–10 min')
     const transferReply = ask('correspondance DDD 999')
