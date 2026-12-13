@@ -32,6 +32,16 @@ describe('time on a bus sign, not a trip planner', () => {
       schedule('6:00', '21:00', '12 min'),
     ]) expect(sheetWeek(invalid).weekday).toBeNull()
   })
+  it('caps later AFTU candidate windows without changing directional order or earlier service ends', () => {
+    const [out65, back65] = dirs('aftu','65')
+    expect(clockOf(out65).week.weekday).toEqual([{ start:'04:12', end:'22:50', every:15 }])
+    expect(clockOf(back65).week.weekday).toEqual([{ start:'04:20', end:'22:50', every:12 }])
+    expect(clockOf(out65).week.saturday).toEqual([{ start:'04:30', end:'22:50', every:22 }])
+    expect(clockOf(back65).week.saturday).toEqual([{ start:'04:35', end:'22:50', every:18 }])
+    const [out84, back84] = dirs('aftu','84')
+    expect(clockOf(out84).week.weekday).toEqual([{ start:'06:00', end:'21:00', every:14 }])
+    expect(clockOf(back84).week.weekday).toEqual([{ start:'05:49', end:'21:00', every:14 }])
+  })
   it('keeps fractional headways, true last departures, ties, negative and invalid input separate', () => {
     const w = { start: '06:00', end: '06:30', every: 12.5 }
     expect(originSlots(w,at('00:00'))).toEqual(['06:00','06:12:30','06:25'].map(t => at(t)))
@@ -133,13 +143,14 @@ describe('time on a bus sign, not a trip planner', () => {
       expect(back.reason).toBe('Retour non confirmé')
     }
   })
-  it('does not truncate an actual directional window, transpose a return or forget the terminal', () => {
+  it('caps later AFTU candidate windows without changing directional order or earlier service ends', () => {
     for (const [code,counts] of Object.entries({ '79':[92,93], '81':[71,71] })) {
       const [a,b] = dirs('aftu',code); expect([a.points.length,b.points.length]).toEqual(counts)
       expect(a.points).not.toEqual([...b.points].reverse()); expect(get(b,b.points.length-1,'19:00').state).toBe('active')
     }
     const lac = dirs('aftu','73')[0]; expect(lac.to).toBe('Terminus Lac Rose'); expect(get(lac,0,'22:54').state).toBe('unknown')
-    expect(get(dirs('aftu','65')[0],0,'22:56')).toMatchObject({ minutes:1 })
+    expect(get(dirs('aftu','65')[0],0,'22:41')).toMatchObject({ minutes:1, at:at('22:42') })
+    expect(get(dirs('aftu','65')[0],0,'22:42').state).toBe('finished')
     const [out,back] = dirs('aftu','84'); expect(back.points[0]).toMatch(/Delafosse/); expect(out.points.at(-1)).not.toBe(back.points[0])
     expect([2,3].map(i => get(back,i,'05:50'))).toEqual(Array(2).fill({ state:'active', minutes:1, at:at('05:51'), serviceStarted:true }))
     expect(get(back,72,'07:08:59')).toMatchObject({ minutes:1 }); expect(get(back,72,'07:09')).toMatchObject({ minutes:14 })

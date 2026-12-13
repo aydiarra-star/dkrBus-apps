@@ -1218,6 +1218,26 @@ describe('décomptes dynamiques de l’Explorer', () => {
     }
   })
 
+  it('keeps the AFTU/TATA summary active until its 22:50 display cap', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-07T21:30:00.000Z'))
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    const first = render(<App />)
+    const header = first.container.querySelector('.network-item-aftu_tata .network-summary-header')!
+    expect(header.getAttribute('data-service-status')).toBe('ACTIVE')
+    expect(header.querySelector('.network-summary-passage')?.textContent).not.toBe('Fin de service')
+    first.unmount()
+
+    vi.setSystemTime(new Date('2026-11-07T22:50:00.000Z'))
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    const last = render(<App />)
+    const closed = last.container.querySelector('.network-item-aftu_tata .network-summary-header')!
+    expect(closed.getAttribute('data-service-status')).toBe('FINISHED')
+    expect(closed.querySelector('.network-summary-passage')?.textContent).toBe('Fin de service')
+    last.unmount()
+    vi.useRealTimers()
+  })
+
   it('ouvre les fiches DDD et AFTU / TATA sans inventer un départ pour tout le réseau', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-11-07T12:00:00.000Z'))

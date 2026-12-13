@@ -78,6 +78,7 @@ describe('références officielles de fréquence', () => {
       gieCount: 14,
       serviceStart: '06:00',
       serviceEnd: '21:00',
+      displayServiceEnd: '22:50',
       sourceAuthority: 'CETUD',
       frequencyStatus: 'UNKNOWN',
       frequencyLabel: 'Intervalle moyen partagé : 11,6 min · créneau projeté : 12 min',
