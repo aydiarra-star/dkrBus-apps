@@ -2328,10 +2328,10 @@ function ExploreMobilityCountdowns({
           const { start, end } = serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
           const scheduleVerified = network.source.verificationStatus === 'VERIFIED_OFFICIAL'
             && network.frequencyStatus !== 'UNKNOWN'
-          const { status, label } = scheduleVerified
-            ? getServiceDisplayState(now, start, end)
-            : { status: 'UNKNOWN' as const, label: 'Horaires non vérifiés' }
-          const counting = scheduleVerified && status === 'ACTIVE' && passage?.status === 'RUNNING'
+          const serviceState = scheduleVerified ? getServiceDisplayState(now, start, end) : null
+          const status = serviceState?.status ?? 'UNKNOWN'
+          const label = serviceState?.label ?? 'Horaires non vérifiés'
+          const counting = serviceState?.status === 'ACTIVE' && passage?.status === 'RUNNING'
           return (
             <li className={`network-summary-item network-item-${id} mobility-${id}${isSelected ? ' is-selected' : ''}`} key={id}>
               <button
@@ -2355,7 +2355,7 @@ function ExploreMobilityCountdowns({
                   : status === 'FINISHED'
                     ? <span className="network-summary-passage is-finished" role="status"><strong>Fin de service</strong></span>
                     : referenceNetwork
-                      ? <ReferencePassage passage={passage} now={now} summaryStatus={status} />
+                      ? <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
                       : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
               </button>
               {isSelected && status !== 'FINISHED' && (
