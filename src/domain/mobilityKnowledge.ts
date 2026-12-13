@@ -189,6 +189,8 @@ function graphDirectionsFor(line: BusLine) {
     direction: entry.direction,
     stops: entry.stops,
     stopIds: entry.stopIds,
+    segments: entry.segments,
+    issues: entry.issues,
     valid: entry.valid,
   }))
 }
@@ -225,52 +227,51 @@ function graphSupplement(line: BusLine, text: string): string {
 
   if (asksStops) {
     const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens|aller retour/.test(text)
-    const stopLines = details.flatMap(({ direction, stops, valid }) => {
+    const stopLines = details.flatMap(({ direction, valid, segments, issues }) => {
       const isReturn = isReturnDirection(direction.direction_code, direction.direction_method)
       if (returnOnly && !isReturn) return []
-      if (!valid) return []
-      // La fiche locale validée reste prioritaire pour son sens aller.
       if (line.waypoints.length && !isReturn) return []
-      if (!stops.length) return []
+      if (!segments.length) return []
       const label = isReturn ? 'Retour' : /outbound|aller/i.test(direction.direction_code) ? 'Aller' : direction.direction_code
-      const status = direction.status === 'verified' ? 'validé' : 'à confirmer'
-      const method = /reverse/i.test(direction.direction_method ?? '') ? ' — ordre inverse de référence' : ''
-      return [`${label} (${status}${method}) : ${stops.join(' → ')}`]
+      const status = valid && direction.status === 'verified' ? 'vérifié' : 'candidat incomplet'
+      const fragments = segments.map((segment) => segment.join(' → ')).join(' … ')
+      const warnings = issues.length ? ` [${issues.join(', ')}]` : ''
+      return [`${label} (${status}) : ${fragments}${warnings}`]
     })
-    if (stopLines.length) sections.push(`Séquences d’arrêts du graphe central :\n${stopLines.join('\n')}`)
-    if (details.some((item) => isReturnDirection(item.direction.direction_code, item.direction.direction_method) && !item.valid)) {
-      sections.push('Sens retour masqué : sa séquence n’est pas complète et indépendamment documentée. Elle ne sera pas présentée comme un itinéraire.')
+    if (stopLines.length) sections.push(`Séquences et fragments connus du graphe central :\n${stopLines.join('\n')}\nLes fragments séparés par « … » ne sont pas raccordés : des arrêts ou rangs intermédiaires restent à documenter.`)
+    if (details.some((item) => isReturnDirection(item.direction.direction_code, item.direction.direction_method) && item.segments.length === 0)) {
+      sections.push('Une revendication de sens retour existe, mais aucun fragment d’arrêt exploitable n’est disponible pour le moment.')
     }
   }
 
   if (asksFrequency) {
-    const patternLines = details.flatMap(({ direction, valid }) => {
-      if (!valid) return []
+    const patternLines = details.flatMap(({ direction }) => {
       const patterns = remoteMobilityGraph!.service_patterns.filter((pattern) => pattern.direction_id === direction.id)
       const label = isReturnDirection(direction.direction_code, direction.direction_method) ? 'Retour' : 'Aller'
       return patterns.map((pattern) => `${label} — ${formatPattern(pattern)}`)
     })
-    if (patternLines.length) sections.push(`Repères de fréquence centralisés (ils ne donnent pas le prochain passage en direct) :\n${patternLines.join('\n')}`)
+    if (patternLines.length) sections.push(`Repères de fréquence centralisés (distincts des séquences d’arrêts et sans prochain passage en direct) :\n${patternLines.join('\n')}`)
   }
 
   if (asksTransfer) {
-    const stopIds = new Set(details.filter((item) => item.valid).flatMap(({ stopIds }) => stopIds))
+    const stopIds = new Set(details.flatMap(({ stopIds }) => stopIds))
     const shared = remoteMobilityGraph.stop_network_memberships.filter((item) =>
       stopIds.has(item.stop_id) && item.network_codes.length > 1
     )
     const transfers = remoteMobilityGraph.transfers.filter((item) =>
       stopIds.has(item.from_stop_id) || stopIds.has(item.to_stop_id)
     )
+    const referenceNames = new Map(remoteMobilityGraph.reference_stops.map((stop) => [stop.id, stop.canonical_name]))
     const sharedText = shared.slice(0, 8).map((item) =>
-      `${item.canonical_name ?? item.stop_id} (${item.network_codes.join('/')})`
+      `${item.canonical_name ?? referenceNames.get(item.stop_id) ?? item.stop_id} (${item.network_codes.join('/')})`
     )
     const transferText = transfers.slice(0, 5).map((item) =>
-      `${item.label ?? `${item.from_stop?.canonical_name ?? 'arrêt'} ↔ ${item.to_stop?.canonical_name ?? 'arrêt'}`} — ${item.walking_distance_m != null ? `${item.walking_distance_m} m` : 'distance non précisée'} (${item.status})`
+      `${item.label ?? `${referenceNames.get(item.from_stop_id) ?? 'arrêt'} ↔ ${referenceNames.get(item.to_stop_id) ?? 'arrêt'}`} — ${item.walking_distance_m != null ? `${item.walking_distance_m} m` : 'distance non précisée'} (candidat : ${item.status})`
     )
     if (sharedText.length || transferText.length) {
       sections.push(`Correspondances potentielles, non confirmées sur le terrain :\n${[...sharedText, ...transferText].join('\n')}\nUn nom partagé ou une distance indicative ne garantit pas un chemin piéton praticable.`)
     } else {
-      sections.push('Aucune correspondance piétonne vérifiée dans le graphe central pour cette ligne.')
+      sections.push('Aucune correspondance répertoriée dans le graphe central pour cette ligne ; la recherche de candidats reste ouverte.')
     }
   }
 
