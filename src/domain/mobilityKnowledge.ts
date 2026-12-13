@@ -10,6 +10,7 @@ import { formatFrequencyPeriod, NETWORK_REFERENCE_DATA } from './frequencies'
 import { searchCorridorStops } from './corridors'
 import { BUS_OPERATOR_CONTACTS } from './busOperatorContacts'
 import { validatedDirectionalSheetsFor } from './validatedAftuDirectionalSheets'
+import { documentaryDirections } from './documentaryGraph'
 
 export const KNOWLEDGE_CHECKED_AT = '2026-10-10'
 export const BUS_LINES = catalog
@@ -184,31 +185,12 @@ function graphLineFor(line: BusLine) {
 function graphDirectionsFor(line: BusLine) {
   const graphLine = graphLineFor(line)
   if (!remoteMobilityGraph || !graphLine) return []
-  const stopById = new Map(remoteMobilityGraph.reference_stops.map((stop) => [stop.id, stop]))
-  const directions = remoteMobilityGraph.directions.filter((direction) => direction.line_id === graphLine.id)
-  const outbound = directions.find((direction) => direction.direction_method === 'source_documented')
-  const outboundStopIds = outbound
-    ? remoteMobilityGraph.ordered_line_stops
-      .filter((row) => row.direction_id === outbound.id)
-      .sort((a, b) => a.stop_sequence - b.stop_sequence)
-      .map((row) => row.stop_id)
-    : []
-  return directions.map((direction) => {
-    const orderedRows = remoteMobilityGraph!.ordered_line_stops
-      .filter((row) => row.direction_id === direction.id)
-      .sort((a, b) => a.stop_sequence - b.stop_sequence)
-    const stopIds = orderedRows.map((row) => row.stop_id)
-    const stops = orderedRows
-      .map((row) => row.stop?.canonical_name ?? stopById.get(row.stop_id)?.canonical_name ?? '')
-      .filter(Boolean)
-    const isDerivedReturn = direction.direction_method === 'reverse_derived'
-    const valid = !isDerivedReturn || (
-      outboundStopIds.length > 0
-      && stopIds.length === outboundStopIds.length
-      && stopIds.every((stopId, index) => stopId === outboundStopIds[outboundStopIds.length - index - 1])
-    )
-    return { direction, stops, stopIds, valid }
-  })
+  return documentaryDirections(remoteMobilityGraph, graphLine.id).map((entry) => ({
+    direction: entry.direction,
+    stops: entry.stops,
+    stopIds: entry.stopIds,
+    valid: entry.valid,
+  }))
 }
 function isReturnDirection(directionCode: string, method?: string | null): boolean {
   return /return|inbound|retour/i.test(directionCode) || /return|reverse/i.test(method ?? '')
@@ -246,7 +228,7 @@ function graphSupplement(line: BusLine, text: string): string {
     const stopLines = details.flatMap(({ direction, stops, valid }) => {
       const isReturn = isReturnDirection(direction.direction_code, direction.direction_method)
       if (returnOnly && !isReturn) return []
-      if (isReturn && !valid) return []
+      if (!valid) return []
       // La fiche locale validée reste prioritaire pour son sens aller.
       if (line.waypoints.length && !isReturn) return []
       if (!stops.length) return []
@@ -257,12 +239,13 @@ function graphSupplement(line: BusLine, text: string): string {
     })
     if (stopLines.length) sections.push(`Séquences d’arrêts du graphe central :\n${stopLines.join('\n')}`)
     if (details.some((item) => isReturnDirection(item.direction.direction_code, item.direction.direction_method) && !item.valid)) {
-      sections.push('Sens retour masqué : sa séquence ne correspond pas exactement à l’inverse du sens source. Elle ne sera pas présentée comme un itinéraire.')
+      sections.push('Sens retour masqué : sa séquence n’est pas complète et indépendamment documentée. Elle ne sera pas présentée comme un itinéraire.')
     }
   }
 
   if (asksFrequency) {
-    const patternLines = details.flatMap(({ direction }) => {
+    const patternLines = details.flatMap(({ direction, valid }) => {
+      if (!valid) return []
       const patterns = remoteMobilityGraph!.service_patterns.filter((pattern) => pattern.direction_id === direction.id)
       const label = isReturnDirection(direction.direction_code, direction.direction_method) ? 'Retour' : 'Aller'
       return patterns.map((pattern) => `${label} — ${formatPattern(pattern)}`)
@@ -548,8 +531,7 @@ function busRouteReply(question: string, networks: string[]): KnowledgeReply | n
       const isReturn = isReturnDirection(item.direction.direction_code, item.direction.direction_method)
       // La fiche locale reste prioritaire pour le sens aller ; le graphe complète le retour.
       if (line.waypoints.length && !isReturn) continue
-      if (isReturn && !item.valid) continue
-      if (!item.stops.length) continue
+      if (!item.valid || !item.stops.length) continue
       sequences.push({
         label: isReturn ? 'retour' : 'sens de référence',
         stops: item.stops,
