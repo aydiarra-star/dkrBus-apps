@@ -235,7 +235,7 @@ describe('source unique des fréquences', () => {
   it('dérive le headway du calculateur des fréquences officielles, sans le recopier', () => {
     const ter = CORRIDOR_LINES.find((line) => line.network === 'ter')!
     const brt = CORRIDOR_LINES.find((line) => line.network === 'brt')!
-    // Le calculateur retient prudemment le maximum officiel déclaré.
+    // La référence BRT reste vide tant qu'aucune cadence n'est vérifiée.
     expect(ter.headwayMin).toBe(Math.max(...OFFICIAL_REFERENCE_FREQUENCIES.ter.map((f) => f.headwayMinutes)))
     expect(brt.headwayMin).toBe(0)
     expect(brt.frequencyStatus).toBe('UNKNOWN')
