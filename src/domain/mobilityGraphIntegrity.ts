@@ -99,10 +99,14 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
   }
 
   if (!Array.isArray(memberships)) return false
+  const referenceStopById = new Map(referenceStops.map((stop) => [stop.id as string, stop]))
   const membershipStopIds = new Set<string>()
   for (const membership of memberships) {
     if (!isRow(membership) || typeof membership.stop_id !== 'string'
       || !stopIds.has(membership.stop_id) || membershipStopIds.has(membership.stop_id)) return false
+    const referenceStop = referenceStopById.get(membership.stop_id)
+    // Validate each source membership before mergeGraphs can hide a later conflict.
+    if (membership.canonical_name != null && membership.canonical_name !== referenceStop?.canonical_name) return false
     membershipStopIds.add(membership.stop_id)
   }
 
@@ -139,6 +143,38 @@ export function hasCompatibleMobilityGraphOverlaps(graphs: unknown[]): boolean {
         seen.set(row.id, signature)
       }
     }
+  }
+
+  return true
+}
+
+
+/** Vérifie les codes agrégés des appartenances après fusion des trois réseaux. */
+export function hasValidMergedMobilityMemberships(graph: unknown): boolean {
+  if (!isRow(graph)) return false
+  const networks = graph.networks
+  const lines = graph.lines
+  const directions = graph.directions
+  const stops = graph.reference_stops
+  const memberships = graph.stop_network_memberships
+  if (![networks, lines, directions, stops, memberships].every(Array.isArray)) return false
+
+  const networkCodes = new Set((networks as Row[]).map((row) => row.code).filter((code): code is string => typeof code === 'string'))
+  const lineCodes = new Set((lines as Row[]).map((row) => row.code).filter((code): code is string => typeof code === 'string'))
+  const directionCodes = new Set((directions as Row[]).map((row) => row.direction_code).filter((code): code is string => typeof code === 'string'))
+  const stopById = new Map((stops as Row[]).map((row) => [row.id as string, row]))
+
+  for (const membership of memberships as unknown[]) {
+    if (!isRow(membership) || typeof membership.stop_id !== 'string') return false
+    const stop = stopById.get(membership.stop_id)
+    if (!stop) return false
+    if (membership.canonical_name != null && membership.canonical_name !== stop.canonical_name) return false
+    if (typeof membership.has_geolocation !== 'boolean'
+      || typeof membership.physical_interchange_verified !== 'boolean'
+      || typeof membership.interchange_status !== 'string') return false
+    if (!Array.isArray(membership.network_codes) || !membership.network_codes.every((code) => typeof code === 'string' && networkCodes.has(code))) return false
+    if (!Array.isArray(membership.line_codes) || !membership.line_codes.every((code) => typeof code === 'string' && lineCodes.has(code))) return false
+    if (!Array.isArray(membership.direction_codes) || !membership.direction_codes.every((code) => typeof code === 'string' && directionCodes.has(code))) return false
   }
 
   return true

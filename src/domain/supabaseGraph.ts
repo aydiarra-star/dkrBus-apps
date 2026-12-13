@@ -1,7 +1,7 @@
 import type { BusLine } from './mobilityKnowledge'
 import type { RemoteMobilityGraph } from './mobilityKnowledge'
 import { documentaryDirections } from './documentaryGraph'
-import { hasCompatibleMobilityGraphOverlaps, hasValidMobilityGraphRelations } from './mobilityGraphIntegrity'
+import { hasCompatibleMobilityGraphOverlaps, hasValidMergedMobilityMemberships, hasValidMobilityGraphRelations } from './mobilityGraphIntegrity'
 
 const DATABASE_NAME = 'dakar-bus-supabase-memory'
 const STORE_NAME = 'snapshots'
@@ -266,6 +266,9 @@ export async function refreshSupabaseGraph(
   }
 
   const merged = mergeGraphs(graphs)
+  if (!hasValidMergedMobilityMemberships(merged)) {
+    return { ok: false, networks: graphs.length, lines: 0, directions: 0, stops: 0 }
+  }
   const candidateLines = deriveCandidateLines(merged, localKeys)
   try {
     await writeCache(merged)
