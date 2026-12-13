@@ -20,7 +20,7 @@ export const DDD_MODEL_WEEK = everyDay(DDD_ORIGIN_WINDOWS)
 export function publishedBounds(start: string, end: string): Week {
   return everyDay(boundedDddWindows(start, end))
 }
-/** Optional `latestEnd` bounds projected departures only; source-sheet values stay intact. */
+/** Optional `latestEnd` bounds candidate departures only; source-sheet values stay intact. */
 export function sheetWeek(s: EstimatedLineSchedule, latestEnd?: string): Week {
   const cap = latestEnd === undefined ? null : clockMinutes(latestEnd)
   const convert = (w: EstimatedLineSchedule['weekday']) => {
