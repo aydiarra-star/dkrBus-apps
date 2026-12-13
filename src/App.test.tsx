@@ -1328,11 +1328,12 @@ describe('décomptes dynamiques de l’Explorer', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
 
-    // Seul le TER dispose d'une grille vérifiée ; le BRT reste sans décompte.
-    const terPassage = container.querySelector('.network-item-ter .network-summary-passage')
-    expect(terPassage?.textContent).toMatch(/\d+ min/)
-    expect(terPassage?.querySelector('.station-board-double-apostrophe')).not.toBeNull()
-    expect(container.querySelector('.network-item-brt .network-summary-passage')?.textContent).toContain('Fréquence à confirmer')
+    // Le TER et la fréquence BRT publiée du lundi au samedi décomptent.
+    for (const network of ['ter', 'brt'] as const) {
+      const passage = container.querySelector(`.network-item-${network} .network-summary-passage`)
+      expect(passage?.textContent).toMatch(/\d+ min/)
+      expect(passage?.querySelector('.station-board-double-apostrophe')).not.toBeNull()
+    }
 
     // Les tableaux par station / par ligne : chaque créneau qui décompte affiche
     // les deux arcs, y compris en dépliant DDD et AFTU / TATA.
