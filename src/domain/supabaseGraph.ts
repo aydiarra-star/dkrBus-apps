@@ -120,30 +120,40 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
     if ((network !== 'ddd' && network !== 'aftu' && network !== 'tata') || line.status !== 'candidate') return []
     if (localKeys.has(`${network}:${line.code}`)) return []
 
-    const outboundClaims = documentaryDirections(graph, line.id)
-      .filter((entry) => !entry.isReturn && entry.direction.direction_method === 'source_documented')
-    // A malformed second claim is still an ambiguity; never silently ignore it.
-    if (outboundClaims.length !== 1 || !outboundClaims[0].valid) return []
-    const outbound = outboundClaims[0].direction
-    const stops = outboundClaims[0].stops
-    const origin = outbound.origin_label ?? stops[0] ?? ''
-    const destination = outbound.destination_label ?? stops[stops.length - 1] ?? ''
+    const claims = documentaryDirections(graph, line.id)
+      .filter((entry) => entry.direction.direction_method === 'source_documented')
     const source = graph.mobility_sources.find((item) => item.id === line.source_id)
     const sourceUrl = source?.url ?? ''
-    if (!origin || !destination || !sourceUrl) return []
+    if (!sourceUrl || !claims.length) return []
 
-    return [{
-      network,
-      code: line.code,
-      origin,
-      destination,
-      waypoints: stops,
-      sourceUrl,
-      detailSourceUrl: sourceUrl,
-      consultedAt: '',
-      publishedAt: null,
-      note: outbound.direction_notes || 'Fiche candidate du référentiel central ; le sens retour reste à confirmer.',
-    } as BusLine]
+    // Keep each independently sourced direction claim discoverable, including
+    // incomplete/competing claims. A partial sequence is never flattened into
+    // a fictitious continuous waypoint list.
+    return claims.flatMap((claim) => {
+      const direction = claim.direction
+      const origin = direction.origin_label ?? claim.segments[0]?.[0] ?? ''
+      const destination = direction.destination_label ?? claim.segments.at(-1)?.at(-1) ?? ''
+      if (!origin || !destination) return []
+      const issueText = claim.issues.length ? ` Anomalies : ${claim.issues.join(', ')}.` : ''
+      const ambiguity = claims.length > 1
+        ? ` ${claims.length} revendications directionnelles existent pour cette ligne ; variante conservée séparément.`
+        : ''
+      const directionLabel = claim.isReturn ? 'Retour' : 'Aller'
+      return [{
+        network,
+        code: line.code,
+        origin,
+        destination,
+        waypoints: claim.valid ? claim.stops : [],
+        sourceUrl,
+        detailSourceUrl: sourceUrl,
+        consultedAt: '',
+        publishedAt: null,
+        note: claim.valid
+          ? `Fiche candidate du référentiel central — ${directionLabel} ; indépendance documentaire présente, validation opérationnelle à confirmer.${ambiguity}`
+          : `Fiche candidate incomplète du référentiel central — ${directionLabel} ; arrêts connus conservés par fragments, sans raccorder les lacunes.${issueText}${ambiguity}`,
+      } as BusLine]
+    })
   })
 }
 
