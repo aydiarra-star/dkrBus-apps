@@ -22,7 +22,7 @@ describe('assistant mobilité', () => {
     expect(answer).toMatch(/6 min|toutes les 6/)
     expect(answer).toContain('aucune heure de prochain passage fiable')
     expect(answer).toContain('fréquence seule ne permet pas de déduire')
-    expect(answer).toContain('vérifiée le 13/12/2026')
+    expect(answer).toMatch(/[Vv]érifiée le 13\/12\/2026/)
     expect(answer).not.toMatch(/\bdans \d+ min\b/)
   })
 
@@ -155,7 +155,7 @@ describe('point d’embarquement demandé au guichet', () => {
     expect(answer).toMatch(/Où embarquer/)
     expect(answer).toMatch(/23 arrêts déclarés/)
     expect(answer).toContain('Petersen')
-    expect(answer).toContain('6 minutes')
+    expect(answer).toContain('6 min')
     expect(answer).toMatch(/Vérifiez le service auprès des opérateurs/)
     // Aucun emplacement physique n'est inventé : ni quai numéroté, ni voie.
     expect(answer).not.toMatch(/quai \d|voie \d/)
@@ -183,7 +183,8 @@ describe('point d’embarquement demandé au guichet', () => {
   it('ne confond pas « quand prendre » et « où prendre »', () => {
     const when = answerAssistant('Quand prendre le BRT ?', CONTEXT)
     expect(when).not.toMatch(/Où embarquer/)
-    expect(when).toMatch(/fréquence officielle de référence de 6 minutes/)
+    expect(when).toContain('6 min du lundi au samedi')
+    expect(when).toContain('10 min le dimanche')
   })
 })
 
@@ -204,7 +205,8 @@ describe('questions d’exemple du cahier des charges', () => {
     const answer = answerAssistant('Où prendre le BRT ?', API)
     expect(answer).toMatch(/Où embarquer/)
     expect(answer).toContain('BRT')
-    expect(answer).toMatch(/fréquence officielle de référence de 6 minutes/)
+    expect(answer).toContain('6 min du lundi au samedi')
+    expect(answer).toContain('10 min le dimanche')
   })
 
   it('énumère ce que l’on peut faire à Petersen plutôt que d’inventer une correspondance', () => {
