@@ -61,15 +61,25 @@ describe('documentary direction sequence gate', () => {
     graph.directions[0].status = 'verified'
     expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({
       valid: false,
+      calculable: true,
       stops: [],
       stopIds: [],
+      segments: [{ stops: ['Dakar', 'Colobane', 'Rufisque'], stopIds: ['ddd-stop-1', 'ddd-stop-2', 'ddd-stop-3'], firstSequence: 1, lastSequence: 3 }],
     })
   })
 
   it('rejects a rank gap instead of joining the stops around it', () => {
     const graph = graphFor()
     graph.ordered_line_stops[1].stop_sequence = 4
-    expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({ valid: false, stops: [] })
+    expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({
+      valid: false,
+      calculable: true,
+      missingSequences: [2],
+      segments: [
+        { stops: ['Dakar'], stopIds: ['ddd-stop-1'] },
+        { stops: ['Colobane', 'Rufisque'], stopIds: ['ddd-stop-2', 'ddd-stop-3'] },
+      ],
+    })
   })
 
   it('rejects a missing stop name and a mismatched nested stop identity', () => {
@@ -97,8 +107,8 @@ describe('documentary direction sequence gate', () => {
       fetcher,
     )
     expect(result.ok).toBe(true)
-    expect(result.candidateLines).toHaveLength(2)
-    expect(result.candidateLines?.some((line) => line.network === 'ddd')).toBe(false)
+    expect(result.candidateLines).toHaveLength(3)
+    expect(result.candidateLines?.some((line) => line.network === 'ddd' && line.waypoints.length === 0)).toBe(true)
   })
 
   it('rejects a malformed competing outbound claim instead of ignoring it', async () => {
@@ -172,8 +182,7 @@ describe('documentary direction sequence gate', () => {
     derivedReturn.directions[0].direction_code = 'return_reverse_candidate'
     setRemoteMobilityGraph(derivedReturn)
     const returnReply = answerMobilityKnowledge('arrêts retour DDD 999')?.text ?? ''
-    expect(returnReply).toContain('Sens retour masqué')
-    expect(returnReply).not.toContain('Rufisque → Colobane → Dakar')
+    expect(returnReply).toContain('Retour (candidat partiel — sens inverse candidat, non certifié) : Dakar → Colobane → Rufisque')
   })
 
 })
