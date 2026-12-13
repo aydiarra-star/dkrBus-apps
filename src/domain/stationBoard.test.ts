@@ -223,25 +223,8 @@ describe('tableau des créneaux par station et par sens', () => {
       .toBeGreaterThan(Date.parse('2026-11-20T14:29:00.000Z'))
   })
 
-  it('ne calcule aucun passage BRT sans grille officielle vérifiée', () => {
-    const board = buildStationBoard(boardLinesForNetwork('brt')[0], NOW)!
-    expect(board.rows).toHaveLength(BRT_STOPS.length)
-    for (const row of board.rows) {
-      expect(row.outbound).toBeNull()
-      expect(row.inbound).toBeNull()
-    }
-  })
-
-  it('ne transforme pas la liste de stations BRT en horaires aller-retour calculés', () => {
-    const board = buildStationBoard(boardLinesForNetwork('brt')[0], NOW)!
-    expect(board.rows.map((row) => row.stop.id)).toEqual(BRT_STOPS.map((stop) => stop.id))
-    expect(board.rows.every((row) => row.outbound === null && row.inbound === null)).toBe(true)
-  })
-
-  it('ne calcule pas de passages BRT intermédiaires sans grille validée', () => {
-    const board = buildStationBoard(boardLinesForNetwork('brt')[0], NOW)!
-    expect(board.rows).toHaveLength(BRT_STOPS.length)
-    expect(board.rows.every((row) => row.outbound === null && row.inbound === null)).toBe(true)
+  it('ne construit aucun tableau BRT tant que les deux sens et les arrêts B1 ne sont pas validés', () => {
+    expect(buildStationBoard(boardLinesForNetwork('brt')[0], NOW)).toBeNull()
   })
 
   it('reste honnête : DDD et AFTU / TATA affichent leurs lignes de référence en pointillés légers', () => {
@@ -267,11 +250,10 @@ describe('tableau des créneaux par station et par sens', () => {
 })
 
 describe('tableau des créneaux après la fermeture du service', () => {
-  it('ne déduit aucun état de service BRT d’une amplitude non vérifiée', () => {
+  it('refuse le tableau BRT à toute heure tant que la desserte directionnelle n’est pas validée', () => {
     const line = boardLinesForNetwork('brt')[0]
     for (const timestamp of [Date.parse('2026-10-08T05:30:00.000Z'), Date.parse('2026-10-08T12:00:00.000Z'), Date.parse('2026-10-08T22:30:00.000Z')]) {
-      const board = buildStationBoard(line, timestamp)!
-      expect(board.rows.every((row) => row.outbound === null && row.inbound === null)).toBe(true)
+      expect(buildStationBoard(line, timestamp)).toBeNull()
     }
   })
 })
