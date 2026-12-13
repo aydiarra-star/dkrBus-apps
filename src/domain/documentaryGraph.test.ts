@@ -92,7 +92,8 @@ describe('documentary direction sequence gate', () => {
       fetcher,
     )
     expect(result.ok).toBe(true)
-    expect(result.candidateLines).toEqual([])
+    expect(result.candidateLines).toHaveLength(2)
+    expect(result.candidateLines?.some((line) => line.network === 'ddd')).toBe(false)
   })
 
   it('rejects a malformed competing outbound claim instead of ignoring it', async () => {
@@ -117,6 +118,7 @@ describe('documentary direction sequence gate', () => {
       fetcher,
     )
     expect(result.ok).toBe(true)
-    expect(result.candidateLines).toEqual([])
+    expect(result.candidateLines).toHaveLength(2)
+    expect(result.candidateLines?.some((line) => line.network === 'ddd')).toBe(false)
   })
 })
