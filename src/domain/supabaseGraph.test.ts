@@ -108,6 +108,22 @@ describe('remote mobility graph validation', () => {
     expect(result.candidateLines?.every((line) => line.origin === 'Origin' && line.destination === 'Destination')).toBe(true)
   })
 
+  it('uses the oldest network snapshot timestamp for merged graph freshness', async () => {
+    const now = Date.now()
+    const timestamps: Record<NetworkCode, string> = {
+      ddd: new Date(now - 6 * 60 * 60 * 1000).toISOString(),
+      aftu: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
+      tata: new Date(now - 30 * 60 * 1000).toISOString(),
+    }
+    const result = await refreshSupabaseGraph(
+      config,
+      fetcherFor((network) => graphFor(network, 'source_documented', timestamps[network])),
+    )
+
+    expect(result.ok).toBe(true)
+    expect(result.graph?.generated_at).toBe(timestamps.ddd)
+  })
+
   it('rejects a stale generated snapshot even when the request itself succeeds', async () => {
     const stale = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString()
     const result = await refreshSupabaseGraph(

@@ -171,7 +171,7 @@ function mergeGraphs(graphs: RemoteMobilityGraph[]): RemoteMobilityGraph {
   }
 
   return {
-    generated_at: graphs.map((graph) => graph.generated_at).sort().slice(-1)[0] ?? new Date().toISOString(),
+    generated_at: new Date(Math.min(...graphs.map((graph) => Date.parse(graph.generated_at)))).toISOString(),
     graph_only: true,
     networks: uniqueById(graphs.flatMap((graph) => graph.networks)),
     lines: uniqueById(graphs.flatMap((graph) => graph.lines)),
