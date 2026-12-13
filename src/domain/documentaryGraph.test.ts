@@ -130,6 +130,10 @@ describe('documentary direction sequence gate', () => {
     const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
     payloads[0].ordered_line_stops[1].stop = null
     payloads[0].reference_stops[1].canonical_name = ''
+    payloads[0].stop_network_memberships.push({
+      stop_id: 'ddd-stop-2', canonical_name: 'Colobane', network_codes: ['ddd'], line_codes: ['999'], direction_codes: ['outbound'],
+      has_geolocation: false, interchange_status: 'single_network_reference', physical_interchange_verified: false,
+    })
     const fetcher = (async (input: RequestInfo | URL) => {
       const network = new URL(input.toString()).searchParams.get('network')
       return Response.json(payloads.find((item) => item.networks[0].code === network)!)
