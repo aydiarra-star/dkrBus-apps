@@ -1,5 +1,6 @@
 import type { BusLine } from './mobilityKnowledge'
 import type { RemoteMobilityGraph } from './mobilityKnowledge'
+import { documentaryDirections } from './documentaryGraph'
 
 const DATABASE_NAME = 'dakar-bus-supabase-memory'
 const STORE_NAME = 'snapshots'
@@ -117,19 +118,12 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
     if ((network !== 'ddd' && network !== 'aftu' && network !== 'tata') || line.status !== 'candidate') return []
     if (localKeys.has(`${network}:${line.code}`)) return []
 
-    const directions = graph.directions.filter((direction) => direction.line_id === line.id)
-    const outbound = directions.find((direction) =>
-      direction.direction_method === 'source_documented'
-      && !/return|inbound|retour/i.test(direction.direction_code)
-      && !/return|reverse/i.test(direction.direction_method ?? '')
-    )
-    if (!outbound) return []
-
-    const stops = graph.ordered_line_stops
-      .filter((row) => row.direction_id === outbound.id)
-      .sort((a, b) => a.stop_sequence - b.stop_sequence)
-      .map((row) => row.stop?.canonical_name ?? graph.reference_stops.find((stop) => stop.id === row.stop_id)?.canonical_name ?? '')
-      .filter(Boolean)
+    const outboundDirections = documentaryDirections(graph, line.id)
+      .filter((entry) => entry.valid && !entry.isReturn)
+    // Refuse ambiguous outbound candidates instead of selecting whichever row arrived first.
+    if (outboundDirections.length !== 1) return []
+    const outbound = outboundDirections[0].direction
+    const stops = outboundDirections[0].stops
     const origin = outbound.origin_label ?? stops[0] ?? ''
     const destination = outbound.destination_label ?? stops[stops.length - 1] ?? ''
     const source = graph.mobility_sources.find((item) => item.id === line.source_id)
