@@ -150,7 +150,10 @@ export function PassBiNetworkCountdown({ network, now }: { network: 'DDD' | 'AFT
   }
   if (!departure) return <span className="network-summary-passage is-undeclared"><strong>—</strong></span>
   const minutes = Math.max(1, Math.ceil((departure.at - now) / 60_000))
-  return <span className="network-summary-passage station-board-passage" role="timer" aria-label={`Prochain départ ${network}, ${formatPassageCountdown(minutes)}`} aria-live="off">
+  return <span className="network-summary-passage station-board-passage" role="timer"
+    aria-label={`Décompte indicatif : départ programmé ${network}, ${formatPassageCountdown(minutes)}. Horaire de référence, pas une information en temps réel.`}
+    title="Décompte indicatif fondé sur un horaire de référence ; ne confirme pas le service réel."
+    aria-live="off">
     <strong><PassageArcs />{formatPassageCountdown(minutes)}</strong>
     
   </span>
