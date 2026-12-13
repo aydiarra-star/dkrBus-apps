@@ -126,6 +126,26 @@ describe('documentary direction sequence gate', () => {
     expect(result.candidateLines).toHaveLength(4)
     expect(result.candidateLines?.filter((line) => line.network === 'ddd')).toHaveLength(2)
   })
+  it('keeps a snapshot with an unnamed reference stop and preserves the surrounding fragments', async () => {
+    const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
+    payloads[0].ordered_line_stops[1].stop = null
+    payloads[0].reference_stops[1].canonical_name = ''
+    const fetcher = (async (input: RequestInfo | URL) => {
+      const network = new URL(input.toString()).searchParams.get('network')
+      return Response.json(payloads.find((item) => item.networks[0].code === network)!)
+    }) as typeof fetch
+
+    const result = await refreshSupabaseGraph(
+      { endpoint: 'https://example.org/graph', publishableKey: 'test-key' },
+      fetcher,
+    )
+    const ddd = result.candidateLines?.find((line) => line.network === 'ddd')
+    expect(result.ok).toBe(true)
+    expect(ddd).toBeDefined()
+    expect(ddd?.waypoints).toEqual([])
+    expect(ddd?.note).toContain('missing_stop_label')
+  })
+
   it('keeps a snapshot when one nested stop identity is inconsistent', async () => {
     const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
     payloads[0].ordered_line_stops[1].stop!.id = 'wrong-nested-id'
