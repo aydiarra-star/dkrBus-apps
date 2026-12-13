@@ -2307,7 +2307,9 @@ function ExploreMobilityCountdowns({
   const maritimeFinished = isMaritimeServiceFinished(now)
   const allMobilityServicesFinished = maritimeFinished && MOBILITY_IDS.every((id) => {
     const network = NETWORK_REFERENCE_DATA[id]
-    const { start, end } = serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
+    const { start, end } = id === 'brt'
+      ? { start: network.serviceStart, end: network.serviceEnd }
+      : serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
     return network.source.verificationStatus === 'VERIFIED_OFFICIAL'
       && getServiceDisplayState(now, start, end).status === 'FINISHED'
   })
@@ -2322,12 +2324,17 @@ function ExploreMobilityCountdowns({
         {MOBILITY_IDS.map((id) => {
           const network = NETWORK_REFERENCE_DATA[id]
           const referenceNetwork = id === 'ter' || id === 'brt'
-          const passage = referenceNetwork ? nextReferencePassage(network.officialFrequencies, now) : null
+          // Une cadence BRT publiée n'est pas une heure de départ : sans horaire
+          // individuel validé, ne pas fabriquer un compte à rebours depuis le headway.
+          const passage = id === 'ter' ? nextReferencePassage(network.officialFrequencies, now) : null
           const isSelected = selectedNetwork === id
           // The dot describes the network's declared window in Dakar, not a departure at a stop.
-          const { start, end } = serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
+          const { start, end } = id === 'brt'
+            ? { start: network.serviceStart, end: network.serviceEnd }
+            : serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
+          // L'amplitude du réseau peut être confirmée même si aucune fréquence
+          // par ligne n'est publiée (DDD/AFTU/TATA). Ne pas confondre les deux.
           const scheduleVerified = network.source.verificationStatus === 'VERIFIED_OFFICIAL'
-            && network.frequencyStatus !== 'UNKNOWN'
           const serviceState = scheduleVerified ? getServiceDisplayState(now, start, end) : null
           const status = serviceState?.status ?? 'UNKNOWN'
           const label = serviceState?.label ?? 'Horaires non vérifiés'
@@ -2354,11 +2361,13 @@ function ExploreMobilityCountdowns({
                   ? <span className="network-summary-passage is-unknown" role="status"><strong>Horaires à confirmer</strong></span>
                   : status === 'FINISHED'
                     ? <span className="network-summary-passage is-finished" role="status"><strong>Fin de service</strong></span>
-                    : referenceNetwork
-                      ? passage
-                        ? <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
-                        : <span className="network-summary-passage is-unknown" role="status"><strong>Fréquence à confirmer</strong></span>
-                      : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
+                    : id === 'brt'
+                      ? <span className="network-summary-passage" role="status"><strong>Fréquence publiée</strong></span>
+                      : id === 'ter'
+                        ? passage
+                          ? <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
+                          : <span className="network-summary-passage is-unknown" role="status"><strong>Passage non disponible</strong></span>
+                        : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
               </button>
               {isSelected && status !== 'FINISHED' && (
                 <div className="network-summary-detail">
