@@ -1667,26 +1667,15 @@ describe('décomptes dynamiques de l’Explorer', () => {
     vi.useRealTimers()
   })
 
-  it('affiche les 23 stations du BRT dans les deux sens, de Petersen à Guédiawaye', () => {
+  it('n’affiche pas de tableau BRT tant que les deux sens et les horaires ne sont pas validés', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
 
     fireEvent.click(container.querySelector('.network-item-brt .network-summary-header')!)
-
-    const board = container.querySelector('.station-board') as HTMLElement
-    expect(board).toBeTruthy()
-    expect(board.querySelectorAll('.station-direction-outbound .station-board-row')).toHaveLength(23)
-    expect(board.querySelectorAll('.station-direction-inbound .station-board-row')).toHaveLength(23)
-    expect(board.querySelector('.station-direction-outbound .station-direction-route')!.textContent).toBe('Petersen ➔ Guédiawaye')
-    expect(board.querySelector('.station-direction-inbound .station-direction-route')!.textContent).toBe('Guédiawaye ➔ Petersen')
-
-    // Une station intermédiaire (près de Colobane) : deux créneaux au format du résumé.
-    const placeNation = [...board.querySelectorAll('.station-direction-outbound .station-board-row')].find((row) => row.textContent!.includes('Place de la Nation'))!
-    expect(placeNation.querySelectorAll('.station-board-passage:not(.is-undeclared)')).toHaveLength(1)
-    expect(placeNation.textContent).toMatch(/1 min/)
-    expect(placeNation.querySelector('.station-board-passage small')).toBeNull()
+    expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('Horaires et passages non vérifiés')
+    expect(container.querySelector('.network-item-brt .station-board')).toBeNull()
     vi.useRealTimers()
   })
 
