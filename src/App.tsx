@@ -2307,7 +2307,7 @@ function ExploreMobilityCountdowns({
   const maritimeFinished = isMaritimeServiceFinished(now)
   const allMobilityServicesFinished = maritimeFinished && MOBILITY_IDS.every((id) => {
     const network = NETWORK_REFERENCE_DATA[id]
-    const { start, end } = serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.serviceEnd })
+    const { start, end } = serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
     return getServiceDisplayState(now, start, end).status === 'FINISHED'
   })
   return (
@@ -2324,7 +2324,7 @@ function ExploreMobilityCountdowns({
           const passage = referenceNetwork ? nextReferencePassage(network.officialFrequencies, now) : null
           const isSelected = selectedNetwork === id
           // The dot describes the network's declared window in Dakar, not a departure at a stop.
-          const { start, end } = serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.serviceEnd })
+          const { start, end } = serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
           const { status, label } = getServiceDisplayState(now, start, end)
           const counting = status === 'ACTIVE' && passage?.status === 'RUNNING'
           return (
