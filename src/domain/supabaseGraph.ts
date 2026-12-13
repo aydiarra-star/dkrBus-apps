@@ -1,7 +1,7 @@
 import type { BusLine } from './mobilityKnowledge'
 import type { RemoteMobilityGraph } from './mobilityKnowledge'
 import { documentaryDirections } from './documentaryGraph'
-import { hasValidMobilityGraphRelations } from './mobilityGraphIntegrity'
+import { hasCompatibleMobilityGraphOverlaps, hasValidMobilityGraphRelations } from './mobilityGraphIntegrity'
 
 const DATABASE_NAME = 'dakar-bus-supabase-memory'
 const STORE_NAME = 'snapshots'
@@ -257,6 +257,11 @@ export async function refreshSupabaseGraph(
 
   // Ne jamais écraser le cache complet par un instantané auquel il manque un réseau.
   if (graphs.length !== NETWORKS_TO_SYNC.length) {
+    return { ok: false, networks: graphs.length, lines: 0, directions: 0, stops: 0 }
+  }
+
+  // Les références partagées peuvent apparaître dans plusieurs réponses ; leurs identités doivent rester cohérentes.
+  if (!hasCompatibleMobilityGraphOverlaps(graphs)) {
     return { ok: false, networks: graphs.length, lines: 0, directions: 0, stops: 0 }
   }
 
