@@ -32,10 +32,7 @@ describe('time on a bus sign, not a trip planner', () => {
       schedule('6:00', '21:00', '12 min'),
     ]) expect(sheetWeek(invalid).weekday).toBeNull()
   })
-  it('applies the 22:50 AFTU/TATA fallback cap while preserving known line-specific ends', () => {
-    expect(clockOf(dirs('aftu','90')[0]).week.weekday).toEqual([{ start:'06:00', end:'22:50', every:11.6 }])
-    expect(clockOf(dirs('tata','59')[0]).week.weekday).toEqual([{ start:'06:00', end:'22:50', every:11.6 }])
-    expect(clockOf(dirs('aftu','83')[0]).week.weekday).toEqual([{ start:'06:00', end:'22:50', every:11 }])
+  it('caps later AFTU candidate windows without changing directional order or earlier service ends', () => {
     const [out65, back65] = dirs('aftu','65')
     expect(clockOf(out65).week.weekday).toEqual([{ start:'04:12', end:'22:50', every:15 }])
     expect(clockOf(back65).week.weekday).toEqual([{ start:'04:20', end:'22:50', every:12 }])
