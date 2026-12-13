@@ -95,14 +95,23 @@ export function documentaryDirections(
         { length: Math.max(0, lastSequence - firstSequence + 1) },
         (_, index) => firstSequence + index,
       ).filter((sequence) => !presentSequences.has(sequence))
-      const calculable = segments.some((segment) => segment.stopIds.length >= 2)
+      const reverseCandidate = /reverse|derived/i.test(direction.direction_method ?? '')
+        || /reverse|derived/i.test(direction.direction_code)
+      const candidateSegments = reverseCandidate
+        ? [...segments].reverse().map((segment) => ({
+          ...segment,
+          stops: [...segment.stops].reverse(),
+          stopIds: [...segment.stopIds].reverse(),
+        }))
+        : segments
+      const calculable = candidateSegments.some((segment) => segment.stopIds.length >= 2)
 
       const entry: DocumentaryDirection = {
         direction,
         isReturn,
         valid,
         calculable,
-        segments,
+        segments: candidateSegments,
         missingSequences,
         stops: valid ? segments[0]?.stops ?? [] : [],
         stopIds: valid ? segments[0]?.stopIds ?? [] : [],
