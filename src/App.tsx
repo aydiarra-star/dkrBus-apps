@@ -3672,6 +3672,16 @@ function LegalSection() {
 function ChangelogSection() {
   const releases: { date: string; title: string; items: string[] }[] = [
     {
+      date: '2026-12-13',
+      title: 'Grille BRT B1 précisée et passages par station protégés',
+      items: [
+        'BRT B1 : la fiche détaillée opérateur annonce 21 stations entre la Préfecture de Guédiawaye et Papa Gueye Fall, avec un service quotidien de 06:00 à 21:00. Le référentiel cartographique contient 23 points : l’écart reste signalé, sans supprimer ni inventer de station.',
+        'Fréquences publiées B1 : 6 min du lundi au samedi ; le dimanche et les jours fériés, 10 min de 06:00 à 11:00 puis 7 min de 11:00 à 21:00. La divergence avec le guide voyageur général qui annonce 6 min tous les jours est conservée.',
+        'BRT : la fréquence publiée n’est pas transformée en compte à rebours d’un départ individuel. Le tableau par station reste masqué tant que les arrêts voyageurs actifs et les deux directions ne sont pas établis avec certitude.',
+        'Assistant français et copilote wolof : les périodes de fréquence sont distinguées des heures de passage et de l’information temps réel.',
+      ],
+    },
+    {
       date: '2026-10-11',
       title: 'Itinéraires multimodaux comparés, réglages appliqués et assistant wolof',
       items: [
