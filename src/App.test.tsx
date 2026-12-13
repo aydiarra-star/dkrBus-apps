@@ -1189,24 +1189,23 @@ describe('governance console', () => {
 })
 
 describe('décomptes dynamiques de l’Explorer', () => {
-  it('fait descendre uniquement le décompte TER vérifié', async () => {
+  it('fait descendre les décomptes des fréquences publiées TER et BRT', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
-    expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(1)
-    expect(document.querySelector('.network-item-brt .network-summary-passage')?.textContent).toContain('Horaires à confirmer')
-    expect(document.querySelector('.reference-brt .network-reference-frequency')?.textContent).toContain('Non vérifiée')
-    expect(document.querySelector('.reference-brt .network-reference-frequency')?.textContent).not.toContain('6 min')
+    expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(2)
+    expect(document.querySelector('.reference-brt .network-reference-frequency')?.textContent).toContain('6 min du lundi au samedi')
     const readMinutes = (network: string) => {
       const value = document.querySelector(`.network-item-${network} .network-summary-passage strong`)?.textContent ?? ''
       expect(value).toMatch(/^\d+ min$/)
       return Number(value.match(/^(\d+) min$/)?.[1] ?? NaN)
     }
-    const before = readMinutes('ter')
+    const before = readMinutes('brt')
+    const terBefore = readMinutes('ter')
     await act(async () => { await vi.advanceTimersByTimeAsync(61_000) })
-    expect(readMinutes('ter')).toBeLessThan(before)
-    expect(document.querySelector('.network-item-brt .network-summary-passage')?.textContent).toContain('Horaires à confirmer')
+    expect(readMinutes('brt')).toBeLessThan(before)
+    expect(readMinutes('ter')).toBeLessThan(terBefore)
   })
 
   it('keeps the AFTU/TATA summary active until its 22:50 display cap', () => {
@@ -1333,7 +1332,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     const terPassage = container.querySelector('.network-item-ter .network-summary-passage')
     expect(terPassage?.textContent).toMatch(/\d+ min/)
     expect(terPassage?.querySelector('.station-board-double-apostrophe')).not.toBeNull()
-    expect(container.querySelector('.network-item-brt .network-summary-passage')?.textContent).toContain('Horaires à confirmer')
+    expect(container.querySelector('.network-item-brt .network-summary-passage')?.textContent).toContain('Fréquence à confirmer')
 
     // Les tableaux par station / par ligne : chaque créneau qui décompte affiche
     // les deux arcs, y compris en dépliant DDD et AFTU / TATA.
@@ -1376,7 +1375,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
       if (network === 'ddd' || network === 'aftu_tata') await settleLazyScheduleBoard()
       expect(container.querySelector(`.network-item-${network}`)?.className).toContain('is-selected')
       if (network === 'brt') {
-        expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('Horaires et passages non vérifiés')
+        expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('21 stations desservies')
         expect(container.querySelector('.network-item-brt .network-summary-detail .station-board')).toBeNull()
       } else {
         expect(container.querySelector(`.network-item-${network} .network-summary-detail .station-board`)).not.toBeNull()
@@ -1567,7 +1566,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     fireEvent.click(container.querySelector('.network-item-ter .network-summary-header')!)
 
     fireEvent.click(container.querySelector('.network-item-brt .network-summary-header')!)
-    expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('Horaires et passages non vérifiés')
+    expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('21 stations desservies')
     expect(container.querySelector('.network-item-brt .station-board')).toBeNull()
     vi.useRealTimers()
   })
@@ -1669,14 +1668,14 @@ describe('décomptes dynamiques de l’Explorer', () => {
     vi.useRealTimers()
   })
 
-  it('n’affiche pas de tableau BRT tant que les deux sens et les horaires ne sont pas validés', () => {
+  it('n’affiche pas de tableau BRT tant que les deux sens et les arrêts B1 ne sont pas validés', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
 
     fireEvent.click(container.querySelector('.network-item-brt .network-summary-header')!)
-    expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('Horaires et passages non vérifiés')
+    expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('21 stations desservies')
     expect(container.querySelector('.network-item-brt .station-board')).toBeNull()
     vi.useRealTimers()
   })
