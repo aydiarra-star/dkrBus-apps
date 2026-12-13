@@ -17,15 +17,15 @@ import {
 } from './corridors'
 
 describe('réseau de référence TER/BRT', () => {
-  it('porte les 14 gares TER jusqu’à AIBD et les 23 stations BRT annoncées publiquement', () => {
+  it('porte les 14 gares TER jusqu’à AIBD et les 23 points d’infrastructure BRT référencés', () => {
     expect(TER_STOPS).toHaveLength(14)
     expect(BRT_STOPS).toHaveLength(23)
     expect(TER_STOPS[13]).toMatchObject({ id: 'ter-aibd', lat: 14.67227, lon: -17.06456, osmNodeId: 14160412786 })
   })
 
-  it('verrouille la séquence officielle des 23 stations BRT', () => {
-    // Séquence publiée (CETUD / SunuBRT), sens Plateau → Guédiawaye. Toute
-    // modification de cette liste doit être justifiée par une source publique.
+  it('conserve les 23 points de référence BRT sans les assimiler à des arrêts actifs', () => {
+    // Séquence de points d’infrastructure de référence, sens Plateau → Guédiawaye.
+    // Elle ne certifie pas 23 arrêts voyageurs actifs ni les deux directions.
     expect(BRT_STOPS.map((stop) => stop.name)).toEqual([
       'Petersen – Papa Gueye Fall',
       'Grande Mosquée',
