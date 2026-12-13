@@ -215,16 +215,27 @@ for (const network of ['DDD', 'AFTU']) {
   check(`demi-arcs pendant le service pour ${network}`, Boolean(passage?.querySelector('.station-board-double-apostrophe')))
 }
 
-// After the declared 21:00 close, the component must remove the active timer
-// and arcs and expose a closed-service status instead.
+// DDD closes at 21:00; AFTU/TATA keeps its separate 22:50 display ceiling.
 await advanceSmokeClock('2026-12-09T21:01:00Z')
 for (const network of ['DDD', 'AFTU']) {
   const header = window.document.querySelector(network === 'DDD' ? '.network-item-ddd > .network-summary-header' : '.network-item-aftu_tata > .network-summary-header')
   const passage = header?.querySelector('.network-summary-passage')
-  check(`aucun compte à rebours après fermeture pour ${network}`, !header?.querySelector('.network-summary-passage[role="timer"]'))
-  check(`service terminé annoncé pour ${network}`, passage?.getAttribute('role') === 'status' && passage.textContent?.includes('Fin de service') === true)
-  check(`aucun demi-arc après fermeture pour ${network}`, !passage?.querySelector('.station-board-double-apostrophe'))
+  if (network === 'DDD') {
+    check('aucun compte à rebours après fermeture pour DDD', !header?.querySelector('.network-summary-passage[role="timer"]'))
+    check('service terminé annoncé pour DDD', passage?.getAttribute('role') === 'status' && passage.textContent?.includes('Fin de service') === true)
+    check('aucun demi-arc après fermeture pour DDD', !passage?.querySelector('.station-board-double-apostrophe'))
+  } else {
+    check('compte à rebours AFTU maintenu après 21:00', Boolean(header?.querySelector('.network-summary-passage[role="timer"]')))
+    check('demi-arcs AFTU maintenus avant 22:50', Boolean(passage?.querySelector('.station-board-double-apostrophe')))
+  }
 }
+
+await advanceSmokeClock('2026-12-09T22:51:00Z')
+const aftuHeader = window.document.querySelector('.network-item-aftu_tata > .network-summary-header')
+const aftuPassage = aftuHeader?.querySelector('.network-summary-passage')
+check('aucun compte à rebours AFTU après 22:50', !aftuHeader?.querySelector('.network-summary-passage[role="timer"]'))
+check('fin de service AFTU annoncée après 22:50', aftuPassage?.getAttribute('role') === 'status' && aftuPassage.textContent?.includes('Fin de service') === true)
+check('aucun demi-arc AFTU après 22:50', !aftuPassage?.querySelector('.station-board-double-apostrophe'))
 
 for (const error of runtimeErrors.slice(0, 3)) {
   console.error(error)
