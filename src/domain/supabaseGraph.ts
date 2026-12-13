@@ -123,11 +123,13 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
     const outboundClaims = documentaryDirections(graph, line.id)
       .filter((entry) => !entry.isReturn && entry.direction.direction_method === 'source_documented')
     // A malformed second claim is still an ambiguity; never silently ignore it.
-    if (outboundClaims.length !== 1 || !outboundClaims[0].valid) return []
-    const outbound = outboundClaims[0].direction
-    const stops = outboundClaims[0].stops
-    const origin = outbound.origin_label ?? stops[0] ?? ''
-    const destination = outbound.destination_label ?? stops[stops.length - 1] ?? ''
+    if (outboundClaims.length !== 1 || !outboundClaims[0].calculable) return []
+    const claim = outboundClaims[0]
+    const outbound = claim.direction
+    const stops = claim.valid ? claim.stops : []
+    const knownSegmentStops = claim.segments.flatMap((segment) => segment.stops)
+    const origin = outbound.origin_label ?? claim.segments[0]?.stops[0] ?? ''
+    const destination = outbound.destination_label ?? claim.segments[claim.segments.length - 1]?.stops.at(-1) ?? ''
     const source = graph.mobility_sources.find((item) => item.id === line.source_id)
     const sourceUrl = source?.url ?? ''
     if (!origin || !destination || !sourceUrl) return []
@@ -137,12 +139,15 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
       code: line.code,
       origin,
       destination,
+      // Never flatten separated segments into a fictitious continuous route.
       waypoints: stops,
       sourceUrl,
       detailSourceUrl: sourceUrl,
       consultedAt: '',
       publishedAt: null,
-      note: outbound.direction_notes || 'Fiche candidate du référentiel central ; le sens retour reste à confirmer.',
+      note: claim.valid
+        ? outbound.direction_notes || 'Fiche candidate du référentiel central ; le sens retour reste à confirmer.'
+        : `Fiche candidate partielle ; segments connus : ${knownSegmentStops.join(' / ')}. Les rangs manquants restent à documenter.`,
     } as BusLine]
   })
 }
