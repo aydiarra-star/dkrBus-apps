@@ -237,11 +237,12 @@ describe('source unique des fréquences', () => {
     const brt = CORRIDOR_LINES.find((line) => line.network === 'brt')!
     // Le calculateur retient prudemment le maximum officiel déclaré.
     expect(ter.headwayMin).toBe(Math.max(...OFFICIAL_REFERENCE_FREQUENCIES.ter.map((f) => f.headwayMinutes)))
-    expect(brt.headwayMin).toBe(Math.max(...OFFICIAL_REFERENCE_FREQUENCIES.brt.map((f) => f.headwayMinutes)))
+    expect(brt.headwayMin).toBe(0)
+    expect(brt.frequencyStatus).toBe('UNKNOWN')
+    expect(brt.officialFrequencies).toEqual([])
     expect(ter.headwayMin).toBe(30)
-    expect(brt.headwayMin).toBe(6)
-    // Les références officielles elles-mêmes ne bougent pas.
-    expect(OFFICIAL_REFERENCE_FREQUENCIES.brt.map((f) => f.headwayMinutes)).toEqual([6])
+    // Aucune cadence BRT n'est propagée tant que la source n'est pas vérifiée.
+    expect(OFFICIAL_REFERENCE_FREQUENCIES.brt).toEqual([])
     expect(OFFICIAL_REFERENCE_FREQUENCIES.ter.map((f) => f.headwayMinutes)).toEqual([8, 24, 20, 30])
   })
 })
