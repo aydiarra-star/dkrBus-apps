@@ -153,7 +153,8 @@ describe('point d’embarquement demandé au guichet', () => {
   it('répond où monter un réseau avec les arrêts déclarés et la cadence publiée', () => {
     const answer = answerAssistant('Où prendre le BRT ?', CONTEXT)
     expect(answer).toMatch(/Où embarquer/)
-    expect(answer).toMatch(/23 arrêts déclarés/)
+    expect(answer).toMatch(/23 points d’infrastructure référencés/)
+    expect(answer).not.toMatch(/23 arrêts déclarés/)
     expect(answer).toContain('Petersen')
     expect(answer).toContain('6 min')
     expect(answer).toMatch(/Vérifiez le service auprès des opérateurs/)
