@@ -286,10 +286,10 @@ export const CORRIDOR_LINES: readonly CorridorLine[] = [
     color: MOBILITY_PALETTE.brt.core,
     stopIds: BRT_STOPS.map((stop) => stop.id),
     headwayMin: maxOfficialHeadway(OFFICIAL_REFERENCE_FREQUENCIES.brt),
-    frequencyStatus: 'OFFICIAL_REFERENCE',
+    frequencyStatus: 'UNKNOWN',
     frequencySource: FREQUENCY_SOURCES.brt,
     officialFrequencies: OFFICIAL_REFERENCE_FREQUENCIES.brt,
-    serviceWindow: '06:00–21:00 · fréquence officielle de référence : 6 min',
+    serviceWindow: 'Amplitude et fréquence à confirmer',
     speedKph: REFERENCE_COMMERCIAL_SPEED_KPH.brt,
     // Desserte annoncée du service semi-express B3 (SunuBRT, octobre 2025),
     // remise dans l’ordre de parcours Petersen → Guédiawaye.
