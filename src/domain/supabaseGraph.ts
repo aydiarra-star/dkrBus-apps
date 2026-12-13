@@ -118,12 +118,12 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
     if ((network !== 'ddd' && network !== 'aftu' && network !== 'tata') || line.status !== 'candidate') return []
     if (localKeys.has(`${network}:${line.code}`)) return []
 
-    const outboundDirections = documentaryDirections(graph, line.id)
-      .filter((entry) => entry.valid && !entry.isReturn)
-    // Refuse ambiguous outbound candidates instead of selecting whichever row arrived first.
-    if (outboundDirections.length !== 1) return []
-    const outbound = outboundDirections[0].direction
-    const stops = outboundDirections[0].stops
+    const outboundClaims = documentaryDirections(graph, line.id)
+      .filter((entry) => !entry.isReturn && entry.direction.direction_method === 'source_documented')
+    // A malformed second claim is still an ambiguity; never silently ignore it.
+    if (outboundClaims.length !== 1 || !outboundClaims[0].valid) return []
+    const outbound = outboundClaims[0].direction
+    const stops = outboundClaims[0].stops
     const origin = outbound.origin_label ?? stops[0] ?? ''
     const destination = outbound.destination_label ?? stops[stops.length - 1] ?? ''
     const source = graph.mobility_sources.find((item) => item.id === line.source_id)
