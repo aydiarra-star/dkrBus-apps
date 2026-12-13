@@ -71,7 +71,8 @@ describe('documentary direction sequence gate', () => {
 
   it('rejects a rank gap instead of joining the stops around it', () => {
     const graph = graphFor()
-    graph.ordered_line_stops[1].stop_sequence = 4
+    graph.ordered_line_stops[1].stop_sequence = 3
+    graph.ordered_line_stops[2].stop_sequence = 4
     expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({
       valid: false,
       calculable: true,
@@ -108,7 +109,8 @@ describe('documentary direction sequence gate', () => {
 
   it('does not expose a candidate line when its sequence is incomplete', async () => {
     const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
-    payloads[0].ordered_line_stops[1].stop_sequence = 5
+    payloads[0].ordered_line_stops[1].stop_sequence = 3
+    payloads[0].ordered_line_stops[2].stop_sequence = 4
     const fetcher = (async (input: RequestInfo | URL) => {
       const network = new URL(input.toString()).searchParams.get('network')
       const payload = payloads.find((item) => item.networks[0].code === network)!
@@ -178,7 +180,8 @@ describe('documentary direction sequence gate', () => {
     expect(answerMobilityKnowledge('fréquence DDD 999')?.text).toContain('7–10 min')
 
     const incomplete = graphFor()
-    incomplete.ordered_line_stops[1].stop_sequence = 4
+    incomplete.ordered_line_stops[1].stop_sequence = 3
+    incomplete.ordered_line_stops[2].stop_sequence = 4
     incomplete.service_patterns.push({
       id: 'pattern-ddd',
       direction_id: 'ddd-outbound',
