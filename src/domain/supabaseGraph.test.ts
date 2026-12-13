@@ -272,6 +272,35 @@ describe('remote mobility graph validation', () => {
   })
 
 
+  it('rejects a shared stop membership whose source snapshot has a conflicting canonical name', async () => {
+    const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+      const payload = graphFor(network) as Record<string, unknown>
+      if (network === 'ddd' || network === 'aftu') {
+        payload.stop_network_memberships = [{
+          stop_id: 'ddd-stop-1',
+          canonical_name: network === 'aftu' ? 'Contradictory name' : 'Origin',
+          network_codes: [network],
+          line_codes: ['TEST'],
+          direction_codes: ['outbound'],
+          has_geolocation: false,
+          interchange_status: 'single_network_reference',
+          physical_interchange_verified: false,
+        }]
+      }
+      if (network === 'aftu') {
+        const referenceStops = payload.reference_stops as Array<Record<string, unknown>>
+        referenceStops[0].id = 'ddd-stop-1'
+        const orderedStops = payload.ordered_line_stops as Array<Record<string, unknown>>
+        orderedStops[0].stop_id = 'ddd-stop-1'
+        orderedStops[0].stop = { id: 'ddd-stop-1', canonical_name: 'Origin' }
+      }
+      return payload
+    }))
+
+    expect(result.ok).toBe(false)
+    expect(result.graph).toBeUndefined()
+  })
+
   it('merges shared stop memberships without certifying a physical interchange', async () => {
     const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
       const payload = graphFor(network) as Record<string, unknown>
