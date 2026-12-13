@@ -81,7 +81,10 @@ function isMobilityGraph(value: unknown): value is RemoteMobilityGraph {
   return hasStringFields(value.networks, ['id', 'code'])
     && hasStringFields(value.lines, ['id', 'network_id', 'code', 'status'])
     && hasStringFields(value.directions, ['id', 'line_id', 'direction_code', 'status'])
-    && hasStringFields(value.reference_stops, ['id', 'canonical_name'])
+    && Array.isArray(value.reference_stops)
+    && value.reference_stops.every((row) => isRecord(row)
+      && typeof row.id === 'string' && row.id !== ''
+      && typeof row.canonical_name === 'string')
     && hasStringFields(value.transfers, ['id', 'from_stop_id', 'to_stop_id', 'status'])
     && hasStringFields(value.mobility_sources, ['id', 'name'])
     && hasStringFields(value.service_patterns, ['id', 'direction_id', 'pattern_type', 'status'])
