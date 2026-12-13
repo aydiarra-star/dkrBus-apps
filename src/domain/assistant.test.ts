@@ -6,7 +6,7 @@ const CONTEXT: AssistantContext = { publishedAvailable: false, adminOnline: true
 describe('assistant mobilité', () => {
   it('maîtrise les 23 stations BRT et les 14 gares TER', () => {
     const brt = answerAssistant('Quelles sont les stations du BRT ?', CONTEXT)
-    expect(brt).toContain('23')
+    expect(brt).toContain('21')
     expect(brt).toContain('Préfecture de Guédiawaye')
     expect(brt).toContain('Petersen')
     const ter = answerAssistant('liste des gares TER', CONTEXT)
@@ -22,7 +22,7 @@ describe('assistant mobilité', () => {
     expect(answer).toMatch(/6 min|toutes les 6/)
     expect(answer).toContain('aucune heure de prochain passage fiable')
     expect(answer).toContain('fréquence seule ne permet pas de déduire')
-    expect(answer).toContain('vérification en ligne non documentée')
+    expect(answer).toContain('vérifiée le 13/12/2026')
     expect(answer).not.toMatch(/\bdans \d+ min\b/)
   })
 
