@@ -99,10 +99,14 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
   }
 
   if (!Array.isArray(memberships)) return false
+  const referenceStopById = new Map(referenceStops.map((stop) => [stop.id as string, stop]))
   const membershipStopIds = new Set<string>()
   for (const membership of memberships) {
     if (!isRow(membership) || typeof membership.stop_id !== 'string'
       || !stopIds.has(membership.stop_id) || membershipStopIds.has(membership.stop_id)) return false
+    const referenceStop = referenceStopById.get(membership.stop_id)
+    // Validate each source membership before mergeGraphs can hide a later conflict.
+    if (membership.canonical_name != null && membership.canonical_name !== referenceStop?.canonical_name) return false
     membershipStopIds.add(membership.stop_id)
   }
 
