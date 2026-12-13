@@ -82,9 +82,8 @@ describe('référentiel central des mobilités', () => {
     const b1 = REFERENTIAL_LINES.find((line) => line.id === 'brt-b1')!
     const forward = stopsBetween(b1, 'brt-petersen', 'brt-dial-diop')!
     expect(forward.map((stop) => stop.id)).toEqual(['brt-petersen', 'brt-grande-mosquee', 'brt-place-nation', 'brt-dial-diop'])
-    const backward = stopsBetween(b1, 'brt-dial-diop', 'brt-petersen')!
-    expect(backward[0].id).toBe('brt-dial-diop')
-    expect(backward[backward.length - 1].id).toBe('brt-petersen')
+    // La séquence B1 encodée ne prouve pas automatiquement le sens inverse.
+    expect(stopsBetween(b1, 'brt-dial-diop', 'brt-petersen')).toBeNull()
     expect(stopsBetween(b1, 'brt-petersen', 'ter-dakar')).toBeNull()
   })
 
