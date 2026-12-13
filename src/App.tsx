@@ -2498,6 +2498,9 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
   const boards = boardLinesForNetwork(network)
     .map((line) => buildStationBoard(line, now))
     .filter((board): board is StationBoard => board !== null)
+  // No empty station-board shell: a network without a fully evidenced board
+  // must not look like a published timetable with missing rows.
+  if (boards.length === 0) return null
   // Une seule amplitude déclarée par réseau : les stations la réutilisent
   // au lieu de déduire un état de service d'un horaire de passage.
   const reference = NETWORK_REFERENCE_DATA[network]
