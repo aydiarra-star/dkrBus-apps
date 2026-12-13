@@ -68,8 +68,8 @@ function aftuDirections(r: PublicBusLineReference): BusBoardDirection[] {
     const route = s.directions![side], points = route.waypoints
     const d = direction('aftu', c, side, points, 'arrêts', s.sourceLabel ?? r.sourceLabel, { owner: true,
       ...(c === '90' && { duration: (cetud.line90.averageJourneyMinutes.min + cetud.line90.averageJourneyMinutes.max) / 2 }),
-      ...(s.frequency && { week: fixedModelWeek(c === '84' && side === 'inbound' ? '05:49' : '06:00',
-        c === '84' ? '21:00' : '22:50', s.frequency.intervalMinutes), originBasis: `CETUD · cadence ${s.frequency.intervalMinutes} min · phase modèle` }),
+      ...(s.frequency && { week: fixedModelWeek(c === '84' && side === 'inbound' ? '05:49' : c === '84' ? '06:00' : cetud.generalServiceWindow.start,
+        c === '84' ? '21:00' : cetud.generalServiceWindow.end, s.frequency.intervalMinutes), originBasis: `CETUD · cadence ${s.frequency.intervalMinutes} min · phase modèle` }),
     })
     if (c === '86' || c === '87') return unavailable(d, 'Variante à confirmer')
     if (c === '84' && side === 'inbound') {
