@@ -55,7 +55,7 @@ try {
     // both kinds of rail board from main after the Diamniadio anchor correction.
     assert.equal(result.allOutcomesSha256, 'a8f6d2a56ede0642fc2142ba434c1464737083c1bd9e159043c4d94662637432', 'Arena journey responses changed')
     assert.equal(result.boards, instants.length, 'only the TER station board should be exposed at each tested instant')
-    assert.equal(result.stationRows, instants.length * 13, 'TER station-board rows changed')
+    assert.equal(result.stationRows, instants.length * 14, 'TER station-board rows changed')
     assert.equal(result.brtBoardsWithheld, instants.length, 'BRT station board must remain withheld at every tested instant')
     assert.equal(result.allBoardsSha256, 'e979223665e91654fd140b1afda8e590cbaf2010a9926c3123f0698525329a70', 'reference board and withholding receipts changed')
     assert.equal(result.trainBoardsSha256, '06b4a54d0744b28e427e1ace866f5b5b8eb8722ab89a11aebe964fff32174d49', 'Dakar–Diamniadio train boards changed')
