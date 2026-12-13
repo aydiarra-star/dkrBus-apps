@@ -301,8 +301,10 @@ function belongsToNetwork(line: BusLine, network: string): boolean {
   return network === 'aftu_tata' ? line.network === 'aftu' || line.network === 'tata' : line.network === network
 }
 function routeSignature(line: BusLine): string {
-  // Ne fusionner les fiches AFTU/TATA que lorsque les séquences détaillées concordent.
-  return detailedRouteIdentity(line)
+  // Keep distinct remote candidate claims even when both lack a complete waypoint sequence.
+  // Local catalogue deduplication retains its historical route identity rules.
+  const identity = detailedRouteIdentity(line)
+  return remoteCandidateLines.includes(line) ? `${identity}|candidate:${line.note ?? ''}` : identity
 }
 function uniqueEquivalentLines(lines: readonly BusLine[]): BusLine[] {
   const merged = new Map<string, BusLine>()
