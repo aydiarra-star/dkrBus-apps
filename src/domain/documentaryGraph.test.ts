@@ -61,29 +61,30 @@ describe('documentary direction sequence gate', () => {
     graph.directions[0].status = 'verified'
     expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({
       valid: false,
-      stops: [],
-      stopIds: [],
+      stops: ['Dakar', 'Colobane', 'Rufisque'],
+      stopIds: ['ddd-stop-1', 'ddd-stop-2', 'ddd-stop-3'],
+      valid: false,
     })
   })
 
   it('rejects a rank gap instead of joining the stops around it', () => {
     const graph = graphFor()
     graph.ordered_line_stops[1].stop_sequence = 4
-    expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({ valid: false, stops: [] })
+    expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({ valid: false, stops: ['Dakar', 'Colobane', 'Rufisque'], segments: [['Dakar'], ['Colobane', 'Rufisque']], issues: ['sequence_gap'] })
   })
 
   it('rejects a missing stop name and a mismatched nested stop identity', () => {
     const missing = graphFor()
     missing.ordered_line_stops[1].stop = null
     missing.reference_stops = missing.reference_stops.filter((stop) => stop.id !== 'ddd-stop-2')
-    expect(documentaryDirections(missing, 'ddd-line')[0]).toMatchObject({ valid: false, stops: [] })
+    expect(documentaryDirections(missing, 'ddd-line')[0]).toMatchObject({ valid: false, stops: ['Dakar', 'Rufisque'], segments: [['Dakar'], ['Rufisque']], issues: ['missing_stop_label'] })
 
     const mismatched = graphFor()
     mismatched.ordered_line_stops[1].stop!.id = 'another-stop'
-    expect(documentaryDirections(mismatched, 'ddd-line')[0]).toMatchObject({ valid: false, stops: [] })
+    expect(documentaryDirections(mismatched, 'ddd-line')[0]).toMatchObject({ valid: false, stops: ['Dakar', 'Colobane', 'Rufisque'], segments: [['Dakar', 'Colobane', 'Rufisque']], issues: ['nested_stop_identity_mismatch'] })
   })
 
-  it('does not expose a candidate line when its sequence is incomplete', async () => {
+  it('keeps a candidate line discoverable when its sequence is incomplete', async () => {
     const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
     payloads[0].ordered_line_stops[1].stop_sequence = 5
     const fetcher = (async (input: RequestInfo | URL) => {
@@ -97,11 +98,11 @@ describe('documentary direction sequence gate', () => {
       fetcher,
     )
     expect(result.ok).toBe(true)
-    expect(result.candidateLines).toHaveLength(2)
-    expect(result.candidateLines?.some((line) => line.network === 'ddd')).toBe(false)
+    expect(result.candidateLines).toHaveLength(3)
+    expect(result.candidateLines?.some((line) => line.network === 'ddd' && line.waypoints.length === 0 && line.note?.includes('sequence_gap'))).toBe(true)
   })
 
-  it('rejects a malformed competing outbound claim instead of ignoring it', async () => {
+  it('retains competing outbound claims as separate candidate variants', async () => {
     const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
     payloads[0].directions.push({
       ...payloads[0].directions[0],
@@ -123,10 +124,10 @@ describe('documentary direction sequence gate', () => {
       fetcher,
     )
     expect(result.ok).toBe(true)
-    expect(result.candidateLines).toHaveLength(2)
-    expect(result.candidateLines?.some((line) => line.network === 'ddd')).toBe(false)
+    expect(result.candidateLines).toHaveLength(4)
+    expect(result.candidateLines?.filter((line) => line.network === 'ddd')).toHaveLength(2)
   })
-  it('uses the same strict sequence gate for stop and frequency answers', () => {
+  it('keeps partial stop fragments and independent frequency candidates visible', () => {
     const candidate = {
       network: 'ddd',
       code: '999',
@@ -165,15 +166,17 @@ describe('documentary direction sequence gate', () => {
       status: 'candidate',
     })
     setRemoteMobilityGraph(incomplete)
-    expect(answerMobilityKnowledge('arrêts DDD 999')?.text).not.toContain('Dakar → Colobane → Rufisque')
-    expect(answerMobilityKnowledge('fréquence DDD 999')?.text).not.toContain('7–10 min')
+    expect(answerMobilityKnowledge('arrêts DDD 999')?.text).toContain('candidat incomplet')
+    expect(answerMobilityKnowledge('arrêts DDD 999')?.text).toContain('Dakar … Colobane → Rufisque')
+    expect(answerMobilityKnowledge('fréquence DDD 999')?.text).toContain('7–10 min')
 
     const derivedReturn = graphFor('ddd', 'reverse_derived')
     derivedReturn.directions[0].direction_code = 'return_reverse_candidate'
     setRemoteMobilityGraph(derivedReturn)
     const returnReply = answerMobilityKnowledge('arrêts retour DDD 999')?.text ?? ''
-    expect(returnReply).toContain('Sens retour masqué')
-    expect(returnReply).not.toContain('Rufisque → Colobane → Dakar')
+    expect(returnReply).toContain('Retour (candidat incomplet)')
+    expect(returnReply).toContain('Dakar → Colobane → Rufisque')
+    expect(returnReply).not.toContain('Retour (validé)')
   })
 
 })
