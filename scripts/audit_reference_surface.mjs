@@ -19,9 +19,18 @@ try {
   const instants = ['2026-11-19T04:44:59','2026-11-19T06:00:00','2026-11-19T12:07:30','2026-11-19T19:00:00',
     '2026-11-19T23:59:59','2026-11-20T19:00:00','2026-11-21T19:00:00','2026-11-22T19:00:00']
   const panels = hash(), trainBoards = hash(), journeys = hash()
-  let boards = 0, stationRows = 0, pairs = 0, ok = 0
+  let boards = 0, stationRows = 0, brtBoardsWithheld = 0, pairs = 0, ok = 0
   for (const i of instants) for (const net of ['ter','brt']) for (const line of boardLinesForNetwork(net)) {
     const board = buildStationBoard(line, Date.parse(i + 'Z'))
+    if (net === 'brt') {
+      // The B1 operator lists 21 active stations, while the infrastructure
+      // reference contains 23 points and only one direction is grounded.
+      // The public station board must stay withheld at every tested instant.
+      assert.equal(board, null, 'BRT station board must remain withheld until both active directions are evidenced')
+      append(panels, [i,net,line.id,{status:'WITHHELD',reason:'active-station and bidirectional evidence incomplete'}])
+      brtBoardsWithheld++
+      continue
+    }
     assert.ok(board); append(panels, [i,net,line.id,board]); boards++; stationRows += board.rows.length
   }
   // Both directions of the separate 13-station board from main, not the AIBD board.
@@ -39,13 +48,16 @@ try {
     const response = planDakarJourney(point(a), point(b), settings, dakarNetwork)
     append(journeys, [a.value,b.value,response]); pairs++; if (response.ok) ok++
   }
-  const result = {at, pairs, points:options.length, ok, allOutcomesSha256:journeys.digest('hex'), instants, boards, stationRows, allBoardsSha256:panels.digest('hex'), trainBoardsSha256:trainBoards.digest('hex')}
+  const result = {at, pairs, points:options.length, ok, allOutcomesSha256:journeys.digest('hex'), instants, boards, stationRows, brtBoardsWithheld, allBoardsSha256:panels.digest('hex'), trainBoardsSha256:trainBoards.digest('hex')}
   console.log(JSON.stringify(result, null, 2))
   if (process.argv.includes('--check')) {
     // Independent parent witnesses (see docs/recette-275): journeys from Arena,
     // both kinds of rail board from main after the Diamniadio anchor correction.
     assert.equal(result.allOutcomesSha256, '507b06642798dfc72d62a475fb90a2b5071cc48d76561db220648149a37d5351', 'Arena journey responses changed')
-    assert.equal(result.allBoardsSha256, 'b3e748f721a3eb8c5700a927c3de0272c375d56d6e301eedb93a273888bffbb9', 'TER/BRT reference boards changed')
+    assert.equal(result.boards, instants.length, 'only the TER station board should be exposed at each tested instant')
+    assert.equal(result.stationRows, instants.length * 13, 'TER station-board rows changed')
+    assert.equal(result.brtBoardsWithheld, instants.length, 'BRT station board must remain withheld at every tested instant')
+    assert.equal(result.allBoardsSha256, 'b3e748f721a3eb8c5700a927c3de0272c375d56d6e301eedb93a273888bffbb9', 'reference board and withholding receipts changed')
     assert.equal(result.trainBoardsSha256, '06b4a54d0744b28e427e1ace866f5b5b8eb8722ab89a11aebe964fff32174d49', 'Dakar–Diamniadio train boards changed')
   }
 } finally { await server.close() }
