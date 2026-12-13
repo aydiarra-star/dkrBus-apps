@@ -184,8 +184,8 @@ function officialFrequencyAnswer(network: 'brt' | 'ter'): string {
   const verification = formatSourceVerification(reference.source)
   const information = reference.officialFrequencies.map(formatFrequencyPeriod).join('; ')
   if (network === 'brt') {
-    const frequency = reference.officialFrequencies[0]
-    return `Le BRT circule selon une fréquence officielle de référence de ${frequency.headwayMinutes} minutes entre ${frequency.serviceStart} et ${frequency.serviceEnd}. Source : ${source} (${reference.source.sourceUrl}). ${verification}. Cette information décrit une fréquence de service de référence, pas la position en temps réel d’un bus.`
+    const frequencies = reference.officialFrequencies.map(formatFrequencyPeriod).join('; ')
+    return `La ligne B1 du BRT dessert 21 stations entre Guédiawaye et Petersen, de 06:00 à 21:00. Fréquences publiées : ${frequencies}. Source : ${source} (${reference.source.sourceUrl}). ${verification}. Il s’agit de fréquences de service, pas d’heures de passage individuelles ni d’une position en temps réel.`
   }
   return `Le TER fonctionne selon des fréquences officielles de référence selon la période : ${information}. Source : ${source} (${reference.source.sourceUrl}). ${verification}. Il ne s’agit pas d’une information temps réel.`
 }
@@ -195,7 +195,7 @@ function noReliableDepartureAnswer(network: 'brt' | 'ter'): string {
   const source = network === 'brt' ? 'CETUD / SunuBRT' : 'TER / SETER'
   const verification = formatSourceVerification(reference.source)
   const frequency = network === 'brt'
-    ? 'la fréquence officielle de référence du BRT (6 minutes)'
+    ? 'les fréquences publiées de la ligne B1 du BRT (6 min du lundi au samedi, 10 min le dimanche et les jours fériés de 06:00 à 11:00, puis 7 min de 11:00 à 21:00)'
     : 'les fréquences officielles de référence du TER, qui varient selon la période'
   return `Je connais ${frequency}, mais je ne dispose actuellement d’aucune heure de prochain passage fiable. Source : ${source} (${reference.source.sourceUrl}). ${verification}. Une fréquence seule ne permet pas de déduire un départ imminent.`
 }
@@ -429,9 +429,7 @@ ${HONEST_LIMIT}`
   // 5) Listes et comptes.
   if (includesAny(text, ['liste', 'quelles sont', 'quels sont', 'combien', 'enumerer', 'toutes les stations', 'toutes les gares'])) {
     if (wantsBrt && !wantsTer) {
-      return `Les 23 stations du BRT, de Petersen à la Préfecture de Guédiawaye :
-${BRT_STOPS.map((stop, index) => `${index + 1}. ${stop.name}`).join('\n')}
-(Séquence de référence B1 ; le projet consigne des coordonnées liées aux nœuds OpenStreetMap, sans date de vérification externe documentée ; corridor de 18,3 km.)`
+      return `La ligne B1 de SunuBRT dessert 21 stations entre la Préfecture de Guédiawaye et Papa Gueye Fall (Petersen). Le référentiel cartographique du projet contient 23 points d’infrastructure, mais la fiche opérateur ne nomme pas les deux points qui ne sont pas dans la desserte active. Je ne présente donc pas ces 23 points comme une liste validée des stations voyageurs. Source : ${NETWORK_REFERENCE_DATA.brt.source.sourceUrl}.`
     }
     if (includesAny(text, ['ddd', 'dakar dem dikk'])) {
       const reference = NETWORK_REFERENCE_DATA.ddd
@@ -448,7 +446,7 @@ Fréquences officielles de référence : ${OFFICIAL_REFERENCE_FREQUENCIES.ter.ma
     }
     return `Le réseau de référence couvre :
 • TER — ${TER_STOPS.length} gares, Dakar ↔ AIBD (${CORRIDOR_NETWORKS.ter.operator}) ;
-• BRT — ${BRT_STOPS.length} stations, Petersen ↔ Préfecture de Guédiawaye (${CORRIDOR_NETWORKS.brt.operator}).
+• BRT — 21 stations de service annoncées, Petersen ↔ Préfecture de Guédiawaye (${CORRIDOR_NETWORKS.brt.operator}) ; noms des 21 arrêts à raccorder au référentiel.
 Demandez-moi « liste des stations BRT » ou « liste des gares TER » pour le détail.`
   }
 
@@ -460,7 +458,7 @@ Demandez-moi « liste des stations BRT » ou « liste des gares TER » pour le d
   // 7) Horaires / amplitude.
   if (includesAny(text, ['horaire', 'heure', 'ouvre', 'ferme', 'amplitude', 'matin', 'soir', 'nuit'])) {
     return `Amplitudes et fréquences officielles de référence :
-• BRT : 06:00–21:00, fréquence de référence de 6 min ; source CETUD / SunuBRT (${NETWORK_REFERENCE_DATA.brt.source.sourceUrl}). ${formatSourceVerification(NETWORK_REFERENCE_DATA.brt.source)}.
+• BRT B1 : 06:00–21:00 ; ${OFFICIAL_REFERENCE_FREQUENCIES.brt.map(formatFrequencyPeriod).join('; ')} ; 21 stations desservies. Source SunuBRT (${NETWORK_REFERENCE_DATA.brt.source.sourceUrl}). ${formatSourceVerification(NETWORK_REFERENCE_DATA.brt.source)}.
 • TER : ${OFFICIAL_REFERENCE_FREQUENCIES.ter.map(formatFrequencyPeriod).join('; ')} ; source TER / SETER (${NETWORK_REFERENCE_DATA.ter.source.sourceUrl}). ${formatSourceVerification(NETWORK_REFERENCE_DATA.ter.source)}.
 Une fréquence ne donne pas l’heure du prochain passage : aucun départ individuel ni temps réel n’est déduit de ces références.`
   }
