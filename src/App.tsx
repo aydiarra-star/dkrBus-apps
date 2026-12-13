@@ -2308,7 +2308,8 @@ function ExploreMobilityCountdowns({
   const allMobilityServicesFinished = maritimeFinished && MOBILITY_IDS.every((id) => {
     const network = NETWORK_REFERENCE_DATA[id]
     const { start, end } = serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
-    return getServiceDisplayState(now, start, end).status === 'FINISHED'
+    return network.source.verificationStatus === 'VERIFIED_OFFICIAL'
+      && getServiceDisplayState(now, start, end).status === 'FINISHED'
   })
   return (
     <section className="network-summary-section" aria-label="État des mobilités">
@@ -2325,8 +2326,12 @@ function ExploreMobilityCountdowns({
           const isSelected = selectedNetwork === id
           // The dot describes the network's declared window in Dakar, not a departure at a stop.
           const { start, end } = serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
-          const { status, label } = getServiceDisplayState(now, start, end)
-          const counting = status === 'ACTIVE' && passage?.status === 'RUNNING'
+          const scheduleVerified = network.source.verificationStatus === 'VERIFIED_OFFICIAL'
+            && network.frequencyStatus !== 'UNKNOWN'
+          const { status, label } = scheduleVerified
+            ? getServiceDisplayState(now, start, end)
+            : { status: 'UNKNOWN' as const, label: 'Horaires non vérifiés' }
+          const counting = scheduleVerified && status === 'ACTIVE' && passage?.status === 'RUNNING'
           return (
             <li className={`network-summary-item network-item-${id} mobility-${id}${isSelected ? ' is-selected' : ''}`} key={id}>
               <button
@@ -2345,20 +2350,22 @@ function ExploreMobilityCountdowns({
                     <span className="network-summary-fullname">{network.label}</span>
                   )}
                 </span>
-                {status === 'FINISHED'
-                  ? <span className="network-summary-passage is-finished" role="status"><strong>Fin de service</strong></span>
-                  : referenceNetwork
-                    ? <ReferencePassage passage={passage} now={now} summaryStatus={status} />
-                    : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
+                {!scheduleVerified
+                  ? <span className="network-summary-passage is-unknown" role="status"><strong>Horaires à confirmer</strong></span>
+                  : status === 'FINISHED'
+                    ? <span className="network-summary-passage is-finished" role="status"><strong>Fin de service</strong></span>
+                    : referenceNetwork
+                      ? <ReferencePassage passage={passage} now={now} summaryStatus={status} />
+                      : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
               </button>
               {isSelected && status !== 'FINISHED' && (
                 <div className="network-summary-detail">
                   {referenceNetwork
-                    ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
+                    ? scheduleVerified
+                      ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
+                      : <p className="network-summary-loading" role="status">Horaires et passages non vérifiés : aucun tableau de départ n’est publié pour ce réseau.</p>
                     : <Suspense fallback={<p className="network-summary-loading" role="status">Chargement des horaires…</p>}><BusLineScheduleBoard now={now} network={id} published={busEdition} /></Suspense>}
-                  {(id === 'ter' || id === 'brt') && (
-                    <PassBiCountdownBoard network={id === 'ter' ? 'TER' : 'BRT'} now={now} />
-                  )}
+                  {id === 'ter' && <PassBiCountdownBoard network="TER" now={now} />}
                 </div>
               )}
             </li>
@@ -2618,10 +2625,14 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
               </header>
               <p className="network-reference-counts">{counts.join(' · ')}</p>
               <div className={`network-reference-frequency${network.frequencyStatus === 'UNKNOWN' ? ' is-unknown' : ''}`}>
-                <strong>{network.frequencyStatus === 'OFFICIAL_REFERENCE' ? network.frequencyLabel : 'Estimation'}</strong>
-                {network.frequencyStatus === 'OFFICIAL_REFERENCE'
-                  ? <span>Fréquence officielle de référence</span>
-                  : <span>{estimatedFrequencyReference(id) ?? (estimatedWaitMinutes(id, now) === null ? 'Estimation' : `${estimatedWaitMinutes(id, now)} min d’attente moyenne`)}</span>}
+                <strong>{network.source.verificationStatus !== 'VERIFIED_OFFICIAL'
+                  ? 'Non vérifiée'
+                  : network.frequencyStatus === 'OFFICIAL_REFERENCE' ? network.frequencyLabel : 'Estimation'}</strong>
+                {network.source.verificationStatus !== 'VERIFIED_OFFICIAL'
+                  ? <span>Source officielle à vérifier</span>
+                  : network.frequencyStatus === 'OFFICIAL_REFERENCE'
+                    ? <span>Fréquence officielle de référence</span>
+                    : <span>{estimatedFrequencyReference(id) ?? (estimatedWaitMinutes(id, now) === null ? 'Estimation' : `${estimatedWaitMinutes(id, now)} min d’attente moyenne`)}</span>}
               </div>
               <p className="network-reference-service">Service {network.serviceWindow}</p>
               {network.officialFrequencies.length > 1 && (
