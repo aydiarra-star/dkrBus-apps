@@ -76,8 +76,8 @@ describe('références officielles de fréquence', () => {
       lineCount: 72,
       vehicleCount: 2300,
       gieCount: 14,
-      serviceStart: '06:00',
-      serviceEnd: '21:00',
+      serviceStart: '05:30',
+      serviceEnd: '22:00',
       displayServiceEnd: '22:50',
       sourceAuthority: 'CETUD',
       frequencyStatus: 'UNKNOWN',
@@ -99,7 +99,9 @@ describe('références officielles de fréquence', () => {
       lineCount: 72,
       vehicleCount: 2300,
       frequencyStatus: 'UNKNOWN',
-      serviceEnd: '21:00',
+      serviceStart: '05:30',
+      serviceEnd: '22:00',
+      displayServiceEnd: '22:50',
     })
   })
 

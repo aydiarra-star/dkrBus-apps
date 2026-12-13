@@ -199,7 +199,7 @@ for (const network of ['DDD', 'AFTU']) {
 
 // At 05:15, both networks are inside their declared one-hour pre-opening
 // window. Assert the actual message, not just a timer role, and forbid arcs.
-for (const [network, expectedOpening] of [['DDD', '15 min'], ['AFTU', '45 min']]) {
+for (const [network, expectedOpening] of [['DDD', '15 min'], ['AFTU', '15 min']]) {
   const header = window.document.querySelector(network === 'DDD' ? '.network-item-ddd > .network-summary-header' : '.network-item-aftu_tata > .network-summary-header')
   const passage = header?.querySelector('.network-summary-passage[role="timer"]')
   check(`reprise annoncée avant ouverture pour ${network}`, passage?.getAttribute('aria-label')?.includes(expectedOpening) === true)
