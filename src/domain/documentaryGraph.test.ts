@@ -95,16 +95,17 @@ describe('documentary direction sequence gate', () => {
     expect(result.candidateLines).toEqual([])
   })
 
-  it('rejects multiple independently documented outbound candidates as ambiguous', async () => {
+  it('rejects a malformed competing outbound claim instead of ignoring it', async () => {
     const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
     payloads[0].directions.push({
       ...payloads[0].directions[0],
       id: 'ddd-second-outbound',
     })
-    payloads[0].ordered_line_stops.push(...payloads[0].ordered_line_stops.map((row) => ({
+    payloads[0].ordered_line_stops.push(...payloads[0].ordered_line_stops.map((row, index) => ({
       ...row,
       id: `second-${row.id}`,
       direction_id: 'ddd-second-outbound',
+      stop_sequence: index === 1 ? 5 : row.stop_sequence,
     })))
     const fetcher = (async (input: RequestInfo | URL) => {
       const network = new URL(input.toString()).searchParams.get('network')
