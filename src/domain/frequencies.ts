@@ -101,9 +101,9 @@ const AFTU_SERVICE_SOURCE: FrequencySource = {
 export const FREQUENCY_SOURCES: Readonly<Record<'brt' | 'ter' | 'terPhase2' | 'cetud', FrequencySource>> = {
   brt: {
     authority: 'CETUD',
-    sourceUrl: 'https://www.sunubrt.sn',
-    verifiedAt: NO_VERIFIED_DATE,
-    verificationStatus: 'UNVERIFIED_IN_REPOSITORY',
+    sourceUrl: 'https://www.sunubrt.sn/brt-1-omnibus/',
+    verifiedAt: '2026-12-13',
+    verificationStatus: 'VERIFIED_OFFICIAL',
   },
   ter: {
     authority: 'TER_DAKAR',
@@ -126,13 +126,25 @@ export const FREQUENCY_SOURCES: Readonly<Record<'brt' | 'ter' | 'terPhase2' | 'c
   },
 }
 
-const ALL_DAYS: readonly ServiceDay[] = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
 const WEEKDAYS_AND_SATURDAY: readonly ServiceDay[] = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
 const SUNDAY: readonly ServiceDay[] = ['SUN']
 
 export const OFFICIAL_REFERENCE_FREQUENCIES: Readonly<Record<'brt' | 'ter', readonly OfficialFrequency[]>> = {
-  // Aucune grille BRT vérifiée n'est disponible dans le dépôt.
-  brt: [],
+  // La fiche détaillée B1 confirme 6 min du lundi au samedi.
+  // Le dimanche reste exclu : le guide général annonce 6 min/jour, alors que
+  // la fiche B1 annonce 10 min (06–11) puis 7 min (11–21). Contradiction ouverte.
+  brt: [{
+    status: 'SCHEDULED',
+    headwayMinutes: 6,
+    serviceStart: '06:00',
+    serviceEnd: '21:00',
+    days: WEEKDAYS_AND_SATURDAY,
+    source: FREQUENCY_SOURCES.brt,
+    operator: 'Dakar Mobilité / SunuBRT',
+    scope: 'B1 · Guédiawaye ↔ Petersen · jours ouvrés et samedi',
+    label: 'Toutes les 6 minutes',
+    validityPeriod: NO_CALENDAR_VALIDITY,
+  }],
   ter: [
     {
       status: 'SCHEDULED',
@@ -213,9 +225,9 @@ export const NETWORK_REFERENCE_DATA: Readonly<Record<ReferenceNetworkId, Network
     gieCount: null,
     serviceStart: '06:00',
     serviceEnd: '21:00',
-    serviceWindow: 'Amplitude horaire à confirmer',
-    frequencyStatus: 'UNKNOWN',
-    frequencyLabel: 'Fréquence non vérifiée',
+    serviceWindow: '06:00–21:00 · tous les jours',
+    frequencyStatus: 'SCHEDULED',
+    frequencyLabel: '6 min du lundi au samedi · dimanche à confirmer',
     officialFrequencies: OFFICIAL_REFERENCE_FREQUENCIES.brt,
     sourceAuthority: 'CETUD',
     source: FREQUENCY_SOURCES.brt,
