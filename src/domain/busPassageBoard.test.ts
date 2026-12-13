@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BUS_BOARD_LINES } from './busBoardCatalog'
 import { thiaroyeCheckpoints } from './thiaroyeCheckpoints'
-import { checkpointProfiles, modelClock } from './busBoardModel'
+import { checkpointProfiles, modelClock, sheetWeek } from './busBoardModel'
 import { boardDay, busPassage, datedBusBoards, everyDay, transcribedOffsets, type BusBoardDirection, type BusFamily } from './busPassageBoard'
 import { midnight, MINUTE, originSlots } from './stopPassageCountdown'
 import { dakarNetwork } from '../routing/dakar'
@@ -16,6 +16,22 @@ const get = (d: BusBoardDirection, i: number, time: string, date?: string) => {
 const clockOf = (d: BusBoardDirection) => { if (d.clock?.kind !== 'model') throw Error('missing model'); return d.clock }
 
 describe('time on a bus sign, not a trip planner', () => {
+  it('rejects malformed candidate service windows before modelling them', () => {
+    const schedule = (start: string, end: string, interval: string) => ({
+      line: 'test', weekday: { start, end, interval }, saturday: null, sunday: null,
+      sourceUrl: 'https://example.test/line', sourceLabel: 'fixture',
+    })
+    expect(sheetWeek(schedule('06:00', '21:00', '12 min')).weekday).toHaveLength(1)
+    expect(sheetWeek(schedule('06:00', '24:00', '12 min')).weekday).toHaveLength(1)
+    for (const invalid of [
+      schedule('06:00', '05:59', '12 min'),
+      schedule('24:00', '24:00', '12 min'),
+      schedule('06:00', '21:00', '0 min'),
+      schedule('06:00', '21:00', '0.01 min'),
+      schedule('06:00', '21:00', 'NaN min'),
+      schedule('6:00', '21:00', '12 min'),
+    ]) expect(sheetWeek(invalid).weekday).toBeNull()
+  })
   it('keeps fractional headways, true last departures, ties, negative and invalid input separate', () => {
     const w = { start: '06:00', end: '06:30', every: 12.5 }
     expect(originSlots(w,at('00:00'))).toEqual(['06:00','06:12:30','06:25'].map(t => at(t)))
