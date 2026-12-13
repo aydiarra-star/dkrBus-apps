@@ -3,16 +3,19 @@
 import { boundedDddWindows, DDD_ORIGIN_WINDOWS } from './dddOriginWindows'
 import profiles from '../data/bus-board-profiles.json'
 import { AFTU_DRAWINGS } from '../data/reviewedAftuDrawings'
+import { AFTU_CETUD_SCHEDULE_SETTINGS as cetud } from '../data/aftuScheduleSettings'
 import { REFERENCE_COMMERCIAL_SPEED_KPH as speed } from './assumptions'
 import type { EstimatedLineSchedule } from './estimatedSchedules'
 import { everyDay, rankOffsets, type BusFamily, type ModelClock, type PointKind, type Week } from './busPassageBoard'
 import { clockMinutes, MINUTE, type OriginWindow } from './stopPassageCountdown'
 
 const window = (start: string, end: string, every: number): OriginWindow => ({ start, end, every })
-// Owner-approved display fallback for AFTU/TATA when no line-specific end
-// or headway is documented. This is a ceiling, not a universal last departure.
-// A line's own earlier published end or known frequency takes precedence.
-export const AFTU_MODEL_WEEK = everyDay([window('06:00', '22:50', 11.6)])
+const peak = cetud.peakIntervalMinutes, off = cetud.offPeakIntervalMinutes
+export const AFTU_MODEL_WEEK = everyDay([
+  window(cetud.generalServiceWindow.start, '05:59', (off.min + off.max) / 2),
+  window('06:00', '08:59', (peak.min + peak.max) / 2), window('09:00', '16:59', (off.min + off.max) / 2),
+  window('17:00', '19:59', (peak.min + peak.max) / 2), window('20:00', cetud.generalServiceWindow.end, (off.min + off.max) / 2),
+])
 export const DDD_MODEL_WEEK = everyDay(DDD_ORIGIN_WINDOWS)
 export function publishedBounds(start: string, end: string): Week {
   return everyDay(boundedDddWindows(start, end))
