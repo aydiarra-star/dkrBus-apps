@@ -1196,10 +1196,12 @@ describe('décomptes dynamiques de l’Explorer', () => {
     render(<App />)
     expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(1)
     expect(document.querySelector('.network-item-brt .network-summary-passage')?.textContent).toContain('Horaires à confirmer')
+    expect(document.querySelector('.reference-brt .network-reference-frequency')?.textContent).toContain('Non vérifiée')
+    expect(document.querySelector('.reference-brt .network-reference-frequency')?.textContent).not.toContain('6 min')
     const readMinutes = (network: string) => {
       const value = document.querySelector(`.network-item-${network} .network-summary-passage strong`)?.textContent ?? ''
-      expect(value).toMatch(/^\\d+ min$/)
-      return Number(value.match(/^(\\d+) min$/)?.[1] ?? NaN)
+      expect(value).toMatch(/^\d+ min$/)
+      return Number(value.match(/^(\d+) min$/)?.[1] ?? NaN)
     }
     const before = readMinutes('ter')
     await act(async () => { await vi.advanceTimersByTimeAsync(61_000) })
@@ -1541,7 +1543,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
       .filter((strong) => strong.textContent !== '—')
     expect(declared.length).toBeGreaterThan(0)
     for (const strong of declared) {
-      expect(strong.textContent).toMatch(/^Reprise dans (\\d+ min|\\d+ h(?: \\d{2})?)$/)
+      expect(strong.textContent).toMatch(/^Reprise dans (\d+ min|\d+ h(?: \d{2})?)$/)
       expect(strong.querySelector('.station-board-double-apostrophe')).toBeNull()
     }
     expect(board.querySelector('.station-board-passage small')).toBeNull()
@@ -1559,7 +1561,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     const board = container.querySelector('.station-board') as HTMLElement
     expect(board).not.toBeNull()
     const countdowns = [...board.querySelectorAll('.station-board-passage strong')]
-      .filter((strong) => /^\\d+ min$/.test(strong.textContent ?? ''))
+      .filter((strong) => /^\d+ min$/.test(strong.textContent ?? ''))
     expect(countdowns.length).toBeGreaterThan(0)
     for (const strong of countdowns) expect(strong.querySelector('.station-board-double-apostrophe')).not.toBeNull()
     fireEvent.click(container.querySelector('.network-item-ter .network-summary-header')!)
