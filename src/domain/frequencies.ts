@@ -1,3 +1,5 @@
+import { AFTU_CETUD_SCHEDULE_SETTINGS } from '../data/aftuScheduleSettings'
+
 /**
  * Références de fréquence et amplitudes documentées pour les réseaux de Dakar.
  * Ces références ne sont ni un horaire de passage ni un flux temps réel.
@@ -281,10 +283,10 @@ export const NETWORK_REFERENCE_DATA: Readonly<Record<ReferenceNetworkId, Network
     stationCount: null,
     vehicleCount: 2300,
     gieCount: 14,
-    serviceStart: '06:00',
-    serviceEnd: '21:00',
+    serviceStart: AFTU_CETUD_SCHEDULE_SETTINGS.generalServiceWindow.start,
+    serviceEnd: AFTU_CETUD_SCHEDULE_SETTINGS.generalServiceWindow.end,
     displayServiceEnd: '22:50',
-    serviceWindow: '06:00–21:00 · référence CETUD',
+    serviceWindow: '05:30–22:00 · référence CETUD',
     frequencyStatus: 'UNKNOWN',
     frequencyLabel: 'Intervalle moyen partagé : 11,6 min · créneau projeté : 12 min',
     officialFrequencies: [],
