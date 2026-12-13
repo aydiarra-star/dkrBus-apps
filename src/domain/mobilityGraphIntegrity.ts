@@ -108,3 +108,38 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
 
   return true
 }
+
+
+/**
+ * Plusieurs réponses réseau peuvent partager des références globales.
+ * Un même identifiant est acceptable uniquement si son enregistrement est
+ * identique dans chaque snapshot ; une collision contradictoire est refusée.
+ */
+export function hasCompatibleMobilityGraphOverlaps(graphs: unknown[]): boolean {
+  const collections = [
+    'networks',
+    'lines',
+    'directions',
+    'ordered_line_stops',
+    'reference_stops',
+    'service_patterns',
+    'transfers',
+    'mobility_sources',
+  ] as const
+
+  for (const collection of collections) {
+    const seen = new Map<string, string>()
+    for (const graph of graphs) {
+      if (!isRow(graph) || !Array.isArray(graph[collection])) return false
+      for (const row of graph[collection] as unknown[]) {
+        if (!isRow(row) || typeof row.id !== 'string' || row.id === '') return false
+        const signature = JSON.stringify(row)
+        const previous = seen.get(row.id)
+        if (previous !== undefined && previous !== signature) return false
+        seen.set(row.id, signature)
+      }
+    }
+  }
+
+  return true
+}
