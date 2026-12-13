@@ -121,14 +121,25 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
     if (localKeys.has(`${network}:${line.code}`)) return []
 
     const claims = documentaryDirections(graph, line.id)
-      .filter((entry) => entry.direction.direction_method === 'source_documented')
     const source = graph.mobility_sources.find((item) => item.id === line.source_id)
     const sourceUrl = source?.url ?? ''
-    if (!sourceUrl || !claims.length) return []
+    if (!sourceUrl) return []
+    if (!claims.length) return [{
+      network,
+      code: line.code,
+      origin: 'Origine à documenter',
+      destination: 'Destination à documenter',
+      waypoints: [],
+      sourceUrl,
+      detailSourceUrl: sourceUrl,
+      consultedAt: '',
+      publishedAt: null,
+      note: 'Identité de ligne candidate conservée ; aucune revendication directionnelle exploitable dans le graphe.',
+    } as BusLine]
 
-    // Keep each independently sourced direction claim discoverable, including
-    // incomplete/competing claims. A partial sequence is never flattened into
-    // a fictitious continuous waypoint list.
+    // Keep every direction claim discoverable, including reverse-derived,
+    // incomplete and competing claims. A partial sequence is never flattened
+    // into a fictitious continuous waypoint list.
     return claims.flatMap((claim) => {
       const direction = claim.direction
       const origin = direction.origin_label ?? claim.segments[0]?.[0] ?? ''
@@ -139,6 +150,10 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
         ? ` ${claims.length} revendications directionnelles existent pour cette ligne ; variante conservée séparément.`
         : ''
       const directionLabel = claim.isReturn ? 'Retour' : 'Aller'
+      const claimCode = direction.direction_code || 'sens non précisé'
+      const methodNote = direction.direction_method === 'source_documented'
+        ? 'revendication issue d’une source documentaire'
+        : 'sens dérivé ou méthode documentaire non confirmée'
       return [{
         network,
         code: line.code,
@@ -150,8 +165,8 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
         consultedAt: '',
         publishedAt: null,
         note: claim.valid
-          ? `Fiche candidate du référentiel central — ${directionLabel} ; indépendance documentaire présente, validation opérationnelle à confirmer.${ambiguity}`
-          : `Fiche candidate incomplète du référentiel central — ${directionLabel} ; arrêts connus conservés par fragments, sans raccorder les lacunes.${issueText}${ambiguity}`,
+          ? `Fiche candidate du référentiel central — ${directionLabel} (${claimCode}) ; ${methodNote}, validation opérationnelle à confirmer.${ambiguity}`
+          : `Fiche candidate incomplète du référentiel central — ${directionLabel} (${claimCode}) ; ${methodNote}, arrêts connus conservés par fragments, sans raccorder les lacunes.${issueText}${ambiguity}`,
       } as BusLine]
     })
   })
