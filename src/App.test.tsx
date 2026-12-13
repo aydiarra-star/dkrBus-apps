@@ -1189,23 +1189,23 @@ describe('governance console', () => {
 })
 
 describe('décomptes dynamiques de l’Explorer', () => {
-  it('fait descendre les décomptes des fréquences publiées TER et BRT', async () => {
+  it('fait descendre le décompte TER sans transformer la fréquence BRT en heure de passage', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
-    expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(2)
+    expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(1)
+    expect(document.querySelector('.network-item-brt .network-summary-passage')?.textContent).toContain('Fréquence publiée')
     expect(document.querySelector('.reference-brt .network-reference-frequency')?.textContent).toContain('6 min lun.–sam.')
     const readMinutes = (network: string) => {
       const value = document.querySelector(`.network-item-${network} .network-summary-passage strong`)?.textContent ?? ''
       expect(value).toMatch(/^\d+ min$/)
       return Number(value.match(/^(\d+) min$/)?.[1] ?? NaN)
     }
-    const before = readMinutes('brt')
     const terBefore = readMinutes('ter')
     await act(async () => { await vi.advanceTimersByTimeAsync(61_000) })
-    expect(readMinutes('brt')).toBeLessThan(before)
     expect(readMinutes('ter')).toBeLessThan(terBefore)
+    expect(document.querySelector('.network-item-brt .network-summary-passage')?.textContent).toContain('Fréquence publiée')
   })
 
   it('keeps the AFTU/TATA summary active until its 22:50 display cap', () => {
@@ -1328,12 +1328,13 @@ describe('décomptes dynamiques de l’Explorer', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
 
-    // Le TER et la fréquence BRT publiée du lundi au samedi décomptent.
-    for (const network of ['ter', 'brt'] as const) {
-      const passage = container.querySelector(`.network-item-${network} .network-summary-passage`)
-      expect(passage?.textContent).toMatch(/\d+ min/)
-      expect(passage?.querySelector('.station-board-double-apostrophe')).not.toBeNull()
-    }
+    // Seul le TER dispose ici d'une grille de départs individuels.
+    const terPassage = container.querySelector('.network-item-ter .network-summary-passage')
+    expect(terPassage?.textContent).toMatch(/\d+ min/)
+    expect(terPassage?.querySelector('.station-board-double-apostrophe')).not.toBeNull()
+    const brtPassage = container.querySelector('.network-item-brt .network-summary-passage')
+    expect(brtPassage?.textContent).toContain('Fréquence publiée')
+    expect(brtPassage?.querySelector('.station-board-double-apostrophe')).toBeNull()
 
     // Les tableaux par station / par ligne : chaque créneau qui décompte affiche
     // les deux arcs, y compris en dépliant DDD et AFTU / TATA.
