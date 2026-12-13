@@ -182,7 +182,7 @@ describe('documentary direction sequence gate', () => {
     derivedReturn.directions[0].direction_code = 'return_reverse_candidate'
     setRemoteMobilityGraph(derivedReturn)
     const returnReply = answerMobilityKnowledge('arrêts retour DDD 999')?.text ?? ''
-    expect(returnReply).toContain('Retour (candidat partiel — sens inverse candidat, non certifié) : Dakar → Colobane → Rufisque')
+    expect(returnReply).toContain('Retour (candidat partiel — sens inverse candidat, non certifié) : Rufisque → Colobane → Dakar')
   })
 
 })
