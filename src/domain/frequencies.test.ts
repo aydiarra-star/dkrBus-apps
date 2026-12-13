@@ -25,10 +25,11 @@ describe('références officielles de fréquence', () => {
       },
     })
     expect(brt.days).toEqual(['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'])
+    expect(brt.excludesPublicHolidays).toBe(true)
     expect(OFFICIAL_REFERENCE_FREQUENCIES.brt.some((frequency) => frequency.days.includes('SUN'))).toBe(false)
     expect(NETWORK_REFERENCE_DATA.brt).toMatchObject({
       frequencyStatus: 'SCHEDULED',
-      frequencyLabel: '6 min du lundi au samedi · dimanche à confirmer',
+      frequencyLabel: '6 min lun.–sam. · dimanches et jours fériés à confirmer',
       serviceWindow: '06:00–21:00 · tous les jours',
     })
   })
