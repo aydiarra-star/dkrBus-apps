@@ -1,6 +1,7 @@
 import type { BusLine } from './mobilityKnowledge'
 import type { RemoteMobilityGraph } from './mobilityKnowledge'
 import { documentaryDirections } from './documentaryGraph'
+import { hasValidMobilityGraphRelations } from './mobilityGraphIntegrity'
 
 const DATABASE_NAME = 'dakar-bus-supabase-memory'
 const STORE_NAME = 'snapshots'
@@ -97,6 +98,7 @@ function isMobilityGraph(value: unknown): value is RemoteMobilityGraph {
     && hasStringArrayFields(value.stop_network_memberships, ['network_codes', 'line_codes', 'direction_codes'])
     && Array.isArray(value.data_assertions)
     && value.data_assertions.every(isRecord)
+    && hasValidMobilityGraphRelations(value)
 }
 
 /** Un snapshot trop ancien ou daté dans le futur ne peut pas hydrater le copilote. */
