@@ -173,6 +173,27 @@ describe('documentary direction sequence gate', () => {
     expect(reply).not.toContain('Nom imbriqué erroné')
   })
 
+  it('retains reverse-derived direction claims as candidates, never as validated waypoints', async () => {
+    const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
+    payloads[0].directions[0].direction_code = 'return_reverse_candidate'
+    payloads[0].directions[0].direction_method = 'reverse_derived'
+    const fetcher = (async (input: RequestInfo | URL) => {
+      const network = new URL(input.toString()).searchParams.get('network')
+      return Response.json(payloads.find((item) => item.networks[0].code === network)!)
+    }) as typeof fetch
+
+    const result = await refreshSupabaseGraph(
+      { endpoint: 'https://example.org/graph', publishableKey: 'test-key' },
+      fetcher,
+    )
+    const reverse = result.candidateLines?.find((line) => line.network === 'ddd')
+    expect(result.ok).toBe(true)
+    expect(reverse).toBeDefined()
+    expect(reverse?.waypoints).toEqual([])
+    expect(reverse?.note).toContain('reverse_derived')
+    expect(reverse?.note).toContain('sens dérivé')
+  })
+
   it('keeps partial stop fragments and independent frequency candidates visible', () => {
     const candidate = {
       network: 'ddd',
