@@ -248,7 +248,7 @@ function graphSupplement(line: BusLine, text: string): string {
 
   if (asksFrequency) {
     const patternLines = details.flatMap(({ direction }) => {
-      const patterns = remoteMobilityGraph!.service_patterns.filter((pattern) => pattern.direction_id === direction.id)
+      const patterns = remoteMobilityGraph!.service_patterns.filter((pattern) => pattern.direction_id === direction.id && ['candidate', 'verified'].includes(pattern.status))
       const label = isReturnDirection(direction.direction_code, direction.direction_method) ? 'Retour' : 'Aller'
       return patterns.map((pattern) => `${label} — ${formatPattern(pattern)}`)
     })
@@ -261,7 +261,8 @@ function graphSupplement(line: BusLine, text: string): string {
       stopIds.has(item.stop_id) && item.network_codes.length > 1
     )
     const transfers = remoteMobilityGraph.transfers.filter((item) =>
-      stopIds.has(item.from_stop_id) || stopIds.has(item.to_stop_id)
+      ['candidate', 'verified'].includes(item.status)
+        && (stopIds.has(item.from_stop_id) || stopIds.has(item.to_stop_id))
     )
     const referenceNames = new Map(remoteMobilityGraph.reference_stops
       .filter((stop) => typeof stop.canonical_name === 'string' && stop.canonical_name.trim())
@@ -269,9 +270,14 @@ function graphSupplement(line: BusLine, text: string): string {
     const sharedText = shared.slice(0, 8).map((item) =>
       `${item.canonical_name ?? referenceNames.get(item.stop_id) ?? item.stop_id} (${item.network_codes.join('/')})`
     )
-    const transferText = transfers.slice(0, 5).map((item) =>
-      `${item.label ?? `${referenceNames.get(item.from_stop_id) ?? 'arrêt'} ↔ ${referenceNames.get(item.to_stop_id) ?? 'arrêt'}`} — ${item.walking_distance_m != null ? `${item.walking_distance_m} m` : 'distance non précisée'} (candidat : ${item.status})`
-    )
+    const transferText = transfers.slice(0, 5).map((item) => {
+      const label = item.label ?? `${referenceNames.get(item.from_stop_id) ?? 'arrêt'} ↔ ${referenceNames.get(item.to_stop_id) ?? 'arrêt'}`
+      const distance = item.walking_distance_m != null
+        ? `${item.walking_distance_m} m (indication du graphe ; marche non validée)`
+        : 'distance non précisée'
+      const status = item.status === 'verified' ? 'donnée documentaire vérifiée, accès à confirmer' : 'candidat'
+      return `${label} — ${distance} (${status})`
+    })
     if (sharedText.length || transferText.length) {
       sections.push(`Correspondances potentielles, non confirmées sur le terrain :\n${[...sharedText, ...transferText].join('\n')}\nUn nom partagé ou une distance indicative ne garantit pas un chemin piéton praticable.`)
     } else {
