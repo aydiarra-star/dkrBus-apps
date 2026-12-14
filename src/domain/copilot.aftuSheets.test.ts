@@ -6,6 +6,7 @@ import { publicPassengerText } from './publicText'
 import { PASSENGER_LINE_SHEETS } from './passengerLineSheets'
 import {
   VALIDATED_AFTU_DIRECTIONAL_SHEETS,
+  reviewedAftu58Return,
   validatedDirectionalSheetsFor,
 } from './validatedAftuDirectionalSheets'
 
@@ -89,8 +90,21 @@ describe('copilote : les séquences AFTU déjà validées sont accessibles', () 
     }
   })
 
+  it('admet uniquement la variante SAHM → COMICO de l’AFTU 58 avec ses 49 arrêts validés', () => {
+    const back = validatedDirectionalSheetsFor('58').inbound
+    expect(reviewedAftu58Return?.waypoints).toHaveLength(49)
+    expect(back?.variant).toEqual({
+      origin: 'SAHM / Gueule Tapée',
+      destination: 'COMICO Yeumbeul / Terminus 43',
+      validatedAt: '2026-12-08',
+    })
+    expect(back?.labels).toBe(reviewedAftu58Return?.waypoints)
+    expect(PASSENGER_LINE_SHEETS.some((sheet) => sheet.line === '58' && sheet.labels === back?.labels)).toBe(true)
+  })
+
   it('n’admet que les fiches validées, jamais une fiche non vérifiée', () => {
     expect(VALIDATED_AFTU_DIRECTIONAL_SHEETS.map((sheet) => `${sheet.line}:${sheet.side}`).sort()).toEqual([
+      '58:inbound',
       '83:inbound', '83:outbound',
       '84:inbound', '84:outbound',
       '88:inbound', '88:outbound',
