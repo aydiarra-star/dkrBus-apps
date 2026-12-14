@@ -196,7 +196,9 @@ function buildEdges(graph: RemoteMobilityGraph): Edge[] {
     const uniqueIds = [...new Set(nodes.map(n => n.id))]
     if (uniqueIds.length < 2) continue
     for (const from of nodes) for (const to of nodes) {
-      if (from.id === to.id || (from.lineCode === to.lineCode && from.directionCode === to.directionCode)) continue
+      const fromContext = [from.networkCode, from.lineRecordId, from.directionRecordId].join(':')
+      const toContext = [to.networkCode, to.lineRecordId, to.directionRecordId].join(':')
+      if (from.id === to.id || fromContext === toContext) continue
       edges.push({
         from: from.id,
         to: to.id,
