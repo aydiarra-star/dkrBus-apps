@@ -16,9 +16,16 @@ describe('validation du flux Supabase de circulation', () => {
 
   it('rejette une ligne mal formée sans remplacer la mémoire de circulation', async () => {
     setRemoteTrafficSnapshot({
-      generated_at: '2026-11-12T05:00:00Z',
+      generated_at: '2026-11-12T06:45:00Z',
       realtime: false,
-      confirmed_traffic_incidents: [],
+      confirmed_traffic_incidents: [{
+        id: 'existing-incident',
+        title: 'Incident déjà en mémoire',
+        incident_type: 'accident',
+        severity: 'high',
+        status: 'confirmed',
+        observed_at: '2026-11-12T06:40:00Z',
+      }],
       traffic_candidates: [],
       traffic_sources: [],
     })
@@ -31,7 +38,7 @@ describe('validation du flux Supabase de circulation', () => {
     }))
     expect(result).toEqual({ ok: false, confirmed: 0, candidates: 0 })
     expect(answerMobilityKnowledge('circulation à Dakar', null, now)?.text)
-      .toContain('Aucune synthèse trafic récente et datée')
+      .toContain('Incident déjà en mémoire')
   })
 
   it('accepte une capture structurée et n’expose que les champs voyageurs nettoyés', async () => {
