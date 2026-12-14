@@ -21,6 +21,14 @@ function networkLabel(code: string): string {
   return code === 'aftu' || code === 'tata' ? 'AFTU / TATA' : 'DDD'
 }
 
+function directionLabel(code: string): string {
+  const value = code.toLowerCase().replace(/[-_]+/g, ' ')
+  if (/reverse|derived|candidate/.test(value)) return 'sens inverse candidat'
+  if (/return|inbound|retour/.test(value)) return 'sens retour'
+  if (/outbound|aller/.test(value)) return 'sens aller'
+  return 'sens à confirmer'
+}
+
 export function CandidateBusPlannerPanel({
   origin,
   destination,
@@ -35,6 +43,10 @@ export function CandidateBusPlannerPanel({
   enabled: boolean
 }) {
   const [view, setView] = useState<ViewState>({ status: 'loading' })
+  const headingNetworks = [
+    ...(networkCodes.includes('ddd') ? ['DDD'] : []),
+    ...(networkCodes.some(code => code === 'aftu' || code === 'tata') ? ['AFTU / TATA'] : []),
+  ].join(' · ')
 
   useEffect(() => {
     let current = true
@@ -72,7 +84,7 @@ export function CandidateBusPlannerPanel({
   return (
     <section className="candidate-bus-panel" aria-label="Parcours bus candidats">
       <div className="candidate-bus-heading">
-        <span className="eyebrow">DDD · AFTU / TATA</span>
+        <span className="eyebrow">{headingNetworks}</span>
         <strong>Parcours candidats — à vérifier</strong>
       </div>
       {view.status === 'loading' ? (
@@ -87,12 +99,12 @@ export function CandidateBusPlannerPanel({
           <ol className="candidate-bus-journeys">
             {view.plan.journeys.map((journey, index) => (
               <li key={journey.legs.map((leg) => leg.kind === 'ride' ? leg.directionRecordId + leg.fromStopId : leg.fromStopId + leg.toStopId).join('|')}>
-                <strong>Parcours candidat {index + 1} · {journey.lineChanges} correspondance{journey.lineChanges > 1 ? 's' : ''}</strong>
+                <strong>Parcours candidat {index + 1} · {journey.lineChanges === 0 ? 'sans correspondance' : journey.lineChanges + ' correspondance' + (journey.lineChanges > 1 ? 's' : '')}</strong>
                 <ol>
                   {journey.legs.map((leg, legIndex) => leg.kind === 'ride' ? (
                     <li key={leg.directionRecordId + leg.fromStopId + leg.toStopId}>
                       <strong>{networkLabel(leg.networkCode)} {leg.lineCode}</strong> · {leg.fromStopName} → {leg.toStopName}
-                      <small>Direction {leg.directionCode} · séquence contiguë documentée, service à confirmer.</small>
+                      <small>{directionLabel(leg.directionCode)} · séquence contiguë documentée, service à confirmer.</small>
                     </li>
                   ) : (
                     <li key={leg.fromStopId + leg.toStopId + legIndex}>
