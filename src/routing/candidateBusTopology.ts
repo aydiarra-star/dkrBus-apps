@@ -100,7 +100,8 @@ function buildEdges(graph: RemoteMobilityGraph): Edge[] {
 
   for (const line of graph.lines) {
     const networkCode = networkById.get(line.network_id)
-    if (!networkCode) continue
+    if (!networkCode || !['ddd', 'aftu', 'tata'].includes(networkCode)) continue
+    if (!['candidate', 'verified'].includes(line.status)) continue
     for (const entry of documentaryDirections(graph, line.id)) {
       if (!['candidate', 'verified'].includes(entry.direction.status)) continue
       // Only consecutive calls inside each preserved segment become ride edges.
