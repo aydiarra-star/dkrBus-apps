@@ -51,41 +51,40 @@ async function verify(page, touch) {
   }
   async function readLists() {
     const rows = new Map()
-    // Stable point keys survive Leaflet cluster replacement; titles can change
-    // while the inventory is being expanded, so never re-find a marker by title.
-    const keys = await pins.locator('.map-point-face').evaluateAll(es =>
-      [...new Set(es.flatMap(e => (e.dataset.pointKeys ?? '').split(' ').filter(Boolean)))])
-    for (const key of keys) {
-      if (rows.has(key)) continue
-      const marker = page.locator(`.map-point-marker:has(.map-point-face[data-point-keys~="${key}"])`)
-      if (await marker.count() === 0) continue
-      await openDialog(marker)
-      const records = await dialog.locator('li').evaluateAll(es => es.map(e => ({ key:e.dataset.pointKey,
-        name:e.querySelector('strong').lastChild.textContent, badges:[...e.querySelectorAll('.map-point-badge')].map(b => b.textContent) })))
-      for (const row of records) {
-        const existing = rows.get(row.key)
-        if (existing) {
-          // Leaflet may expose the same point again while neighbouring clusters
-          // are expanded. Treat it as one inventory identity, but fail if the
-          // repeated row disagrees on its label or network badges.
-          assert.equal(existing.name, row.name, `Inconsistent name: ${row.key}`)
-          assert.deepEqual(existing.badges, row.badges, `Inconsistent badges: ${row.key}`)
-          existing.grouped ||= records.length > 1
-          continue
+    // Leaflet may replace clustered markers while a dialog is expanded. Re-scan
+    // the live marker keys after each pass so a detached marker cannot make one
+    // identity disappear from the inventory snapshot.
+    for (let pass = 0; pass < 5; pass++) {
+      const keys = await pins.locator('.map-point-face').evaluateAll(es =>
+        [...new Set(es.flatMap(e => (e.dataset.pointKeys ?? '').split(' ').filter(Boolean)))])
+      const missing = keys.filter(key => !rows.has(key))
+      if (!missing.length) break
+      let added = 0
+      for (const key of missing) {
+        const marker = page.locator(`.map-point-marker:has(.map-point-face[data-point-keys~="${key}"])`)
+        if (await marker.count() === 0) continue
+        await openDialog(marker)
+        const records = await dialog.locator('li').evaluateAll(es => es.map(e => ({ key:e.dataset.pointKey,
+          name:e.querySelector('strong').lastChild.textContent, badges:[...e.querySelectorAll('.map-point-badge')].map(b => b.textContent) })))
+        for (const row of records) {
+          const existing = rows.get(row.key)
+          if (existing) {
+            assert.equal(existing.name, row.name, `Inconsistent name: ${row.key}`)
+            assert.deepEqual(existing.badges, row.badges, `Inconsistent badges: ${row.key}`)
+            continue
+          }
+          rows.set(row.key, { ...row, grouped:records.length > 1 })
+          added++
         }
-        rows.set(row.key, { ...row, grouped:records.length > 1 })
+        // The panel may already have been dismissed by a map-layout refresh.
+        // Close it through its stable DOM selector when it is still mounted.
+        await dialog.evaluate(d => {
+          const close = d.querySelector('header button[aria-label="Fermer les points"]')
+          if (close?.isConnected) close.click()
+        }).catch(() => {})
+        await dialog.waitFor({state:'detached'})
       }
-      // The panel may already have been dismissed by a map-layout refresh.
-      // Close it through its stable DOM selector when it is still mounted.
-      // Read and click in one browser-side operation: between count() and
-      // evaluate(), Leaflet can detach the dialog during a layout refresh.
-      // A detached dialog is already closed, so tolerate that race and still
-      // wait for the detached state before continuing.
-      await dialog.evaluate(d => {
-        const close = d.querySelector('header button[aria-label="Fermer les points"]')
-        if (close?.isConnected) close.click()
-      }).catch(() => {})
-      await dialog.waitFor({state:'detached'})
+      if (!added) await page.waitForTimeout(150)
     }
     return rows
   }
