@@ -61,6 +61,7 @@ async function verify(page, touch) {
       if (!missing.length) break
       let added = 0
       for (const key of missing) {
+        if (rows.has(key)) continue
         const marker = page.locator(`.map-point-marker:has(.map-point-face[data-point-keys~="${key}"])`)
         if (await marker.count() === 0) continue
         await openDialog(marker)
