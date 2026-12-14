@@ -376,7 +376,7 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
   const supplement = graphSupplement(line, text)
   if (supplement) detail += `\n\n${supplement}`
   const candidateNote = isRemoteCandidate(line)
-    ? 'Fiche candidate de la mémoire centrale : elle complète le catalogue hors ligne, sans remplacer les fiches déjà validées.\n'
+    ? 'Donnée directionnelle candidate : ordre et desserte voyageurs à confirmer auprès de l’opérateur.\n'
     : ''
   return { text: `${candidateNote}${label(line)}\n${detail}${line.note ? `\nAttention : ${line.note}` : ''}${source(line.detailSourceUrl ?? line.sourceUrl, line.publishedAt, line.consultedAt)}`, lineId: key(line) }
 }
