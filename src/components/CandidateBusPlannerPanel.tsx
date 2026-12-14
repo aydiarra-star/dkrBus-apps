@@ -25,11 +25,13 @@ export function CandidateBusPlannerPanel({
   origin,
   destination,
   maxChanges,
+  networkCodes,
   enabled,
 }: {
   origin?: Endpoint
   destination?: Endpoint
   maxChanges: number
+  networkCodes: string[]
   enabled: boolean
 }) {
   const [view, setView] = useState<ViewState>({ status: 'loading' })
@@ -58,14 +60,14 @@ export function CandidateBusPlannerPanel({
           if (current) setView({ status: 'ready', plan: { status: 'unavailable', journeys: [], message: 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.' } })
           return
         }
-        const plan = planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5 })
+        const plan = planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5, networkCodes })
         if (current) setView({ status: 'ready', plan })
       } catch {
         if (current) setView({ status: 'error', message: 'Le calcul des parcours bus candidats a échoué. Les trajets confirmés restent indépendants.' })
       }
     })()
     return () => { current = false }
-  }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, enabled])
+  }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, networkCodes.join('|'), enabled])
 
   return (
     <section className="candidate-bus-panel" aria-label="Parcours bus candidats">
