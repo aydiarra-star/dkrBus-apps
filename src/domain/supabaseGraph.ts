@@ -145,8 +145,8 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
     // into a fictitious continuous waypoint list.
     return claims.flatMap((claim) => {
       const direction = claim.direction
-      const origin = direction.origin_label ?? claim.segments[0]?.[0] ?? ''
-      const destination = direction.destination_label ?? claim.segments.at(-1)?.at(-1) ?? ''
+      const origin = direction.origin_label ?? claim.segments[0]?.stops[0] ?? ''
+      const destination = direction.destination_label ?? claim.segments.at(-1)?.stops.at(-1) ?? ''
       if (!origin || !destination) return []
       const issueText = claim.issues.length ? ` Anomalies : ${claim.issues.join(', ')}.` : ''
       const ambiguity = claims.length > 1
