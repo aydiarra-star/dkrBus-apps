@@ -984,6 +984,7 @@ function App() {
 
   /** Injecte uniquement les lieux reconnus et explicitement nommés dans Trajet. */
   function openAssistantJourney(origin: PlannerEndpoint, destination: PlannerEndpoint, tripId?: string) {
+    setRouteSearchOpen(true)
     setRoutePoints({
       origin: { label: origin.label, lat: origin.lat, lng: origin.lon, stopId: origin.stopId, landmarkId: origin.landmarkId },
       destination: { label: destination.label, lat: destination.lat, lng: destination.lon, stopId: destination.stopId, landmarkId: destination.landmarkId },
@@ -1000,6 +1001,7 @@ function App() {
    *  l’assistant, qui répond à partir des mêmes références avec leur provenance. */
   function askUniversalSearch(query: string) {
     const question = query.trim()
+    setRouteSearchOpen(true)
     setActiveTab('route')
     setPickingPoint(null)
     if (!question) {
