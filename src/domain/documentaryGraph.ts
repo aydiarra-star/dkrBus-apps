@@ -75,6 +75,7 @@ export function documentaryDirections(
       for (const row of ordered) {
         stopIds.push(row.stop_id)
         const duplicateRank = (sequenceCounts.get(row.stop_sequence) ?? 0) > 1
+        if (duplicateRank) issues.push('duplicate_sequence')
         if (previousSequence !== undefined && row.stop_sequence !== previousSequence + 1) {
           if (row.stop_sequence !== previousSequence) issues.push('sequence_gap')
           if (segment.length) segments.push(segment)
