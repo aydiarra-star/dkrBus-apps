@@ -1852,7 +1852,7 @@ describe('barre de recherche du Trajet', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
 
-    expect(screen.getByText('Rechercher un trajet')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Planifier un trajet' })).toBeTruthy()
     expect(screen.getByRole('button', { name: /inverser départ et destination/i })).toBeTruthy()
     expect(screen.getByRole('group', { name: /réseaux à utiliser/i })).toBeTruthy()
   })
