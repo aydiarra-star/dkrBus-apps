@@ -1833,7 +1833,7 @@ describe('barre de recherche du Trajet', () => {
 
     chooseStopInField('Départ', 'petersen', /petersen.*BRT/i)
     chooseStopInField('Arrivée', 'guediawaye', /préfecture de guédiawaye/i)
-    fireEvent.click(screen.getByRole('button', { name: /épingler le départ/i }))
+    expect(screen.queryByRole('button', { name: /épingler le départ/i })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
 
     expect(window.localStorage.getItem('dakar-bus:route-favorites')).toBeNull()
