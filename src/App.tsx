@@ -2887,7 +2887,7 @@ function RoutePanel({
   </>
   return (
     <>
-      <div className="route-network-filter-block">
+      {searchOpen && <div className="route-network-filter-block">
         <div className="route-network-filter-heading">
           <strong>Réseaux à utiliser</strong>
         </div>
@@ -2914,7 +2914,7 @@ function RoutePanel({
             )
           })}
         </div>
-      </div>
+      </div>}
       <section className={'panel route-panel ' + (searchOpen ? 'is-search-open' : 'is-search-collapsed')} aria-label="Planifier un itinéraire">
       {!searchOpen ? (
         <button type="button" className="route-search-launcher" onClick={onOpenSearch} aria-expanded="false">
