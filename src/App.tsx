@@ -1941,7 +1941,7 @@ function App() {
 
           {activeTab === 'route' && (
             <>
-              {!hoursOnly && search.trim() && (
+              {!hoursOnly && routeSearchOpen && search.trim() && (
                 <UniversalSearchCard
                   query={search}
                   answer={assistantAnswer?.traffic ? { ...assistantAnswer, answer: answerAssistant(assistantAnswer.question, {
