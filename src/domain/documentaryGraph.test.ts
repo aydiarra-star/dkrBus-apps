@@ -274,11 +274,29 @@ describe('documentary direction sequence gate', () => {
       headway_max_minutes: 10,
       status: 'candidate',
     })
+    complete.service_patterns.push({
+      id: 'rejected-pattern-ddd',
+      direction_id: 'ddd-outbound',
+      pattern_type: 'estimated_frequency',
+      headway_min_minutes: 1,
+      headway_max_minutes: 1,
+      status: 'rejected',
+    })
+    complete.transfers.push(
+      { id: 'rejected-transfer', from_stop_id: 'ddd-stop-1', to_stop_id: 'ddd-stop-2', walking_distance_m: 1, status: 'rejected', label: 'Transfert rejeté' },
+      { id: 'candidate-transfer', from_stop_id: 'ddd-stop-1', to_stop_id: 'ddd-stop-2', walking_distance_m: 250, status: 'candidate', label: 'Transfert candidat' },
+    )
     setRemoteCandidateLines([candidate])
     setRemoteMobilityGraph(complete)
 
     expect(answerMobilityKnowledge('arrêts DDD 999')?.text).toContain('Dakar → Colobane → Rufisque')
     expect(answerMobilityKnowledge('fréquence DDD 999')?.text).toContain('7–10 min')
+    const frequencyReply = answerMobilityKnowledge('fréquence DDD 999')?.text ?? ''
+    expect(frequencyReply).not.toContain('1–1 min')
+    const transferReply = answerMobilityKnowledge('correspondance DDD 999')?.text ?? ''
+    expect(transferReply).toContain('Transfert candidat')
+    expect(transferReply).not.toContain('Transfert rejeté')
+    expect(transferReply).toContain('indication du graphe ; marche non validée')
 
     const incomplete = graphFor()
     incomplete.ordered_line_stops[1].stop_sequence = 4
