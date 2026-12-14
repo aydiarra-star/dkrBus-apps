@@ -51,11 +51,13 @@ export function documentaryDirections(
           ? { name: name.trim(), stopId: row.stop_id, sequence: row.stop_sequence }
           : null
       })
-      const contiguous = ordered.every((row, position) =>
-        Number.isSafeInteger(row.stop_sequence)
-        && row.stop_sequence >= 1
-        && row.stop_sequence === ordered[0].stop_sequence + position,
-      )
+      const contiguous = ordered.length >= 2
+        && ordered[0].stop_sequence === 1
+        && ordered.every((row, position) =>
+          Number.isSafeInteger(row.stop_sequence)
+          && row.stop_sequence >= 1
+          && row.stop_sequence === position + 1,
+        )
       const valid = independentlyDocumented
         && (direction.status === 'candidate' || direction.status === 'verified')
         && ordered.length >= 2
@@ -90,7 +92,7 @@ export function documentaryDirections(
       }
       const presentSequences = new Set(ordered.map((row) => row.stop_sequence))
       const invalidSequences = new Set(ordered.flatMap((row, position) => resolved[position] ? [] : [row.stop_sequence]))
-      const firstSequence = ordered.length ? Math.min(...ordered.map((row) => row.stop_sequence)) : 1
+      const firstSequence = 1
       const lastSequence = ordered.length ? Math.max(...ordered.map((row) => row.stop_sequence)) : 0
       const missingSequences = Array.from(
         { length: Math.max(0, lastSequence - firstSequence + 1) },
