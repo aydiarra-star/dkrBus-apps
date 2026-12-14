@@ -270,7 +270,7 @@ export function planCandidateBusJourneys(
     const state = queue.shift()!
     if (destinations.has(state.stopId) && state.legs.length) {
       const signature = JSON.stringify(state.legs.map(leg => leg.kind === 'ride'
-        ? ['ride', leg.networkCode, leg.lineCode, leg.directionCode, leg.fromStopId, leg.toStopId]
+        ? ['ride', leg.networkCode, leg.lineRecordId, leg.directionRecordId, leg.fromStopId, leg.toStopId]
         : ['transfer', leg.transferKind, leg.fromStopId, leg.toStopId]))
       if (!signatures.has(signature)) {
         signatures.add(signature)
