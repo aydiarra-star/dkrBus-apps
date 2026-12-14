@@ -234,7 +234,8 @@ function graphSupplement(line: BusLine, text: string): string {
       if (line.waypoints.length && !isReturn) return []
       if (!segments.length) return []
       const label = isReturn ? 'Retour' : /outbound|aller/i.test(direction.direction_code) ? 'Aller' : direction.direction_code
-      const status = valid && direction.status === 'verified' ? 'vérifié' : 'candidat incomplet'
+      const derivedReturn = isReturn && (/reverse|derived/i.test(direction.direction_method ?? '') || /reverse|derived/i.test(direction.direction_code))
+      const status = derivedReturn ? 'candidat partiel — sens inverse candidat, non certifié' : valid && direction.status === 'verified' ? 'vérifié' : 'candidat incomplet'
       const fragments = segments.map((segment) => segment.stops.join(' → ')).join(' … ')
       const warnings = issues.length ? ` [${issues.join(', ')}]` : ''
       return [`${label} (${status}) : ${fragments}${warnings}`]
