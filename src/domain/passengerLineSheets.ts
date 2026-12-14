@@ -36,6 +36,9 @@ const transcription = DIRECTIONAL_TRANSCRIPTION_BASE
 // Les séquences directionnelles admises viennent d'un module partagé avec le
 // copilote : une seule lecture des mêmes fiches, aucun contenu recopié.
 for (const sheet of VALIDATED_AFTU_DIRECTIONAL_SHEETS) {
+  // The 58 SAHM–COMICO variant is a reviewed textual sequence, not yet a set
+  // of geolocated/selectable boarding calls. Keep it in the board only.
+  if (sheet.variant) continue
   directions.push({ network: 'aftu', line: sheet.line, labels: sheet.labels,
     source: DIRECTIONAL_SHEET_SOURCE_LABEL, url: sheet.url })
 }
