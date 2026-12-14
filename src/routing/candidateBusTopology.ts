@@ -93,14 +93,14 @@ function endpointIds(graph: RemoteMobilityGraph, endpoint: CandidateEndpoint): s
   ).map(stop => stop.id)
 }
 
-function buildEdges(graph: RemoteMobilityGraph): Edge[] {
+function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySet<string>): Edge[] {
   const edges: Edge[] = []
   const networkById = new Map(graph.networks.map(n => [n.id, n.code]))
   const stopNames = new Map(graph.reference_stops.map(s => [s.id, s.canonical_name]))
 
   for (const line of graph.lines) {
     const networkCode = networkById.get(line.network_id)
-    if (!networkCode || !['ddd', 'aftu', 'tata'].includes(networkCode)) continue
+    if (!networkCode || !['ddd', 'aftu', 'tata'].includes(networkCode) || (allowedNetworkCodes && !allowedNetworkCodes.has(networkCode))) continue
     if (!['candidate', 'verified'].includes(line.status)) continue
     for (const entry of documentaryDirections(graph, line.id)) {
       if (!['candidate', 'verified'].includes(entry.direction.status)) continue
@@ -233,7 +233,7 @@ export function planCandidateBusJourneys(
   graph: RemoteMobilityGraph,
   from: CandidateEndpoint,
   to: CandidateEndpoint,
-  options: { maxChanges?: number; maxJourneys?: number } = {},
+  options: { maxChanges?: number; maxJourneys?: number; networkCodes?: readonly string[] } = {},
 ): CandidateBusPlan {
   const origins = endpointIds(graph, from)
   const destinations = new Set(endpointIds(graph, to))
@@ -254,7 +254,8 @@ export function planCandidateBusJourneys(
 
   const maxChanges = Math.max(0, Math.min(4, options.maxChanges ?? 2))
   const maxJourneys = Math.max(1, Math.min(10, options.maxJourneys ?? 5))
-  const edges = buildEdges(graph)
+  const allowedNetworkCodes = options.networkCodes ? new Set(options.networkCodes.filter(code => ['ddd', 'aftu', 'tata'].includes(code))) : undefined
+  const edges = buildEdges(graph, allowedNetworkCodes)
   const adjacency = new Map<string, Edge[]>()
   for (const edge of edges) {
     const list = adjacency.get(edge.from) ?? []
