@@ -2825,6 +2825,7 @@ function PointComboboxField({
     <StopCombobox
       title={title}
       point={point ? { label: point.label, detail: pickedPointDetail(point) } : null}
+      placeholder={pointKey === 'origin' ? 'Ma position' : 'Gare, station, arrêt ou lieu'}
       options={stopOptions} snapshotId={snapshotId}
       isPicking={isPicking}
       onPick={(option) => onPick(pointKey, option)}
