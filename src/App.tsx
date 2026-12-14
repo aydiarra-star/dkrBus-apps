@@ -1284,8 +1284,7 @@ function App() {
           setRouteAttempted(false)
           setJourney(IDLE_JOURNEY)
           announce('Votre position a été choisie comme point de départ.')
-          const destination = routePointsRef.current.destination
-          if (destination) void runJourneySearch(origin, destination)
+          // La localisation renseigne le départ ; le calcul reste explicite via le bouton de recherche.
         } else {
           announce(position.coords.accuracy > 100 ? 'Position approximative affichée sur la carte.' : 'Votre position est affichée sur la carte.')
         }
