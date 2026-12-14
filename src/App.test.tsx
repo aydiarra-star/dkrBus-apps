@@ -1776,6 +1776,21 @@ describe('barre de recherche du Trajet', () => {
     expect(screen.getByRole('region', { name: /historique des itinéraires/i })).toBeTruthy()
   })
 
+  it('permet d’épingler un lieu et conserve les recherches récentes dans le panneau ouvert', async () => {
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    render(<App />)
+    openRouteTab()
+
+    chooseStopInField('Départ', 'petersen', /petersen.*BRT/i)
+    chooseStopInField('Arrivée', 'guediawaye', /préfecture de guédiawaye/i)
+    fireEvent.click(screen.getByRole('button', { name: /épingler le départ/i }))
+    expect(screen.getByRole('region', { name: /favoris d’itinéraire/i }).textContent).toContain('Petersen')
+
+    fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
+    expect(await screen.findByRole('region', { name: /historique des itinéraires/i })).toBeTruthy()
+    expect(screen.getByRole('region', { name: /historique des itinéraires/i }).textContent).toContain('Préfecture de Guédiawaye')
+  })
+
   it('couvre toutes les mobilités et tous les arrêts déclarés de Dakar', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
