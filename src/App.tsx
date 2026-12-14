@@ -2938,7 +2938,7 @@ function RoutePanel({
                     stopOptions={stopOptions} snapshotId={snapshotId} onPick={onSelectStop}
                     onClear={() => onClearPoint('origin')} onPickOnMap={onSelectPoint}
                   />
-                  <button type="button" className="use-location-action" onClick={onUseLocation}>
+                  <button type="button" className="use-location-action" aria-label="Utiliser ma position comme départ" onClick={onUseLocation}>
                     <LocateFixed size={15} /> Ma position
                   </button>
                 </div>
