@@ -2708,7 +2708,6 @@ function PointComboboxField({
 }
 
 function RoutePanel({
-  hoursOnly,
   routePoints,
   pickingPoint,
   routeAttempted,
@@ -2725,7 +2724,6 @@ function RoutePanel({
   preferences,
   maxChanges, onMaxChanges, editionNotice, journeyPlan, shownPortion, onShowPortion, departureInput, onDepartureChange, selectedId, onSelectTrip, stepFreeOnly, onStepFreeChange, onChooseSection,
 }: {
-  hoursOnly: boolean
   routePoints: Partial<Record<RoutePointKey, MapPoint>>
   pickingPoint: RoutePointKey | null
   routeAttempted: boolean
