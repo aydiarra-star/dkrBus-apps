@@ -1,0 +1,125 @@
+import { useEffect, useState } from 'react'
+import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
+import type { CandidateBusPlan } from '../routing/candidateBusTopology'
+
+type Endpoint = { stopId?: string; label?: string }
+type ViewState =
+  | { status: 'loading' }
+  | { status: 'ready'; plan: CandidateBusPlan }
+  | { status: 'error'; message: string }
+
+function endpointFor(graph: RemoteMobilityGraph, endpoint: Endpoint) {
+  if (endpoint.stopId && graph.reference_stops.some((stop) => stop.id === endpoint.stopId)) {
+    return { stopId: endpoint.stopId }
+  }
+  const label = endpoint.label?.trim()
+  if (!label || /^(ma position|point choisi sur la carte|point de départ|destination)$/i.test(label)) return null
+  return { name: label }
+}
+
+function networkLabel(code: string): string {
+  return code === 'aftu' || code === 'tata' ? 'AFTU / TATA' : 'DDD'
+}
+
+function directionLabel(code: string): string {
+  const value = code.toLowerCase().replace(/[-_]+/g, ' ')
+  if (/reverse|derived|candidate/.test(value)) return 'sens inverse candidat'
+  if (/return|inbound|retour/.test(value)) return 'sens retour'
+  if (/outbound|aller/.test(value)) return 'sens aller'
+  return 'sens à confirmer'
+}
+
+export function CandidateBusPlannerPanel({
+  origin,
+  destination,
+  maxChanges,
+  networkCodes,
+  enabled,
+}: {
+  origin?: Endpoint
+  destination?: Endpoint
+  maxChanges: number
+  networkCodes: string[]
+  enabled: boolean
+}) {
+  const [view, setView] = useState<ViewState>({ status: 'loading' })
+  const headingNetworks = [
+    ...(networkCodes.includes('ddd') ? ['DDD'] : []),
+    ...(networkCodes.some(code => code === 'aftu' || code === 'tata') ? ['AFTU / TATA'] : []),
+  ].join(' · ')
+
+  useEffect(() => {
+    let current = true
+    if (!enabled || !origin || !destination) {
+      setView({ status: 'ready', plan: { status: 'unavailable', journeys: [], message: 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.' } })
+      return () => { current = false }
+    }
+    setView({ status: 'loading' })
+    void (async () => {
+      try {
+        const { ensureMobilityGraphLoaded } = await import('../domain/lazyMobilityGraph')
+        await ensureMobilityGraphLoaded()
+        const { getRemoteMobilityGraph } = await import('../domain/mobilityKnowledge')
+        const { planCandidateBusJourneys } = await import('../routing/candidateBusTopology')
+        const graph = getRemoteMobilityGraph()
+        if (!graph) {
+          if (current) setView({ status: 'error', message: 'Le graphe documentaire bus est indisponible. Aucun parcours candidat ne peut être calculé.' })
+          return
+        }
+        const from = endpointFor(graph, origin)
+        const to = endpointFor(graph, destination)
+        if (!from || !to) {
+          if (current) setView({ status: 'ready', plan: { status: 'unavailable', journeys: [], message: 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.' } })
+          return
+        }
+        const plan = planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5, networkCodes })
+        if (current) setView({ status: 'ready', plan })
+      } catch {
+        if (current) setView({ status: 'error', message: 'Le calcul des parcours bus candidats a échoué. Les trajets confirmés restent indépendants.' })
+      }
+    })()
+    return () => { current = false }
+  }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, networkCodes.join('|'), enabled])
+
+  return (
+    <section className="candidate-bus-panel" aria-label="Parcours bus candidats">
+      <div className="candidate-bus-heading">
+        <span className="eyebrow">{headingNetworks}</span>
+        <strong>Parcours candidats — à vérifier</strong>
+      </div>
+      {view.status === 'loading' ? (
+        <p role="status">Recherche des segments bus documentés…</p>
+      ) : view.status === 'error' ? (
+        <p role="status">{view.message}</p>
+      ) : view.plan.journeys.length === 0 ? (
+        <p role="status">{view.plan.message}</p>
+      ) : (
+        <>
+          <p>{view.plan.message}</p>
+          <ol className="candidate-bus-journeys">
+            {view.plan.journeys.map((journey, index) => (
+              <li key={journey.legs.map((leg) => leg.kind === 'ride' ? leg.directionRecordId + leg.fromStopId : leg.fromStopId + leg.toStopId).join('|')}>
+                <strong>Parcours candidat {index + 1} · {journey.lineChanges === 0 ? 'sans correspondance' : journey.lineChanges + ' correspondance' + (journey.lineChanges > 1 ? 's' : '')}</strong>
+                <ol>
+                  {journey.legs.map((leg, legIndex) => leg.kind === 'ride' ? (
+                    <li key={leg.directionRecordId + leg.fromStopId + leg.toStopId}>
+                      <strong>{networkLabel(leg.networkCode)} {leg.lineCode}</strong> · {leg.fromStopName} → {leg.toStopName}
+                      <small>{directionLabel(leg.directionCode)} · séquence contiguë documentée, service à confirmer.</small>
+                    </li>
+                  ) : (
+                    <li key={leg.fromStopId + leg.toStopId + legIndex}>
+                      <strong>Correspondance candidate</strong> · {leg.fromStopName}{leg.fromStopId === leg.toStopId ? '' : ' → ' + leg.toStopName}
+                      <small>{leg.explanation} Temps et distance à pied inconnus.</small>
+                    </li>
+                  ))}
+                </ol>
+                <p className="candidate-bus-unknown">Départ, attente, durée totale et marche : non calculés faute de données vérifiées.</p>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      <p className="candidate-bus-disclaimer">Ces parcours ne sont pas des horaires confirmés. Une correspondance candidate ne garantit pas un accès physique praticable. Les trajets TER/BRT confirmés sont affichés séparément.</p>
+    </section>
+  )
+}
