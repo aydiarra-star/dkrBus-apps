@@ -136,7 +136,7 @@ describe('documentary direction sequence gate', () => {
       ...row,
       id: `second-${row.id}`,
       direction_id: 'ddd-second-outbound',
-      stop_sequence: index === 1 ? 5 : row.stop_sequence,
+      stop_sequence: index === 2 ? 5 : row.stop_sequence,
     })))
     const fetcher = (async (input: RequestInfo | URL) => {
       const network = new URL(input.toString()).searchParams.get('network')
