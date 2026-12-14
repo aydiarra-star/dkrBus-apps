@@ -1135,6 +1135,10 @@ function App() {
   }
 
   function pinRouteFavorite(key: RoutePointKey) {
+    if (!preferences.privacy.keepPlaceHistory) {
+      announce('Activez la conservation de l’historique des lieux pour enregistrer un favori.')
+      return
+    }
     const point = routePoints[key]
     if (!point) return
     const identity = point.stopId ?? point.landmarkId ?? (point.lat.toFixed(5) + ':' + point.lng.toFixed(5))
@@ -1621,6 +1625,20 @@ function App() {
     if (!preferences.privacy.keepPlaceHistory) return
     try { safeLocalStorage()?.setItem(ROUTE_HISTORY_KEY, JSON.stringify(routeHistory)) } catch { /* session remains usable */ }
   }, [routeHistory, preferences.privacy.keepPlaceHistory])
+
+  useEffect(() => {
+    if (preferences.privacy.keepPlaceHistory) return
+    // Turning off place retention also removes data saved by an earlier session.
+    try {
+      const storage = safeLocalStorage()
+      storage?.removeItem(SAVED_DESTINATIONS_KEY)
+      storage?.removeItem(ROUTE_FAVORITES_KEY)
+      storage?.removeItem(ROUTE_HISTORY_KEY)
+    } catch { /* privacy setting must not break the planner */ }
+    setSavedDestinations({})
+    setRouteFavorites([])
+    setRouteHistory([])
+  }, [preferences.privacy.keepPlaceHistory])
 
   /** Activation automatique du GPS à l'ouverture de l'onglet Alertes
    *  (géolocalisation en direct) — la permission est demandée une fois, puis
