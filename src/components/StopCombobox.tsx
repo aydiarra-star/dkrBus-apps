@@ -27,7 +27,6 @@ export function StopCombobox({
   onPick,
   onClear,
   onPickOnMap,
-  placeholder,
 }: {
   title: string
   point: { label: string; detail?: string | null } | null
@@ -37,7 +36,6 @@ export function StopCombobox({
   onPick: (option: StopOption) => void
   onClear: () => void
   onPickOnMap: () => void
-  placeholder?: string
 }) {
   const listId = useId()
   const optionId = (index: number) => `${listId}-option-${index}`
@@ -123,7 +121,7 @@ export function StopCombobox({
             aria-activedescendant={open && matches[activeIndex] ? optionId(activeIndex) : undefined}
             aria-autocomplete="list"
             autoComplete="off"
-            placeholder={placeholder ?? (title === 'Départ' ? 'Ma position' : 'Gare, station, arrêt ou lieu')}
+            placeholder="Lieu, arrêt ou station…"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)
