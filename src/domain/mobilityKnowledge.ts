@@ -362,11 +362,13 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
     const hasInvalidGraphReturn = graphDetails.some((item) =>
       isReturnDirection(item.direction.direction_code, item.direction.direction_method) && !item.valid
     )
-    detail = returnOnly && hasGraphReturn
-      ? 'Séquence retour disponible dans le graphe central.'
-      : returnOnly && hasInvalidGraphReturn
-        ? 'Aucune séquence retour cohérente n’est disponible dans le graphe central pour cette ligne.'
-        : `Points de passage dans le sens publié :\n${line.waypoints.join(' → ')}\nCe sont des repères d’itinéraire, pas une liste d’arrêts géolocalisés. Le détail du sens retour n’est pas confirmé.`
+    detail = isRemoteCandidate(line)
+      ? \`Séquence directionnelle candidate (\${line.waypoints.length} arrêts dans l’ordre documenté) :\n\${line.waypoints.join(' → ')}\nCette séquence reste à confirmer comme desserte voyageurs ; ce ne sont pas des arrêts géolocalisés.\`
+      : returnOnly && hasGraphReturn
+        ? 'Séquence retour disponible dans le graphe central.'
+        : returnOnly && hasInvalidGraphReturn
+          ? 'Aucune séquence retour cohérente n’est disponible dans le graphe central pour cette ligne.'
+          : \`Points de passage dans le sens publié :\n\${line.waypoints.join(' → ')}\nCe sont des repères d’itinéraire, pas une liste d’arrêts géolocalisés. Le détail du sens retour n’est pas confirmé.\`
 
   } else {
     detail = 'Terminaux documentés ; arrêts intermédiaires pas encore transcrits. Consultez l’opérateur pour le parcours complet.'
