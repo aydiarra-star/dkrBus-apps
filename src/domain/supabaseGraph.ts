@@ -120,38 +120,45 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
     if ((network !== 'ddd' && network !== 'aftu' && network !== 'tata') || line.status !== 'candidate') return []
     if (localKeys.has(`${network}:${line.code}`)) return []
 
-    const outboundClaims = documentaryDirections(graph, line.id)
-      .filter((entry) => !entry.isReturn && entry.direction.direction_method === 'source_documented')
-    // A malformed second claim is still an ambiguity; never silently ignore it.
-    if (outboundClaims.length !== 1 || !outboundClaims[0].calculable) return []
-    const claim = outboundClaims[0]
-    const outbound = claim.direction
-    const stops = claim.valid ? claim.stops : []
-    const knownSegmentStops = claim.segments.flatMap((segment) => segment.stops)
-    const origin = outbound.origin_label ?? claim.segments[0]?.stops[0] ?? ''
-    const destination = outbound.destination_label ?? claim.segments[claim.segments.length - 1]?.stops.at(-1) ?? ''
     const source = graph.mobility_sources.find((item) => item.id === line.source_id)
     const sourceUrl = source?.url ?? ''
-    if (!origin || !destination || !sourceUrl) return []
-
-    return [{
-      network,
-      code: line.code,
-      origin,
-      destination,
-      // Never flatten separated segments into a fictitious continuous route.
-      waypoints: stops,
-      sourceUrl,
-      detailSourceUrl: sourceUrl,
-      consultedAt: '',
-      publishedAt: null,
-      note: claim.valid
-        ? outbound.direction_notes || 'Fiche candidate du référentiel central ; le sens retour reste à confirmer.'
-        : `Fiche candidate partielle ; segments connus : ${knownSegmentStops.join(' / ')}. Les rangs manquants restent à documenter.`,
-    } as BusLine]
+    if (!sourceUrl) return []
+    const claims = documentaryDirections(graph, line.id).filter((claim) => claim.calculable)
+    return claims.flatMap((claim) => {
+      const direction = claim.direction
+      const isReturn = claim.isReturn
+      const segments = claim.segments.filter((segment) => segment.stops.length >= 2)
+      if (!segments.length) return []
+      const origin = direction.origin_label ?? segments[0].stops[0]
+      const destination = direction.destination_label ?? segments[segments.length - 1].stops.at(-1)!
+      const directionLabel = isReturn ? 'Retour' : 'Aller'
+      const method = direction.direction_method === 'source_documented'
+        ? 'séquence issue d’une source documentaire'
+        : 'sens inverse ou méthode non certifiée'
+      const knownSegments = segments.map((segment) => segment.stops.join(' → ')).join(' … ')
+      const gaps = claim.missingSequences.length
+        ? ` Rangs manquants : ${claim.missingSequences.join(', ')}.`
+        : ''
+      const note = claim.valid
+        ? `Fiche candidate du référentiel central — ${directionLabel} ; ${method}. Validation opérationnelle à confirmer.`
+        : `Fiche candidate partielle du référentiel central — ${directionLabel} ; ${method}. Segments connus : ${knownSegments}.${gaps} Les segments ne sont pas raccordés entre eux.`
+      return [{
+        network,
+        code: line.code,
+        origin,
+        destination,
+        // A non-validated direction remains searchable but cannot become a
+        // continuous route in the local itinerary engine.
+        waypoints: claim.valid ? claim.stops : [],
+        sourceUrl,
+        detailSourceUrl: sourceUrl,
+        consultedAt: '',
+        publishedAt: null,
+        note,
+      } as BusLine]
+    })
   })
 }
-
 function mergeGraphs(graphs: RemoteMobilityGraph[]): RemoteMobilityGraph {
   const membershipByStop = new Map<string, RemoteMobilityGraph['stop_network_memberships'][number]>()
   for (const graph of graphs) {
