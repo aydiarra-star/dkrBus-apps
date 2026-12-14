@@ -80,7 +80,7 @@ function chooseStopInField(title: string, query: string, optionName: RegExp) {
 }
 
 function openRouteTab() {
-  openRouteTab()
+  fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
   const launcher = screen.queryByRole('button', { name: /rechercher un itinéraire/i })
   if (launcher) fireEvent.click(launcher)
 }
@@ -1760,6 +1760,22 @@ describe('carte du trajet multimodal', () => {
 })
 
 describe('barre de recherche du Trajet', () => {
+  it('garde une seule barre visible avant ouverture puis affiche départ, arrivée, favoris et historique', () => {
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    render(<App />)
+    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+
+    const launcher = screen.getByRole('button', { name: /rechercher un itinéraire/i })
+    expect(screen.queryByLabelText(/^départ du trajet$/i)).toBeNull()
+    expect(screen.queryByText(/sur horaires · maristes/i)).toBeNull()
+    fireEvent.click(launcher)
+
+    expect(screen.getByLabelText(/^départ du trajet$/i).getAttribute('placeholder')).toBe('Ma position')
+    expect(screen.getByLabelText(/^arrivée du trajet$/i).getAttribute('placeholder')).toBe('Gare, station, arrêt ou lieu')
+    expect(screen.getByRole('region', { name: /favoris d’itinéraire/i })).toBeTruthy()
+    expect(screen.getByRole('region', { name: /historique des itinéraires/i })).toBeTruthy()
+  })
+
   it('couvre toutes les mobilités et tous les arrêts déclarés de Dakar', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
