@@ -69,7 +69,7 @@ describe('documentary direction sequence gate', () => {
   it('rejects a rank gap instead of joining the stops around it', () => {
     const graph = graphFor()
     graph.ordered_line_stops[1].stop_sequence = 4
-    expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({ valid: false, stops: ['Dakar', 'Colobane', 'Rufisque'], segments: [{ stops: ['Dakar'], stopIds: ['ddd-stop-1'], firstSequence: 1, lastSequence: 1 }, { stops: ['Rufisque', 'Colobane'], stopIds: ['ddd-stop-3', 'ddd-stop-2'], firstSequence: 3, lastSequence: 4 }], issues: ['sequence_gap'] })
+    expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({ valid: false, stops: ['Dakar', 'Rufisque', 'Colobane'], segments: [{ stops: ['Dakar'], stopIds: ['ddd-stop-1'], firstSequence: 1, lastSequence: 1 }, { stops: ['Rufisque', 'Colobane'], stopIds: ['ddd-stop-3', 'ddd-stop-2'], firstSequence: 3, lastSequence: 4 }], issues: ['sequence_gap'] })
   })
 
   it('rejects a missing stop name and a mismatched nested stop identity', () => {
