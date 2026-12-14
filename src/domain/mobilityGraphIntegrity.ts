@@ -82,8 +82,10 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
     // It must not invalidate every network or every other direction.
     if (typeof stop.stop_id !== 'string' || stop.stop_id === '') return false
     if (!Number.isInteger(stop.stop_sequence) || (stop.stop_sequence as number) < 1) return false
+    // Duplicate ranks are ambiguous direction evidence, not a broken
+    // network snapshot. documentaryDirections quarantines every call at
+    // that rank and preserves other contiguous segments.
     const sequence = sequencesByDirection.get(stop.direction_id) ?? new Set<number>()
-    if (sequence.has(stop.stop_sequence as number)) return false
     sequence.add(stop.stop_sequence as number)
     sequencesByDirection.set(stop.direction_id, sequence)
   }
