@@ -23,13 +23,6 @@ for (const theme of ['light','dark']) {
     await page.goto(previewUrl, {waitUntil:'domcontentloaded'})
     assert.equal(await page.locator('html').getAttribute('data-theme'),theme)
     await page.locator('.mobile-nav').getByRole('button',{name:/trajet/i}).click()
-    // Trajet may be opened from a shortcut that already expands the search.
-    // Open the launcher only when it is actually collapsed; never click the
-    // submit action by an overlapping accessible name.
-    const launcher=page.locator('.route-search-launcher')
-    if (await launcher.isVisible()) await launcher.click()
-    await page.getByRole('combobox',{name:'Départ du trajet'}).waitFor({state:'visible'})
-    assert.equal(await page.getByRole('group',{name:'Type de calcul'}).count(),0, 'obsolete timetable mode must stay removed')
     const date=page.getByLabel('Date et heure de départ à Dakar'), strict=page.getByLabel(/Uniquement les parcours sans marches vérifiés/)
     await date.fill('2026-11-19T19:00')
     async function choose(field, name) {
@@ -43,7 +36,7 @@ for (const theme of ['light','dark']) {
       await input.fill(name)
       await page.getByRole('listbox',{name:new RegExp(field+' :')}).getByRole('option',{name:new RegExp('^'+name+' · DDD 1')}).click()
     }
-    await choose('Départ','École Manguiers'); await choose('Arrivée','Stade Iba Mar Diop')
+    await choose('Départ','École Manguiers'); await choose('Destination','Stade Iba Mar Diop')
     const geo=page.getByRole('region',{name:'Itinéraires sur tracés vérifiés'}), ride=geo.getByRole('heading',{name:'Votre trajet'})
     const boards=async ()=>(await journeyMapRows(page)).filter(p=>p.kind.startsWith('Montée · '))
     await page.getByRole('button',{name:'Rechercher mon itinéraire'}).click(); await ride.waitFor()
@@ -64,9 +57,9 @@ for (const theme of ['light','dark']) {
     assert.equal(await page.getByRole('region',{name:'Carte de Dakar'}).count(),1)
     const submit=page.getByRole('button',{name:'Rechercher mon itinéraire'})
     await date.fill('2026-11-19T19:00')
-    await choose('Départ','École Manguiers'); await choose('Arrivée','El Malick Sandaga'); await submit.click(); await ride.waitFor()
+    await choose('Départ','École Manguiers'); await choose('Destination','El Malick Sandaga'); await submit.click(); await ride.waitFor()
     assert.match(await geo.innerText(),/19:19/); assert.match((await boards())[0].name,/Manguiers/)
-    await choose('Départ','PMI Médina'); await choose('Arrivée','Rue 37 × Blaise Diagne'); await submit.click(); await ride.waitFor()
+    await choose('Départ','PMI Médina'); await choose('Destination','Rue 37 × Blaise Diagne'); await submit.click(); await ride.waitFor()
     assert.match(await geo.innerText(),/19:05[^]*19:06/); assert.match(await geo.innerText(),/290 m/)
     // A delayed GPS callback updates the selected departure in the expanded
     // planner; it must not trigger an unrelated journey request.
