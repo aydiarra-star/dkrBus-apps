@@ -1766,15 +1766,16 @@ describe('barre de recherche du Trajet', () => {
     fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
 
     const launcher = screen.getByRole('button', { name: /rechercher un itinéraire/i })
+    expect(screen.queryByRole('group', { name: /réseaux à utiliser/i })).toBeNull()
+    expect(screen.queryByLabelText(/^départ du trajet$/i)).toBeNull()
+    expect(screen.queryByText(/sur horaires · maristes/i)).toBeNull()
+    fireEvent.click(launcher)
+
     const networks = screen.getByRole('group', { name: /réseaux à utiliser/i })
     expect(within(networks).getAllByRole('button')).toHaveLength(4)
     for (const name of ['TER', 'BRT', 'DDD', 'AFTU']) {
       expect(within(networks).getByRole('button', { name: new RegExp(name, 'i') })).toBeTruthy()
     }
-    expect(screen.queryByLabelText(/^départ du trajet$/i)).toBeNull()
-    expect(screen.queryByText(/sur horaires · maristes/i)).toBeNull()
-    fireEvent.click(launcher)
-
     expect(screen.getByLabelText(/^départ du trajet$/i).getAttribute('placeholder')).toBe('Ma position')
     expect(screen.getByLabelText(/^arrivée du trajet$/i).getAttribute('placeholder')).toBe('Gare, station, arrêt ou lieu')
     expect(screen.getByRole('region', { name: /favoris d’itinéraire/i })).toBeTruthy()
