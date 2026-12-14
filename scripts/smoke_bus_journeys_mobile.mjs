@@ -33,7 +33,14 @@ for (const theme of ['light','dark']) {
     const date=page.getByLabel('Date et heure de départ à Dakar'), strict=page.getByLabel(/Uniquement les parcours sans marches vérifiés/)
     await date.fill('2026-11-19T19:00')
     async function choose(field, name) {
-      await page.getByRole('combobox',{name:field+' du trajet'}).fill(name)
+      const group = page.locator(field === 'Départ' ? '.route-origin-group' : '.route-destination-group')
+      let input = group.getByRole('combobox', { name: field + ' du trajet' })
+      if (await input.count() === 0) {
+        const clear = group.getByRole('button', { name: field === 'Départ' ? 'Retirer le départ' : 'Retirer la destination' })
+        if (await clear.count()) await clear.click()
+      }
+      await input.waitFor({ state: 'visible' })
+      await input.fill(name)
       await page.getByRole('listbox',{name:new RegExp(field+' :')}).getByRole('option',{name:new RegExp('^'+name+' · DDD 1')}).click()
     }
     await choose('Départ','École Manguiers'); await choose('Arrivée','Stade Iba Mar Diop')
