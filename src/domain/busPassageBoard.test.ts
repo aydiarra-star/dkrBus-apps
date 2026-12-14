@@ -195,6 +195,19 @@ describe('time on a bus sign, not a trip planner', () => {
     expect(dirs('tata','52')[3].points.slice(2,4)).toEqual(['TALLY BOU KHONK','TOURNAL TALLY DIALLO'])
     expect(dirs('aftu','1').some(d=>d.source === back.source)).toBe(false)
   })
+  it('exposes the separately reviewed 49-stop SAHM → COMICO variant without inventing a timetable', () => {
+    const variant = dirs('aftu', '58').find(direction => direction.label === 'Retour · 49 arrêts validés')
+    expect(variant).toMatchObject({
+      from: 'SAHM / Gueule Tapée',
+      to: 'COMICO Yeumbeul / Terminus 43',
+      pointKind: 'arrêts',
+      projectValidated: true,
+      clock: null,
+    })
+    expect(variant?.points).toHaveLength(49)
+    expect(variant?.points[0]).toBe('Sham Terminus 38 45 58')
+    expect(variant?.points.at(-1)).toBe('Terminus 43 Yeumbeul Nord')
+  })
   it('respects per-family registrations, repeated landmarks, and unavailable directions', () => {
     expect(dirs('tata','59')[0]).toMatchObject({ from:'Stade L.S.S', to:'Mbarou Samba Dème (Mbeubeuss)',pointKind:'repères' })
     expect(dirs('tata','60')[0]).toMatchObject({ from:'Colobane',to:'Bargny' })
