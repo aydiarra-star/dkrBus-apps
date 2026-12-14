@@ -363,7 +363,7 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
         name: 'Dakaractu · flux RSS',
         source_type: 'local_news_rss',
         status: 'partial',
-        last_checked_at: '2026-11-12T06:45:00.000Z',
+        last_checked_at: '2026-11-12T06:30:00.000Z',
       }],
     })
     const when = Date.parse('2026-11-12T06:47:00Z')
