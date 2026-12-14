@@ -1,0 +1,292 @@
+import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
+import { documentaryDirections } from '../domain/documentaryGraph'
+
+export type CandidateEndpoint =
+  | { stopId: string }
+  | { name: string }
+
+export type CandidateTransferKind = 'same-stop-identity' | 'same-name-unverified'
+
+export interface CandidateBusRide {
+  kind: 'ride'
+  networkCode: string
+  lineCode: string
+  directionCode: string
+  directionStatus: 'candidate' | 'verified'
+  fromStopId: string
+  fromStopName: string
+  toStopId: string
+  toStopName: string
+  /** A known adjacent pair in one uninterrupted documentary segment. */
+  sequenceStatus: 'documented-contiguous'
+  sourceStatus: 'candidate' | 'verified'
+}
+
+export interface CandidateBusTransfer {
+  kind: 'transfer'
+  transferKind: CandidateTransferKind
+  fromStopId: string
+  fromStopName: string
+  toStopId: string
+  toStopName: string
+  status: 'candidate'
+  /** Deliberately null: no walking path, distance or duration is inferred. */
+  walkingMeters: null
+  walkingSeconds: null
+  explanation: string
+}
+
+export type CandidateBusLeg = CandidateBusRide | CandidateBusTransfer
+
+export interface CandidateBusJourney {
+  status: 'candidate'
+  legs: CandidateBusLeg[]
+  lineChanges: number
+  /** No departure, waiting, ride or total duration is fabricated. */
+  departureAt: null
+  waitingSeconds: null
+  rideSeconds: null
+  walkingSeconds: null
+  totalSeconds: null
+  warnings: string[]
+}
+
+export interface CandidateBusPlan {
+  status: 'candidate' | 'unavailable' | 'ambiguous'
+  journeys: CandidateBusJourney[]
+  message: string
+  unresolvedEndpointIds?: string[]
+}
+
+interface StopNode {
+  id: string
+  name: string
+  networkCode: string
+  lineCode: string
+  directionCode: string
+  directionStatus: 'candidate' | 'verified'
+}
+interface Edge {
+  from: string
+  to: string
+  leg: CandidateBusLeg
+}
+
+function normalizeName(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
+}
+
+function endpointIds(graph: RemoteMobilityGraph, endpoint: CandidateEndpoint): string[] {
+  if ('stopId' in endpoint) return graph.reference_stops.some(s => s.id === endpoint.stopId) ? [endpoint.stopId] : []
+  const query = normalizeName(endpoint.name)
+  if (!query) return []
+  return graph.reference_stops.filter(stop =>
+    normalizeName(stop.canonical_name) === query
+      || (stop.aliases ?? []).some(alias => normalizeName(alias) === query),
+  ).map(stop => stop.id)
+}
+
+function buildEdges(graph: RemoteMobilityGraph): Edge[] {
+  const edges: Edge[] = []
+  const networkById = new Map(graph.networks.map(n => [n.id, n.code]))
+  const lineById = new Map(graph.lines.map(l => [l.id, l]))
+  const stopNames = new Map(graph.reference_stops.map(s => [s.id, s.canonical_name]))
+
+  for (const line of graph.lines) {
+    const networkCode = networkById.get(line.network_id)
+    if (!networkCode) continue
+    for (const entry of documentaryDirections(graph, line.id)) {
+      if (!['candidate', 'verified'].includes(entry.direction.status)) continue
+      // Only consecutive calls inside each preserved segment become ride edges.
+      // No edge is ever created across a missing or ambiguous sequence rank.
+      for (const segment of entry.segments) {
+        for (let i = 0; i + 1 < segment.stopIds.length; i += 1) {
+          const fromStopId = segment.stopIds[i]
+          const toStopId = segment.stopIds[i + 1]
+          const fromStopName = stopNames.get(fromStopId) ?? segment.stops[i]
+          const toStopName = stopNames.get(toStopId) ?? segment.stops[i + 1]
+          edges.push({
+            from: fromStopId,
+            to: toStopId,
+            leg: {
+              kind: 'ride',
+              networkCode,
+              lineCode: line.code,
+              directionCode: entry.direction.direction_code,
+              directionStatus: entry.direction.status as 'candidate' | 'verified',
+              fromStopId,
+              fromStopName,
+              toStopId,
+              toStopName,
+              sequenceStatus: 'documented-contiguous',
+              sourceStatus: entry.direction.status as 'candidate' | 'verified',
+            },
+          })
+        }
+      }
+    }
+  }
+
+  // A shared canonical stop identity is a useful interchange candidate,
+  // but does not prove that the passenger can physically change there.
+  const callsByStop = new Map<string, StopNode[]>()
+  for (const edge of edges) {
+    if (edge.leg.kind !== 'ride') continue
+    for (const [id, name] of [[edge.leg.fromStopId, edge.leg.fromStopName], [edge.leg.toStopId, edge.leg.toStopName]]) {
+      const node: StopNode = {
+        id, name, networkCode: edge.leg.networkCode, lineCode: edge.leg.lineCode,
+        directionCode: edge.leg.directionCode, directionStatus: edge.leg.directionStatus,
+      }
+      const list = callsByStop.get(id) ?? []
+      if (!list.some(item => item.lineCode === node.lineCode && item.directionCode === node.directionCode)) list.push(node)
+      callsByStop.set(id, list)
+    }
+  }
+  for (const [stopId, calls] of callsByStop) {
+    const names = new Set(calls.map(c => c.name))
+    if (calls.length < 2 || names.size !== 1) continue
+    for (const from of calls) for (const to of calls) {
+      if (from.lineCode === to.lineCode && from.directionCode === to.directionCode) continue
+      edges.push({
+        from: stopId,
+        to: stopId,
+        leg: {
+          kind: 'transfer',
+          transferKind: 'same-stop-identity',
+          fromStopId: stopId,
+          fromStopName: from.name,
+          toStopId: stopId,
+          toStopName: to.name,
+          status: 'candidate',
+          walkingMeters: null,
+          walkingSeconds: null,
+          explanation: 'Même identité d’arrêt dans le graphe ; accès et correspondance physique non vérifiés.',
+        },
+      })
+    }
+  }
+
+  // Same-name/different-ID matches are surfaced as weaker candidates only.
+  // They never become confirmed edges and carry no walking geometry or time.
+  const nodesByName = new Map<string, StopNode[]>()
+  for (const nodes of callsByStop.values()) for (const node of nodes) {
+    const key = normalizeName(node.name)
+    if (!key) continue
+    const list = nodesByName.get(key) ?? []
+    if (!list.some(item => item.id === node.id && item.lineCode === node.lineCode && item.directionCode === node.directionCode)) list.push(node)
+    nodesByName.set(key, list)
+  }
+  for (const nodes of nodesByName.values()) {
+    const uniqueIds = [...new Set(nodes.map(n => n.id))]
+    if (uniqueIds.length < 2) continue
+    for (const from of nodes) for (const to of nodes) {
+      if (from.id === to.id || (from.lineCode === to.lineCode && from.directionCode === to.directionCode)) continue
+      edges.push({
+        from: from.id,
+        to: to.id,
+        leg: {
+          kind: 'transfer',
+          transferKind: 'same-name-unverified',
+          fromStopId: from.id,
+          fromStopName: from.name,
+          toStopId: to.id,
+          toStopName: to.name,
+          status: 'candidate',
+          walkingMeters: null,
+          walkingSeconds: null,
+          explanation: 'Noms identiques mais identités distinctes : homonyme possible, lieu et cheminement à vérifier.',
+        },
+      })
+    }
+  }
+  return edges
+}
+
+/**
+ * Topology-only bus journey search. It preserves contiguous source segments,
+ * offers explicit candidate transfers, and never invents timetable or walking
+ * metrics. This planner is intentionally separate from the confirmed timed
+ * passenger router.
+ */
+export function planCandidateBusJourneys(
+  graph: RemoteMobilityGraph,
+  from: CandidateEndpoint,
+  to: CandidateEndpoint,
+  options: { maxChanges?: number; maxJourneys?: number } = {},
+): CandidateBusPlan {
+  const origins = endpointIds(graph, from)
+  const destinations = new Set(endpointIds(graph, to))
+  if (!origins.length || !destinations.size) {
+    return { status: 'unavailable', journeys: [], message: 'Arrêt absent du référentiel documentaire.' }
+  }
+  if (origins.length > 1 || destinations.size > 1) {
+    return {
+      status: 'ambiguous',
+      journeys: [],
+      message: 'Plusieurs arrêts portent ce nom. Sélectionnez une identité d’arrêt pour éviter une correspondance erronée.',
+      unresolvedEndpointIds: [...new Set([...origins, ...destinations])],
+    }
+  }
+  if (origins[0] === [...destinations][0]) {
+    return { status: 'unavailable', journeys: [], message: 'Le départ et l’arrivée désignent le même arrêt.' }
+  }
+
+  const maxChanges = Math.max(0, Math.min(4, options.maxChanges ?? 2))
+  const maxJourneys = Math.max(1, Math.min(10, options.maxJourneys ?? 5))
+  const edges = buildEdges(graph)
+  const adjacency = new Map<string, Edge[]>()
+  for (const edge of edges) {
+    const list = adjacency.get(edge.from) ?? []
+    list.push(edge)
+    adjacency.set(edge.from, list)
+  }
+
+  type State = { stopId: string; legs: CandidateBusLeg[]; changes: number; visited: Set<string> }
+  const queue: State[] = [{ stopId: origins[0], legs: [], changes: 0, visited: new Set([origins[0]]) }]
+  const found: CandidateBusJourney[] = []
+  const signatures = new Set<string>()
+  while (queue.length && found.length < maxJourneys) {
+    const state = queue.shift()!
+    if (destinations.has(state.stopId) && state.legs.length) {
+      const signature = JSON.stringify(state.legs.map(leg => leg.kind === 'ride'
+        ? ['ride', leg.networkCode, leg.lineCode, leg.directionCode, leg.fromStopId, leg.toStopId]
+        : ['transfer', leg.transferKind, leg.fromStopId, leg.toStopId]))
+      if (!signatures.has(signature)) {
+        signatures.add(signature)
+        found.push({
+          status: 'candidate',
+          legs: state.legs,
+          lineChanges: state.changes,
+          departureAt: null,
+          waitingSeconds: null,
+          rideSeconds: null,
+          walkingSeconds: null,
+          totalSeconds: null,
+          warnings: [
+            'Parcours topologique candidat, pas un service horaire confirmé.',
+            'Départs, attentes et durées à bord non calculés faute de données suffisantes.',
+            'Toute correspondance exige une vérification de l’accès physique.',
+          ],
+        })
+      }
+      continue
+    }
+    for (const edge of adjacency.get(state.stopId) ?? []) {
+      const isTransfer = edge.leg.kind === 'transfer'
+      const changes = state.changes + (isTransfer ? 1 : 0)
+      if (changes > maxChanges) continue
+      if (edge.to !== edge.from && state.visited.has(edge.to)) continue
+      // A same-ID transfer is a self-edge: it changes line context without
+      // altering the canonical stop identity. Bound repeated self-transfers.
+      if (isTransfer && state.legs.at(-1)?.kind === 'transfer') continue
+      const visited = new Set(state.visited)
+      visited.add(edge.to)
+      queue.push({ stopId: edge.to, legs: [...state.legs, edge.leg], changes, visited })
+    }
+  }
+
+  return found.length
+    ? { status: 'candidate', journeys: found, message: 'Parcours candidats trouvés à partir des segments documentés ; aucune durée ni correspondance physique n’est supposée.' }
+    : { status: 'unavailable', journeys: [], message: 'Aucun chemin topologique candidat trouvé dans les segments actuellement documentés.' }
+}
