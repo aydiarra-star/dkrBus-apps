@@ -98,6 +98,27 @@ describe('documentary direction sequence gate', () => {
     })
   })
 
+  it('quarantines duplicate ranks while preserving a later calculable segment', () => {
+    const graph = graphFor()
+    graph.ordered_line_stops[2].stop_sequence = 2
+    graph.ordered_line_stops.push(
+      { id: 'ddd-call-4', direction_id: 'ddd-outbound', stop_id: 'ddd-stop-4', stop_sequence: 3, stop: { id: 'ddd-stop-4', canonical_name: 'Pikine' } },
+      { id: 'ddd-call-5', direction_id: 'ddd-outbound', stop_id: 'ddd-stop-5', stop_sequence: 4, stop: { id: 'ddd-stop-5', canonical_name: 'Thiaroye' } },
+    )
+    graph.reference_stops.push(
+      { id: 'ddd-stop-4', canonical_name: 'Pikine' },
+      { id: 'ddd-stop-5', canonical_name: 'Thiaroye' },
+    )
+    expect(hasValidMobilityGraphRelations(graph)).toBe(true)
+    expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({
+      valid: false,
+      calculable: true,
+      missingSequences: [2],
+      stops: [],
+      segments: [{ stops: ['Pikine', 'Thiaroye'], firstSequence: 3, lastSequence: 4 }],
+    })
+  })
+
   it('rejects a missing stop name and a mismatched nested stop identity', () => {
     const missing = graphFor()
     missing.ordered_line_stops[1].stop = null
