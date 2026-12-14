@@ -370,7 +370,7 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
       ? 'Séquence retour disponible dans le graphe central.'
       : returnOnly && hasInvalidGraphReturn
         ? 'Aucune séquence retour cohérente n’est disponible dans le graphe central pour cette ligne.'
-        : `Points de passage dans le sens publié :\n${line.waypoints.join(' → ')}\nCe sont des repères d’itinéraire, pas une liste d’arrêts géolocalisés. Le détail du sens retour n’est pas confirmé.`
+        : `${isRemoteCandidate(line) ? 'Séquence directionnelle candidate' : 'Points de passage dans le sens publié'} :\n${line.waypoints.join(' → ')}\nCe sont des repères d’itinéraire, pas une liste d’arrêts géolocalisés. Le détail du sens retour n’est pas confirmé.`
 
   } else {
     detail = 'Terminaux documentés ; arrêts intermédiaires pas encore transcrits. Consultez l’opérateur pour le parcours complet.'
@@ -378,7 +378,7 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
   const supplement = graphSupplement(line, text)
   if (supplement) detail += `\n\n${supplement}`
   const candidateNote = isRemoteCandidate(line)
-    ? 'Fiche candidate de la mémoire centrale : elle complète le catalogue hors ligne, sans remplacer les fiches déjà validées.\n'
+    ? 'Donnée directionnelle candidate de la mémoire centrale : elle complète le catalogue hors ligne, sans remplacer les fiches déjà validées.\n'
     : ''
   return { text: `${candidateNote}${label(line)}\n${detail}${line.note ? `\nAttention : ${line.note}` : ''}${source(line.detailSourceUrl ?? line.sourceUrl, line.publishedAt, line.consultedAt)}`, lineId: key(line) }
 }
