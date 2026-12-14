@@ -53,7 +53,6 @@ for (const theme of ['light','dark']) {
     assert.equal(await page.getByRole('region',{name:'Carte de Dakar'}).count(),1)
     const submit=page.getByRole('button',{name:'Rechercher mon itinéraire'})
     await date.fill('2026-11-19T19:00')
-    await date.fill('2026-11-19T19:00'); await clear.click()
     await choose('Départ','École Manguiers'); await choose('Destination','El Malick Sandaga'); await submit.click(); await ride.waitFor()
     assert.match(await geo.innerText(),/19:19/); assert.match((await boards())[0].name,/Manguiers/)
     await choose('Départ','PMI Médina'); await choose('Destination','Rue 37 × Blaise Diagne'); await submit.click(); await ride.waitFor()
