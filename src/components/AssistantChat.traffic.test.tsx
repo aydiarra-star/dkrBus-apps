@@ -60,4 +60,20 @@ describe('la discussion ne conserve pas des alertes obsolètes', () => {
     expect(screen.getByRole('log').textContent).toBe(previous)
     expect(document.querySelector('.assistant-form')).not.toBeNull()
   })
+
+  test('retire une alerte distante à la seconde de son expiration sans attendre un rendu parent', async () => {
+  const { setRemoteTrafficSnapshot } = await import('../domain/mobilityKnowledge')
+  render(<AssistantChat context={active} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Assistant IA' }))
+  try {
+    await ask('Circulation à Dakar ?')
+    act(() => setRemoteTrafficSnapshot({ generated_at: isoAt(NOW), realtime: false,
+      confirmed_traffic_incidents: [{ id: 'x', title: 'Alerte courte', incident_type: 'fixture', severity: 'high',
+        status: 'confirmed', observed_at: isoAt(NOW), expires_at: isoAt(NOW + 3000) }], traffic_candidates: [], traffic_sources: [] }))
+    expect(screen.getByRole('log').textContent).toContain('Alerte courte')
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
+    expect(screen.getByRole('log').textContent).not.toContain('Alerte courte')
+    await ask('Répète')
+    expect(screen.getByRole('log').textContent).not.toContain('Alerte courte')
+  } finally { act(() => setRemoteTrafficSnapshot(null)) }
 })
