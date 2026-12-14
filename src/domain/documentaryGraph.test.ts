@@ -126,7 +126,7 @@ describe('documentary direction sequence gate', () => {
     expect(result.candidateLines?.some((line) => line.network === 'ddd' && line.waypoints.length === 0)).toBe(true)
   })
 
-  it('rejects a malformed competing outbound claim instead of ignoring it', async () => {
+  it('retains competing outbound claims as separate candidates', async () => {
     const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
     payloads[0].directions.push({
       ...payloads[0].directions[0],
@@ -148,8 +148,10 @@ describe('documentary direction sequence gate', () => {
       fetcher,
     )
     expect(result.ok).toBe(true)
-    expect(result.candidateLines).toHaveLength(2)
-    expect(result.candidateLines?.some((line) => line.network === 'ddd')).toBe(false)
+    expect(result.candidateLines).toHaveLength(4)
+    expect(result.candidateLines?.filter((line) => line.network === 'ddd')).toHaveLength(2)
+    expect(result.candidateLines?.filter((line) => line.network === 'ddd').some((line) => line.waypoints.length === 3)).toBe(true)
+    expect(result.candidateLines?.filter((line) => line.network === 'ddd').some((line) => line.waypoints.length === 0)).toBe(true)
   })
   it('uses the same strict sequence gate for stop and frequency answers', () => {
     const candidate = {
