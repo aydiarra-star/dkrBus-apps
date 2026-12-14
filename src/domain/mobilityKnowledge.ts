@@ -189,6 +189,9 @@ function graphDirectionsFor(line: BusLine) {
     direction: entry.direction,
     stops: entry.stops,
     stopIds: entry.stopIds,
+    segments: entry.segments,
+    missingSequences: entry.missingSequences,
+    calculable: entry.calculable,
     valid: entry.valid,
   }))
 }
@@ -225,28 +228,30 @@ function graphSupplement(line: BusLine, text: string): string {
 
   if (asksStops) {
     const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens|aller retour/.test(text)
-    const stopLines = details.flatMap(({ direction, stops, valid }) => {
+    const stopLines = details.flatMap(({ direction, stops, segments, missingSequences, valid, calculable }) => {
       const isReturn = isReturnDirection(direction.direction_code, direction.direction_method)
       if (returnOnly && !isReturn) return []
-      if (!valid) return []
       // La fiche locale validée reste prioritaire pour son sens aller.
       if (line.waypoints.length && !isReturn) return []
-      if (!stops.length) return []
       const label = isReturn ? 'Retour' : /outbound|aller/i.test(direction.direction_code) ? 'Aller' : direction.direction_code
-      const status = direction.status === 'verified' ? 'validé' : 'à confirmer'
-      const method = /reverse/i.test(direction.direction_method ?? '') ? ' — ordre inverse de référence' : ''
-      return [`${label} (${status}${method}) : ${stops.join(' → ')}`]
+      const status = valid ? (direction.status === 'verified' ? 'vérifié' : 'documenté, à confirmer') : 'candidat partiel'
+      const method = /reverse|derived/i.test(direction.direction_method ?? '') ? ' — sens inverse candidat, non certifié' : ''
+      if (valid && stops.length) return [`${label} (${status}${method}) : ${stops.join(' → ')}`]
+      if (!calculable) return []
+      const partial = segments.map((segment) => segment.stops.join(' → ')).join(' … ')
+      const gaps = missingSequences.length ? ` ; rang(s) manquant(s) : ${missingSequences.join(', ')}` : ''
+      return [`${label} (${status}${method}) : ${partial}${gaps}. Les segments ne sont pas raccordés entre eux.`]
     })
-    if (stopLines.length) sections.push(`Séquences d’arrêts du graphe central :\n${stopLines.join('\n')}`)
-    if (details.some((item) => isReturnDirection(item.direction.direction_code, item.direction.direction_method) && !item.valid)) {
-      sections.push('Sens retour masqué : sa séquence n’est pas complète et indépendamment documentée. Elle ne sera pas présentée comme un itinéraire.')
-    }
+    if (stopLines.length) sections.push(`Séquences et segments candidats du graphe central :\n${stopLines.join('\n')}`)
   }
 
   if (asksFrequency) {
-    const patternLines = details.flatMap(({ direction, valid }) => {
-      if (!valid) return []
-      const patterns = remoteMobilityGraph!.service_patterns.filter((pattern) => pattern.direction_id === direction.id)
+    const patternLines = details.flatMap(({ direction }) => {
+      if (direction.direction_method !== 'source_documented'
+        || !['candidate', 'verified'].includes(direction.status)) return []
+      const patterns = remoteMobilityGraph!.service_patterns.filter((pattern) =>
+        pattern.direction_id === direction.id && ['candidate', 'verified'].includes(pattern.status)
+      )
       const label = isReturnDirection(direction.direction_code, direction.direction_method) ? 'Retour' : 'Aller'
       return patterns.map((pattern) => `${label} — ${formatPattern(pattern)}`)
     })
@@ -254,7 +259,7 @@ function graphSupplement(line: BusLine, text: string): string {
   }
 
   if (asksTransfer) {
-    const stopIds = new Set(details.filter((item) => item.valid).flatMap(({ stopIds }) => stopIds))
+    const stopIds = new Set(details.flatMap((item) => item.valid ? item.stopIds : item.segments.flatMap((segment) => segment.stopIds)))
     const shared = remoteMobilityGraph.stop_network_memberships.filter((item) =>
       stopIds.has(item.stop_id) && item.network_codes.length > 1
     )
@@ -360,11 +365,13 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
     const hasInvalidGraphReturn = graphDetails.some((item) =>
       isReturnDirection(item.direction.direction_code, item.direction.direction_method) && !item.valid
     )
-    detail = returnOnly && hasGraphReturn
-      ? 'Séquence retour disponible dans le graphe central.'
-      : returnOnly && hasInvalidGraphReturn
-        ? 'Aucune séquence retour cohérente n’est disponible dans le graphe central pour cette ligne.'
-        : `Points de passage dans le sens publié :\n${line.waypoints.join(' → ')}\nCe sont des repères d’itinéraire, pas une liste d’arrêts géolocalisés. Le détail du sens retour n’est pas confirmé.`
+    detail = isRemoteCandidate(line)
+      ? `Séquence directionnelle candidate (${line.waypoints.length} arrêts dans l’ordre documenté) :\n${line.waypoints.join(' → ')}\nCette séquence reste à confirmer comme desserte voyageurs ; ce ne sont pas des arrêts géolocalisés.`
+      : returnOnly && hasGraphReturn
+        ? 'Séquence retour disponible dans le graphe central.'
+        : returnOnly && hasInvalidGraphReturn
+          ? 'Aucune séquence retour cohérente n’est disponible dans le graphe central pour cette ligne.'
+          : `Points de passage dans le sens publié :\n${line.waypoints.join(' → ')}\nCe sont des repères d’itinéraire, pas une liste d’arrêts géolocalisés. Le détail du sens retour n’est pas confirmé.`
 
   } else {
     detail = 'Terminaux documentés ; arrêts intermédiaires pas encore transcrits. Consultez l’opérateur pour le parcours complet.'
@@ -372,7 +379,7 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
   const supplement = graphSupplement(line, text)
   if (supplement) detail += `\n\n${supplement}`
   const candidateNote = isRemoteCandidate(line)
-    ? 'Fiche candidate de la mémoire centrale : elle complète le catalogue hors ligne, sans remplacer les fiches déjà validées.\n'
+    ? 'Donnée directionnelle candidate : ordre et desserte voyageurs à confirmer auprès de l’opérateur.\n'
     : ''
   return { text: `${candidateNote}${label(line)}\n${detail}${line.note ? `\nAttention : ${line.note}` : ''}${source(line.detailSourceUrl ?? line.sourceUrl, line.publishedAt, line.consultedAt)}`, lineId: key(line) }
 }
@@ -531,14 +538,27 @@ function busRouteReply(question: string, networks: string[]): KnowledgeReply | n
       const isReturn = isReturnDirection(item.direction.direction_code, item.direction.direction_method)
       // La fiche locale reste prioritaire pour le sens aller ; le graphe complète le retour.
       if (line.waypoints.length && !isReturn) continue
-      if (!item.valid || !item.stops.length) continue
-      sequences.push({
-        label: isReturn ? 'retour' : 'sens de référence',
-        stops: item.stops,
-        candidate: item.direction.status !== 'verified',
-      })
+      if (item.valid && item.stops.length) {
+        sequences.push({
+          label: isReturn ? 'retour' : 'sens de référence',
+          stops: item.stops,
+          candidate: item.direction.status !== 'verified',
+        })
+      } else {
+        // Each known contiguous segment is independently searchable. Never
+        // join two segments across a missing stop or sequence rank.
+        for (const segment of item.segments) {
+          if (segment.stops.length < 2) continue
+          sequences.push({
+            label: isReturn ? 'retour candidat partiel' : 'sens candidat partiel',
+            stops: segment.stops,
+            candidate: true,
+          })
+        }
+      }
     }
-    if (!sequences.length) sequences.push({ label: 'terminus uniquement', stops: [line.origin, line.destination], candidate: true })
+    // Do not turn a partial graph direction into a fictitious terminus-to-terminus route.
+    if (!sequences.length && graphDetails.length === 0) sequences.push({ label: 'terminus uniquement', stops: [line.origin, line.destination], candidate: true })
     return sequences.flatMap((sequence) => {
       const startIndex = sequence.stops.findIndex((point) => mentions(from, normalizeMobility(point)))
       const endIndex = sequence.stops.findIndex((point) => mentions(to, normalizeMobility(point)))

@@ -97,14 +97,16 @@ describe('remote mobility graph validation', () => {
     expect(result.graph).toBeUndefined()
   })
 
-  it('does not promote a return-only direction as an outbound candidate', async () => {
+  it('retains a return-only direction as an unverified candidate', async () => {
     const result = await refreshSupabaseGraph(
       config,
       fetcherFor((network) => graphFor(network, 'reverse_derived')),
     )
 
     expect(result.ok).toBe(true)
-    expect(result.candidateLines).toEqual([])
+    expect(result.candidateLines).toHaveLength(3)
+    expect(result.candidateLines?.every((line) => line.waypoints.length === 0)).toBe(true)
+    expect(result.candidateLines?.every((line) => line.note?.includes('Retour'))).toBe(true)
   })
 
   it('accepts a candidate only when its outbound direction is explicitly source-documented', async () => {
@@ -159,26 +161,41 @@ describe('remote mobility graph validation', () => {
     })
   })
 
-  it('rejects ordered stops with missing stop identities or non-integer ranks', async () => {
-    await expectInvalidGraph((payload) => {
-      const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
-      stops[0].stop_id = 'missing-stop'
-    })
+  it('quarantines unresolved stop identities but rejects non-integer ranks', async () => {
+    const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+      const payload = graphFor(network) as Record<string, unknown>
+      if (network === 'ddd') {
+        const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
+        stops[0].stop_id = null
+      }
+      return payload
+    }))
+    expect(result.ok).toBe(true)
+    expect(result.graph).toBeDefined()
+    expect(result.candidateLines?.some((line) => line.network === 'ddd' && line.waypoints.length === 0)).toBe(true)
+
     await expectInvalidGraph((payload) => {
       const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
       stops[0].stop_sequence = 1.5
     })
   })
 
-  it('rejects duplicate identifiers and duplicate sequence ranks within a direction', async () => {
+  it('rejects duplicate identifiers but quarantines duplicate direction ranks', async () => {
     await expectInvalidGraph((payload) => {
       const lines = payload.lines as Array<Record<string, unknown>>
       lines.push({ ...lines[0] })
     })
-    await expectInvalidGraph((payload) => {
-      const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
-      stops[1].stop_sequence = stops[0].stop_sequence
-    })
+    const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+      const payload = graphFor(network) as Record<string, unknown>
+      if (network === 'ddd') {
+        const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
+        stops[1].stop_sequence = stops[0].stop_sequence
+      }
+      return payload
+    }))
+    expect(result.ok).toBe(true)
+    expect(result.graph).toBeDefined()
+    expect(result.candidateLines?.some((line) => line.network === 'ddd' && line.waypoints.length === 0)).toBe(true)
   })
 
   it('rejects service patterns and transfers with orphaned references', async () => {
@@ -192,7 +209,7 @@ describe('remote mobility graph validation', () => {
     })
   })
 
-  it('rejects orphaned stop memberships, source references and mismatched nested stops', async () => {
+  it('rejects orphaned stop memberships and source references', async () => {
     await expectInvalidGraph((payload) => {
       const memberships = payload.stop_network_memberships as Array<Record<string, unknown>>
       memberships.push({ stop_id: 'missing-stop', network_codes: [], line_codes: [], direction_codes: [] })
@@ -201,10 +218,24 @@ describe('remote mobility graph validation', () => {
       const lines = payload.lines as Array<Record<string, unknown>>
       lines[0].source_id = 'missing-source'
     })
-    await expectInvalidGraph((payload) => {
-      const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
-      stops[0].stop = { id: 'different-stop', canonical_name: 'Origin' }
-    })
+  })
+
+  it('keeps the snapshot but quarantines a mismatched nested stop identity', async () => {
+    const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+      const payload = graphFor(network) as Record<string, unknown>
+      if (network === 'ddd') {
+        const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
+        stops[0].stop = { id: 'different-stop', canonical_name: 'Origin' }
+      }
+      return payload
+    }))
+
+    expect(result.ok).toBe(true)
+    expect(result.graph).toBeDefined()
+    expect(result.networks).toBe(3)
+    expect(result.candidateLines?.some((line) => line.network === 'ddd' && line.waypoints.length === 0)).toBe(true)
+    expect(result.candidateLines?.some((line) => line.network === 'aftu')).toBe(true)
+    expect(result.candidateLines?.some((line) => line.network === 'tata')).toBe(true)
   })
 
 

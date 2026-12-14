@@ -77,11 +77,15 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
   const sequencesByDirection = new Map<string, Set<number>>()
   for (const stop of orderedStops) {
     if (typeof stop.direction_id !== 'string' || !directionIds.has(stop.direction_id)) return false
-    if (typeof stop.stop_id !== 'string' || !stopIds.has(stop.stop_id)) return false
+    // Keep an ambiguous stop call inside the snapshot so the direction
+    // validator can quarantine that call and preserve the other known segments.
+    // It must not invalidate every network or every other direction.
+    if (stop.stop_id != null && typeof stop.stop_id !== 'string') return false
     if (!Number.isInteger(stop.stop_sequence) || (stop.stop_sequence as number) < 1) return false
-    if (!hasMatchingNestedStop(stop.stop, stop.stop_id)) return false
+    // Duplicate ranks are ambiguous direction evidence, not a broken
+    // network snapshot. documentaryDirections quarantines every call at
+    // that rank and preserves other contiguous segments.
     const sequence = sequencesByDirection.get(stop.direction_id) ?? new Set<number>()
-    if (sequence.has(stop.stop_sequence as number)) return false
     sequence.add(stop.stop_sequence as number)
     sequencesByDirection.set(stop.direction_id, sequence)
   }
