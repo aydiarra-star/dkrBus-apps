@@ -123,7 +123,7 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
     const source = graph.mobility_sources.find((item) => item.id === line.source_id)
     const sourceUrl = source?.url ?? ''
     if (!sourceUrl) return []
-    const claims = documentaryDirections(graph, line.id)
+    const claims = documentaryDirections(graph, line.id).filter((claim) => ['candidate', 'verified'].includes(claim.direction.status))
     return claims.flatMap((claim) => {
       const direction = claim.direction
       const isReturn = claim.isReturn
