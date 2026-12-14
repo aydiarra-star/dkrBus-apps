@@ -10,6 +10,8 @@
  * libellés. Le copilote et les fiches voyageurs lisent donc la même source,
  * sans qu'aucun des deux n'en recopie le contenu.
  */
+import line58 from '../data/aftu-58-directions.json'
+
 interface DirectionFile {
   network: string
   code: string
@@ -25,6 +27,7 @@ export interface ValidatedDirectionalSheet {
   network: 'aftu'
   line: string
   side: Side
+  variant?: { origin: string; destination: string; validatedAt: string }
   /** Libellés ordonnés ; les occurrences répétées sont conservées. */
   labels: readonly string[]
   sourceStatus: string
@@ -63,11 +66,22 @@ function isAdmitted(file: DirectionFile): boolean {
   )
 }
 
-export const VALIDATED_AFTU_DIRECTIONAL_SHEETS: readonly ValidatedDirectionalSheet[] = Object.values(files)
-  .filter((file) => file.network === 'aftu'
-    && !file.code.endsWith('-unverified')
-    && file.sourceStatus !== 'unverified-terminal-crosswalk'
-    && isAdmitted(file))
+/** La variante SAHM → COMICO est distincte des deux sens Fass Mbao ↔ Gueule Tapée. */
+const back = line58.projectValidatedDirections.inbound
+export const reviewedAftu58Return = line58.code === '58' && line58.network === 'aftu'
+  && back.validatedAt === '2026-12-08' && back.waypoints.length === 49
+  && back.waypoints[0] === 'Sham Terminus 38 45 58'
+  && back.waypoints.at(-1) === 'Terminus 43 Yeumbeul Nord'
+  ? back : null
+
+export function excludedAftuSheet(file: DirectionFile): boolean {
+  return file.network !== 'aftu' || file.code.endsWith('-unverified')
+    || file.sourceStatus === 'unverified-terminal-crosswalk'
+    || file.sourceStatus === 'quarantined-unverified-secondary-sheets'
+}
+
+const reviewedPairs = Object.values(files)
+  .filter((file) => !excludedAftuSheet(file) && isAdmitted(file))
   .flatMap((file) => (['outbound', 'inbound'] as const).map((side) => ({
     network: 'aftu' as const,
     line: file.code,
@@ -76,6 +90,19 @@ export const VALIDATED_AFTU_DIRECTIONAL_SHEETS: readonly ValidatedDirectionalShe
     sourceStatus: file.sourceStatus ?? 'unspecified',
     url: `${DIRECTIONAL_TRANSCRIPTION_BASE}data/aftu-${file.code}-directions.json`,
   })))
+
+export const VALIDATED_AFTU_DIRECTIONAL_SHEETS: readonly ValidatedDirectionalSheet[] = [
+  ...reviewedPairs,
+  ...(reviewedAftu58Return ? [{
+    network: 'aftu' as const,
+    line: line58.code,
+    side: 'inbound' as const,
+    variant: { origin: back.origin, destination: back.destination, validatedAt: back.validatedAt },
+    labels: back.waypoints,
+    sourceStatus: 'project-validated-return',
+    url: `${DIRECTIONAL_TRANSCRIPTION_BASE}data/aftu-58-directions.json`,
+  }] : []),
+]
 
 /** Libellé de provenance commun aux fiches voyageurs et au copilote. */
 export const DIRECTIONAL_SHEET_SOURCE_LABEL =
