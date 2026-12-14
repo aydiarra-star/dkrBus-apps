@@ -192,7 +192,7 @@ describe('remote mobility graph validation', () => {
     })
   })
 
-  it('rejects orphaned stop memberships, source references and mismatched nested stops', async () => {
+  it('rejects orphaned stop memberships and source references', async () => {
     await expectInvalidGraph((payload) => {
       const memberships = payload.stop_network_memberships as Array<Record<string, unknown>>
       memberships.push({ stop_id: 'missing-stop', network_codes: [], line_codes: [], direction_codes: [] })
@@ -201,10 +201,24 @@ describe('remote mobility graph validation', () => {
       const lines = payload.lines as Array<Record<string, unknown>>
       lines[0].source_id = 'missing-source'
     })
-    await expectInvalidGraph((payload) => {
-      const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
-      stops[0].stop = { id: 'different-stop', canonical_name: 'Origin' }
-    })
+  })
+
+  it('keeps the snapshot but quarantines a mismatched nested stop identity', async () => {
+    const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+      const payload = graphFor(network) as Record<string, unknown>
+      if (network === 'ddd') {
+        const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
+        stops[0].stop = { id: 'different-stop', canonical_name: 'Origin' }
+      }
+      return payload
+    }))
+
+    expect(result.ok).toBe(true)
+    expect(result.graph).toBeDefined()
+    expect(result.networks).toBe(3)
+    expect(result.candidateLines?.some((line) => line.network === 'ddd')).toBe(false)
+    expect(result.candidateLines?.some((line) => line.network === 'aftu')).toBe(true)
+    expect(result.candidateLines?.some((line) => line.network === 'tata')).toBe(true)
   })
 
 
