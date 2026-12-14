@@ -676,7 +676,7 @@ describe('structure en quatre piliers', () => {
     expect(screen.queryByText(/résultats de recherche/i)).toBeNull()
     openRouteTab()
 
-    expect(screen.getByRole('heading', { name: /planifier un trajet/i })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /rechercher un itinéraire/i })).toBeTruthy()
     expect(screen.getByRole('button', { name: /rechercher mon itinéraire/i })).toBeTruthy()
     expect(screen.queryByRole('search')).toBeNull()
     expect(screen.queryByText(/réseaux pris en charge/i)).toBeNull()
@@ -1874,7 +1874,7 @@ describe('barre de recherche du Trajet', () => {
     render(<App />)
     openRouteTab()
 
-    expect(screen.getByText('Rechercher un itinéraire')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Rechercher un itinéraire' })).toBeTruthy()
     expect(screen.getByRole('button', { name: /inverser départ et destination/i })).toBeTruthy()
     expect(screen.getByRole('group', { name: /réseaux à utiliser/i })).toBeTruthy()
   })
