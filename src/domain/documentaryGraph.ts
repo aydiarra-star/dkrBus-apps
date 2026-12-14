@@ -2,22 +2,34 @@ import type { RemoteMobilityGraph } from './mobilityKnowledge'
 
 type Direction = RemoteMobilityGraph['directions'][number]
 
+export type DocumentaryIssue =
+  | 'sequence_gap'
+  | 'duplicate_sequence'
+  | 'unknown_stop_reference'
+  | 'missing_stop_label'
+  | 'nested_stop_identity_mismatch'
+  | 'reverse_derived'
+  | 'not_source_documented'
+  | 'unsupported_status'
+  | 'too_few_stops'
+
 export interface DocumentaryDirection {
   direction: Direction
   isReturn: boolean
+  /** valid means independently documented and structurally complete. */
   valid: boolean
+  /** All individually named calls, not proof that adjacent calls are connected. */
   stops: string[]
   stopIds: string[]
-  /** Segments connus, séparés dès qu'un rang ou une identité manque. */
+  /** Only contiguous, named fragments. Never join across a gap or unknown call. */
   segments: Array<{ stops: string[]; stopIds: string[]; firstSequence: number; lastSequence: number }>
-  missingSequences: number[]
-  calculable: boolean
+  issues: DocumentaryIssue[]
 }
 
 /**
- * Builds a per-snapshot index of independently documented, contiguous stop
- * sequences. A strict valid sequence remains distinct from partial candidate
- * segments: gaps and identity conflicts split segments and are never bridged.
+ * Indexes documented direction claims without discarding useful partial evidence.
+ * Invalid directions remain candidates, but their known calls are split into
+ * contiguous segments so a missing rank/name is never silently bridged.
  */
 const indexes = new WeakMap<RemoteMobilityGraph, Map<string, DocumentaryDirection[]>>()
 
@@ -44,85 +56,66 @@ export function documentaryDirections(
       const independentlyDocumented = direction.direction_method === 'source_documented'
         && !/reverse|derived/i.test(direction.direction_method ?? '')
         && !/reverse|derived/i.test(direction.direction_code)
-      const rankCounts = new Map<number, number>()
-      for (const row of ordered) rankCounts.set(row.stop_sequence, (rankCounts.get(row.stop_sequence) ?? 0) + 1)
-      const resolved = ordered.map((row) => {
-        if (rankCounts.get(row.stop_sequence) !== 1) return null
-        if (!row.stop_id || (row.stop && row.stop.id !== row.stop_id)) return null
-        const name = row.stop?.canonical_name ?? references.get(row.stop_id)
-        return typeof name === 'string' && name.trim()
-          ? { name: name.trim(), stopId: row.stop_id, sequence: row.stop_sequence }
-          : null
-      })
-      const contiguous = ordered.length >= 2
-        && ordered[0].stop_sequence === 1
-        && ordered.every((row, position) =>
-          Number.isSafeInteger(row.stop_sequence)
-          && row.stop_sequence >= 1
-          && row.stop_sequence === position + 1,
-        )
-      const valid = independentlyDocumented
-        && (direction.status === 'candidate' || direction.status === 'verified')
-        && ordered.length >= 2
-        && contiguous
-        && resolved.every((item) => item !== null)
+      const issues: DocumentaryIssue[] = []
+      if (!independentlyDocumented) issues.push(/reverse|derived/i.test(direction.direction_method ?? direction.direction_code)
+        ? 'reverse_derived' : 'not_source_documented')
+      if (direction.status !== 'candidate' && direction.status !== 'verified') issues.push('unsupported_status')
+      if (ordered.length < 2) issues.push('too_few_stops')
+      if (ordered.length && ordered[0].stop_sequence !== 1) issues.push('sequence_gap')
 
-      // Keep every known call, but start a new segment at each missing identity
-      // or sequence gap. Never join stops across an unknown call.
       const segments: DocumentaryDirection['segments'] = []
-      let current: DocumentaryDirection['segments'][number] | null = null
-      for (let position = 0; position < ordered.length; position += 1) {
-        const row = ordered[position]
-        const item = resolved[position]
-        const previous = position > 0 ? ordered[position - 1] : null
-        const adjacent = previous !== null && row.stop_sequence === previous.stop_sequence + 1
-        if (!item) {
-          current = null
-          continue
-        }
-        if (!current || !adjacent) {
-          current = {
-            stops: [],
-            stopIds: [],
-            firstSequence: row.stop_sequence,
-            lastSequence: row.stop_sequence,
-          }
-          segments.push(current)
-        }
-        current.stops.push(item.name)
-        current.stopIds.push(item.stopId)
-        current.lastSequence = row.stop_sequence
+      let segment: DocumentaryDirection['segments'][number] | null = null
+      let previousSequence: number | undefined
+      const stopIds: string[] = []
+      const stops: string[] = []
+      const sequenceCounts = new Map<number, number>()
+      for (const row of ordered) {
+        sequenceCounts.set(row.stop_sequence, (sequenceCounts.get(row.stop_sequence) ?? 0) + 1)
       }
-      const presentSequences = new Set(ordered.map((row) => row.stop_sequence))
-      const invalidSequences = new Set(ordered.flatMap((row, position) => resolved[position] ? [] : [row.stop_sequence]))
-      const firstSequence = 1
-      const lastSequence = ordered.length ? Math.max(...ordered.map((row) => row.stop_sequence)) : 0
-      const missingSequences = Array.from(
-        { length: Math.max(0, lastSequence - firstSequence + 1) },
-        (_, index) => firstSequence + index,
-      ).filter((sequence) => !presentSequences.has(sequence) || invalidSequences.has(sequence))
-      const reverseCandidate = isReturn && (
-        /reverse|derived/i.test(direction.direction_method ?? '')
-        || /reverse|derived/i.test(direction.direction_code)
-      )
-      const candidateSegments = reverseCandidate
-        ? [...segments].reverse().map((segment) => ({
-          ...segment,
-          stops: [...segment.stops].reverse(),
-          stopIds: [...segment.stopIds].reverse(),
-        }))
-        : segments
-      const calculable = candidateSegments.some((segment) => segment.stopIds.length >= 2)
-
+      for (const row of ordered) {
+        stopIds.push(row.stop_id)
+        const duplicateRank = (sequenceCounts.get(row.stop_sequence) ?? 0) > 1
+        if (duplicateRank) issues.push('duplicate_sequence')
+        if (previousSequence !== undefined && row.stop_sequence !== previousSequence + 1) {
+          if (row.stop_sequence !== previousSequence) issues.push('sequence_gap')
+          if (segment) segments.push(segment)
+          segment = null
+        }
+        const nestedMismatch = row.stop != null && row.stop.id !== row.stop_id
+        const name = nestedMismatch ? references.get(row.stop_id) : (row.stop?.canonical_name ?? references.get(row.stop_id))
+        if (!references.has(row.stop_id)) issues.push('unknown_stop_reference')
+        if (nestedMismatch) issues.push('nested_stop_identity_mismatch')
+        if (typeof name === 'string' && name.trim()) {
+          const clean = name.trim()
+          stops.push(clean)
+          if (duplicateRank) {
+            if (segment) segments.push(segment)
+            segment = null
+            segments.push({ stops: [clean], stopIds: [row.stop_id], firstSequence: row.stop_sequence, lastSequence: row.stop_sequence })
+          } else {
+            if (!segment) segment = { stops: [], stopIds: [], firstSequence: row.stop_sequence, lastSequence: row.stop_sequence }
+            segment.stops.push(clean)
+            segment.stopIds.push(row.stop_id)
+            segment.lastSequence = row.stop_sequence
+          }
+        } else {
+          issues.push('missing_stop_label')
+          if (segment) segments.push(segment)
+          segment = null
+        }
+        previousSequence = row.stop_sequence
+      }
+      if (segment) segments.push(segment)
+      const uniqueIssues = [...new Set(issues)]
+      const valid = uniqueIssues.length === 0
       const entry: DocumentaryDirection = {
         direction,
         isReturn,
         valid,
-        calculable,
-        segments: candidateSegments,
-        missingSequences,
-        stops: valid ? segments[0]?.stops ?? [] : [],
-        stopIds: valid ? segments[0]?.stopIds ?? [] : [],
+        stops,
+        stopIds,
+        segments,
+        issues: uniqueIssues,
       }
       const group = index.get(direction.line_id) ?? []
       group.push(entry)
