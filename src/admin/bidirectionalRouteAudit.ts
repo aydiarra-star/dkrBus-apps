@@ -98,7 +98,9 @@ export function auditBidirectionalBusLines(
       const sheet = line.network === 'aftu'
         ? validatedDirectionalSheet(line.line, directionId as Side)
         : null
-      const validatedSheet = sheet && sheet.labels.length >= 2
+      // Une variante peut même appeler « retour » le sens intitulé « aller » dans le registre.
+      const sameAxis = !sheet?.variant || (sheet.variant.origin === direction.origin && sheet.variant.destination === direction.destination)
+      const validatedSheet = sheet && sameAxis && sheet.labels.length >= 2
         ? { labels: sheet.labels.length, url: sheet.url, sourceStatus: sheet.sourceStatus }
         : undefined
       const missingSequence = sequenceCount < 2
@@ -137,7 +139,10 @@ export function auditBidirectionalBusLines(
           ...base,
           id: `missing-direction-stops:${line.network}:${line.line}:${directionId}`,
           kind: 'MISSING_DIRECTION_STOPS',
-          evidence: ['Aucune séquence ordonnée complète de ce sens (au moins deux occurrences) n’est enregistrée.'],
+          evidence: [
+            'Aucune séquence ordonnée complète de ce sens (au moins deux occurrences) n’est enregistrée.',
+            ...(!sameAxis && sheet?.variant ? [`Variante distincte : ${sheet.variant.origin} → ${sheet.variant.destination}, ${sheet.labels.length} occurrences. Vérifier les terminus et l’orientation avant tout rapprochement.`] : []),
+          ],
         })
       }
 
