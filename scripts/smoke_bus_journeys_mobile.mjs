@@ -23,8 +23,12 @@ for (const theme of ['light','dark']) {
     await page.goto(previewUrl, {waitUntil:'domcontentloaded'})
     assert.equal(await page.locator('html').getAttribute('data-theme'),theme)
     await page.locator('.mobile-nav').getByRole('button',{name:/trajet/i}).click()
-    // The redesigned Trajet panel is intentionally collapsed until its launcher is opened.
-    await page.getByRole('button',{name:'Rechercher un itinéraire'}).click()
+    // Trajet may be opened from a shortcut that already expands the search.
+    // Open the launcher only when it is actually collapsed; never click the
+    // submit action by an overlapping accessible name.
+    const launcher=page.locator('.route-search-launcher')
+    if (await launcher.isVisible()) await launcher.click()
+    await page.getByRole('combobox',{name:'Départ du trajet'}).waitFor({state:'visible'})
     assert.equal(await page.getByRole('group',{name:'Type de calcul'}).count(),0, 'obsolete timetable mode must stay removed')
     const date=page.getByLabel('Date et heure de départ à Dakar'), strict=page.getByLabel(/Uniquement les parcours sans marches vérifiés/)
     await date.fill('2026-11-19T19:00')
