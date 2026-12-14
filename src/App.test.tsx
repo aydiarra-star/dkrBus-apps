@@ -79,6 +79,12 @@ function chooseStopInField(title: string, query: string, optionName: RegExp) {
   fireEvent.click(within(listbox).getByRole('option', { name: optionName }))
 }
 
+function openRouteTab() {
+  openRouteTab()
+  const launcher = screen.queryByRole('button', { name: /rechercher un itinéraire/i })
+  if (launcher) fireEvent.click(launcher)
+}
+
 function stubGeolocation(latitude = 14.7051, longitude = -17.4602) {
   Object.defineProperty(navigator, 'geolocation', {
     configurable: true,
@@ -299,7 +305,7 @@ describe('Dakar Bus experience safety', () => {
     ])
     render(<App />)
     await openReadApiState()
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
 
     const pointButtons = screen.getAllByRole('button', { name: /choisir un point sur la carte/i })
     fireEvent.click(pointButtons[0])
@@ -320,7 +326,7 @@ describe('Dakar Bus experience safety', () => {
       { match: '/api/journeys', respond: () => ({ ok: false, status: 404, json: async () => { throw new Error('Pages 404 HTML') } }) },
     ])
     render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T08:01' } })
     chooseStopInField('Départ', 'guediawaye', /préfecture de guédiawaye/i)
     chooseStopInField('Destination', 'petersen', /petersen.*BRT/i)
@@ -341,7 +347,7 @@ describe('Dakar Bus experience safety', () => {
   it('Yoff → Keur Massar, 18 novembre à 19 h : ne trace aucun trajet sans correspondance vérifiée', async () => {
     const fetch = stubApi([{ match: '/api/journeys', respond: () => errorResponse(404, 'NOT_PUBLISHED') }])
     render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T19:00' } })
     chooseStopInField('Départ', 'Yoff', /^Yoff .*Lieux et repères/i)
     chooseStopInField('Destination', 'Keur Massar', /^Keur Massar .*Lieux et repères/i)
@@ -366,7 +372,7 @@ describe('Dakar Bus experience safety', () => {
 
   it('keeps a nearby B1 section off the journey map until the rider explicitly chooses its endpoints', () => {
     stubApi([]); render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T19:00' } })
     chooseStopInField('Départ', 'Guédiawaye', /^Guédiawaye .*Lieux et repères/i)
     chooseStopInField('Destination', 'Petersen', /petersen.*BRT/i)
@@ -380,7 +386,7 @@ describe('Dakar Bus experience safety', () => {
 
   it('affiche uniquement la portion de voirie explicitement choisie et la retire au changement de sens ou de profil', () => {
     stubApi([]); render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     chooseStopInField('Départ', 'sortie des Maristes', /^Carrefour des Civilisations · sortie/)
     chooseStopInField('Destination', 'Route des pères Maristes × Front de Terre', /^Route des pères Maristes × Front/)
     const panel = screen.getByRole('region', { name: /itinéraires sur tracés vérifiés/i })
@@ -403,7 +409,7 @@ describe('Dakar Bus experience safety', () => {
 
   it('trace la marche depuis l’îlot de Scat Urbam puis B1 et retire les deux en mode sans marches', () => {
     stubApi([]); render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T19:00' } })
     chooseStopInField('Départ', 'Scat Urbam', /^Scat Urbam · îlot du passage piéton nord/)
     chooseStopInField('Destination', 'Petersen', /^Petersen – Papa Gueye Fall .*BRT/i)
@@ -418,7 +424,7 @@ describe('Dakar Bus experience safety', () => {
 
   it('sépare le changement à Bargny en deux recherches, respecte les filtres et ne trace que le tronçon choisi', () => {
     stubApi([]); render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T19:00' } })
     chooseStopInField('Départ', 'gare de Dakar', /^Dakar · TER/)
     chooseStopInField('Destination', 'Keur Massar', /^Keur Massar .*Lieux et repères/i)
@@ -471,7 +477,7 @@ describe('isolation de la vue carte', () => {
     expect(screen.getByLabelText('Carte de test')).toBeTruthy()
     expect(container.querySelector('.app-shell')?.className).not.toContain('is-map-hidden')
 
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     expect(screen.getByLabelText('Carte de test')).toBeTruthy()
     expect(container.querySelector('.app-shell')?.className).not.toContain('is-map-hidden')
 
@@ -499,7 +505,7 @@ describe('isolation de la vue carte', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
 
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.click(screen.getAllByRole('button', { name: /choisir un point sur la carte/i })[0])
 
     // La carte reste visible dans Trajet pendant le choix du point.
@@ -520,7 +526,7 @@ describe('isolation de la vue carte', () => {
     // Onglet Explorer (carte) et Trajet : aucun panneau d’état d’API de lecture.
     expect(screen.queryByText(/affichage vérifié/i)).toBeNull()
     expect(screen.queryByText(/api de lecture/i)).toBeNull()
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     expect(screen.queryByText(/api de lecture/i)).toBeNull()
 
     fireEvent.click(screen.getByRole('tab', { name: /paramètres/i }))
@@ -533,7 +539,7 @@ describe('isolation de la vue carte', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
 
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     chooseStopInField('Départ', 'petersen', /petersen.*BRT/i)
     chooseStopInField('Destination', 'guediawaye', /préfecture de guédiawaye/i)
 
@@ -614,7 +620,7 @@ describe('structure en quatre piliers', () => {
     expect(screen.getByRole('button', { name: /définir le boulot sur la carte/i })).toBeTruthy()
     expect(screen.getByRole('button', { name: /définir une adresse sur la carte/i })).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     expect(screen.getByLabelText('Carte de test')).toBeTruthy()
     expect(screen.queryByLabelText('Code couleur des mobilités')).toBeNull()
     expect(screen.getByRole('group', { name: /réseaux à utiliser/i })).toBeTruthy()
@@ -668,7 +674,7 @@ describe('structure en quatre piliers', () => {
     const { container } = render(<App />)
 
     expect(screen.queryByText(/résultats de recherche/i)).toBeNull()
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
 
     expect(screen.getByRole('heading', { name: /planifier un trajet/i })).toBeTruthy()
     expect(screen.getByRole('button', { name: /rechercher mon itinéraire/i })).toBeTruthy()
@@ -801,7 +807,7 @@ describe('published snapshot in the app', () => {
     render(<App />)
     await openReadApiState()
 
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.click(screen.getByRole('button', { name: /utiliser ma position comme départ/i }))
     expect(await screen.findByText('14.7051, -17.4602')).toBeTruthy()
 
@@ -857,7 +863,7 @@ describe('published snapshot in the app', () => {
       { match: '/api/journeys', respond: () => jsonResponse({ ...JOURNEYS_PAYLOAD, results: [terRide, dddRide], result_count: 2 }) },
     ])
     render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     chooseStopInField('Départ', 'petersen', /petersen.*BRT/i)
     chooseStopInField('Destination', 'keur mbaye', /^Keur Mbaye Fall · TER/i)
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
@@ -890,7 +896,7 @@ describe('published snapshot in the app', () => {
     ])
     const view = render(<App />)
 
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.click(screen.getAllByRole('button', { name: /choisir un point sur la carte/i })[0])
     fireEvent.click(screen.getByRole('button', { name: /choisir le point actif sur la carte/i }))
     fireEvent.click(screen.getAllByRole('button', { name: /choisir un point sur la carte/i })[1])
@@ -927,7 +933,7 @@ describe('published snapshot in the app', () => {
     render(<App />)
     await openReadApiState()
 
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.click(screen.getByRole('button', { name: /utiliser ma position comme départ/i }))
     // Le départ est déjà la position GPS : c’est donc le champ Destination
     // (deuxième bouton) que l’on désigne sur la carte.
@@ -951,7 +957,7 @@ describe('published snapshot in the app', () => {
     render(<App />)
     await openReadApiState()
 
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.click(screen.getByRole('button', { name: /utiliser ma position comme départ/i }))
     // Le départ est déjà la position GPS : c’est donc le champ Destination
     // (deuxième bouton) que l’on désigne sur la carte.
@@ -975,7 +981,7 @@ describe('published snapshot in the app', () => {
     render(<App />)
     await openReadApiState()
 
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.click(screen.getByRole('button', { name: /utiliser ma position comme départ/i }))
     // Le départ est déjà la position GPS : c’est donc le champ Destination
     // (deuxième bouton) que l’on désigne sur la carte.
@@ -1740,7 +1746,7 @@ describe('carte du trajet multimodal', () => {
   it('affiche la carte dans Trajet et met en évidence le corridor calculé', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     expect(screen.getByLabelText('Carte de test')).toBeTruthy()
 
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T08:01' } })
@@ -1757,7 +1763,7 @@ describe('barre de recherche du Trajet', () => {
   it('couvre toutes les mobilités et tous les arrêts déclarés de Dakar', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
 
     const input = screen.getByLabelText(/^départ du trajet$/i)
     fireEvent.focus(input)
@@ -1794,7 +1800,7 @@ describe('barre de recherche du Trajet', () => {
       { match: '/api/journeys', respond: () => jsonResponse(JOURNEYS_NO_RIDE) },
     ])
     render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T19:00' } })
     const input = screen.getByLabelText(/^départ du trajet$/i)
     fireEvent.focus(input); fireEvent.change(input, { target: { value: 'Distant' } })
@@ -1810,7 +1816,7 @@ describe('barre de recherche du Trajet', () => {
   it('explique au lieu d’inventer quand un réseau n’a aucun arrêt déclaré', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
 
     const input = screen.getByLabelText(/^départ du trajet$/i)
     fireEvent.focus(input)
@@ -1827,7 +1833,7 @@ describe('barre de recherche du Trajet', () => {
   it('rend les filtres réseau explicites et empêche de désactiver le dernier réseau', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
 
     const filters = screen.getByRole('group', { name: /réseaux à utiliser/i })
     const ter = within(filters).getByRole('button', { name: /ter actif/i })
@@ -1850,7 +1856,7 @@ describe('barre de recherche du Trajet', () => {
   it('affiche le libellé d’action court et le bouton d’inversion dans le formulaire', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
 
     expect(screen.getByText('Rechercher un trajet')).toBeTruthy()
     expect(screen.getByRole('button', { name: /inverser départ et destination/i })).toBeTruthy()
@@ -1876,7 +1882,7 @@ describe('barre de recherche du Trajet', () => {
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
     render(<App />)
 
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     chooseStopInField('Départ', 'petersen', /petersen.*BRT/i)
     chooseStopInField('Destination', 'guediawaye', /préfecture de guédiawaye/i)
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
@@ -2108,7 +2114,7 @@ describe('copilote et comparateur sur les parcours existants', () => {
       searchNetwork(fixtureNetwork, { ...fixtureQuery, ...options }))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     const departure = screen.getByLabelText(/date et heure de départ à Dakar/i)
     fireEvent.change(departure, { target: { value: '2026-11-18T08:00' } })
     fireEvent.click(screen.getByRole('button', { name: /assistant IA/i }))
@@ -2558,7 +2564,7 @@ describe('réglages appliqués réellement à l’application', () => {
     render(<App />)
     const section = openSettingsSection('privacy')
     fireEvent.click(section.getByRole('button', { name: /^Jamais/ }))
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.click(screen.getByRole('button', { name: /utiliser ma position comme départ/i }))
     expect(await screen.findByText(/Géolocalisation désactivée dans vos réglages/i)).toBeTruthy()
     expect(requested).not.toHaveBeenCalled()
@@ -2579,7 +2585,7 @@ describe('réglages appliqués réellement à l’application', () => {
   it('les unités choisies changent l’affichage des distances du comparateur', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T08:01' } })
     chooseStopInField('Départ', 'guediawaye', /préfecture de guédiawaye/i)
     chooseStopInField('Destination', 'petersen', /petersen.*BRT/i)
@@ -2588,7 +2594,7 @@ describe('réglages appliqués réellement à l’application', () => {
     expect(metric).toMatch(/\d+ m|\d+,\d km/)
     const section = openSettingsSection('units')
     fireEvent.click(section.getByRole('button', { name: /miles/i }))
-    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    openRouteTab()
     const imperial = screen.getByRole('region', { name: /itinéraires sur tracés vérifiés/i }).textContent ?? ''
     expect(imperial).toMatch(/\d+ pi|\d+,\d+ mi/)
     expect(imperial).not.toBe(metric)
