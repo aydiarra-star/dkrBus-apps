@@ -269,7 +269,8 @@ function graphSupplement(line: BusLine, text: string): string {
       stopIds.has(item.stop_id) && item.network_codes.length > 1
     )
     const transfers = remoteMobilityGraph.transfers.filter((item) =>
-      stopIds.has(item.from_stop_id) || stopIds.has(item.to_stop_id)
+      ['candidate', 'verified'].includes(item.status)
+        && (stopIds.has(item.from_stop_id) || stopIds.has(item.to_stop_id))
     )
     const sharedText = shared.slice(0, 8).map((item) =>
       `${item.canonical_name ?? item.stop_id} (${item.network_codes.join('/')})`
