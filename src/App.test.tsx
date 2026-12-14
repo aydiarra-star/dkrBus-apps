@@ -329,7 +329,7 @@ describe('Dakar Bus experience safety', () => {
     openRouteTab()
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T08:01' } })
     chooseStopInField('Départ', 'guediawaye', /préfecture de guédiawaye/i)
-    chooseStopInField('Destination', 'petersen', /petersen.*BRT/i)
+    chooseStopInField('Arrivée', 'petersen', /petersen.*BRT/i)
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
 
     expect((await screen.findAllByText(/serveur d’horaires est indisponible/i)).length).toBeGreaterThan(0)
@@ -350,7 +350,7 @@ describe('Dakar Bus experience safety', () => {
     openRouteTab()
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T19:00' } })
     chooseStopInField('Départ', 'Yoff', /^Yoff .*Lieux et repères/i)
-    chooseStopInField('Destination', 'Keur Massar', /^Keur Massar .*Lieux et repères/i)
+    chooseStopInField('Arrivée', 'Keur Massar', /^Keur Massar .*Lieux et repères/i)
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
     const panel = screen.getByRole('region', { name: /itinéraires sur tracés vérifiés/i })
     expect(panel.textContent).toContain('Accès à pied non vérifié entre Yoff')
@@ -375,7 +375,7 @@ describe('Dakar Bus experience safety', () => {
     openRouteTab()
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T19:00' } })
     chooseStopInField('Départ', 'Guédiawaye', /^Guédiawaye .*Lieux et repères/i)
-    chooseStopInField('Destination', 'Petersen', /petersen.*BRT/i)
+    chooseStopInField('Arrivée', 'Petersen', /petersen.*BRT/i)
     const panel = screen.getByRole('region', { name: /itinéraires sur tracés vérifiés/i })
     expect(panel.textContent).toContain('Tronçons calculables entre arrêts'); expect(panel.textContent).toContain('115 m au départ')
     expect(screen.getByTestId('highlighted-lines').textContent).toBe('')
@@ -388,7 +388,7 @@ describe('Dakar Bus experience safety', () => {
     stubApi([]); render(<App />)
     openRouteTab()
     chooseStopInField('Départ', 'sortie des Maristes', /^Carrefour des Civilisations · sortie/)
-    chooseStopInField('Destination', 'Route des pères Maristes × Front de Terre', /^Route des pères Maristes × Front/)
+    chooseStopInField('Arrivée', 'Route des pères Maristes × Front de Terre', /^Route des pères Maristes × Front/)
     const panel = screen.getByRole('region', { name: /itinéraires sur tracés vérifiés/i })
     expect(panel.textContent).toContain('Portion cartographiée · sans horaire')
     expect(panel.textContent).toMatch(/délimitent la voirie, pas des arrêts/)
@@ -412,7 +412,7 @@ describe('Dakar Bus experience safety', () => {
     openRouteTab()
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T19:00' } })
     chooseStopInField('Départ', 'Scat Urbam', /^Scat Urbam · îlot du passage piéton nord/)
-    chooseStopInField('Destination', 'Petersen', /^Petersen – Papa Gueye Fall .*BRT/i)
+    chooseStopInField('Arrivée', 'Petersen', /^Petersen – Papa Gueye Fall .*BRT/i)
     const panel = screen.getByRole('region', { name: /itinéraires sur tracés vérifiés/i })
     expect(panel.textContent).toMatch(/Accès à pied.*îlot du passage piéton nord.*61 m/)
     expect(panel.textContent).toContain('Descendre à Petersen · quai de descente B1 vers 19:28')
@@ -427,7 +427,7 @@ describe('Dakar Bus experience safety', () => {
     openRouteTab()
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T19:00' } })
     chooseStopInField('Départ', 'gare de Dakar', /^Dakar · TER/)
-    chooseStopInField('Destination', 'Keur Massar', /^Keur Massar .*Lieux et repères/i)
+    chooseStopInField('Arrivée', 'Keur Massar', /^Keur Massar .*Lieux et repères/i)
     const panel = screen.getByRole('region', { name: /itinéraires sur tracés vérifiés/i })
     expect(panel.textContent).toMatch(/Bargny.*AFTU 74/); expect(panel.textContent).not.toContain('Votre trajet')
     expect(screen.getByTestId('highlighted-lines').textContent).toBe('')
@@ -541,7 +541,7 @@ describe('isolation de la vue carte', () => {
 
     openRouteTab()
     chooseStopInField('Départ', 'petersen', /petersen.*BRT/i)
-    chooseStopInField('Destination', 'guediawaye', /préfecture de guédiawaye/i)
+    chooseStopInField('Arrivée', 'guediawaye', /préfecture de guédiawaye/i)
 
     // Les deux arrêts sont sélectionnés et leur itinéraire reste visible sur la carte.
     const submit = screen.getByRole('button', { name: /rechercher mon itinéraire/i }) as HTMLButtonElement
@@ -865,7 +865,7 @@ describe('published snapshot in the app', () => {
     render(<App />)
     openRouteTab()
     chooseStopInField('Départ', 'petersen', /petersen.*BRT/i)
-    chooseStopInField('Destination', 'keur mbaye', /^Keur Mbaye Fall · TER/i)
+    chooseStopInField('Arrivée', 'keur mbaye', /^Keur Mbaye Fall · TER/i)
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
 
     const results = await screen.findByRole('region', { name: /courses directes proposées/i })
@@ -1752,7 +1752,7 @@ describe('carte du trajet multimodal', () => {
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T08:01' } })
     // Only the audited B1 direction is drawable: Préfecture de Guédiawaye → Petersen.
     chooseStopInField('Départ', 'guediawaye', /préfecture de guédiawaye/i)
-    chooseStopInField('Destination', 'petersen', /petersen.*BRT/i)
+    chooseStopInField('Arrivée', 'petersen', /petersen.*BRT/i)
 
     expect(screen.getByTestId('highlighted-lines').textContent).toContain('brt-b1')
     expect(screen.getByTestId('highlighted-stops').textContent).toContain('brt-prefecture-guediawaye')
@@ -1821,7 +1821,7 @@ describe('barre de recherche du Trajet', () => {
     const input = screen.getByLabelText(/^départ du trajet$/i)
     fireEvent.focus(input); fireEvent.change(input, { target: { value: 'Distant' } })
     fireEvent.click(await screen.findByRole('option', { name: /^Distant.*arrêts publiés/i }))
-    chooseStopInField('Destination', 'Petersen', /petersen.*BRT/i)
+    chooseStopInField('Arrivée', 'Petersen', /petersen.*BRT/i)
     const panel = screen.getByRole('region', { name: /itinéraires sur tracés vérifiés/i })
     expect(panel.textContent).toContain('Accès à pied non vérifié'); expect(screen.getByTestId('highlighted-lines').textContent).toBe('')
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
@@ -1874,7 +1874,7 @@ describe('barre de recherche du Trajet', () => {
     render(<App />)
     openRouteTab()
 
-    expect(screen.getByText('Rechercher un trajet')).toBeTruthy()
+    expect(screen.getByText('Rechercher un itinéraire')).toBeTruthy()
     expect(screen.getByRole('button', { name: /inverser départ et destination/i })).toBeTruthy()
     expect(screen.getByRole('group', { name: /réseaux à utiliser/i })).toBeTruthy()
   })
@@ -1900,7 +1900,7 @@ describe('barre de recherche du Trajet', () => {
 
     openRouteTab()
     chooseStopInField('Départ', 'petersen', /petersen.*BRT/i)
-    chooseStopInField('Destination', 'guediawaye', /préfecture de guédiawaye/i)
+    chooseStopInField('Arrivée', 'guediawaye', /préfecture de guédiawaye/i)
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
     await act(async () => {
       for (let tick = 0; tick < 8; tick += 1) await Promise.resolve()
@@ -2604,7 +2604,7 @@ describe('réglages appliqués réellement à l’application', () => {
     openRouteTab()
     fireEvent.change(screen.getByLabelText(/date et heure de départ à Dakar/i), { target: { value: '2026-11-18T08:01' } })
     chooseStopInField('Départ', 'guediawaye', /préfecture de guédiawaye/i)
-    chooseStopInField('Destination', 'petersen', /petersen.*BRT/i)
+    chooseStopInField('Arrivée', 'petersen', /petersen.*BRT/i)
     const region = screen.getByRole('region', { name: /itinéraires sur tracés vérifiés/i })
     const metric = region.textContent ?? ''
     expect(metric).toMatch(/\d+ m|\d+,\d km/)
