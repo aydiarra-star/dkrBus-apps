@@ -244,7 +244,7 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
       ],
       stop_network_memberships: [{
         stop_id: 'stop-colobane',
-        canonical_name: 'Colobane',
+        canonical_name: '',
         network_codes: ['aftu', 'ddd'],
         line_codes: ['AFTU 5', 'DDD 999'],
         direction_codes: ['outbound_candidate'],
@@ -267,7 +267,7 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
         to_stop_id: 'stop-rufisque',
         walking_distance_m: 120,
         status: 'candidate',
-        label: 'Colobane ↔ Rufisque',
+        label: '',
       }, {
         id: 'transfer-rejected',
         from_stop_id: 'stop-colobane',
@@ -291,6 +291,7 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     const transferReply = ask('correspondance DDD 999')
     expect(transferReply).toContain('Correspondances potentielles')
     expect(transferReply).toContain('Colobane (aftu/ddd)')
+    expect(transferReply).toContain('Colobane ↔ Rufisque')
     expect(transferReply).toContain('120 m')
     expect(transferReply).not.toContain('Transfert rejeté à ne pas afficher')
     expect(transferReply).not.toContain('35 m')
