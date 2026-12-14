@@ -366,7 +366,8 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
         last_checked_at: '2026-11-12T06:45:00.000Z',
       }],
     })
-    const candidateReply = ask('circulation à Dakar')
+    const when = Date.parse('2026-11-12T06:47:00Z')
+    const candidateReply = answerMobilityKnowledge('circulation à Dakar', null, when)!.text
     expect(candidateReply).toContain('Informations routières à vérifier')
     expect(candidateReply).toContain('PAS des alertes confirmées')
     // Le générateur documentaire garde l'URL pour la traçabilité interne ;
@@ -390,7 +391,7 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
       traffic_candidates: [],
       traffic_sources: [],
     })
-    const confirmedReply = ask('circulation à Dakar')
+    const confirmedReply = answerMobilityKnowledge('circulation à Dakar', null, when)!.text
     expect(confirmedReply).toContain('Alertes routières confirmées')
     expect(confirmedReply).toContain('Accident confirmé')
     expect(confirmedReply).toContain('VDN')
