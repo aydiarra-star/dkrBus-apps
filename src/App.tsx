@@ -2983,22 +2983,26 @@ function RoutePanel({
 
           <section className="route-saved-section" aria-label="Favoris d’itinéraire">
             <div className="route-saved-heading"><strong>Favoris</strong><span>Épinglez vos lieux préférés</span></div>
-            <div className="route-pin-actions">
-              {routePoints.origin && <button type="button" onClick={() => onPinFavorite('origin')}><MapPin size={14} /> Épingler le départ</button>}
-              {routePoints.destination && <button type="button" onClick={() => onPinFavorite('destination')}><MapPin size={14} /> Épingler l’arrivée</button>}
-            </div>
-            {routeFavorites.length ? (
-              <div className="route-saved-chips">
-                {routeFavorites.map((favorite) => (
-                  <span className="route-favorite-chip" key={favorite.id}>
-                    <button type="button" onClick={() => onChooseFavorite(favorite.point, 'destination')} title={'Utiliser ' + favorite.point.label + ' comme arrivée'}>
-                      <MapPin size={13} /><span>{favorite.point.label}</span>
-                    </button>
-                    <button type="button" className="route-favorite-remove" aria-label={'Retirer ' + favorite.point.label + ' des favoris'} onClick={() => onRemoveFavorite(favorite.id)}><X size={12} /></button>
-                  </span>
-                ))}
-              </div>
-            ) : <p className="route-saved-empty">Vos lieux épinglés apparaîtront ici.</p>}
+            {historyEnabled ? (
+              <>
+                <div className="route-pin-actions">
+                  {routePoints.origin && <button type="button" onClick={() => onPinFavorite('origin')}><MapPin size={14} /> Épingler le départ</button>}
+                  {routePoints.destination && <button type="button" onClick={() => onPinFavorite('destination')}><MapPin size={14} /> Épingler l’arrivée</button>}
+                </div>
+                {routeFavorites.length ? (
+                  <div className="route-saved-chips">
+                    {routeFavorites.map((favorite) => (
+                      <span className="route-favorite-chip" key={favorite.id}>
+                        <button type="button" onClick={() => onChooseFavorite(favorite.point, 'destination')} title={'Utiliser ' + favorite.point.label + ' comme arrivée'}>
+                          <MapPin size={13} /><span>{favorite.point.label}</span>
+                        </button>
+                        <button type="button" className="route-favorite-remove" aria-label={'Retirer ' + favorite.point.label + ' des favoris'} onClick={() => onRemoveFavorite(favorite.id)}><X size={12} /></button>
+                      </span>
+                    ))}
+                  </div>
+                ) : <p className="route-saved-empty">Vos lieux épinglés apparaîtront ici.</p>}
+              </>
+            ) : <p className="route-saved-empty">Favoris désactivés dans vos réglages de confidentialité.</p>}
           </section>
 
           <section className="route-saved-section route-history-section" aria-label="Historique des itinéraires">
