@@ -115,7 +115,10 @@ describe('documentary direction sequence gate', () => {
       calculable: true,
       missingSequences: [2],
       stops: [],
-      segments: [{ stops: ['Pikine', 'Thiaroye'], firstSequence: 3, lastSequence: 4 }],
+      segments: [
+        { stops: ['Dakar'], firstSequence: 1, lastSequence: 1 },
+        { stops: ['Pikine', 'Thiaroye'], firstSequence: 3, lastSequence: 4 },
+      ],
     })
   })
 
