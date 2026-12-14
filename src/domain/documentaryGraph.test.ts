@@ -69,6 +69,20 @@ describe('documentary direction sequence gate', () => {
     })
   })
 
+  it('keeps a direction with missing leading ranks partial', () => {
+    const graph = graphFor()
+    graph.ordered_line_stops[0].stop_sequence = 3
+    graph.ordered_line_stops[1].stop_sequence = 4
+    graph.ordered_line_stops[2].stop_sequence = 5
+    expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({
+      valid: false,
+      calculable: true,
+      missingSequences: [1, 2],
+      stops: [],
+      segments: [{ stops: ['Dakar', 'Colobane', 'Rufisque'], firstSequence: 3, lastSequence: 5 }],
+    })
+  })
+
   it('rejects a rank gap instead of joining the stops around it', () => {
     const graph = graphFor()
     graph.ordered_line_stops[1].stop_sequence = 3
