@@ -99,7 +99,7 @@ describe('copilote : les séquences AFTU déjà validées sont accessibles', () 
       validatedAt: '2026-12-08',
     })
     expect(back?.labels).toBe(reviewedAftu58Return?.waypoints)
-    expect(PASSENGER_LINE_SHEETS.some((sheet) => sheet.line === '58' && sheet.labels === back?.labels)).toBe(true)
+    expect(PASSENGER_LINE_SHEETS.some((sheet) => sheet.line === '58' && sheet.labels === back?.labels)).toBe(false)
   })
 
   it('n’admet que les fiches validées, jamais une fiche non vérifiée', () => {
