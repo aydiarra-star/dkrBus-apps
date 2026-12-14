@@ -233,7 +233,7 @@ function graphSupplement(line: BusLine, text: string): string {
 
   if (asksStops) {
     const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens|aller retour/.test(text)
-    const stopLines = details.flatMap(({ direction, stops, segments, missingSequences, valid, calculable }) => {
+    const stopLines = details.flatMap(({ direction, stops, segments, missingSequences, valid }) => {
       const isReturn = isReturnDirection(direction.direction_code, direction.direction_method)
       if (returnOnly && !isReturn) return []
       // La fiche locale validée reste prioritaire pour son sens aller.
