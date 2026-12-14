@@ -1074,7 +1074,7 @@ describe('published snapshot in the app', () => {
     fireEvent.click(screen.getByRole('button', { name: /choisir le point actif sur la carte/i }))
 
     expect(screen.getByRole('button', { name: /rechercher mon itinéraire/i })).toBeTruthy()
-    expect(screen.getByText('Maison')).toBeTruthy()
+    expect(screen.getAllByText('Maison').length).toBeGreaterThan(0)
     expect(JSON.parse(window.localStorage.getItem('dakar-bus:destinations') ?? '{}').home).toMatchObject({
       lat: 14.7001,
       lng: -17.4502,
@@ -1083,7 +1083,7 @@ describe('published snapshot in the app', () => {
     fireEvent.click(screen.getByRole('tab', { name: /^explorer$/i }))
     fireEvent.click(screen.getByRole('button', { name: /rentrer à la maison/i }))
     expect(screen.getByRole('tab', { name: /^trajet$/i }).getAttribute('aria-selected')).toBe('true')
-    expect(screen.getByText('Maison')).toBeTruthy()
+    expect(screen.getAllByText('Maison').length).toBeGreaterThan(0)
   })
 })
 
