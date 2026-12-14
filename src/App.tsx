@@ -1977,7 +1977,6 @@ function App() {
                 onSelectStop={selectRoutePoint}
                 onUseLocation={() => requestLocation('origin')}
                 onSwap={swapRoutePoints}
-                onClear={() => { setRoutePoints({}); setSearchRoute(null); setRouteAttempted(false); setPickingPoint(null); setJourney(IDLE_JOURNEY) }}
                 onClearPoint={clearRoutePoint}
                 onSubmit={submitRoute}
                 onToggleNetwork={(id) => {
@@ -2836,7 +2835,6 @@ function RoutePanel({
   stopOptions, snapshotId,
   onUseLocation,
   onSwap,
-  onClear,
   onClearPoint,
   onSubmit,
   onToggleNetwork,
@@ -2860,7 +2858,6 @@ function RoutePanel({
   snapshotId?: string
   onUseLocation: () => void
   onSwap: () => void
-  onClear: () => void
   onClearPoint: (key: RoutePointKey) => void
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
   onToggleNetwork: (id: MobilityId) => void
