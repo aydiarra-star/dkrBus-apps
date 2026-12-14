@@ -222,8 +222,12 @@ const IDLE_JOURNEY: JourneyState = { status: 'idle', search: null, error: null, 
 type GpsState = 'idle' | 'loading' | 'ready' | 'denied' | 'error'
 type ThemeMode = 'light' | 'dark'
 type MapPoint = DakarEndpoint & { label: string }
+type RouteFavorite = { id: string; point: MapPoint; savedAt: number }
+type RouteHistoryItem = { id: string; origin: MapPoint; destination: MapPoint; searchedAt: number }
 
 const SAVED_DESTINATIONS_KEY = 'dakar-bus:destinations'
+const ROUTE_FAVORITES_KEY = 'dakar-bus:route-favorites'
+const ROUTE_HISTORY_KEY = 'dakar-bus:route-history'
 const THEME_STORAGE_KEY = 'dakar-bus:theme'
 
 /** Le stockage local peut être refusé (navigation privée) : rien ne doit casser. */
@@ -274,6 +278,50 @@ const DESTINATION_SHORTCUTS: {
   { id: 'work', label: 'Boulot', goLabel: 'Aller au boulot', setupLabel: 'Définir le boulot sur la carte', icon: Briefcase },
   { id: 'address', label: 'Adresse', goLabel: 'Aller à l’adresse enregistrée', setupLabel: 'Définir une adresse sur la carte', icon: MapPin },
 ]
+
+function readStoredMapPoint(value: unknown): MapPoint | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const point = value as Record<string, unknown>
+  if (!isValidLatLng(point.lat, point.lng) || typeof point.label !== 'string' || !point.label.trim()) return null
+  return {
+    lat: point.lat as number, lng: point.lng as number, label: point.label.slice(0, 120),
+    ...(typeof point.snapshotId === 'string' ? { snapshotId: point.snapshotId } : {}),
+    ...(typeof point.stopId === 'string' ? { stopId: point.stopId } : {}),
+    ...(typeof point.landmarkId === 'string' ? { landmarkId: point.landmarkId } : {}),
+    ...(point.kind === 'stop' || point.kind === 'map' ? { kind: point.kind } : {}),
+  }
+}
+
+function readRouteFavorites(): RouteFavorite[] {
+  try {
+    const parsed: unknown = JSON.parse(safeLocalStorage()?.getItem(ROUTE_FAVORITES_KEY) ?? '[]')
+    if (!Array.isArray(parsed)) return []
+    return parsed.flatMap((entry): RouteFavorite[] => {
+      if (!entry || typeof entry !== 'object') return []
+      const value = entry as Record<string, unknown>
+      const point = readStoredMapPoint(value.point)
+      return point && typeof value.id === 'string'
+        ? [{ id: value.id, point, savedAt: typeof value.savedAt === 'number' ? value.savedAt : 0 }]
+        : []
+    }).slice(0, 8)
+  } catch { return [] }
+}
+
+function readRouteHistory(): RouteHistoryItem[] {
+  try {
+    const parsed: unknown = JSON.parse(safeLocalStorage()?.getItem(ROUTE_HISTORY_KEY) ?? '[]')
+    if (!Array.isArray(parsed)) return []
+    return parsed.flatMap((entry): RouteHistoryItem[] => {
+      if (!entry || typeof entry !== 'object') return []
+      const value = entry as Record<string, unknown>
+      const origin = readStoredMapPoint(value.origin)
+      const destination = readStoredMapPoint(value.destination)
+      return origin && destination && typeof value.id === 'string'
+        ? [{ id: value.id, origin, destination, searchedAt: typeof value.searchedAt === 'number' ? value.searchedAt : 0 }]
+        : []
+    }).slice(0, 8)
+  } catch { return [] }
+}
 
 function readSavedDestinations(): Partial<Record<DestinationShortcutId, MapPoint>> {
   try {
@@ -479,10 +527,13 @@ function App() {
   const [stepFreeOnly, setStepFreeOnly] = useState(false)
   const [maxChanges, setMaxChanges] = useState(3)
   const [hoursOnly, setHoursOnly] = useState(false)
+  const [routeSearchOpen, setRouteSearchOpen] = useState(false)
   const roadRouteRequestId = useRef(0)
   /** Comparaison calculée pour l'écran Trajet, conservée entre les onglets. */
   const [pickingPoint, setPickingPoint] = useState<RoutePointKey | null>(null)
   const [savedDestinations, setSavedDestinations] = useState(() => readSavedDestinations())
+  const [routeFavorites, setRouteFavorites] = useState<RouteFavorite[]>(() => readRouteFavorites())
+  const [routeHistory, setRouteHistory] = useState<RouteHistoryItem[]>(() => readRouteHistory())
   const [pendingShortcut, setPendingShortcut] = useState<DestinationShortcutId | null>(null)
   /** Onglet vers lequel revenir après un choix de point sur la carte. */
   const [pickReturnTab, setPickReturnTab] = useState<TabId | null>(null)
@@ -1078,6 +1129,48 @@ function App() {
     if (target && target !== 'explore') setActiveTab(target)
   }
 
+  function openRouteSearch() {
+    setRouteSearchOpen(true)
+    if (routePoints.origin) return
+    if (location) {
+      setRoutePoints((current) => ({ ...current, origin: { lat: location.lat, lng: location.lng, label: 'Ma position', kind: 'map' } }))
+    } else {
+      requestLocation('origin')
+    }
+  }
+
+  function pinRouteFavorite(key: RoutePointKey) {
+    const point = routePoints[key]
+    if (!point) return
+    const identity = point.stopId ?? point.landmarkId ?? (point.lat.toFixed(5) + ':' + point.lng.toFixed(5))
+    setRouteFavorites((current) => {
+      const withoutDuplicate = current.filter((item) => {
+        const savedIdentity = item.point.stopId ?? item.point.landmarkId ?? (item.point.lat.toFixed(5) + ':' + item.point.lng.toFixed(5))
+        return savedIdentity !== identity
+      })
+      return [{ id: 'route-favorite-' + Date.now(), point, savedAt: Date.now() }, ...withoutDuplicate].slice(0, 8)
+    })
+    announce(point.label + ' ajouté aux favoris.')
+  }
+
+  function chooseRouteFavorite(point: MapPoint, key: RoutePointKey) {
+    setRoutePoints((current) => ({ ...current, [key]: point }))
+    setRouteAttempted(false)
+    setJourney(IDLE_JOURNEY)
+  }
+
+  function removeRouteFavorite(id: string) {
+    setRouteFavorites((current) => current.filter((item) => item.id !== id))
+  }
+
+  function chooseRouteHistory(item: RouteHistoryItem) {
+    setRouteSearchOpen(true)
+    setRoutePoints({ origin: item.origin, destination: item.destination })
+    setRouteAttempted(false)
+    setJourney(IDLE_JOURNEY)
+    void runJourneySearch(item.origin, item.destination)
+  }
+
   function changeRouteMode(value: boolean) {
     if (hoursOnly === value) return
     beginRequest('journey') // supersede an in-flight snapshot result or GPS origin
@@ -1088,6 +1181,7 @@ function App() {
   }
 
   function startPointSelection(key: RoutePointKey) {
+    setRouteSearchOpen(true)
     // La carte est visible directement dans Trajet : le choix reste sur place.
     setPendingShortcut(null)
     setPickReturnTab('route')
@@ -1319,6 +1413,13 @@ function App() {
   /** Lance le calcul pour deux points explicites. Partagé par le formulaire et
    *  par toutes les actions qui définissent un trajet d’un seul geste. */
   const runJourneySearch = useCallback(async (origin: MapPoint, destination: MapPoint, searchPreferences: Preferences = preferences) => {
+    setRouteSearchOpen(true)
+    const searchedAt = Date.now()
+    const historyId = searchedAt + '-' + origin.lat.toFixed(4) + '-' + destination.lat.toFixed(4)
+    setRouteHistory((current) => [
+      { id: historyId, origin, destination, searchedAt },
+      ...current.filter((item) => !(item.origin.label === origin.label && item.destination.label === destination.label)),
+    ].slice(0, 8))
     const id = beginRequest('journey')
     roadRouteRequestId.current += 1
     setSearchRoute(null)
@@ -1520,6 +1621,16 @@ function App() {
       // La destination reste utilisable en mémoire même si le stockage est indisponible.
     }
   }, [savedDestinations, preferences.privacy.keepPlaceHistory])
+
+  useEffect(() => {
+    if (!preferences.privacy.keepPlaceHistory) return
+    try { safeLocalStorage()?.setItem(ROUTE_FAVORITES_KEY, JSON.stringify(routeFavorites)) } catch { /* session remains usable */ }
+  }, [routeFavorites, preferences.privacy.keepPlaceHistory])
+
+  useEffect(() => {
+    if (!preferences.privacy.keepPlaceHistory) return
+    try { safeLocalStorage()?.setItem(ROUTE_HISTORY_KEY, JSON.stringify(routeHistory)) } catch { /* session remains usable */ }
+  }, [routeHistory, preferences.privacy.keepPlaceHistory])
 
   /** Activation automatique du GPS à l'ouverture de l'onglet Alertes
    *  (géolocalisation en direct) — la permission est demandée une fois, puis
@@ -1862,6 +1973,11 @@ function App() {
               )}
               <RoutePanel
                 hoursOnly={hoursOnly} onHoursOnly={changeRouteMode} routingOptions={routingOptions}
+                searchOpen={routeSearchOpen} onOpenSearch={openRouteSearch} onCloseSearch={() => setRouteSearchOpen(false)}
+                routeFavorites={routeFavorites} routeHistory={routeHistory}
+                onPinFavorite={pinRouteFavorite} onChooseFavorite={chooseRouteFavorite}
+                onRemoveFavorite={removeRouteFavorite} onChooseHistory={chooseRouteHistory}
+                historyEnabled={preferences.privacy.keepPlaceHistory}
                 routePoints={routePoints}
                 pickingPoint={pickingPoint}
                 routeAttempted={routeAttempted}
@@ -1898,7 +2014,7 @@ function App() {
                 selectedId={selectedTrip?.id} onSelectTrip={setSelectedTripId}
                 stepFreeOnly={stepFreeOnly} onStepFreeChange={value => { beginRequest('journey'); setJourney(IDLE_JOURNEY); setRouteAttempted(false); setStepFreeOnly(value) }}
               />
-              {!hoursOnly && <HistoricalPlanner origin={routePoints.origin} destination={routePoints.destination} preferences={preferences} />}
+              {!hoursOnly && routeSearchOpen && <HistoricalPlanner origin={routePoints.origin} destination={routePoints.destination} preferences={preferences} />}
             </>
           )}
 
@@ -2720,6 +2836,8 @@ function PointComboboxField({
 
 function RoutePanel({
   hoursOnly, onHoursOnly, routingOptions,
+  searchOpen, onOpenSearch, onCloseSearch, routeFavorites, routeHistory,
+  onPinFavorite, onChooseFavorite, onRemoveFavorite, onChooseHistory, historyEnabled,
   routePoints,
   pickingPoint,
   routeAttempted,
@@ -2737,6 +2855,13 @@ function RoutePanel({
   maxChanges, onMaxChanges, editionNotice, journeyPlan, shownPortion, onShowPortion, departureInput, onDepartureChange, selectedId, onSelectTrip, stepFreeOnly, onStepFreeChange, onChooseSection,
 }: {
   hoursOnly: boolean; onHoursOnly: (value: boolean) => void; routingOptions: JourneySettings
+  searchOpen: boolean; onOpenSearch: () => void; onCloseSearch: () => void
+  routeFavorites: RouteFavorite[]; routeHistory: RouteHistoryItem[]
+  onPinFavorite: (key: RoutePointKey) => void
+  onChooseFavorite: (point: MapPoint, key: RoutePointKey) => void
+  onRemoveFavorite: (id: string) => void
+  onChooseHistory: (item: RouteHistoryItem) => void
+  historyEnabled: boolean
   routePoints: Partial<Record<RoutePointKey, MapPoint>>
   pickingPoint: RoutePointKey | null
   routeAttempted: boolean
@@ -2778,105 +2903,118 @@ function RoutePanel({
     <label className="verified-departure"><input type="checkbox" checked={stepFreeOnly} onChange={e => onStepFreeChange(e.target.checked)} /> Uniquement les parcours sans marches vérifiés</label>
   </>
   return (
-    <section className="panel route-panel" aria-label="Planifier un itinéraire">
-      <div className="panel-heading-row">
-        <div>
-          <span className="eyebrow">GUIDE DE TRAJET</span>
-          <h2>Planifier un trajet</h2>
-
-        </div>
-        {!hoursOnly && (routePoints.origin || routePoints.destination) && <button type="button" className="icon-button clear-route" aria-label="Effacer le trajet" onClick={onClear}><X size={16} /></button>}
-      </div>
-
-      <div className="route-calculation-mode" role="group" aria-label="Type de calcul">
-        <button type="button" aria-pressed={!hoursOnly} onClick={() => onHoursOnly(false)}>Sur la carte</button>
-        <button type="button" aria-pressed={hoursOnly} onClick={() => onHoursOnly(true)}>Sur horaires · Maristes</button>
-      </div>
-      <div className="route-network-filter-block">
-        <div className="route-network-filter-heading">
-          <strong>Réseaux à utiliser</strong>
-          
-        </div>
-        <div className="route-network-filters" role="group" aria-label="Réseaux à utiliser">
-          {MOBILITY_IDS.map((id) => {
-            const active = preferences.mobility.networks[id]
-            const activeNetworkCount = MOBILITY_IDS.filter((networkId) => preferences.mobility.networks[networkId]).length
-            return (
-              <button
-                key={id}
-                type="button"
-                className={`route-network-filter${active ? ' is-active' : ' is-inactive'}`}
-                aria-pressed={active}
-                aria-label={`${id === 'aftu_tata' ? 'AFTU' : id.toUpperCase()} ${active ? 'actif' : 'désactivé'}`}
-                disabled={active && activeNetworkCount === 1}
-                onClick={() => onToggleNetwork(id)}
-              >
-                <span className="route-coverage-item">
-                  <MobilityBadge id={id} />
-                  <span className={`route-coverage-bar mobility-${id}`} aria-hidden="true" />
-                </span>
-                <span className="route-network-filter-state">{active ? 'Actif' : 'Désactivé'}</span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {hoursOnly ? <TimetablePlanner controls={controls} settings={routingOptions} /> : <>
-      <form onSubmit={onSubmit}>
-        <div className="route-fields-wrap">
-          <div className="route-fields-card">
-            <div className="route-origin-group">
-              <PointComboboxField
-                title="Départ"
-                point={routePoints.origin}
-                pointKey="origin"
-                isPicking={pickingPoint === 'origin'}
-                stopOptions={stopOptions} snapshotId={snapshotId}
-                onPick={onSelectStop}
-                onClear={() => onClearPoint('origin')}
-                onPickOnMap={onSelectPoint}
-              />
-              <button type="button" className="use-location-action" onClick={onUseLocation}>
-                <LocateFixed size={15} /> Utiliser ma position comme départ
-              </button>
-            </div>
-            <button type="button" className="swap-route" aria-label="Inverser départ et destination" title="Inverser départ et destination" onClick={onSwap}>
-              <ArrowDownUp size={16} />
-            </button>
-            <div className="route-destination-group">
-              <PointComboboxField
-                title="Destination"
-                point={routePoints.destination}
-                pointKey="destination"
-                isPicking={pickingPoint === 'destination'}
-                stopOptions={stopOptions} snapshotId={snapshotId}
-                onPick={onSelectStop}
-                onClear={() => onClearPoint('destination')}
-                onPickOnMap={onSelectPoint}
-              />
-            </div>
-          </div>
-        </div>
-
-
-        {controls}
-        <button className="primary-action route-submit" type="submit" aria-label="Rechercher mon itinéraire" disabled={!routePoints.origin || !routePoints.destination}>
-          <Search size={18} /><span>Rechercher un trajet</span><ArrowRight size={19} />
+    <section className={'panel route-panel ' + (searchOpen ? 'is-search-open' : 'is-search-collapsed')} aria-label="Planifier un itinéraire">
+      {!searchOpen ? (
+        <button type="button" className="route-search-launcher" onClick={onOpenSearch} aria-expanded="false">
+          <span className="route-search-launcher-icon"><Search size={19} /></span>
+          <span className="route-search-launcher-copy"><strong>Rechercher un itinéraire</strong><small>Départ, arrivée, favoris et historique</small></span>
+          <ArrowRight size={19} aria-hidden="true" />
         </button>
-      </form>
+      ) : (
+        <>
+          <div className="route-search-expanded-head">
+            <div><span className="eyebrow">GUIDE DE TRAJET</span><h2>Rechercher un itinéraire</h2></div>
+            <button type="button" className="icon-button" aria-label="Fermer la recherche d’itinéraire" onClick={onCloseSearch}><X size={17} /></button>
+          </div>
 
-      {editionNotice && <p className="verified-hint" role="status">{editionNotice}</p>}
-      {journeyPlan && <VerifiedJourneys result={journeyPlan} shownPortion={shownPortion} onShowPortion={onShowPortion} selectedId={selectedId} onSelect={onSelectTrip} onChooseSection={onChooseSection} preferences={preferences} />}
-      {routeAttempted ? (
-        stepFreeOnly ? <p className="verified-hint">Les horaires directs sans preuve d’accessibilité ne sont pas proposés avec le filtre sans marches.</p>
-          : <RouteOutcome journey={journey} />
-      ) : !journeyPlan && (
-        <div className="route-truth-card"><div className="route-truth-icon"><ShieldCheck size={17} /></div>
-          <div><strong>Choisissez un départ et une destination.</strong></div>
-        </div>
+          <form onSubmit={onSubmit}>
+            <div className="route-fields-wrap">
+              <div className="route-fields-card">
+                <div className="route-origin-group">
+                  <PointComboboxField
+                    title="Départ" point={routePoints.origin} pointKey="origin" isPicking={pickingPoint === 'origin'}
+                    stopOptions={stopOptions} snapshotId={snapshotId} onPick={onSelectStop}
+                    onClear={() => onClearPoint('origin')} onPickOnMap={onSelectPoint}
+                  />
+                  <button type="button" className="use-location-action" onClick={onUseLocation}>
+                    <LocateFixed size={15} /> Ma position
+                  </button>
+                </div>
+                <button type="button" className="swap-route" aria-label="Inverser départ et destination" title="Inverser départ et destination" onClick={onSwap}>
+                  <ArrowDownUp size={16} />
+                </button>
+                <div className="route-destination-group">
+                  <PointComboboxField
+                    title="Arrivée" point={routePoints.destination} pointKey="destination" isPicking={pickingPoint === 'destination'}
+                    stopOptions={stopOptions} snapshotId={snapshotId} onPick={onSelectStop}
+                    onClear={() => onClearPoint('destination')} onPickOnMap={onSelectPoint}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="route-network-filter-block">
+              <div className="route-network-filter-heading"><strong>Réseaux à utiliser</strong></div>
+              <div className="route-network-filters" role="group" aria-label="Réseaux à utiliser">
+                {MOBILITY_IDS.map((id) => {
+                  const active = preferences.mobility.networks[id]
+                  const activeNetworkCount = MOBILITY_IDS.filter((networkId) => preferences.mobility.networks[networkId]).length
+                  return (
+                    <button key={id} type="button" className={'route-network-filter' + (active ? ' is-active' : ' is-inactive')}
+                      aria-pressed={active} aria-label={(id === 'aftu_tata' ? 'AFTU' : id.toUpperCase()) + (active ? ' actif' : ' désactivé')}
+                      disabled={active && activeNetworkCount === 1} onClick={() => onToggleNetwork(id)}>
+                      <span className="route-coverage-item"><MobilityBadge id={id} /><span className={'route-coverage-bar mobility-' + id} aria-hidden="true" /></span>
+                      <span className="route-network-filter-state">{active ? 'Actif' : 'Désactivé'}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {controls}
+            <button className="primary-action route-submit" type="submit" aria-label="Rechercher mon itinéraire" disabled={!routePoints.origin || !routePoints.destination}>
+              <Search size={18} /><span>Rechercher un itinéraire</span><ArrowRight size={19} />
+            </button>
+          </form>
+
+          <section className="route-saved-section" aria-label="Favoris d’itinéraire">
+            <div className="route-saved-heading"><strong>Favoris</strong><span>Épinglez vos lieux préférés</span></div>
+            <div className="route-pin-actions">
+              {routePoints.origin && <button type="button" onClick={() => onPinFavorite('origin')}><MapPin size={14} /> Épingler le départ</button>}
+              {routePoints.destination && <button type="button" onClick={() => onPinFavorite('destination')}><MapPin size={14} /> Épingler l’arrivée</button>}
+            </div>
+            {routeFavorites.length ? (
+              <div className="route-saved-chips">
+                {routeFavorites.map((favorite) => (
+                  <span className="route-favorite-chip" key={favorite.id}>
+                    <button type="button" onClick={() => onChooseFavorite(favorite.point, 'destination')} title={'Utiliser ' + favorite.point.label + ' comme arrivée'}>
+                      <MapPin size={13} /><span>{favorite.point.label}</span>
+                    </button>
+                    <button type="button" className="route-favorite-remove" aria-label={'Retirer ' + favorite.point.label + ' des favoris'} onClick={() => onRemoveFavorite(favorite.id)}><X size={12} /></button>
+                  </span>
+                ))}
+              </div>
+            ) : <p className="route-saved-empty">Vos lieux épinglés apparaîtront ici.</p>}
+          </section>
+
+          <section className="route-saved-section route-history-section" aria-label="Historique des itinéraires">
+            <div className="route-saved-heading"><strong><History size={15} /> Historique</strong><span>Vos dernières recherches</span></div>
+            {routeHistory.length ? (
+              <ul className="route-history-list">
+                {routeHistory.map((item) => (
+                  <li key={item.id}>
+                    <button type="button" onClick={() => onChooseHistory(item)}>
+                      <span className="route-history-pair"><strong>{item.origin.label}</strong><ArrowRight size={13} /><strong>{item.destination.label}</strong></span>
+                      <small>{item.searchedAt ? new Date(item.searchedAt).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Recherche précédente'}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="route-saved-empty">{historyEnabled ? 'Aucune recherche récente pour le moment.' : 'Historique désactivé dans vos réglages de confidentialité.'}</p>}
+          </section>
+
+          {editionNotice && <p className="verified-hint" role="status">{editionNotice}</p>}
+          {journeyPlan && <VerifiedJourneys result={journeyPlan} shownPortion={shownPortion} onShowPortion={onShowPortion} selectedId={selectedId} onSelect={onSelectTrip} onChooseSection={onChooseSection} preferences={preferences} />}
+          {routeAttempted ? (
+            stepFreeOnly ? <p className="verified-hint">Les horaires directs sans preuve d’accessibilité ne sont pas proposés avec le filtre sans marches.</p>
+              : <RouteOutcome journey={journey} />
+          ) : !journeyPlan && (
+            <div className="route-truth-card"><div className="route-truth-icon"><ShieldCheck size={17} /></div>
+              <div><strong>Choisissez un départ et une arrivée.</strong></div>
+            </div>
+          )}
+        </>
       )}
-      </>}
     </section>
   )
 }
