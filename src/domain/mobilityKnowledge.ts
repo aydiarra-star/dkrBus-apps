@@ -273,10 +273,10 @@ function graphSupplement(line: BusLine, text: string): string {
       .filter((stop) => typeof stop.canonical_name === 'string' && stop.canonical_name.trim())
       .map((stop) => [stop.id, stop.canonical_name]))
     const sharedText = shared.slice(0, 8).map((item) =>
-      `${item.canonical_name ?? referenceNames.get(item.stop_id) ?? item.stop_id} (${item.network_codes.join('/')})`
+      `${item.canonical_name?.trim() || referenceNames.get(item.stop_id) || item.stop_id} (${item.network_codes.join('/')})`
     )
     const transferText = transfers.slice(0, 5).map((item) => {
-      const label = item.label ?? `${referenceNames.get(item.from_stop_id) ?? 'arrêt'} ↔ ${referenceNames.get(item.to_stop_id) ?? 'arrêt'}`
+      const label = item.label?.trim() || `${referenceNames.get(item.from_stop_id) ?? 'arrêt'} ↔ ${referenceNames.get(item.to_stop_id) ?? 'arrêt'}`
       const distance = item.walking_distance_m != null
         ? `${item.walking_distance_m} m (indication du graphe ; marche non validée)`
         : 'distance non précisée'
