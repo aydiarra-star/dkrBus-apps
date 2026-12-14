@@ -166,7 +166,7 @@ describe('remote mobility graph validation', () => {
       const payload = graphFor(network) as Record<string, unknown>
       if (network === 'ddd') {
         const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
-        stops[0].stop_id = null
+        stops[0].stop_id = 'unknown-stop'
       }
       return payload
     }))

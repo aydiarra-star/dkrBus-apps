@@ -14,14 +14,6 @@ function hasUniqueIds(rows: unknown, key = 'id'): rows is Row[] {
   return true
 }
 
-function hasMatchingNestedStop(value: unknown, expectedId: string): boolean {
-  if (value === undefined || value === null) return true
-  return isRow(value)
-    && value.id === expectedId
-    && typeof value.canonical_name === 'string'
-    && value.canonical_name.trim() !== ''
-}
-
 /**
  * Vérifie les relations internes d'un instantané avant toute fusion/cache.
  * Cette validation ne certifie ni les données publiées ni les correspondances :
@@ -74,20 +66,12 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
     if (typeof direction.line_id !== 'string' || !lineIds.has(direction.line_id)) return false
   }
 
-  const sequencesByDirection = new Map<string, Set<number>>()
   for (const stop of orderedStops) {
     if (typeof stop.direction_id !== 'string' || !directionIds.has(stop.direction_id)) return false
-    // Keep an ambiguous stop call inside the snapshot so the direction
-    // validator can quarantine that call and preserve the other known segments.
-    // It must not invalidate every network or every other direction.
-    if (stop.stop_id != null && typeof stop.stop_id !== 'string') return false
+    if (typeof stop.stop_id !== 'string' || stop.stop_id === '') return false
     if (!Number.isInteger(stop.stop_sequence) || (stop.stop_sequence as number) < 1) return false
-    // Duplicate ranks are ambiguous direction evidence, not a broken
-    // network snapshot. documentaryDirections quarantines every call at
-    // that rank and preserves other contiguous segments.
-    const sequence = sequencesByDirection.get(stop.direction_id) ?? new Set<number>()
-    sequence.add(stop.stop_sequence as number)
-    sequencesByDirection.set(stop.direction_id, sequence)
+    // Nested payload identity mismatches are quarantined at direction level by documentaryGraph;
+    // the stable stop_id relation remains available for partial candidate discovery.
   }
 
   for (const pattern of patterns) {
@@ -95,11 +79,11 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
   }
 
   for (const transfer of transfers) {
-    if (typeof transfer.from_stop_id !== 'string' || !stopIds.has(transfer.from_stop_id)) return false
-    if (typeof transfer.to_stop_id !== 'string' || !stopIds.has(transfer.to_stop_id)) return false
+    if (typeof transfer.from_stop_id !== 'string' || transfer.from_stop_id === '') return false
+    if (typeof transfer.to_stop_id !== 'string' || transfer.to_stop_id === '') return false
     if (transfer.from_stop_id === transfer.to_stop_id) return false
-    if (!hasMatchingNestedStop(transfer.from_stop, transfer.from_stop_id)) return false
-    if (!hasMatchingNestedStop(transfer.to_stop, transfer.to_stop_id)) return false
+    if (!stopIds.has(transfer.from_stop_id) || !stopIds.has(transfer.to_stop_id)) return false
+    // Preserve known-stop transfers as untrusted candidates; consumers resolve labels by canonical stop ID.
   }
 
   if (!Array.isArray(memberships)) return false
@@ -110,7 +94,7 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
       || !stopIds.has(membership.stop_id) || membershipStopIds.has(membership.stop_id)) return false
     const referenceStop = referenceStopById.get(membership.stop_id)
     // Validate each source membership before mergeGraphs can hide a later conflict.
-    if (membership.canonical_name != null && membership.canonical_name !== referenceStop?.canonical_name) return false
+    if (membership.canonical_name != null && referenceStop?.canonical_name && membership.canonical_name !== referenceStop.canonical_name) return false
     membershipStopIds.add(membership.stop_id)
   }
 
@@ -172,7 +156,7 @@ export function hasValidMergedMobilityMemberships(graph: unknown): boolean {
     if (!isRow(membership) || typeof membership.stop_id !== 'string') return false
     const stop = stopById.get(membership.stop_id)
     if (!stop) return false
-    if (membership.canonical_name != null && membership.canonical_name !== stop.canonical_name) return false
+    if (membership.canonical_name != null && stop.canonical_name && membership.canonical_name !== stop.canonical_name) return false
     if (typeof membership.has_geolocation !== 'boolean'
       || typeof membership.physical_interchange_verified !== 'boolean'
       || typeof membership.interchange_status !== 'string') return false
