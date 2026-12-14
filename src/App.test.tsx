@@ -1797,6 +1797,43 @@ describe('barre de recherche du Trajet', () => {
     expect(screen.getByRole('region', { name: /historique des itinéraires/i }).textContent).toContain('Préfecture de Guédiawaye')
   })
 
+  it('ignore les coordonnées invalides des favoris et de l’historique enregistrés', () => {
+    window.localStorage.setItem('dakar-bus:route-favorites', JSON.stringify([
+      { id: 'valid-favorite', point: { lat: 14.7, lng: -17.45, label: 'Petersen enregistré' }, savedAt: 1 },
+      { id: 'invalid-favorite', point: { lat: 95, lng: -17.45, label: 'Coordonnée impossible' }, savedAt: 2 },
+    ]))
+    window.localStorage.setItem('dakar-bus:route-history', JSON.stringify([
+      { id: 'valid-history', origin: { lat: 14.7, lng: -17.45, label: 'Départ valide' }, destination: { lat: 14.71, lng: -17.44, label: 'Arrivée valide' }, searchedAt: 1 },
+      { id: 'invalid-history', origin: { lat: 14.7, lng: -17.45, label: 'Départ conservé' }, destination: { lat: -91, lng: -17.44, label: 'Destination impossible' }, searchedAt: 2 },
+    ]))
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    render(<App />)
+    openRouteTab()
+
+    const favorites = screen.getByRole('region', { name: /favoris d’itinéraire/i })
+    const history = screen.getByRole('region', { name: /historique des itinéraires/i })
+    expect(favorites.textContent).toContain('Petersen enregistré')
+    expect(favorites.textContent).not.toContain('Coordonnée impossible')
+    expect(history.textContent).toContain('Départ valide')
+    expect(history.textContent).toContain('Arrivée valide')
+    expect(history.textContent).not.toContain('Destination impossible')
+  })
+
+  it('ne persiste ni favoris ni historique lorsque la préférence de confidentialité est désactivée', () => {
+    updatePreferences('privacy', { keepPlaceHistory: false })
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    render(<App />)
+    openRouteTab()
+
+    chooseStopInField('Départ', 'petersen', /petersen.*BRT/i)
+    chooseStopInField('Arrivée', 'guediawaye', /préfecture de guédiawaye/i)
+    fireEvent.click(screen.getByRole('button', { name: /épingler le départ/i }))
+    fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
+
+    expect(window.localStorage.getItem('dakar-bus:route-favorites')).toBeNull()
+    expect(window.localStorage.getItem('dakar-bus:route-history')).toBeNull()
+    expect(screen.getByRole('region', { name: /historique des itinéraires/i }).textContent).toContain('Historique désactivé')
+  })
   it('couvre toutes les mobilités et tous les arrêts déclarés de Dakar', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
