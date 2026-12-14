@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest'
+import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
+import { planCandidateBusJourneys } from './candidateBusTopology'
+
+function graphFor(
+  lines: Array<{ code: string; direction: string; stops: Array<{ id: string; rank: number; name: string }> }>,
+): RemoteMobilityGraph {
+  const networks = [{ id: 'net-ddd', code: 'ddd', name: 'DDD' }]
+  const lineRows = lines.map((line, index) => ({
+    id: `line-${index}`, network_id: 'net-ddd', code: line.code, status: 'candidate',
+  }))
+  const directions = lines.map((line, index) => ({
+    id: `direction-${index}`, line_id: `line-${index}`, direction_code: line.direction,
+    status: 'candidate', direction_method: 'source_documented',
+  }))
+  const ordered_line_stops = lines.flatMap((line, index) => line.stops.map(stop => ({
+    id: `call-${index}-${stop.rank}-${stop.id}`, direction_id: `direction-${index}`,
+    stop_id: stop.id, stop_sequence: stop.rank,
+  })))
+  const reference_stops = [...new Map(lines.flatMap(line => line.stops.map(stop => [stop.id, {
+    id: stop.id, canonical_name: stop.name, aliases: [] as string[],
+  }] as const))).values()]
+  return {
+    generated_at: '2026-12-14T00:00:00Z',
+    graph_only: true,
+    networks,
+    lines: lineRows,
+    directions,
+    ordered_line_stops,
+    reference_stops,
+    stop_network_memberships: reference_stops.map(stop => ({
+      stop_id: stop.id, canonical_name: stop.canonical_name, network_codes: ['ddd'],
+      line_codes: lines.filter(line => line.stops.some(s => s.id === stop.id)).map(line => line.code),
+      direction_codes: lines.filter(line => line.stops.some(s => s.id === stop.id)).map(line => line.direction),
+      has_geolocation: false, interchange_status: 'unverified', physical_interchange_verified: false,
+    })),
+    service_patterns: [],
+    transfers: [],
+    data_assertions: [],
+    mobility_sources: [],
+  }
+}
+
+describe('planCandidateBusJourneys', () => {
+  it('finds a direct path through adjacent calls without requiring a timetable', () => {
+    const graph = graphFor([{ code: '1', direction: 'outbound', stops: [
+      { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' }, { id: 'c', rank: 3, name: 'C' },
+    ] }])
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'c' })
+    expect(result.status).toBe('candidate')
+    expect(result.journeys[0].legs.filter(leg => leg.kind === 'ride')).toHaveLength(2)
+    expect(result.journeys[0].totalSeconds).toBeNull()
+    expect(result.journeys[0].departureAt).toBeNull()
+  })
+
+  it('requires an explicit candidate transfer edge between line contexts', () => {
+    const graph = graphFor([
+      { code: '1', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'A' }, { id: 'hub', rank: 2, name: 'Hub' },
+      ] },
+      { code: '2', direction: 'outbound', stops: [
+        { id: 'hub', rank: 1, name: 'Hub' }, { id: 'z', rank: 2, name: 'Z' },
+      ] },
+    ])
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'z' })
+    expect(result.status).toBe('candidate')
+    expect(result.journeys[0].legs.map(leg => leg.kind)).toEqual(['ride', 'transfer', 'ride'])
+    const transfer = result.journeys[0].legs[1]
+    expect(transfer.kind).toBe('transfer')
+    if (transfer.kind === 'transfer') {
+      expect(transfer.transferKind).toBe('same-stop-identity')
+      expect(transfer.walkingMeters).toBeNull()
+      expect(transfer.walkingSeconds).toBeNull()
+    }
+    expect(result.journeys[0].lineChanges).toBe(1)
+  })
+
+  it('surfaces identical names with different IDs only as unverified transfer candidates', () => {
+    const graph = graphFor([
+      { code: '1', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'A' }, { id: 'hub-a', rank: 2, name: 'Marché Central' },
+      ] },
+      { code: '2', direction: 'outbound', stops: [
+        { id: 'hub-b', rank: 1, name: 'Marche Central' }, { id: 'z', rank: 2, name: 'Z' },
+      ] },
+    ])
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'z' })
+    expect(result.status).toBe('candidate')
+    const transfer = result.journeys[0].legs.find(leg => leg.kind === 'transfer')
+    expect(transfer?.kind === 'transfer' && transfer.transferKind).toBe('same-name-unverified')
+    expect(transfer?.kind === 'transfer' && transfer.walkingSeconds).toBeNull()
+  })
+
+  it('does not pull rail or BRT directions into the candidate bus planner', () => {
+    const graph = graphFor([{ code: 'R1', direction: 'outbound', stops: [
+      { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' },
+    ] }])
+    graph.networks[0].code = 'ter'
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' })
+    expect(result.status).toBe('unavailable')
+    expect(result.journeys).toHaveLength(0)
+  })
+
+  it('never bridges a missing sequence rank', () => {
+    const graph = graphFor([{ code: '1', direction: 'outbound', stops: [
+      { id: 'a', rank: 1, name: 'A' }, { id: 'c', rank: 3, name: 'C' },
+    ] }])
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'c' })
+    expect(result.status).toBe('unavailable')
+    expect(result.journeys).toHaveLength(0)
+  })
+
+  it('requires explicit stop identity when a requested name is ambiguous', () => {
+    const graph = graphFor([
+      { code: '1', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'Marché' }, { id: 'b', rank: 2, name: 'B' },
+      ] },
+      { code: '2', direction: 'outbound', stops: [
+        { id: 'c', rank: 1, name: 'Marche' }, { id: 'd', rank: 2, name: 'D' },
+      ] },
+    ])
+    const result = planCandidateBusJourneys(graph, { name: 'Marché' }, { stopId: 'd' })
+    expect(result.status).toBe('ambiguous')
+    expect(result.journeys).toHaveLength(0)
+  })
+})
