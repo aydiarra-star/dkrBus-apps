@@ -1815,7 +1815,7 @@ describe('barre de recherche du Trajet', () => {
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
 
     const history = screen.getByRole('region', { name: /historique des itinéraires/i })
-    await waitFor(() => expect(within(history).getAllByRole('listitem')).toHaveLength(2))
+    expect(within(history).getAllByRole('listitem')).toHaveLength(2)
     expect(history.textContent).toContain('Petersen')
     expect(history.textContent).toContain('Préfecture de Guédiawaye')
     expect(JSON.parse(window.localStorage.getItem('dakar-bus:route-history') ?? '[]')).toHaveLength(2)
