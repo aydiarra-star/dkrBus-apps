@@ -101,6 +101,29 @@ describe('planCandidateBusJourneys', () => {
     expect(result.journeys).toHaveLength(0)
   })
 
+  it('unifies identical AFTU and TATA records without duplicate routes or fake transfers', () => {
+    const graph = graphFor([{ code: '58', direction: 'outbound', stops: [
+      { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' },
+    ] }])
+    graph.networks[0].code = 'aftu'
+    graph.networks.push({ id: 'tata-network', code: 'tata' })
+    graph.lines.push({ id: 'tata-line', network_id: 'tata-network', code: '58', status: 'candidate' })
+    graph.directions.push({
+      id: 'tata-direction', line_id: 'tata-line', direction_code: 'outbound',
+      status: 'candidate', direction_method: 'source_documented',
+    })
+    graph.ordered_line_stops.push(
+      { id: 'tata-call-a', direction_id: 'tata-direction', stop_id: 'a', stop_sequence: 1 },
+      { id: 'tata-call-b', direction_id: 'tata-direction', stop_id: 'b', stop_sequence: 2 },
+    )
+
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' }, { networkCodes: ['aftu', 'tata'] })
+    expect(result.status).toBe('candidate')
+    expect(result.journeys).toHaveLength(1)
+    expect(result.journeys[0].lineChanges).toBe(0)
+    expect(result.journeys[0].legs).toHaveLength(1)
+  })
+
   it('respects the enabled network filter when building candidate routes', () => {
     const graph = graphFor([{ code: '58', direction: 'outbound', stops: [
       { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' },
