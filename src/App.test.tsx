@@ -1797,6 +1797,30 @@ describe('barre de recherche du Trajet', () => {
     expect(screen.getByRole('region', { name: /historique des itinéraires/i }).textContent).toContain('Préfecture de Guédiawaye')
   })
 
+  it('conserve deux itinéraires dont les arrêts homonymes ont des identifiants distincts', async () => {
+    window.localStorage.setItem('dakar-bus:route-history', JSON.stringify([
+      {
+        id: 'history-ddd-petersen',
+        origin: { lat: 14.6766438, lng: -17.4406354, label: 'Petersen', stopId: 'ddd-petersen' },
+        destination: { lat: 14.7719791, lng: -17.3868591, label: 'Préfecture de Guédiawaye', stopId: 'brt-prefecture-guediawaye' },
+        searchedAt: 1,
+      },
+    ]))
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    render(<App />)
+    openRouteTab()
+
+    chooseStopInField('Départ', 'petersen', /petersen.*BRT/i)
+    chooseStopInField('Arrivée', 'guediawaye', /préfecture de guédiawaye/i)
+    fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
+
+    const history = screen.getByRole('region', { name: /historique des itinéraires/i })
+    await waitFor(() => expect(within(history).getAllByRole('listitem')).toHaveLength(2))
+    expect(history.textContent).toContain('Petersen')
+    expect(history.textContent).toContain('Préfecture de Guédiawaye')
+    expect(JSON.parse(window.localStorage.getItem('dakar-bus:route-history') ?? '[]')).toHaveLength(2)
+  })
+
   it('ignore les coordonnées invalides des favoris et de l’historique enregistrés', () => {
     window.localStorage.setItem('dakar-bus:route-favorites', JSON.stringify([
       { id: 'valid-favorite', point: { lat: 14.7, lng: -17.45, label: 'Petersen enregistré' }, savedAt: 1 },
