@@ -55,6 +55,7 @@ import type { ExplorerBusEdition } from './components/EstimatedLineScheduleBoard
 
 // The large bus timetable panel is downloaded only when DDD/AFTU is opened.
 const BusLineScheduleBoard = lazy(() => import('./components/EstimatedLineScheduleBoard').then(({ BusLineScheduleBoard }) => ({ default: BusLineScheduleBoard })))
+const CandidateBusPlannerPanel = lazy(() => import('./components/CandidateBusPlannerPanel').then(({ CandidateBusPlannerPanel }) => ({ default: CandidateBusPlannerPanel })))
 import { isMaritimeServiceFinished, MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'
 import { VerifiedJourneys, type ChooseSection } from './components/VerifiedJourneys'
 import { calculateRoadRoute, parseRoadRouteQuery } from './domain/roadRouting'
@@ -2871,6 +2872,16 @@ function RoutePanel({
       {routeAttempted ? (
         stepFreeOnly ? <p className="verified-hint">Les horaires directs sans preuve d’accessibilité ne sont pas proposés avec le filtre sans marches.</p>
           : <RouteOutcome journey={journey} />
+        {preferences.mobility.networks.ddd || preferences.mobility.networks.aftu_tata ? (
+          <Suspense fallback={<p className="verified-hint" role="status">Préparation du calcul bus candidat…</p>}>
+            <CandidateBusPlannerPanel
+              origin={routePoints.origin}
+              destination={routePoints.destination}
+              maxChanges={maxChanges}
+              enabled={!stepFreeOnly && routeAttempted}
+            />
+          </Suspense>
+        ) : null}
       ) : !journeyPlan && (
         <div className="route-truth-card"><div className="route-truth-icon"><ShieldCheck size={17} /></div>
           <div><strong>Choisissez un départ et une destination.</strong></div>
