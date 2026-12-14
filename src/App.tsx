@@ -1130,12 +1130,6 @@ function App() {
 
   function openRouteSearch() {
     setRouteSearchOpen(true)
-    if (routePoints.origin) return
-    if (location) {
-      setRoutePoints((current) => ({ ...current, origin: { lat: location.lat, lng: location.lng, label: 'Ma position', kind: 'map' } }))
-    } else {
-      requestLocation('origin')
-    }
   }
 
   function pinRouteFavorite(key: RoutePointKey) {
