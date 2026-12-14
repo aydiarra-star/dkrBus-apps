@@ -2870,18 +2870,25 @@ function RoutePanel({
       {editionNotice && <p className="verified-hint" role="status">{editionNotice}</p>}
       {journeyPlan && <VerifiedJourneys result={journeyPlan} shownPortion={shownPortion} onShowPortion={onShowPortion} selectedId={selectedId} onSelect={onSelectTrip} onChooseSection={onChooseSection} preferences={preferences} />}
       {routeAttempted ? (
-        stepFreeOnly ? <p className="verified-hint">Les horaires directs sans preuve d’accessibilité ne sont pas proposés avec le filtre sans marches.</p>
-          : <RouteOutcome journey={journey} />
-        {routeAttempted && !stepFreeOnly && (preferences.mobility.networks.ddd || preferences.mobility.networks.aftu_tata) ? (
-          <Suspense fallback={<p className="verified-hint" role="status">Préparation du calcul bus candidat…</p>}>
-            <CandidateBusPlannerPanel
-              origin={routePoints.origin}
-              destination={routePoints.destination}
-              maxChanges={maxChanges}
-              enabled
-            />
-          </Suspense>
-        ) : null}
+        <>
+          {stepFreeOnly ? (
+            <p className="verified-hint">Les horaires directs sans preuve d’accessibilité ne sont pas proposés avec le filtre sans marches.</p>
+          ) : (
+            <>
+              <RouteOutcome journey={journey} />
+              {(preferences.mobility.networks.ddd || preferences.mobility.networks.aftu_tata) ? (
+                <Suspense fallback={<p className="verified-hint" role="status">Préparation du calcul bus candidat…</p>}>
+                  <CandidateBusPlannerPanel
+                    origin={routePoints.origin}
+                    destination={routePoints.destination}
+                    maxChanges={maxChanges}
+                    enabled
+                  />
+                </Suspense>
+              ) : null}
+            </>
+          )}
+        </>
       ) : !journeyPlan && (
         <div className="route-truth-card"><div className="route-truth-icon"><ShieldCheck size={17} /></div>
           <div><strong>Choisissez un départ et une destination.</strong></div>
