@@ -20,14 +20,14 @@ import { AFTU_PUBLIC_LINE_CATALOG, DDD_PUBLIC_LINE_CATALOG, TATA_PUBLIC_LINE_CAT
 import { DDD_ESTIMATED_LINE_SCHEDULES, type EstimatedLineSchedule } from './estimatedSchedules'
 import { transcribedOffsets, type BusBoardDirection, type BusBoardLine, type BusFamily, type PointKind, type Side } from './busPassageBoard'
 import { checkpointProfiles, fixedModelWeek, modelClock, publishedBounds, sheetWeek } from './busBoardModel'
+import { reviewedAftu58Return } from './validatedAftuDirectionalSheets'
 
 type Route = { origin: string; destination: string; waypoints: string[]; times?: string[] }
 type Sheet = { network: string; code: string; waypoints?: string[]; directions?: Record<Side, Route>; inboundWaypoints?: string[];
   outboundSchedule?: EstimatedLineSchedule; inboundSchedule?: EstimatedLineSchedule; detailSourceUrl?: string | null; inboundDetailSourceUrl?: string | null;
   outboundOrigin?: string; outboundDestination?: string; inboundOrigin?: string; inboundDestination?: string
   outboundDurationMinutes?: number; inboundDurationMinutes?: number; sourceStatus?: string
-  frequency?: { intervalMinutes: number }; sourceLabel?: string
-  projectValidatedDirections?: Partial<Record<Side, { origin: string; destination: string; waypoints: string[]; validatedAt: string; sourceLabel: string; reason: string; reportedHeadwayMinutes?: number; headwayStatus?: string }>> }
+  frequency?: { intervalMinutes: number }; sourceLabel?: string }
 const sheets = Object.values(import.meta.glob<Sheet>(['../data/aftu-*-directions.json', '../data/aftu-66-return.json', '!../data/aftu-85-directions.json'], { eager: true, import: 'default' }))
 const label = (side: Side) => side === 'outbound' ? 'Aller' : 'Retour'
 const sides = ['outbound', 'inbound'] as const
@@ -92,8 +92,8 @@ function aftuDirections(r: PublicBusLineReference): BusBoardDirection[] {
         from: origin, to: destination, directionPage: source }
       return c === '73' ? thiaroyeCheckpoints(d) : d
     })
-    if (c === '58' && s.projectValidatedDirections?.inbound) {
-      const validated = s.projectValidatedDirections.inbound
+    if (c === '58' && reviewedAftu58Return) {
+      const validated = reviewedAftu58Return
       dirs.push({
         label: 'Retour · 49 arrêts validés',
         from: validated.origin,
