@@ -141,6 +141,9 @@ function whereToBoardReply(question: string, text: string, context: AssistantCon
       .map((stopId) => getCorridorStop(stopId!)?.name ?? stopId!)
     // Arrêts distincts : deux lignes qui partagent un arrêt ne le comptent pas deux fois.
     const stopCount = new Set(lines.flatMap((line) => [...line.stopIds])).size
+    const countLabel = id === 'brt'
+      ? `${stopCount} points d’infrastructure référencés`
+      : `${stopCount} arrêts déclarés`
     const frequency = id === 'brt' || id === 'ter'
       ? officialFrequencyAnswer(id)
       : (() => {
@@ -150,7 +153,7 @@ function whereToBoardReply(question: string, text: string, context: AssistantCon
           : `${reference.operator} : fréquence par ligne non publiée dans cette mémoire.`
       })()
     const access = lines.length > 0
-      ? `${lines.length} ligne${lines.length > 1 ? 's' : ''} de référence, ${stopCount} arrêts déclarés — accès et quai à vérifier.${termini.length > 0 ? ` Pôles principaux : ${termini.slice(0, 4).join(', ')}.` : ''}`
+      ? `${lines.length} ligne${lines.length > 1 ? 's' : ''} de référence, ${countLabel} — accès et quai à vérifier.${termini.length > 0 ? ` Pôles principaux : ${termini.slice(0, 4).join(', ')}.` : ''}`
       : 'Aucun tracé de référence pour ce réseau : impossible d’indiquer un point d’embarquement précis.'
     // Arrêts du réseau seulement : le point le plus proche de l'usager peut
     // appartenir à un autre réseau, ce n'est pas une réponse à la question posée.
@@ -178,26 +181,34 @@ function whereToBoardReply(question: string, text: string, context: AssistantCon
 }
 
 
+function brtPublishedFrequencyText(): string {
+  const [weekday, sundayMorning, sundayAfternoon] = OFFICIAL_REFERENCE_FREQUENCIES.brt
+  return [
+    weekday ? `${weekday.headwayMinutes} min du lundi au samedi` : null,
+    sundayMorning && sundayAfternoon
+      ? `${sundayMorning.headwayMinutes} min de ${sundayMorning.serviceStart} à ${sundayMorning.serviceEnd}, puis ${sundayAfternoon.headwayMinutes} min de ${sundayAfternoon.serviceStart} à ${sundayAfternoon.serviceEnd} le dimanche et les jours fériés`
+      : null,
+  ].filter(Boolean).join(' ; ')
+}
+
 function officialFrequencyAnswer(network: 'brt' | 'ter'): string {
   const reference = NETWORK_REFERENCE_DATA[network]
-  const source = network === 'brt' ? 'CETUD / SunuBRT' : 'TER / SETER'
   const verification = formatSourceVerification(reference.source)
   const information = reference.officialFrequencies.map(formatFrequencyPeriod).join('; ')
   if (network === 'brt') {
-    const frequency = reference.officialFrequencies[0]
-    return `Le BRT circule selon une fréquence officielle de référence de ${frequency.headwayMinutes} minutes entre ${frequency.serviceStart} et ${frequency.serviceEnd}. Source : ${source} (${reference.source.sourceUrl}). ${verification}. Cette information décrit une fréquence de service de référence, pas la position en temps réel d’un bus.`
+    const frequencies = brtPublishedFrequencyText()
+    return `BRT B1 : 21 stations annoncées entre la Préfecture de Guédiawaye et Papa Gueye Fall, de 06:00 à 21:00. Fréquences publiées : ${frequencies}. Le schéma réseau 2025 et le référentiel cartographique du projet présentent 23 points d’infrastructure sur B1 : cet écart n’est pas résolu. Les fréquences publiées ne constituent pas des heures de passage individuelles ni une position en temps réel.  ${verification}.`
   }
-  return `Le TER fonctionne selon des fréquences officielles de référence selon la période : ${information}. Source : ${source} (${reference.source.sourceUrl}). ${verification}. Il ne s’agit pas d’une information temps réel.`
+  return `Le TER fonctionne selon des fréquences officielles de référence selon la période : ${information}.  ${verification}. Il ne s’agit pas d’une information temps réel.`
 }
 
 function noReliableDepartureAnswer(network: 'brt' | 'ter'): string {
   const reference = NETWORK_REFERENCE_DATA[network]
-  const source = network === 'brt' ? 'CETUD / SunuBRT' : 'TER / SETER'
   const verification = formatSourceVerification(reference.source)
   const frequency = network === 'brt'
-    ? 'la fréquence officielle de référence du BRT (6 minutes)'
+    ? `les fréquences publiées de la ligne B1 du BRT (${brtPublishedFrequencyText()})`
     : 'les fréquences officielles de référence du TER, qui varient selon la période'
-  return `Je connais ${frequency}, mais je ne dispose actuellement d’aucune heure de prochain passage fiable. Source : ${source} (${reference.source.sourceUrl}). ${verification}. Une fréquence seule ne permet pas de déduire un départ imminent.`
+  return `Je connais ${frequency}, mais je ne dispose actuellement d’aucune heure de prochain passage fiable.  ${verification}. Une fréquence seule ne permet pas de déduire un départ imminent.`
 }
 
 const OFFICIAL_CHANNELS =
@@ -429,9 +440,7 @@ ${HONEST_LIMIT}`
   // 5) Listes et comptes.
   if (includesAny(text, ['liste', 'quelles sont', 'quels sont', 'combien', 'enumerer', 'toutes les stations', 'toutes les gares'])) {
     if (wantsBrt && !wantsTer) {
-      return `Les 23 stations du BRT, de Petersen à la Préfecture de Guédiawaye :
-${BRT_STOPS.map((stop, index) => `${index + 1}. ${stop.name}`).join('\n')}
-(Séquence de référence B1 ; le projet consigne des coordonnées liées aux nœuds OpenStreetMap, sans date de vérification externe documentée ; corridor de 18,3 km.)`
+      return `La fiche opérateur B1 annonce 21 stations entre la Préfecture de Guédiawaye et Papa Gueye Fall (Petersen). Le schéma réseau 2025 et le référentiel cartographique du projet présentent 23 points d’infrastructure sur B1 : cet écart n’est pas résolu. Je ne présente donc pas ces 23 points comme une liste validée des stations voyageurs.`
     }
     if (includesAny(text, ['ddd', 'dakar dem dikk'])) {
       const reference = NETWORK_REFERENCE_DATA.ddd
@@ -448,7 +457,7 @@ Fréquences officielles de référence : ${OFFICIAL_REFERENCE_FREQUENCIES.ter.ma
     }
     return `Le réseau de référence couvre :
 • TER — ${TER_STOPS.length} gares, Dakar ↔ AIBD (${CORRIDOR_NETWORKS.ter.operator}) ;
-• BRT — ${BRT_STOPS.length} stations, Petersen ↔ Préfecture de Guédiawaye (${CORRIDOR_NETWORKS.brt.operator}).
+• BRT — 21 stations de service annoncées, Petersen ↔ Préfecture de Guédiawaye (${CORRIDOR_NETWORKS.brt.operator}) ; noms des 21 arrêts à raccorder au référentiel.
 Demandez-moi « liste des stations BRT » ou « liste des gares TER » pour le détail.`
   }
 
@@ -460,7 +469,7 @@ Demandez-moi « liste des stations BRT » ou « liste des gares TER » pour le d
   // 7) Horaires / amplitude.
   if (includesAny(text, ['horaire', 'heure', 'ouvre', 'ferme', 'amplitude', 'matin', 'soir', 'nuit'])) {
     return `Amplitudes et fréquences officielles de référence :
-• BRT : 06:00–21:00, fréquence de référence de 6 min ; source CETUD / SunuBRT (${NETWORK_REFERENCE_DATA.brt.source.sourceUrl}). ${formatSourceVerification(NETWORK_REFERENCE_DATA.brt.source)}.
+• BRT B1 : 06:00–21:00 ; ${OFFICIAL_REFERENCE_FREQUENCIES.brt.map(formatFrequencyPeriod).join('; ')} ; 21 stations desservies. Source SunuBRT (${NETWORK_REFERENCE_DATA.brt.source.sourceUrl}). ${formatSourceVerification(NETWORK_REFERENCE_DATA.brt.source)}.
 • TER : ${OFFICIAL_REFERENCE_FREQUENCIES.ter.map(formatFrequencyPeriod).join('; ')} ; source TER / SETER (${NETWORK_REFERENCE_DATA.ter.source.sourceUrl}). ${formatSourceVerification(NETWORK_REFERENCE_DATA.ter.source)}.
 Une fréquence ne donne pas l’heure du prochain passage : aucun départ individuel ni temps réel n’est déduit de ces références.`
   }

@@ -17,15 +17,15 @@ import {
 } from './corridors'
 
 describe('réseau de référence TER/BRT', () => {
-  it('porte les 14 gares TER jusqu’à AIBD et les 23 stations BRT annoncées publiquement', () => {
+  it('porte les 14 gares TER jusqu’à AIBD et les 23 points d’infrastructure BRT référencés', () => {
     expect(TER_STOPS).toHaveLength(14)
     expect(BRT_STOPS).toHaveLength(23)
     expect(TER_STOPS[13]).toMatchObject({ id: 'ter-aibd', lat: 14.67227, lon: -17.06456, osmNodeId: 14160412786 })
   })
 
-  it('verrouille la séquence officielle des 23 stations BRT', () => {
-    // Séquence publiée (CETUD / SunuBRT), sens Plateau → Guédiawaye. Toute
-    // modification de cette liste doit être justifiée par une source publique.
+  it('conserve les 23 points de référence BRT sans les assimiler à des arrêts actifs', () => {
+    // Séquence de points d’infrastructure de référence, sens Plateau → Guédiawaye.
+    // Elle ne certifie pas 23 arrêts voyageurs actifs ni les deux directions.
     expect(BRT_STOPS.map((stop) => stop.name)).toEqual([
       'Petersen – Papa Gueye Fall',
       'Grande Mosquée',
@@ -235,13 +235,14 @@ describe('source unique des fréquences', () => {
   it('dérive le headway du calculateur des fréquences officielles, sans le recopier', () => {
     const ter = CORRIDOR_LINES.find((line) => line.network === 'ter')!
     const brt = CORRIDOR_LINES.find((line) => line.network === 'brt')!
-    // Le calculateur retient prudemment le maximum officiel déclaré.
+    // La référence BRT reste vide tant qu'aucune cadence n'est vérifiée.
     expect(ter.headwayMin).toBe(Math.max(...OFFICIAL_REFERENCE_FREQUENCIES.ter.map((f) => f.headwayMinutes)))
-    expect(brt.headwayMin).toBe(Math.max(...OFFICIAL_REFERENCE_FREQUENCIES.brt.map((f) => f.headwayMinutes)))
+    expect(brt.headwayMin).toBe(10)
+    expect(brt.frequencyStatus).toBe('UNKNOWN')
+    expect(brt.officialFrequencies).toEqual([])
     expect(ter.headwayMin).toBe(30)
-    expect(brt.headwayMin).toBe(6)
-    // Les références officielles elles-mêmes ne bougent pas.
-    expect(OFFICIAL_REFERENCE_FREQUENCIES.brt.map((f) => f.headwayMinutes)).toEqual([6])
+    // Le moteur sans contexte temporel conserve un repli estimatif prudent.
+    expect(OFFICIAL_REFERENCE_FREQUENCIES.brt.map((f) => f.headwayMinutes)).toEqual([6, 10, 7])
     expect(OFFICIAL_REFERENCE_FREQUENCIES.ter.map((f) => f.headwayMinutes)).toEqual([8, 24, 20, 30])
   })
 })

@@ -223,35 +223,8 @@ describe('tableau des créneaux par station et par sens', () => {
       .toBeGreaterThan(Date.parse('2026-11-20T14:29:00.000Z'))
   })
 
-  it('ne fait embarquer personne dans le sens impossible au terminus', () => {
-    const board = buildStationBoard(boardLinesForNetwork('brt')[0], NOW)!
-    // Au terminus d'origine : pas de départ « retour » (on n'y va pas déjà).
-    expect(board.rows[0].inbound).toBeNull()
-    expect(board.rows[0].outbound).toBeTruthy()
-    // Au terminus opposé : pas de départ « aller ».
-    const last = board.rows[board.rows.length - 1]
-    expect(last.outbound).toBeNull()
-    expect(last.inbound).toBeTruthy()
-    // Les stations intermédiaires desservent les deux sens.
-    expect(board.rows).toHaveLength(BRT_STOPS.length)
-    const placeNation = board.rows.find((row) => row.stop.id === 'brt-place-nation')!
-    expect(placeNation.outbound).toBeTruthy()
-    expect(placeNation.inbound).toBeTruthy()
-  })
-
-  it('couvre les stations suivantes dans les deux sens, partout sur la ligne', () => {
-    const board = buildStationBoard(boardLinesForNetwork('brt')[0], NOW)!
-    // Chaque station intermédiaire affiche un créneau aller ET retour.
-    for (const row of board.rows.slice(1, -1)) {
-      expect(row.outbound).not.toBeNull()
-      expect(row.inbound).not.toBeNull()
-    }
-    // Les parcours cumulés croissent depuis l'origine et décroissent depuis
-    // le terminus opposé : la projection des deux sens reste cohérente.
-    for (let i = 1; i < board.rows.length; i += 1) {
-      expect(board.rows[i].offsetFromOriginMin).toBeGreaterThan(board.rows[i - 1].offsetFromOriginMin)
-      expect(board.rows[i].offsetFromDestinationMin).toBeLessThan(board.rows[i - 1].offsetFromDestinationMin)
-    }
+  it('ne construit aucun tableau BRT tant que les deux sens et les arrêts B1 ne sont pas validés', () => {
+    expect(buildStationBoard(boardLinesForNetwork('brt')[0], NOW)).toBeNull()
   })
 
   it('reste honnête : DDD et AFTU / TATA affichent leurs lignes de référence en pointillés légers', () => {
@@ -277,27 +250,10 @@ describe('tableau des créneaux par station et par sens', () => {
 })
 
 describe('tableau des créneaux après la fermeture du service', () => {
-  it('n’affiche « service non commencé » sur aucune station une fois le service terminé', () => {
-    // BRT : service 06:00–21:00. À 21:10 le service est fini au terminus tandis
-    // que la dernière course (partie 20:54) atteint encore les stations aval.
-    // Aucune ligne du tableau ne peut annoncer un service non commencé.
+  it('refuse le tableau BRT à toute heure tant que la desserte directionnelle n’est pas validée', () => {
     const line = boardLinesForNetwork('brt')[0]
-    const board = buildStationBoard(line, Date.parse('2026-10-08T21:10:00.000Z'))!
-    const statuses = board.rows.flatMap((row) => [row.outbound?.status, row.inbound?.status])
-    expect(statuses).not.toContain('BEFORE_SERVICE')
-    // Le terminus annonce la reprise du lendemain, les stations aval la dernière course.
-    expect(board.rows[0].outbound?.status).toBe('AFTER_SERVICE')
-    expect(board.rows.some((row) => row.outbound?.status === 'RUNNING')).toBe(true)
-  })
-
-  it('n’annonce aucun créneau BRT après l’arrivée de la dernière course', () => {
-    const line = boardLinesForNetwork('brt')[0]
-    const board = buildStationBoard(line, Date.parse('2026-10-08T22:30:00.000Z'))!
-    const passages = board.rows.flatMap((row) => [row.outbound, row.inbound]).filter(Boolean)
-    expect(passages.length).toBeGreaterThan(0)
-    for (const passage of passages) {
-      expect(passage!.status).toBe('AFTER_SERVICE')
-      expect(passage!.clockLabel.startsWith('06:')).toBe(true)
+    for (const timestamp of [Date.parse('2026-10-08T05:30:00.000Z'), Date.parse('2026-10-08T12:00:00.000Z'), Date.parse('2026-10-08T22:30:00.000Z')]) {
+      expect(buildStationBoard(line, timestamp)).toBeNull()
     }
   })
 })

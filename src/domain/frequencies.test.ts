@@ -4,30 +4,38 @@ import {
   NETWORK_REFERENCE_DATA,
   OFFICIAL_FREQUENCY_VARIANTS,
   OFFICIAL_REFERENCE_FREQUENCIES,
-  formatFrequencyPeriod,
   formatVerificationDate,
   type OfficialFrequency,
 } from './frequencies'
 
 describe('références officielles de fréquence', () => {
-  it('enregistre le BRT B1 à six minutes sans le confondre avec un prochain passage', () => {
+  it('publie la fréquence BRT confirmée du lundi au samedi et conserve le conflit du dimanche', () => {
     const [brt] = OFFICIAL_REFERENCE_FREQUENCIES.brt
     expect(brt).toMatchObject({
-      status: 'OFFICIAL_REFERENCE',
+      status: 'SCHEDULED',
       headwayMinutes: 6,
       serviceStart: '06:00',
       serviceEnd: '21:00',
-      scope: 'B1 · Guédiawaye ↔ Petersen · 23 stations',
+      source: {
+        authority: 'CETUD',
+        sourceUrl: 'https://www.sunubrt.sn/brt-1-omnibus/',
+        verifiedAt: '2026-12-13',
+        verificationStatus: 'VERIFIED_OFFICIAL',
+      },
     })
-    expect(brt.days).toEqual(['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'])
-    expect(brt.source).toMatchObject({
-      authority: 'CETUD',
-      sourceUrl: 'https://www.sunubrt.sn',
-      verifiedAt: null,
-      verificationStatus: 'UNVERIFIED_IN_REPOSITORY',
+    expect(brt.days).toEqual(['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'])
+    expect(brt.excludesPublicHolidays).toBe(true)
+    expect(OFFICIAL_REFERENCE_FREQUENCIES.brt.slice(1).map((frequency) => [frequency.headwayMinutes, frequency.serviceStart, frequency.serviceEnd])).toEqual([
+      [10, '06:00', '11:00'],
+      [7, '11:00', '21:00'],
+    ])
+    expect(OFFICIAL_REFERENCE_FREQUENCIES.brt.slice(1).every((frequency) => frequency.appliesToPublicHolidays)).toBe(true)
+    expect(NETWORK_REFERENCE_DATA.brt).toMatchObject({
+      frequencyStatus: 'SCHEDULED',
+      frequencyLabel: '6 min lun.–sam. · 10 min (06–11) / 7 min (11–21) dimanches et jours fériés',
+      serviceWindow: '06:00–21:00 · tous les jours',
+      stationCount: 21,
     })
-    expect(formatFrequencyPeriod(brt)).toContain('06:00–21:00 · 6 min')
-    expect(brt.label).toBe('Toutes les 6 minutes')
   })
 
   it('distingue les fréquences TER par segment et par jour', () => {
@@ -106,11 +114,12 @@ describe('références officielles de fréquence', () => {
   })
 
   it('uses only source URLs already recorded in the repository', () => {
-    expect(FREQUENCY_SOURCES.brt.sourceUrl).toBe('https://www.sunubrt.sn')
+    expect(FREQUENCY_SOURCES.brt.sourceUrl).toBe('https://www.sunubrt.sn/brt-1-omnibus/')
+    expect(FREQUENCY_SOURCES.brt).toMatchObject({ verifiedAt: '2026-12-13', verificationStatus: 'VERIFIED_OFFICIAL' })
     expect(FREQUENCY_SOURCES.ter.sourceUrl).toBe('https://www.senersa.sn')
     expect(FREQUENCY_SOURCES.terPhase2.sourceUrl).toContain('aps.sn/train-express-regional')
     expect(FREQUENCY_SOURCES.cetud.sourceUrl).toBe('https://cetud.sn')
-    for (const source of [FREQUENCY_SOURCES.brt, FREQUENCY_SOURCES.ter, FREQUENCY_SOURCES.cetud]) {
+    for (const source of [FREQUENCY_SOURCES.ter, FREQUENCY_SOURCES.cetud]) {
       expect(source.sourceUrl).toMatch(/^https:\/\//)
       expect(source.verifiedAt).toBeNull()
       expect(source.verificationStatus).toBe('UNVERIFIED_IN_REPOSITORY')

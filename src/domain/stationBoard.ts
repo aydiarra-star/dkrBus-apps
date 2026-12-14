@@ -79,6 +79,10 @@ function segmentMinutes(line: BoardLine, index: number): number {
  * résolus sont ignorés — aucune station n'est inventée.
  */
 export function buildStationBoard(line: BoardLine, now = Date.now()): StationBoard | null {
+  // La fiche opérateur B1 annonce 21 stations en service, contre 23 dans le
+  // référentiel d'infrastructure. L'audit directionnel ne valide qu'un sens.
+  // Ne pas projeter des passages sur les 23 points ni inverser le retour.
+  if (line.network === 'brt') return null
   const resolvedStops = line.stopIds.map((stopId) => getCorridorStop(stopId))
   // TER : ne jamais supprimer silencieusement une gare inconnue du parcours,
   // car cela recollerait deux gares non adjacentes et fabriquerait un segment.

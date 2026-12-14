@@ -123,9 +123,9 @@ export const CORRIDOR_NETWORKS: Record<CorridorNetworkId, CorridorNetwork> = {
     id: 'brt',
     label: 'BRT (SunuBRT)',
     operator: 'Dakar Mobilité (CETUD)',
-    description: 'Bus à haut niveau de service Petersen ↔ Préfecture de Guédiawaye — 18,3 km, 23 stations.',
+    description: 'Bus à haut niveau de service Petersen ↔ Préfecture de Guédiawaye — 18,3 km ; 21 stations voyageurs annoncées et 23 points d’infrastructure référencés.',
     provenance:
-      'Stations : référence CETUD / sunubrt.sn (23 stations entre Petersen – Papa Gueye Fall et la Préfecture de Guédiawaye). Le projet consigne des coordonnées et identifiants de nœuds OpenStreetMap de la relation B1 (19961937/19961993, network=SunuBRT) ; leur date de vérification externe n’est pas documentée. Tracé : liaison des arrêts dans l’ordre de desserte, pas le tracé métrique des voies.',
+      'La fiche opérateur annonce 21 stations entre la Préfecture de Guédiawaye et Papa Gueye Fall. Le référentiel du projet conserve 23 points d’infrastructure issus des relations OpenStreetMap B1 (19961937/19961993, network=SunuBRT) ; ils ne constituent pas une liste de 23 arrêts voyageurs actifs. Tracé : liaison des points dans l’ordre de la relation, pas le tracé métrique des voies.',
   },
   ddd: {
     id: 'ddd',
@@ -165,16 +165,16 @@ export const TER_STOPS: readonly CorridorStop[] = [
   { id: 'ter-aibd', name: 'Aéroport de Dakar – AIBD', shortName: 'AIBD', lat: 14.67227, lon: -17.06456, order: 13, aliases: ['aibd', 'aeroport blaise diagne', 'aéroport blaise diagne', 'gare aibd'], note: 'Terminus', osmNodeId: 14160412786 },
 ]
 
-/** Référence de 23 stations BRT, Petersen – Papa Gueye Fall → Préfecture de Guédiawaye.
+/** Référentiel d'infrastructure BRT : 23 points, Petersen → Préfecture.
  *
- *  La séquence et les coordonnées sont des valeurs statiques conservées dans le
- *  dépôt ; les identifiants OSM sont consignés comme provenance de ces données,
- *  mais leur exactitude et leur date de vérification externe ne sont pas
- *  attestées ici. Les positions ne sont pas interpolées par l'application.
+ *  La fiche opérateur B1 décrit 21 stations effectivement desservies. Les deux
+ *  points qui distinguent l'infrastructure de la desserte active ne sont pas
+ *  identifiés dans la fiche publique : cette liste ne peut donc pas servir de
+ *  tableau voyageurs B1 tant que le rapprochement n'est pas résolu.
  *
- *  Deux identifiants sont commentés comme variantes de sens ou de pôle dans les
- *  données de référence : les éventuelles distances entre ces points ne sont
- *  pas utilisées pour calculer des horaires ou une position véhicule. */
+ *  La séquence et les coordonnées restent des références statiques issues
+ *  d'OSM ; elles ne certifient ni les quais actifs, ni la desserte des 23 points,
+ *  ni les temps de passage. */
 export const BRT_STOPS: readonly CorridorStop[] = [
   { id: 'brt-petersen', name: 'Petersen – Papa Gueye Fall', shortName: 'Petersen', lat: 14.6766438, lon: -17.4406354, order: 0, aliases: ['petersen', 'papa gueye fall', 'gare de petersen', 'gare routiere de petersen', 'terminal cabral', 'pem petersen'], note: 'Pôle d’échange · terminus', osmNodeId: 13376764678 },
   { id: 'brt-grande-mosquee', name: 'Grande Mosquée', lat: 14.6824846, lon: -17.4443248, order: 1, aliases: ['mosquee de dakar', 'grande mosquee'], note: undefined, osmNodeId: 13376766853 },
@@ -279,17 +279,19 @@ export const CORRIDOR_LINES: readonly CorridorLine[] = [
     shortName: 'B1',
     // La presse récente annonce « 21 stations desservies » par la B1 sans
     // nommer les arrêts écartés ; la relation OpenStreetMap B1 (network=SunuBRT)
-    // et la modélisation « omnibus » retiennent, elles, les 23 stations du
-    // corridor. Aucun arrêt n'est retiré sur une base non nommée : l'écart
+    // et la modélisation « omnibus » retiennent, elles, 23 points d’infrastructure du
+    // corridor. Aucun point n'est retiré sur une base non nommée : l'écart
     // reste signalé ici plutôt que deviné.
     longName: 'Petersen – Papa Gueye Fall ↔ Préfecture de Guédiawaye (omnibus)',
     color: MOBILITY_PALETTE.brt.core,
     stopIds: BRT_STOPS.map((stop) => stop.id),
-    headwayMin: maxOfficialHeadway(OFFICIAL_REFERENCE_FREQUENCIES.brt),
-    frequencyStatus: 'OFFICIAL_REFERENCE',
+    // Le routeur n'a pas le jour/heure de départ pour appliquer la grille
+    // BRT variable : conserver un repli prudent, explicitement estimatif.
+    headwayMin: 10,
+    frequencyStatus: 'UNKNOWN',
     frequencySource: FREQUENCY_SOURCES.brt,
-    officialFrequencies: OFFICIAL_REFERENCE_FREQUENCIES.brt,
-    serviceWindow: '06:00–21:00 · fréquence officielle de référence : 6 min',
+    officialFrequencies: [],
+    serviceWindow: '06:00–21:00 · amplitude publiée ; fréquence variable',
     speedKph: REFERENCE_COMMERCIAL_SPEED_KPH.brt,
     // Desserte annoncée du service semi-express B3 (SunuBRT, octobre 2025),
     // remise dans l’ordre de parcours Petersen → Guédiawaye.

@@ -2307,26 +2307,38 @@ function ExploreMobilityCountdowns({
   const maritimeFinished = isMaritimeServiceFinished(now)
   const allMobilityServicesFinished = maritimeFinished && MOBILITY_IDS.every((id) => {
     const network = NETWORK_REFERENCE_DATA[id]
-    const { start, end } = serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
-    return getServiceDisplayState(now, start, end).status === 'FINISHED'
+    const { start, end } = id === 'brt'
+      ? { start: network.serviceStart, end: network.serviceEnd }
+      : serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
+    return network.source.verificationStatus === 'VERIFIED_OFFICIAL'
+      && getServiceDisplayState(now, start, end).status === 'FINISHED'
   })
   return (
     <section className="network-summary-section" aria-label="État des mobilités">
       {!allMobilityServicesFinished && (
         <div className="network-summary-heading">
-          <strong>Prochains départs</strong>
+          <strong>État des services</strong>
         </div>
       )}
-      <ul className="network-summary-list" aria-label="Comptes à rebours des mobilités">
+      <ul className="network-summary-list" aria-label="État des services de mobilité">
         {MOBILITY_IDS.map((id) => {
           const network = NETWORK_REFERENCE_DATA[id]
           const referenceNetwork = id === 'ter' || id === 'brt'
-          const passage = referenceNetwork ? nextReferencePassage(network.officialFrequencies, now) : null
+          // Une cadence BRT publiée n'est pas une heure de départ : sans horaire
+          // individuel validé, ne pas fabriquer un compte à rebours depuis le headway.
+          const passage = id === 'ter' ? nextReferencePassage(network.officialFrequencies, now) : null
           const isSelected = selectedNetwork === id
           // The dot describes the network's declared window in Dakar, not a departure at a stop.
-          const { start, end } = serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
-          const { status, label } = getServiceDisplayState(now, start, end)
-          const counting = status === 'ACTIVE' && passage?.status === 'RUNNING'
+          const { start, end } = id === 'brt'
+            ? { start: network.serviceStart, end: network.serviceEnd }
+            : serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
+          // L'amplitude du réseau peut être confirmée même si aucune fréquence
+          // par ligne n'est publiée (DDD/AFTU/TATA). Ne pas confondre les deux.
+          const scheduleVerified = network.source.verificationStatus === 'VERIFIED_OFFICIAL'
+          const serviceState = scheduleVerified ? getServiceDisplayState(now, start, end) : null
+          const status = serviceState?.status ?? 'UNKNOWN'
+          const label = serviceState?.label ?? 'Horaires non vérifiés'
+          const counting = serviceState?.status === 'ACTIVE' && passage?.status === 'RUNNING'
           return (
             <li className={`network-summary-item network-item-${id} mobility-${id}${isSelected ? ' is-selected' : ''}`} key={id}>
               <button
@@ -2345,20 +2357,26 @@ function ExploreMobilityCountdowns({
                     <span className="network-summary-fullname">{network.label}</span>
                   )}
                 </span>
-                {status === 'FINISHED'
-                  ? <span className="network-summary-passage is-finished" role="status"><strong>Fin de service</strong></span>
-                  : referenceNetwork
-                    ? <ReferencePassage passage={passage} now={now} summaryStatus={status} />
-                    : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
+                {!scheduleVerified
+                  ? <span className="network-summary-passage is-unknown" role="status"><strong>Horaires à confirmer</strong></span>
+                  : status === 'FINISHED'
+                    ? <span className="network-summary-passage is-finished" role="status"><strong>Fin de service</strong></span>
+                    : id === 'brt'
+                      ? <span className="network-summary-passage" role="status"><strong>Fréquence publiée</strong></span>
+                      : id === 'ter'
+                        ? passage
+                          ? <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
+                          : <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
+                        : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
               </button>
               {isSelected && status !== 'FINISHED' && (
                 <div className="network-summary-detail">
                   {referenceNetwork
-                    ? <ReferenceStationBoard network={id} now={now} onSelectStop={onFocusNearbyStop} />
+                    ? id === 'brt'
+                      ? <p className="network-summary-loading" role="status">BRT B1 : 21 stations annoncées entre la Préfecture de Guédiawaye et Papa Gueye Fall, avec un service quotidien de 06:00 à 21:00. Fréquences publiées : 6 min du lundi au samedi ; 10 min de 06:00 à 11:00 puis 7 min de 11:00 à 21:00 le dimanche et les jours fériés. Un schéma réseau 2025 et le référentiel cartographique du projet présentent 23 points d’infrastructure sur B1 : cet écart n’est pas résolu. La liste active et les deux sens ne sont pas raccordés avec assez de certitude pour publier des passages par station.</p>
+                      : <ReferenceStationBoard network="ter" now={now} onSelectStop={onFocusNearbyStop} />
                     : <Suspense fallback={<p className="network-summary-loading" role="status">Chargement des horaires…</p>}><BusLineScheduleBoard now={now} network={id} published={busEdition} /></Suspense>}
-                  {(id === 'ter' || id === 'brt') && (
-                    <PassBiCountdownBoard network={id === 'ter' ? 'TER' : 'BRT'} now={now} />
-                  )}
+                  {id === 'ter' && <PassBiCountdownBoard network="TER" now={now} />}
                 </div>
               )}
             </li>
@@ -2480,6 +2498,9 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
   const boards = boardLinesForNetwork(network)
     .map((line) => buildStationBoard(line, now))
     .filter((board): board is StationBoard => board !== null)
+  // No empty station-board shell: a network without a fully evidenced board
+  // must not look like a published timetable with missing rows.
+  if (boards.length === 0) return null
   // Une seule amplitude déclarée par réseau : les stations la réutilisent
   // au lieu de déduire un état de service d'un horaire de passage.
   const reference = NETWORK_REFERENCE_DATA[network]
@@ -2618,10 +2639,16 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
               </header>
               <p className="network-reference-counts">{counts.join(' · ')}</p>
               <div className={`network-reference-frequency${network.frequencyStatus === 'UNKNOWN' ? ' is-unknown' : ''}`}>
-                <strong>{network.frequencyStatus === 'OFFICIAL_REFERENCE' ? network.frequencyLabel : 'Estimation'}</strong>
-                {network.frequencyStatus === 'OFFICIAL_REFERENCE'
-                  ? <span>Fréquence officielle de référence</span>
-                  : <span>{estimatedFrequencyReference(id) ?? (estimatedWaitMinutes(id, now) === null ? 'Estimation' : `${estimatedWaitMinutes(id, now)} min d’attente moyenne`)}</span>}
+                <strong>{network.source.verificationStatus !== 'VERIFIED_OFFICIAL'
+                  ? 'Non vérifiée'
+                  : network.frequencyStatus === 'OFFICIAL_REFERENCE' || network.frequencyStatus === 'SCHEDULED' ? network.frequencyLabel : 'Estimation'}</strong>
+                {network.source.verificationStatus !== 'VERIFIED_OFFICIAL'
+                  ? <span>Source officielle à vérifier</span>
+                  : network.frequencyStatus === 'OFFICIAL_REFERENCE'
+                    ? <span>Fréquence officielle de référence</span>
+                    : network.frequencyStatus === 'SCHEDULED'
+                      ? <span>Fréquence publiée par l’opérateur</span>
+                      : <span>{estimatedFrequencyReference(id) ?? (estimatedWaitMinutes(id, now) === null ? 'Estimation' : `${estimatedWaitMinutes(id, now)} min d’attente moyenne`)}</span>}
               </div>
               <p className="network-reference-service">Service {network.serviceWindow}</p>
               {network.officialFrequencies.length > 1 && (
@@ -3647,6 +3674,16 @@ function LegalSection() {
 /** Historique des mises à jour, daté et vérifiable dans l’historique Git. */
 function ChangelogSection() {
   const releases: { date: string; title: string; items: string[] }[] = [
+    {
+      date: '2026-12-13',
+      title: 'Grille BRT B1 précisée et passages par station protégés',
+      items: [
+        'BRT B1 : 21 stations annoncées entre la Préfecture de Guédiawaye et Papa Gueye Fall, avec un service quotidien de 06:00 à 21:00. Le référentiel cartographique contient 23 points : l’écart reste signalé, sans supprimer ni inventer de station.',
+        'Fréquences publiées B1 : 6 min du lundi au samedi ; le dimanche et les jours fériés, 10 min de 06:00 à 11:00 puis 7 min de 11:00 à 21:00. La divergence avec le guide voyageur général qui annonce 6 min tous les jours est conservée.',
+        'BRT : la fréquence publiée n’est pas transformée en compte à rebours d’un départ individuel. Le tableau par station reste masqué tant que les arrêts voyageurs actifs et les deux directions ne sont pas établis avec certitude.',
+        'Assistant français et copilote wolof : les périodes de fréquence sont distinguées des heures de passage et de l’information temps réel.',
+      ],
+    },
     {
       date: '2026-10-11',
       title: 'Itinéraires multimodaux comparés, réglages appliqués et assistant wolof',

@@ -553,14 +553,13 @@ describe('structure en quatre piliers', () => {
     render(<App />)
 
     expect(screen.getByRole('region', { name: 'Réseaux de référence' })).toBeTruthy()
-    // Les résumés TER/BRT gardent leurs horloges ; aucune horloge globale pour les bus.
+    // Seul le TER a un prochain passage individuel calculable ; le BRT affiche sa fréquence publiée.
     expect(document.querySelectorAll('.network-summary-dot.is-referenced')).toHaveLength(5)
-    expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(2)
-    for (const network of ['ter', 'brt']) {
-      const passage = document.querySelector(`.network-item-${network} .network-summary-passage`)
-      expect(passage?.querySelector('strong')?.textContent).toMatch(/^\d+ min$/)
-      expect(passage?.querySelector('small')).toBeNull()
-    }
+    expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(1)
+    const terPassage = document.querySelector('.network-item-ter .network-summary-passage')
+    expect(terPassage?.querySelector('strong')?.textContent).toMatch(/^\d+ min$/)
+    expect(terPassage?.querySelector('small')).toBeNull()
+    expect(document.querySelector('.network-item-brt .network-summary-passage')?.textContent).toContain('Fréquence publiée')
     // DDD et le réseau unifié AFTU / TATA invitent à choisir un arrêt, sans phase réseau inventée.
     for (const network of ['ddd','aftu_tata']) {
       const passage = document.querySelector(`.network-item-${network} .network-summary-passage`)
@@ -690,9 +689,9 @@ describe('structure en quatre piliers', () => {
     fireEvent.submit(search.closest('form')!)
 
     expect(await screen.findByText(/assistant mobilité/i)).toBeTruthy()
-    // L’assistant énumère les 23 stations officielles, dans l’ordre.
-    expect(screen.getByText(/1\. Petersen – Papa Gueye Fall/)).toBeTruthy()
-    expect(screen.getByText(/23\. Préfecture de Guédiawaye/)).toBeTruthy()
+    // L’assistant distingue les 21 stations annoncées par l’opérateur des 23 points de référence.
+    expect(screen.getByText(/21 stations/)).toBeTruthy()
+    expect(screen.getByText(/23 points d’infrastructure/)).toBeTruthy()
 expect(screen.getByRole('button', { name: /rechercher mon itinéraire/i })).toBeTruthy()
 expect(screen.queryByRole('search')).toBeNull()
   })
@@ -1189,33 +1188,25 @@ describe('governance console', () => {
 })
 
 describe('décomptes dynamiques de l’Explorer', () => {
-  it('fait descendre en temps réel le décompte des réseaux de référence', async () => {
+  it('fait descendre le décompte TER sans transformer la fréquence BRT en heure de passage', async () => {
     vi.useFakeTimers()
-    // Jeudi 8 octobre 2026, 12:00 UTC : BRT toutes les 6 min, tronc commun TER toutes les 8 min.
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
-
-    // Seuls les deux résumés TER/BRT ont un créneau réseau.
-    expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(2)
+    expect(document.querySelectorAll('.network-summary-dot.is-counting')).toHaveLength(1)
+    expect(document.querySelector('.network-item-brt .network-summary-passage')?.textContent).toContain('Fréquence publiée')
+    fireEvent.click(document.querySelector('.network-item-brt .network-summary-header')!)
+    expect(document.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('6 min du lundi au samedi')
+    expect(document.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('10 min de 06:00 à 11:00')
     const readMinutes = (network: string) => {
       const value = document.querySelector(`.network-item-${network} .network-summary-passage strong`)?.textContent ?? ''
       expect(value).toMatch(/^\d+ min$/)
       return Number(value.match(/^(\d+) min$/)?.[1] ?? NaN)
     }
-    const brtBefore = readMinutes('brt')
     const terBefore = readMinutes('ter')
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(61_000)
-    })
-
-    // Le temps a passé : les deux comptes à rebours diminuent, sans rechargement.
-    for (const [network, before] of [['brt', brtBefore], ['ter', terBefore]] as const) {
-      const after = readMinutes(network)
-      if (before !== null && after !== null) expect(after).toBeLessThan(before)
-      else expect(after === null || before === null).toBe(true)
-    }
+    await act(async () => { await vi.advanceTimersByTimeAsync(61_000) })
+    expect(readMinutes('ter')).toBeLessThan(terBefore)
+    expect(document.querySelector('.network-item-brt .network-summary-passage')?.textContent).toContain('Fréquence publiée')
   })
 
   it('keeps the AFTU/TATA summary active until its 22:50 display cap', () => {
@@ -1338,12 +1329,13 @@ describe('décomptes dynamiques de l’Explorer', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
 
-    // Pas d’horloge pour une moyenne de réseau bus. Les lignes avec grille restent vertes.
-    for (const network of ['ter', 'brt'] as const) {
-      const passage = container.querySelector(`.network-item-${network} .network-summary-passage`)
-      expect(passage?.textContent).toMatch(/\d+ min/)
-      expect(passage?.querySelector('.station-board-double-apostrophe')).not.toBeNull()
-    }
+    // Seul le TER dispose ici d'une grille de départs individuels.
+    const terPassage = container.querySelector('.network-item-ter .network-summary-passage')
+    expect(terPassage?.textContent).toMatch(/\d+ min/)
+    expect(terPassage?.querySelector('.station-board-double-apostrophe')).not.toBeNull()
+    const brtPassage = container.querySelector('.network-item-brt .network-summary-passage')
+    expect(brtPassage?.textContent).toContain('Fréquence publiée')
+    expect(brtPassage?.querySelector('.station-board-double-apostrophe')).toBeNull()
 
     // Les tableaux par station / par ligne : chaque créneau qui décompte affiche
     // les deux arcs, y compris en dépliant DDD et AFTU / TATA.
@@ -1383,9 +1375,14 @@ describe('décomptes dynamiques de l’Explorer', () => {
       // timetable just expanded (hundreds of unrelated interactive rows).
       const button = legend.getByRole('button', { name: `Afficher les horaires et arrêts ${label}` })
       fireEvent.click(button)
-      if (network === 'ddd' || network === 'aftu_tata') await settleLazyScheduleBoard(); expect(container.querySelector(`.network-item-${network} .network-summary-detail .station-board`)).not.toBeNull()
+      if (network === 'ddd' || network === 'aftu_tata') await settleLazyScheduleBoard()
       expect(container.querySelector(`.network-item-${network}`)?.className).toContain('is-selected')
-      expect(container.querySelector(`.network-item-${network} .network-summary-detail .station-board`)).not.toBeNull()
+      if (network === 'brt') {
+        expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('21 stations')
+        expect(container.querySelector('.network-item-brt .network-summary-detail .station-board')).toBeNull()
+      } else {
+        expect(container.querySelector(`.network-item-${network} .network-summary-detail .station-board`)).not.toBeNull()
+      }
       fireEvent.click(button)
       expect(button.getAttribute('aria-pressed')).toBe('false')
     }
@@ -1534,10 +1531,10 @@ describe('décomptes dynamiques de l’Explorer', () => {
     vi.useRealTimers()
   })
 
-  it.each(['ter', 'brt'] as const)('écrit « Reprise dans N min » dans le <strong> %s dans la dernière heure avant l’ouverture', async (network) => {
+  it('écrit « Reprise dans N min » pour le TER dans la dernière heure avant l’ouverture', async () => {
+    const network = 'ter' as const
     vi.useFakeTimers()
-    // 05:30 à Dakar : BRT ouvre à 06:00 (reprise dans 30 min) ; le TER du
-    // dimanche ouvre à 06:17 (reprise dans 47 min). Les deux sont UPCOMING.
+    // 05:30 à Dakar : le TER du dimanche ouvre à 06:17 (reprise dans 47 min).
     vi.setSystemTime(new Date('2026-11-22T05:30:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
@@ -1555,24 +1552,25 @@ describe('décomptes dynamiques de l’Explorer', () => {
     vi.useRealTimers()
   })
 
-  it('garde le décompte habituel en service actif, TER et BRT', async () => {
+  it('garde les décomptes de station TER et ne fabrique pas de tableau BRT', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
 
-    for (const network of ['ter', 'brt'] as const) {
-      fireEvent.click(container.querySelector(`.network-item-${network} .network-summary-header`)!)
-      await settleLazyScheduleBoard(); expect(container.querySelector('.station-board')).not.toBeNull()
-      const board = container.querySelector('.station-board') as HTMLElement
-      const countdowns = [...board.querySelectorAll('.station-board-passage strong')]
-        .filter((strong) => /^\d+ min$/.test(strong.textContent ?? ''))
-      expect(countdowns.length).toBeGreaterThan(0)
-      for (const strong of countdowns) {
-        expect(strong.querySelector('.station-board-double-apostrophe')).not.toBeNull()
-      }
-      fireEvent.click(container.querySelector(`.network-item-${network} .network-summary-header`)!)
-    }
+    fireEvent.click(container.querySelector('.network-item-ter .network-summary-header')!)
+    await settleLazyScheduleBoard()
+    const board = container.querySelector('.station-board') as HTMLElement
+    expect(board).not.toBeNull()
+    const countdowns = [...board.querySelectorAll('.station-board-passage strong')]
+      .filter((strong) => /^\d+ min$/.test(strong.textContent ?? ''))
+    expect(countdowns.length).toBeGreaterThan(0)
+    for (const strong of countdowns) expect(strong.querySelector('.station-board-double-apostrophe')).not.toBeNull()
+    fireEvent.click(container.querySelector('.network-item-ter .network-summary-header')!)
+
+    fireEvent.click(container.querySelector('.network-item-brt .network-summary-header')!)
+    expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('21 stations')
+    expect(container.querySelector('.network-item-brt .station-board')).toBeNull()
     vi.useRealTimers()
   })
 
@@ -1673,26 +1671,15 @@ describe('décomptes dynamiques de l’Explorer', () => {
     vi.useRealTimers()
   })
 
-  it('affiche les 23 stations du BRT dans les deux sens, de Petersen à Guédiawaye', () => {
+  it('n’affiche pas de tableau BRT tant que les deux sens et les arrêts B1 ne sont pas validés', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
 
     fireEvent.click(container.querySelector('.network-item-brt .network-summary-header')!)
-
-    const board = container.querySelector('.station-board') as HTMLElement
-    expect(board).toBeTruthy()
-    expect(board.querySelectorAll('.station-direction-outbound .station-board-row')).toHaveLength(23)
-    expect(board.querySelectorAll('.station-direction-inbound .station-board-row')).toHaveLength(23)
-    expect(board.querySelector('.station-direction-outbound .station-direction-route')!.textContent).toBe('Petersen ➔ Guédiawaye')
-    expect(board.querySelector('.station-direction-inbound .station-direction-route')!.textContent).toBe('Guédiawaye ➔ Petersen')
-
-    // Une station intermédiaire (près de Colobane) : deux créneaux au format du résumé.
-    const placeNation = [...board.querySelectorAll('.station-direction-outbound .station-board-row')].find((row) => row.textContent!.includes('Place de la Nation'))!
-    expect(placeNation.querySelectorAll('.station-board-passage:not(.is-undeclared)')).toHaveLength(1)
-    expect(placeNation.textContent).toMatch(/1 min/)
-    expect(placeNation.querySelector('.station-board-passage small')).toBeNull()
+    expect(container.querySelector('.network-item-brt .network-summary-detail')?.textContent).toContain('21 stations')
+    expect(container.querySelector('.network-item-brt .station-board')).toBeNull()
     vi.useRealTimers()
   })
 
@@ -2248,7 +2235,7 @@ fireEvent.change(input, { target: { value: 'Trajet de Petersen à Rufisque' } })
     fireEvent.submit(input.closest('form')!)
     const panel = screen.getByRole('region', { name: /assistant mobilité/i })
     const log = within(panel).getByRole('log')
-    expect(await within(log).findByText(/fréquence officielle de référence du BRT/i)).toBeTruthy()
+    expect(await within(log).findByText(/fréquences publiées de la ligne B1/i)).toBeTruthy()
     expect(within(log).queryByText(/aucune heure de prochain passage fiable/i)).toBeTruthy()
   })
 

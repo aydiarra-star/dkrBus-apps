@@ -1,4 +1,5 @@
 import { answerMobilityKnowledge } from './mobilityKnowledge'
+import { OFFICIAL_REFERENCE_FREQUENCIES } from './frequencies'
 import { publicPassengerText } from './publicText'
 /**
  * Copilote de mobilité : interprétation des questions libres, récupération
@@ -571,6 +572,13 @@ function wolofIntentReply(question: string, context: AssistantContext, memory: C
       return { text: `${woFareGrid()}\n${woHonestLimit()}`, language: 'wo' }
     case 'frequency': {
       const target = network ?? 'ter'
+      if (target === 'brt') {
+        const [weekday, sundayMorning, sundayAfternoon] = OFFICIAL_REFERENCE_FREQUENCIES.brt
+        return {
+          text: `BRT B1 bi am na 21 stations ci Guédiawaye ak Petersen, 06:00–21:00. Fréquence bi : ${weekday.headwayMinutes} minit lundi ba samedi ; dimanche ak jours fériés, ${sundayMorning.headwayMinutes} minit 06:00–11:00, topp ${sundayAfternoon.headwayMinutes} minit 11:00–21:00. Loolu fréquence publiée la, du heure de passage bu prochain bus, du temps réel.`,
+          language: 'wo',
+        }
+      }
       const line = CORRIDOR_LINES.find((candidate) => candidate.network === (target as CorridorNetworkId))
       if (!line) return { text: `Fréquence : ${target.toUpperCase()} amul ci référaas bi.`, language: 'wo' }
       const headway = headwayForLine(line)

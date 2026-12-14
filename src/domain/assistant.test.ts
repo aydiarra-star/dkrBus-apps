@@ -4,11 +4,13 @@ import { answerAssistant, extractJourneyRequest, getAssistantCountdownMinutes, t
 const CONTEXT: AssistantContext = { publishedAvailable: false, adminOnline: true }
 
 describe('assistant mobilité', () => {
-  it('maîtrise les 23 stations BRT et les 14 gares TER', () => {
+  it('distingue les 21 stations BRT annoncées des 23 points d’infrastructure et des 14 gares TER', () => {
     const brt = answerAssistant('Quelles sont les stations du BRT ?', CONTEXT)
-    expect(brt).toContain('23')
+    expect(brt).toContain('21')
     expect(brt).toContain('Préfecture de Guédiawaye')
-    expect(brt).toContain('Petersen')
+    expect(brt).toContain('Papa Gueye Fall')
+    expect(brt).toContain('23 points d’infrastructure')
+    expect(brt).not.toContain('23 arrêts déclarés')
     const ter = answerAssistant('liste des gares TER', CONTEXT)
     expect(ter).toContain('14')
     expect(ter).toContain('Aéroport de Dakar – AIBD')
@@ -22,7 +24,7 @@ describe('assistant mobilité', () => {
     expect(answer).toMatch(/6 min|toutes les 6/)
     expect(answer).toContain('aucune heure de prochain passage fiable')
     expect(answer).toContain('fréquence seule ne permet pas de déduire')
-    expect(answer).toContain('vérification en ligne non documentée')
+    expect(answer).toMatch(/[Vv]érifiée le 13\/12\/2026/)
     expect(answer).not.toMatch(/\bdans \d+ min\b/)
   })
 
@@ -153,9 +155,10 @@ describe('point d’embarquement demandé au guichet', () => {
   it('répond où monter un réseau avec les arrêts déclarés et la cadence publiée', () => {
     const answer = answerAssistant('Où prendre le BRT ?', CONTEXT)
     expect(answer).toMatch(/Où embarquer/)
-    expect(answer).toMatch(/23 arrêts déclarés/)
+    expect(answer).toMatch(/23 points d’infrastructure référencés/)
+    expect(answer).not.toMatch(/23 arrêts déclarés/)
     expect(answer).toContain('Petersen')
-    expect(answer).toContain('6 minutes')
+    expect(answer).toContain('6 min')
     expect(answer).toMatch(/Vérifiez le service auprès des opérateurs/)
     // Aucun emplacement physique n'est inventé : ni quai numéroté, ni voie.
     expect(answer).not.toMatch(/quai \d|voie \d/)
@@ -183,7 +186,9 @@ describe('point d’embarquement demandé au guichet', () => {
   it('ne confond pas « quand prendre » et « où prendre »', () => {
     const when = answerAssistant('Quand prendre le BRT ?', CONTEXT)
     expect(when).not.toMatch(/Où embarquer/)
-    expect(when).toMatch(/fréquence officielle de référence de 6 minutes/)
+    expect(when).toContain('6 min')
+    expect(when).toContain('10 min')
+    expect(when).toContain('7 min')
   })
 })
 
@@ -204,7 +209,9 @@ describe('questions d’exemple du cahier des charges', () => {
     const answer = answerAssistant('Où prendre le BRT ?', API)
     expect(answer).toMatch(/Où embarquer/)
     expect(answer).toContain('BRT')
-    expect(answer).toMatch(/fréquence officielle de référence de 6 minutes/)
+    expect(answer).toContain('6 min')
+    expect(answer).toContain('10 min')
+    expect(answer).toContain('7 min')
   })
 
   it('énumère ce que l’on peut faire à Petersen plutôt que d’inventer une correspondance', () => {

@@ -124,9 +124,9 @@ try {
         else {assert.equal(await row('ref:ter-colobane').locator('[data-peer="ddd-colobane"]').count(),0); assert.ok(!ids.includes('ddd-arcgis-stop-6-urban-1-oid4')); assert.equal(await marker('DDD — Essai 4 · ligne 6').count(),1)}
         await close(); assert.deepEqual(collisions(await readPins()),[])
       }
-      // Detailed audit, on both a phone and a desktop: use the 37 actual board
-      // buttons to recenter. Independent Web Mercator projection checks the
-      // map's final position, rather than assuming that the UI finished a flyTo.
+      // Detailed audit, on both a phone and a desktop: use the 14 published TER
+      // station-board buttons to recenter. BRT's 23 infrastructure points remain
+      // map targets, but its station board is withheld pending complete directions.
       if (width===393 || width===1366) {
         // The station board is intentionally hidden after service closure.
         // Freeze the browser clock at midday so this interaction audit remains
@@ -150,7 +150,7 @@ try {
         const project = p => [p.lon/360*2**23,-Math.asinh(Math.tan(p.lat*Math.PI/180))/(2*Math.PI)*2**23] // Leaflet zoom 15
         const airport=project(ref('ter-aibd')), airportTitle=`TER — ${ref('ter-aibd').name}`
         let audited=0, nearby=0
-        for (const mode of ['ter','brt']) {
+        for (const mode of ['ter']) {
           await tap(page.getByRole('button',{name:`Voir le réseau ${mode.toUpperCase()}`,exact:true}))
           const board=page.locator('.station-board')
           for (const hub of stops.filter(s=>s.id.startsWith(mode+'-'))) {
@@ -186,7 +186,9 @@ try {
             assert.deepEqual([...needed],[],`${width} px · ${hub.name} et voisins à l'échelle du quartier`); audited++; nearby+=neighbors.length
           }
         }
-        assert.equal(audited,37); console.log(`${width} px · zoom 15 : ${audited} recentrages sur les coordonnées du référentiel, ${nearby} voisins du fonds local à ≤ 300 m ouverts sur la carte`)
+        await tap(page.getByRole('button',{name:'Voir le réseau BRT',exact:true}))
+        assert.equal(await page.locator('.station-board').count(),0,'Le tableau BRT par station reste masqué tant que les deux directions ne sont pas établies')
+        assert.equal(audited,14); console.log(`${width} px · zoom 15 : ${audited} recentrages TER contrôlés ; tableau BRT masqué, 23 points d’infrastructure conservés sur la carte ; ${nearby} voisins du fonds local à ≤ 300 m ouverts sur la carte`)
       }
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false); assert.deepEqual(errors,[])
       console.log(`${width} × ${height} · ${theme} · ${initial.length} cibles régionales, ${owners.size} identités dont 14 TER / 23 BRT, ${peers.length} extrémités déclarées, 0 recouvrement ; filtres, clavier et sélection au zoom maximal OK`)

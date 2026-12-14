@@ -63,7 +63,7 @@ describe('PassageArcs', () => {
       const header = item.querySelector('.network-summary-header')!
       const summaryPassage = header.querySelector('.network-summary-passage strong')!
       const summaryIcon = summaryPassage.querySelector('svg.station-board-double-apostrophe')
-      if (network === 'ter' || network === 'brt') {
+      if (network === 'ter') {
         expect(summaryPassage.textContent).toMatch(/[1-9]\d* min/)
         expect(summaryIcon?.outerHTML).toBe(expectedSvgHtml)
       } else {
@@ -75,6 +75,12 @@ describe('PassageArcs', () => {
 
       fireEvent.click(header)
       await act(async () => { await vi.dynamicImportSettled() })
+      if (network === 'brt') {
+        expect(item.querySelector('.station-board')).toBeNull()
+        expect(item.querySelector('.network-summary-detail')?.textContent).toContain('21 stations')
+        fireEvent.click(header)
+        continue
+      }
       expect(item.querySelector('.station-board')).not.toBeNull()
       const board = item.querySelector('.station-board') as HTMLElement
       expect(board).toBeTruthy()

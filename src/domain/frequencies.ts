@@ -101,9 +101,9 @@ const AFTU_SERVICE_SOURCE: FrequencySource = {
 export const FREQUENCY_SOURCES: Readonly<Record<'brt' | 'ter' | 'terPhase2' | 'cetud', FrequencySource>> = {
   brt: {
     authority: 'CETUD',
-    sourceUrl: 'https://www.sunubrt.sn',
-    verifiedAt: NO_VERIFIED_DATE,
-    verificationStatus: 'UNVERIFIED_IN_REPOSITORY',
+    sourceUrl: 'https://www.sunubrt.sn/brt-1-omnibus/',
+    verifiedAt: '2026-12-13',
+    verificationStatus: 'VERIFIED_OFFICIAL',
   },
   ter: {
     authority: 'TER_DAKAR',
@@ -126,22 +126,50 @@ export const FREQUENCY_SOURCES: Readonly<Record<'brt' | 'ter' | 'terPhase2' | 'c
   },
 }
 
-const ALL_DAYS: readonly ServiceDay[] = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
 const WEEKDAYS_AND_SATURDAY: readonly ServiceDay[] = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
 const SUNDAY: readonly ServiceDay[] = ['SUN']
 
 export const OFFICIAL_REFERENCE_FREQUENCIES: Readonly<Record<'brt' | 'ter', readonly OfficialFrequency[]>> = {
+  // La fiche détaillée B1 confirme 6 min lun.–sam. et 10/7 min dimanches/fériés.
+  // Le guide général annonce 6 min/jour : la divergence dominicale reste tracée.
   brt: [
     {
-      status: 'OFFICIAL_REFERENCE',
+      status: 'SCHEDULED',
       headwayMinutes: 6,
       serviceStart: '06:00',
       serviceEnd: '21:00',
-      days: ALL_DAYS,
+      days: WEEKDAYS_AND_SATURDAY,
+      excludesPublicHolidays: true,
       source: FREQUENCY_SOURCES.brt,
-      operator: 'CETUD / Dakar Mobilité (SunuBRT)',
-      scope: 'B1 · Guédiawaye ↔ Petersen · 23 stations',
+      operator: 'Dakar Mobilité / SunuBRT',
+      scope: 'B1 · Guédiawaye ↔ Petersen · lundi au samedi',
       label: 'Toutes les 6 minutes',
+      validityPeriod: NO_CALENDAR_VALIDITY,
+    },
+    {
+      status: 'SCHEDULED',
+      headwayMinutes: 10,
+      serviceStart: '06:00',
+      serviceEnd: '11:00',
+      days: SUNDAY,
+      appliesToPublicHolidays: true,
+      source: FREQUENCY_SOURCES.brt,
+      operator: 'Dakar Mobilité / SunuBRT',
+      scope: 'B1 · dimanche et jours fériés · matin',
+      label: 'Toutes les 10 minutes',
+      validityPeriod: NO_CALENDAR_VALIDITY,
+    },
+    {
+      status: 'SCHEDULED',
+      headwayMinutes: 7,
+      serviceStart: '11:00',
+      serviceEnd: '21:00',
+      days: SUNDAY,
+      appliesToPublicHolidays: true,
+      source: FREQUENCY_SOURCES.brt,
+      operator: 'Dakar Mobilité / SunuBRT',
+      scope: 'B1 · dimanche et jours fériés · après-midi',
+      label: 'Toutes les 7 minutes',
       validityPeriod: NO_CALENDAR_VALIDITY,
     },
   ],
@@ -218,16 +246,16 @@ export const NETWORK_REFERENCE_DATA: Readonly<Record<ReferenceNetworkId, Network
     label: 'BRT',
     shortName: 'BRT',
     operator: 'Dakar Mobilité / SunuBRT',
-    coverage: 'B1 · Guédiawaye ↔ Petersen',
+    coverage: 'B1 · Guédiawaye ↔ Petersen · 21 stations desservies',
     lineCount: 1,
-    stationCount: 23,
+    stationCount: 21,
     vehicleCount: null,
     gieCount: null,
     serviceStart: '06:00',
     serviceEnd: '21:00',
     serviceWindow: '06:00–21:00 · tous les jours',
-    frequencyStatus: 'OFFICIAL_REFERENCE',
-    frequencyLabel: '6 min',
+    frequencyStatus: 'SCHEDULED',
+    frequencyLabel: '6 min lun.–sam. · 10 min (06–11) / 7 min (11–21) dimanches et jours fériés',
     officialFrequencies: OFFICIAL_REFERENCE_FREQUENCIES.brt,
     sourceAuthority: 'CETUD',
     source: FREQUENCY_SOURCES.brt,
