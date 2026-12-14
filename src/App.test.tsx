@@ -1819,7 +1819,13 @@ describe('barre de recherche du Trajet', () => {
     expect(history.textContent).not.toContain('Destination impossible')
   })
 
-  it('ne persiste ni favoris ni historique lorsque la préférence de confidentialité est désactivée', () => {
+  it('efface les lieux déjà enregistrés et ne persiste rien lorsque la confidentialité est désactivée', () => {
+    window.localStorage.setItem('dakar-bus:route-favorites', JSON.stringify([
+      { id: 'old-favorite', point: { lat: 14.7, lng: -17.45, label: 'Ancien favori' }, savedAt: 1 },
+    ]))
+    window.localStorage.setItem('dakar-bus:route-history', JSON.stringify([
+      { id: 'old-history', origin: { lat: 14.7, lng: -17.45, label: 'Ancien départ' }, destination: { lat: 14.71, lng: -17.44, label: 'Ancienne arrivée' }, searchedAt: 1 },
+    ]))
     updatePreferences('privacy', { keepPlaceHistory: false })
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
@@ -1832,6 +1838,7 @@ describe('barre de recherche du Trajet', () => {
 
     expect(window.localStorage.getItem('dakar-bus:route-favorites')).toBeNull()
     expect(window.localStorage.getItem('dakar-bus:route-history')).toBeNull()
+    expect(screen.getByRole('region', { name: /favoris d’itinéraire/i }).textContent).not.toContain('Ancien favori')
     expect(screen.getByRole('region', { name: /historique des itinéraires/i }).textContent).toContain('Historique désactivé')
   })
   it('couvre toutes les mobilités et tous les arrêts déclarés de Dakar', () => {
