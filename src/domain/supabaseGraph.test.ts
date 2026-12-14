@@ -64,6 +64,17 @@ async function expectInvalidGraph(mutator: (payload: Record<string, unknown>) =>
   expect(result.graph).toBeUndefined()
 }
 
+async function expectCandidateGraph(mutator: (payload: Record<string, unknown>) => void, issue: string) {
+  const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+    const payload = graphFor(network) as unknown as Record<string, unknown>
+    if (network === 'ddd') mutator(payload)
+    return payload
+  }))
+  expect(result.ok).toBe(true)
+  expect(result.graph).toBeDefined()
+  expect(result.candidateLines?.some((line) => line.network === 'ddd' && line.note?.includes(issue))).toBe(true)
+}
+
 describe('remote mobility graph validation', () => {
   it('refuses a partial refresh instead of replacing the complete cache', async () => {
     const result = await refreshSupabaseGraph(
@@ -159,26 +170,26 @@ describe('remote mobility graph validation', () => {
     })
   })
 
-  it('rejects ordered stops with missing stop identities or non-integer ranks', async () => {
-    await expectInvalidGraph((payload) => {
+  it('keeps unknown ordered stop references as incomplete candidates but rejects non-integer ranks', async () => {
+    await expectCandidateGraph((payload) => {
       const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
       stops[0].stop_id = 'missing-stop'
-    })
+    }, 'unknown_stop_reference')
     await expectInvalidGraph((payload) => {
       const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
       stops[0].stop_sequence = 1.5
     })
   })
 
-  it('rejects duplicate identifiers and duplicate sequence ranks within a direction', async () => {
+  it('rejects duplicate identifiers but retains duplicate sequence ranks as isolated candidates', async () => {
     await expectInvalidGraph((payload) => {
       const lines = payload.lines as Array<Record<string, unknown>>
       lines.push({ ...lines[0] })
     })
-    await expectInvalidGraph((payload) => {
+    await expectCandidateGraph((payload) => {
       const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
       stops[1].stop_sequence = stops[0].stop_sequence
-    })
+    }, 'duplicate_sequence')
   })
 
   it('rejects service patterns and transfers with orphaned references', async () => {
@@ -192,7 +203,7 @@ describe('remote mobility graph validation', () => {
     })
   })
 
-  it('rejects orphaned stop memberships, source references and mismatched nested stops', async () => {
+  it('rejects orphaned memberships and source references but isolates nested stop identity mismatches', async () => {
     await expectInvalidGraph((payload) => {
       const memberships = payload.stop_network_memberships as Array<Record<string, unknown>>
       memberships.push({ stop_id: 'missing-stop', network_codes: [], line_codes: [], direction_codes: [] })
@@ -201,10 +212,10 @@ describe('remote mobility graph validation', () => {
       const lines = payload.lines as Array<Record<string, unknown>>
       lines[0].source_id = 'missing-source'
     })
-    await expectInvalidGraph((payload) => {
+    await expectCandidateGraph((payload) => {
       const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
       stops[0].stop = { id: 'different-stop', canonical_name: 'Origin' }
-    })
+    }, 'nested_stop_identity_mismatch')
   })
 
 
