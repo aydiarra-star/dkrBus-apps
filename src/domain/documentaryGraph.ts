@@ -44,7 +44,10 @@ export function documentaryDirections(
       const independentlyDocumented = direction.direction_method === 'source_documented'
         && !/reverse|derived/i.test(direction.direction_method ?? '')
         && !/reverse|derived/i.test(direction.direction_code)
+      const rankCounts = new Map<number, number>()
+      for (const row of ordered) rankCounts.set(row.stop_sequence, (rankCounts.get(row.stop_sequence) ?? 0) + 1)
       const resolved = ordered.map((row) => {
+        if (rankCounts.get(row.stop_sequence) !== 1) return null
         if (!row.stop_id || (row.stop && row.stop.id !== row.stop_id)) return null
         const name = row.stop?.canonical_name ?? references.get(row.stop_id)
         return typeof name === 'string' && name.trim()
