@@ -4735,3 +4735,17 @@ button:disabled { cursor: not-allowed; }
   .route-history-list li > button { align-items: flex-start; flex-direction: column; gap: 5px; }
   .route-history-pair { width: 100%; }
 }
+
+.app-shell.theme-dark .route-search-launcher,
+.app-shell.theme-dark .route-history-list li > button { border-color: var(--line); background: var(--surface-card); color: var(--text); }
+.app-shell.theme-dark .route-search-launcher-copy strong,
+.app-shell.theme-dark .route-search-expanded-head h2,
+.app-shell.theme-dark .route-saved-heading > strong { color: var(--text); }
+.app-shell.theme-dark .route-search-launcher-copy small,
+.app-shell.theme-dark .route-saved-heading > span,
+.app-shell.theme-dark .route-saved-empty,
+.app-shell.theme-dark .route-history-list small { color: var(--muted); }
+.app-shell.theme-dark .route-search-launcher-icon { background: var(--green-100); color: var(--green-900); }
+.app-shell.theme-dark .route-pin-actions button,
+.app-shell.theme-dark .route-favorite-chip { border-color: var(--line); background: var(--surface-sunken); color: var(--text); }
+.app-shell.theme-dark .route-history-section { border-color: var(--line); }
