@@ -80,7 +80,7 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
     // Keep an ambiguous stop call inside the snapshot so the direction
     // validator can quarantine that call and preserve the other known segments.
     // It must not invalidate every network or every other direction.
-    if (typeof stop.stop_id !== 'string' || stop.stop_id === '') return false
+    if (stop.stop_id != null && typeof stop.stop_id !== 'string') return false
     if (!Number.isInteger(stop.stop_sequence) || (stop.stop_sequence as number) < 1) return false
     // Duplicate ranks are ambiguous direction evidence, not a broken
     // network snapshot. documentaryDirections quarantines every call at
