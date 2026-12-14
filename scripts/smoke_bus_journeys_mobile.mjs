@@ -60,7 +60,7 @@ for (const theme of ['light','dark']) {
     // A delayed GPS callback updates the selected departure in the expanded
     // planner; it must not trigger an unrelated journey request.
     await page.evaluate(()=>Object.defineProperty(navigator.geolocation,'getCurrentPosition',{configurable:true,value: success=>{
-      window.releaseOrigin=()=>success({coords:{latitude:14.6890347,longitude:-17.4577499,accuracy:5})
+      window.releaseOrigin=()=>success({coords:{latitude:14.6890347,longitude:-17.4577499,accuracy:5}})
     }}))
     const tripsBeforeLocation=apiTrips.length
     await page.getByRole('button',{name:'Utiliser ma position comme départ'}).click()
