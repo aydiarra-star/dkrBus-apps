@@ -11,6 +11,8 @@ describe('contexte de conversation', () => {
     expect(detectFollowUp('Et en sens inverse ?')).toBe('reverse')
     expect(detectFollowUp('pour le retour')).toBe('reverse')
     expect(detectFollowUp('et pour rentrer ?')).toBe('reverse')
+    expect(detectFollowUp('Répète')).toBe('again')
+    expect(detectFollowUp('Répète !')).toBe('again')
     expect(detectFollowUp('Pourquoi ce trajet ?')).toBe('why')
     expect(detectFollowUp('Où dois-je descendre ?')).toBe('alight')
     expect(detectFollowUp('Qu’est-ce qui est confirmé ?')).toBe('confirmed')
