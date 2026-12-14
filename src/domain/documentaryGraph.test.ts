@@ -69,18 +69,18 @@ describe('documentary direction sequence gate', () => {
   it('rejects a rank gap instead of joining the stops around it', () => {
     const graph = graphFor()
     graph.ordered_line_stops[1].stop_sequence = 4
-    expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({ valid: false, stops: ['Dakar', 'Colobane', 'Rufisque'], segments: [['Dakar'], ['Rufisque', 'Colobane']], issues: ['sequence_gap'] })
+    expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({ valid: false, stops: ['Dakar', 'Colobane', 'Rufisque'], segments: [{ stops: ['Dakar'], stopIds: ['ddd-stop-1'], firstSequence: 1, lastSequence: 1 }, { stops: ['Rufisque', 'Colobane'], stopIds: ['ddd-stop-3', 'ddd-stop-2'], firstSequence: 3, lastSequence: 4 }], issues: ['sequence_gap'] })
   })
 
   it('rejects a missing stop name and a mismatched nested stop identity', () => {
     const missing = graphFor()
     missing.ordered_line_stops[1].stop = null
     missing.reference_stops = missing.reference_stops.filter((stop) => stop.id !== 'ddd-stop-2')
-    expect(documentaryDirections(missing, 'ddd-line')[0]).toMatchObject({ valid: false, stops: ['Dakar', 'Rufisque'], segments: [['Dakar'], ['Rufisque']], issues: ['missing_stop_label'] })
+    expect(documentaryDirections(missing, 'ddd-line')[0]).toMatchObject({ valid: false, stops: ['Dakar', 'Rufisque'], segments: [{ stops: ['Dakar'], stopIds: ['ddd-stop-1'], firstSequence: 1, lastSequence: 1 }, { stops: ['Rufisque'], stopIds: ['ddd-stop-3'], firstSequence: 3, lastSequence: 3 }], issues: ['missing_stop_label'] })
 
     const mismatched = graphFor()
     mismatched.ordered_line_stops[1].stop!.id = 'another-stop'
-    expect(documentaryDirections(mismatched, 'ddd-line')[0]).toMatchObject({ valid: false, stops: ['Dakar', 'Colobane', 'Rufisque'], segments: [['Dakar', 'Colobane', 'Rufisque']], issues: ['nested_stop_identity_mismatch'] })
+    expect(documentaryDirections(mismatched, 'ddd-line')[0]).toMatchObject({ valid: false, stops: ['Dakar', 'Colobane', 'Rufisque'], segments: [{ stops: ['Dakar', 'Colobane', 'Rufisque'], stopIds: ['ddd-stop-1', 'ddd-stop-2', 'ddd-stop-3'], firstSequence: 1, lastSequence: 3 }], issues: ['nested_stop_identity_mismatch'] })
   })
 
   it('keeps a candidate line discoverable when its sequence is incomplete', async () => {
@@ -139,7 +139,7 @@ describe('documentary direction sequence gate', () => {
     expect(documentaryDirections(graph, 'ddd-line')[0]).toMatchObject({
       valid: false,
       issues: ['duplicate_sequence'],
-      segments: [['Dakar'], ['Colobane'], ['Gueule Tapée'], ['Rufisque']],
+      segments: [{ stops: ['Dakar'], stopIds: ['ddd-stop-1'], firstSequence: 1, lastSequence: 1 }, { stops: ['Colobane'], stopIds: ['ddd-stop-2'], firstSequence: 2, lastSequence: 2 }, { stops: ['Gueule Tapée'], stopIds: ['ddd-stop-extra'], firstSequence: 2, lastSequence: 2 }, { stops: ['Rufisque'], stopIds: ['ddd-stop-3'], firstSequence: 3, lastSequence: 3 }],
     })
   })
 
