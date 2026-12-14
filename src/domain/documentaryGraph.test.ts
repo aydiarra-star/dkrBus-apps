@@ -284,7 +284,7 @@ describe('documentary direction sequence gate', () => {
     })
     complete.transfers.push(
       { id: 'rejected-transfer', from_stop_id: 'ddd-stop-1', to_stop_id: 'ddd-stop-2', walking_distance_m: 1, status: 'rejected', label: 'Transfert rejeté' },
-      { id: 'candidate-transfer', from_stop_id: 'ddd-stop-1', to_stop_id: 'ddd-stop-2', walking_distance_m: 250, status: 'candidate', label: 'Transfert candidat' },
+      { id: 'candidate-transfer', from_stop_id: 'ddd-stop-1', to_stop_id: 'ddd-stop-2', walking_distance_m: 250, status: 'candidate', label: '   ' },
     )
     setRemoteCandidateLines([candidate])
     setRemoteMobilityGraph(complete)
@@ -294,12 +294,18 @@ describe('documentary direction sequence gate', () => {
     const frequencyReply = answerMobilityKnowledge('fréquence DDD 999')?.text ?? ''
     expect(frequencyReply).not.toContain('1–1 min')
     const transferReply = answerMobilityKnowledge('correspondance DDD 999')?.text ?? ''
-    expect(transferReply).toContain('Transfert candidat')
+    expect(transferReply).toContain('Dakar ↔ Colobane')
     expect(transferReply).not.toContain('Transfert rejeté')
     expect(transferReply).toContain('indication du graphe ; marche non validée')
 
     const incomplete = graphFor()
     incomplete.ordered_line_stops[1].stop_sequence = 4
+    incomplete.directions.push({
+      ...incomplete.directions[0],
+      id: 'ddd-empty-return',
+      direction_code: 'return',
+      direction_method: 'source_documented',
+    })
     incomplete.service_patterns.push({
       id: 'pattern-ddd',
       direction_id: 'ddd-outbound',
@@ -311,6 +317,7 @@ describe('documentary direction sequence gate', () => {
     setRemoteMobilityGraph(incomplete)
     expect(answerMobilityKnowledge('arrêts DDD 999')?.text).toContain('candidat incomplet')
     expect(answerMobilityKnowledge('arrêts DDD 999')?.text).toContain('Dakar … Rufisque → Colobane')
+    expect(answerMobilityKnowledge('arrêts DDD 999')?.text).toContain('Une revendication de sens retour existe')
     expect(answerMobilityKnowledge('fréquence DDD 999')?.text).toContain('7–10 min')
 
     const derivedReturn = graphFor('ddd', 'reverse_derived')
