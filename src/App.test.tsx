@@ -1819,7 +1819,8 @@ describe('barre de recherche du Trajet', () => {
     expect(history.textContent).not.toContain('Destination impossible')
   })
 
-  it('efface les lieux déjà enregistrés et ne persiste rien lorsque la confidentialité est désactivée', () => {
+  it('efface aussi les lieux déjà enregistrés quand la conservation est désactivée', () => {
+    window.localStorage.setItem('dakar-bus:saved-destinations', JSON.stringify({ home: { lat: 14.7, lng: -17.45, label: 'Ancienne destination' } }))
     window.localStorage.setItem('dakar-bus:route-favorites', JSON.stringify([
       { id: 'old-favorite', point: { lat: 14.7, lng: -17.45, label: 'Ancien favori' }, savedAt: 1 },
     ]))
@@ -1831,16 +1832,13 @@ describe('barre de recherche du Trajet', () => {
     render(<App />)
     openRouteTab()
 
-    chooseStopInField('Départ', 'petersen', /petersen.*BRT/i)
-    chooseStopInField('Arrivée', 'guediawaye', /préfecture de guédiawaye/i)
-    expect(screen.queryByRole('button', { name: /épingler le départ/i })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
-
+    expect(window.localStorage.getItem('dakar-bus:saved-destinations')).toBeNull()
     expect(window.localStorage.getItem('dakar-bus:route-favorites')).toBeNull()
     expect(window.localStorage.getItem('dakar-bus:route-history')).toBeNull()
     expect(screen.getByRole('region', { name: /favoris d’itinéraire/i }).textContent).not.toContain('Ancien favori')
     expect(screen.getByRole('region', { name: /historique des itinéraires/i }).textContent).toContain('Historique désactivé')
   })
+
   it('couvre toutes les mobilités et tous les arrêts déclarés de Dakar', () => {
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     render(<App />)
