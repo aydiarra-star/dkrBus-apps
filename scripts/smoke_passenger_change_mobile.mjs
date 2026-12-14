@@ -34,9 +34,13 @@ for (const same of [false,true]) {
       await page.clock.pauseAt(new Date('2026-11-18T08:19:00Z'))
       await page.goto(previewUrl, {waitUntil:'domcontentloaded'})
       await page.locator('.mobile-nav').getByRole('button',{name:/trajet/i}).click()
+      // Le panneau Trajet est replié par défaut ; l’ouvrir sans déclencher la recherche.
+      const launcher=page.locator('.route-search-launcher')
+      if (await launcher.isVisible()) await launcher.click()
+      await page.getByRole('combobox',{name:'Départ du trajet'}).waitFor({state:'visible'})
       const date=page.getByLabel('Date et heure de départ à Dakar'); await date.fill('2026-11-18T08:19')
       await page.getByText('Réseau publié du jour intégré au calcul sur tracés vérifiés.').waitFor()
-      for (const [label,name] of [['Départ','Essai A2'],['Destination','Essai B3']]) {
+      for (const [label,name] of [['Départ','Essai A2'],['Arrivée','Essai B3']]) {
         await page.getByRole('combobox',{name:label+' du trajet'}).fill(name)
         await page.getByRole('listbox',{name:new RegExp(label+' :')}).getByRole('option',{name:new RegExp('^'+name)}).click()
       }
