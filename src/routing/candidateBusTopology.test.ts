@@ -101,6 +101,21 @@ describe('planCandidateBusJourneys', () => {
     expect(result.journeys).toHaveLength(0)
   })
 
+  it('respects the enabled network filter when building candidate routes', () => {
+    const graph = graphFor([{ code: '58', direction: 'outbound', stops: [
+      { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' },
+    ] }])
+    graph.networks[0].code = 'aftu'
+
+    const dddOnly = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' }, { networkCodes: ['ddd'] })
+    expect(dddOnly.status).toBe('unavailable')
+    expect(dddOnly.journeys).toHaveLength(0)
+
+    const aftuEnabled = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' }, { networkCodes: ['aftu', 'tata'] })
+    expect(aftuEnabled.status).toBe('candidate')
+    expect(aftuEnabled.journeys[0].legs.some(leg => leg.kind === 'ride' && leg.networkCode === 'aftu')).toBe(true)
+  })
+
   it('never bridges a missing sequence rank', () => {
     const graph = graphFor([{ code: '1', direction: 'outbound', stops: [
       { id: 'a', rank: 1, name: 'A' }, { id: 'c', rank: 3, name: 'C' },
