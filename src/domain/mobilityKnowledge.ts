@@ -33,6 +33,9 @@ export const TATA_CATALOG_FALLBACK_LINES: readonly BusLine[] = AFTU_TATA_PUBLIC_
     detailSourceUrl: line.sourceUrl,
     note: 'Terminus issu du catalogue TATA ; séquence détaillée non disponible dans le dépôt.',
   }))
+/** Complément distant candidat : il ne remplace jamais les fiches locales validées. */
+let remoteCandidateLines: BusLine[] = []
+
 /** Tous les itinéraires détaillés et les fiches de terminus TATA manquantes. */
 export const UNIFIED_BUS_LINES: readonly BusLine[] = uniqueEquivalentLines([...BUS_LINES, ...TATA_BUS_LINES, ...TATA_CATALOG_FALLBACK_LINES])
 export interface KnowledgeReply { text: string; lineId?: string }
