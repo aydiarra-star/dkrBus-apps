@@ -123,14 +123,13 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
     const source = graph.mobility_sources.find((item) => item.id === line.source_id)
     const sourceUrl = source?.url ?? ''
     if (!sourceUrl) return []
-    const claims = documentaryDirections(graph, line.id).filter((claim) => claim.calculable)
+    const claims = documentaryDirections(graph, line.id)
     return claims.flatMap((claim) => {
       const direction = claim.direction
       const isReturn = claim.isReturn
       const segments = claim.segments.filter((segment) => segment.stops.length >= 2)
-      if (!segments.length) return []
-      const origin = direction.origin_label ?? segments[0].stops[0]
-      const destination = direction.destination_label ?? segments[segments.length - 1].stops.at(-1)!
+      const origin = direction.origin_label ?? segments[0]?.stops[0] ?? 'Origine à documenter'
+      const destination = direction.destination_label ?? segments[segments.length - 1]?.stops.at(-1) ?? 'Destination à documenter'
       const directionLabel = isReturn ? 'Retour' : 'Aller'
       const method = direction.direction_method === 'source_documented'
         ? 'séquence issue d’une source documentaire'
@@ -141,7 +140,7 @@ function deriveCandidateLines(graph: RemoteMobilityGraph, localKeys: ReadonlySet
         : ''
       const note = claim.valid
         ? `Fiche candidate du référentiel central — ${directionLabel} ; ${method}. Validation opérationnelle à confirmer.`
-        : `Fiche candidate partielle du référentiel central — ${directionLabel} ; ${method}. Segments connus : ${knownSegments}.${gaps} Les segments ne sont pas raccordés entre eux.`
+        : `Fiche candidate partielle du référentiel central — ${directionLabel} ; ${method}. Segments connus : ${knownSegments || 'aucun arrêt résolu'}.${gaps} ${segments.length ? 'Les segments ne sont pas raccordés entre eux.' : 'Aucun segment continu de deux arrêts ne peut être calculé.'}`
       return [{
         network,
         code: line.code,
