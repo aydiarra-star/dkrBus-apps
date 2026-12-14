@@ -180,15 +180,22 @@ describe('remote mobility graph validation', () => {
     })
   })
 
-  it('rejects duplicate identifiers and duplicate sequence ranks within a direction', async () => {
+  it('rejects duplicate identifiers but quarantines duplicate direction ranks', async () => {
     await expectInvalidGraph((payload) => {
       const lines = payload.lines as Array<Record<string, unknown>>
       lines.push({ ...lines[0] })
     })
-    await expectInvalidGraph((payload) => {
-      const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
-      stops[1].stop_sequence = stops[0].stop_sequence
-    })
+    const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+      const payload = graphFor(network) as Record<string, unknown>
+      if (network === 'ddd') {
+        const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
+        stops[1].stop_sequence = stops[0].stop_sequence
+      }
+      return payload
+    }))
+    expect(result.ok).toBe(true)
+    expect(result.graph).toBeDefined()
+    expect(result.candidateLines?.some((line) => line.network === 'ddd' && line.waypoints.length === 0)).toBe(true)
   })
 
   it('rejects service patterns and transfers with orphaned references', async () => {
