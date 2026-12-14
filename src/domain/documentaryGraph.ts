@@ -68,6 +68,10 @@ export function documentaryDirections(
       let previousSequence: number | undefined
       const stopIds: string[] = []
       const stops: string[] = []
+      const sequenceCounts = new Map<number, number>()
+      for (const row of ordered) {
+        sequenceCounts.set(row.stop_sequence, (sequenceCounts.get(row.stop_sequence) ?? 0) + 1)
+      }
       for (const row of ordered) {
         stopIds.push(row.stop_id)
         const duplicateRank = (sequenceCounts.get(row.stop_sequence) ?? 0) > 1
