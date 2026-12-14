@@ -1188,8 +1188,7 @@ function App() {
           setRouteAttempted(false)
           setJourney(IDLE_JOURNEY)
           announce('Votre position a été choisie comme point de départ.')
-          const destination = routePointsRef.current.destination
-          if (destination) void runJourneySearch(origin, destination)
+          // La localisation renseigne le départ ; le calcul reste explicite via le bouton de recherche.
         } else {
           announce(position.coords.accuracy > 100 ? 'Position approximative affichée sur la carte.' : 'Votre position est affichée sur la carte.')
         }
@@ -1510,6 +1509,17 @@ function App() {
       // La destination reste utilisable en mémoire même si le stockage est indisponible.
     }
   }, [savedDestinations, preferences.privacy.keepPlaceHistory])
+
+  useEffect(() => {
+    if (preferences.privacy.keepPlaceHistory) return
+    try {
+      const storage = safeLocalStorage()
+      storage?.removeItem(SAVED_DESTINATIONS_KEY)
+      storage?.removeItem('dakar-bus:route-favorites')
+      storage?.removeItem('dakar-bus:route-history')
+    } catch { /* privacy setting must not break the planner */ }
+    setSavedDestinations({})
+  }, [preferences.privacy.keepPlaceHistory])
 
   /** Activation automatique du GPS à l'ouverture de l'onglet Alertes
    *  (géolocalisation en direct) — la permission est demandée une fois, puis
