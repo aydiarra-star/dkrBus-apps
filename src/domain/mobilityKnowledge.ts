@@ -242,12 +242,15 @@ function graphSupplement(line: BusLine, text: string): string {
       const status = valid ? (direction.status === 'verified' ? 'vérifié' : 'documenté, à confirmer') : 'candidat partiel'
       const method = /reverse|derived/i.test(direction.direction_method ?? '') ? ' — sens inverse candidat, non certifié' : ''
       if (valid && stops.length) return [`${label} (${status}${method}) : ${stops.join(' → ')}`]
-      if (!calculable) return []
+      if (!segments.length) return []
       const partial = segments.map((segment) => segment.stops.join(' → ')).join(' … ')
       const gaps = missingSequences.length ? ` ; rang(s) manquant(s) : ${missingSequences.join(', ')}` : ''
       return [`${label} (${status}${method}) : ${partial}${gaps}. Les segments ne sont pas raccordés entre eux.`]
     })
-    if (stopLines.length) sections.push(`Séquences et segments candidats du graphe central :\n${stopLines.join('\n')}`)
+    if (stopLines.length) sections.push(`Séquences et segments candidats du graphe central :\n${stopLines.join('\n')}\nLes segments séparés ne sont pas raccordés entre eux.`)
+    if (details.some((item) => isReturnDirection(item.direction.direction_code, item.direction.direction_method) && item.segments.length === 0)) {
+      sections.push('Une revendication de sens retour existe, mais aucun fragment d’arrêt exploitable n’est disponible pour le moment.')
+    }
   }
 
   if (asksFrequency) {
