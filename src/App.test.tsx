@@ -2638,6 +2638,20 @@ describe('réglages appliqués réellement à l’application', () => {
 })
 
 
+describe('recherche d’itinéraire compacte', () => {
+  it('ne laisse visible que la barre de recherche avant ouverture', () => {
+    stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    render(<App />)
+    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    expect(screen.getByRole('button', { name: /rechercher un itinéraire/i })).toBeTruthy()
+    expect(screen.queryByRole('group', { name: /réseaux à utiliser/i })).toBeNull()
+    expect(screen.queryByLabelText(/date et heure de départ à Dakar/i)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /rechercher un itinéraire/i }))
+    expect(screen.getByRole('group', { name: /réseaux à utiliser/i })).toBeTruthy()
+    expect(screen.getByLabelText(/date et heure de départ à Dakar/i)).toBeTruthy()
+  })
+})
+
 describe('accordéon maritime compact', () => {
   it('affiche un seul compte à rebours compact dans la barre et conserve les sens dans le panneau', async () => {
     // Heure figée : en fin de journée (aucun départ à moins d'une heure), le
