@@ -22,7 +22,7 @@ export interface DocumentaryDirection {
   stops: string[]
   stopIds: string[]
   /** Only contiguous, named fragments. Never join across a gap or unknown call. */
-  segments: string[][]
+  segments: Array<{ stops: string[]; stopIds: string[]; firstSequence: number; lastSequence: number }>
   issues: DocumentaryIssue[]
 }
 
@@ -63,8 +63,8 @@ export function documentaryDirections(
       if (ordered.length < 2) issues.push('too_few_stops')
       if (ordered.length && ordered[0].stop_sequence !== 1) issues.push('sequence_gap')
 
-      const segments: string[][] = []
-      let segment: string[] = []
+      const segments: DocumentaryDirection['segments'] = []
+      let segment: DocumentaryDirection['segments'][number] | null = null
       let previousSequence: number | undefined
       const stopIds: string[] = []
       const stops: string[] = []
@@ -78,8 +78,8 @@ export function documentaryDirections(
         if (duplicateRank) issues.push('duplicate_sequence')
         if (previousSequence !== undefined && row.stop_sequence !== previousSequence + 1) {
           if (row.stop_sequence !== previousSequence) issues.push('sequence_gap')
-          if (segment.length) segments.push(segment)
-          segment = []
+          if (segment) segments.push(segment)
+          segment = null
         }
         const nestedMismatch = row.stop != null && row.stop.id !== row.stop_id
         const name = nestedMismatch ? references.get(row.stop_id) : (row.stop?.canonical_name ?? references.get(row.stop_id))
@@ -89,21 +89,23 @@ export function documentaryDirections(
           const clean = name.trim()
           stops.push(clean)
           if (duplicateRank) {
-            if (segment.length) segments.push(segment)
-            segments.push([clean])
-            segment = []
+            if (segment) segments.push(segment)
+            segment = null
+            segments.push({ stops: [clean], stopIds: [row.stop_id], firstSequence: row.stop_sequence, lastSequence: row.stop_sequence })
           } else {
-            segment.push(clean)
+            if (!segment) segment = { stops: [], stopIds: [], firstSequence: row.stop_sequence, lastSequence: row.stop_sequence }
+            segment.stops.push(clean)
+            segment.stopIds.push(row.stop_id)
+            segment.lastSequence = row.stop_sequence
           }
         } else {
           issues.push('missing_stop_label')
-          if (segment.length) segments.push(segment)
-          segment = []
+          if (segment) segments.push(segment)
+          segment = null
         }
         previousSequence = row.stop_sequence
       }
-      if (segment.length) segments.push(segment)
-
+      if (segment) segments.push(segment)
       const uniqueIssues = [...new Set(issues)]
       const valid = uniqueIssues.length === 0
       const entry: DocumentaryDirection = {
