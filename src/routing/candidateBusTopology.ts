@@ -78,6 +78,15 @@ interface Edge {
   leg: CandidateBusLeg
 }
 
+function publicNetworkCode(code: string): string {
+  return code === 'aftu' || code === 'tata' ? 'aftu_tata' : code
+}
+
+function samePublicLine(from: StopNode, to: StopNode): boolean {
+  return publicNetworkCode(from.networkCode) === publicNetworkCode(to.networkCode)
+    && from.lineCode === to.lineCode
+}
+
 function normalizeName(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
@@ -161,7 +170,7 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
     for (const from of calls) for (const to of calls) {
       const fromContext = [from.networkCode, from.lineRecordId, from.directionRecordId].join(':')
       const toContext = [to.networkCode, to.lineRecordId, to.directionRecordId].join(':')
-      if (fromContext === toContext) continue
+      if (fromContext === toContext || samePublicLine(from, to)) continue
       edges.push({
         from: stopId,
         to: stopId,
@@ -199,7 +208,7 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
     for (const from of nodes) for (const to of nodes) {
       const fromContext = [from.networkCode, from.lineRecordId, from.directionRecordId].join(':')
       const toContext = [to.networkCode, to.lineRecordId, to.directionRecordId].join(':')
-      if (from.id === to.id || fromContext === toContext) continue
+      if (from.id === to.id || fromContext === toContext || samePublicLine(from, to)) continue
       edges.push({
         from: from.id,
         to: to.id,
@@ -272,7 +281,7 @@ export function planCandidateBusJourneys(
     const state = queue.shift()!
     if (destinations.has(state.stopId) && state.legs.length) {
       const signature = JSON.stringify(state.legs.map(leg => leg.kind === 'ride'
-        ? ['ride', leg.networkCode, leg.lineRecordId, leg.directionRecordId, leg.fromStopId, leg.toStopId]
+        ? ['ride', publicNetworkCode(leg.networkCode), leg.lineCode, leg.directionCode, leg.fromStopId, leg.toStopId]
         : ['transfer', leg.transferKind, leg.fromStopId, leg.toStopId]))
       if (!signatures.has(signature)) {
         signatures.add(signature)
