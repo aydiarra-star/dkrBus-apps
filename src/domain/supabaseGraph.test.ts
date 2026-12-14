@@ -233,7 +233,7 @@ describe('remote mobility graph validation', () => {
     expect(result.ok).toBe(true)
     expect(result.graph).toBeDefined()
     expect(result.networks).toBe(3)
-    expect(result.candidateLines?.some((line) => line.network === 'ddd')).toBe(false)
+    expect(result.candidateLines?.some((line) => line.network === 'ddd' && line.waypoints.length === 0)).toBe(true)
     expect(result.candidateLines?.some((line) => line.network === 'aftu')).toBe(true)
     expect(result.candidateLines?.some((line) => line.network === 'tata')).toBe(true)
   })
