@@ -97,14 +97,16 @@ describe('remote mobility graph validation', () => {
     expect(result.graph).toBeUndefined()
   })
 
-  it('does not promote a return-only direction as an outbound candidate', async () => {
+  it('retains a return-only direction as an unverified candidate', async () => {
     const result = await refreshSupabaseGraph(
       config,
       fetcherFor((network) => graphFor(network, 'reverse_derived')),
     )
 
     expect(result.ok).toBe(true)
-    expect(result.candidateLines).toEqual([])
+    expect(result.candidateLines).toHaveLength(3)
+    expect(result.candidateLines?.every((line) => line.waypoints.length === 0)).toBe(true)
+    expect(result.candidateLines?.every((line) => line.note?.includes('Retour'))).toBe(true)
   })
 
   it('accepts a candidate only when its outbound direction is explicitly source-documented', async () => {
@@ -159,11 +161,19 @@ describe('remote mobility graph validation', () => {
     })
   })
 
-  it('rejects ordered stops with missing stop identities or non-integer ranks', async () => {
-    await expectInvalidGraph((payload) => {
-      const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
-      stops[0].stop_id = 'missing-stop'
-    })
+  it('quarantines unresolved stop identities but rejects non-integer ranks', async () => {
+    const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+      const payload = graphFor(network) as Record<string, unknown>
+      if (network === 'ddd') {
+        const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
+        stops[0].stop_id = 'missing-stop'
+      }
+      return payload
+    }))
+    expect(result.ok).toBe(true)
+    expect(result.graph).toBeDefined()
+    expect(result.candidateLines?.some((line) => line.network === 'ddd' && line.waypoints.length === 0)).toBe(true)
+
     await expectInvalidGraph((payload) => {
       const stops = payload.ordered_line_stops as Array<Record<string, unknown>>
       stops[0].stop_sequence = 1.5
