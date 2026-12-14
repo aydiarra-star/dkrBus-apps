@@ -15,6 +15,13 @@ describe('validation du flux Supabase de circulation', () => {
   afterEach(() => setRemoteTrafficSnapshot(null))
 
   it('rejette une ligne mal formée sans remplacer la mémoire de circulation', async () => {
+    setRemoteTrafficSnapshot({
+      generated_at: '2026-11-12T05:00:00Z',
+      realtime: false,
+      confirmed_traffic_incidents: [],
+      traffic_candidates: [],
+      traffic_sources: [],
+    })
     const result = await refreshSupabaseTraffic(async () => response({
       traffic_only: true,
       generated_at: '2026-11-12T06:45:00Z',
