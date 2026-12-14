@@ -90,7 +90,7 @@ function isMobilityGraph(value: unknown): value is RemoteMobilityGraph {
       isRecord(row)
       && typeof row.id === 'string'
       && typeof row.direction_id === 'string'
-      && typeof row.stop_id === 'string'
+      && (row.stop_id == null || typeof row.stop_id === 'string')
       && typeof row.stop_sequence === 'number'
       && Number.isFinite(row.stop_sequence),
     )
