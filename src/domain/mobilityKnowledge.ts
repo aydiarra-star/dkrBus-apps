@@ -246,9 +246,12 @@ function graphSupplement(line: BusLine, text: string): string {
   }
 
   if (asksFrequency) {
-    const patternLines = details.flatMap(({ direction, valid }) => {
-      if (!valid) return []
-      const patterns = remoteMobilityGraph!.service_patterns.filter((pattern) => pattern.direction_id === direction.id)
+    const patternLines = details.flatMap(({ direction }) => {
+      if (direction.direction_method !== 'source_documented'
+        || !['candidate', 'verified'].includes(direction.status)) return []
+      const patterns = remoteMobilityGraph!.service_patterns.filter((pattern) =>
+        pattern.direction_id === direction.id && ['candidate', 'verified'].includes(pattern.status)
+      )
       const label = isReturnDirection(direction.direction_code, direction.direction_method) ? 'Retour' : 'Aller'
       return patterns.map((pattern) => `${label} — ${formatPattern(pattern)}`)
     })
