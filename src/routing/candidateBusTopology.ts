@@ -69,6 +69,8 @@ interface StopNode {
 interface Edge {
   from: string
   to: string
+  fromContext: string | null
+  toContext: string | null
   leg: CandidateBusLeg
 }
 
@@ -90,7 +92,6 @@ function endpointIds(graph: RemoteMobilityGraph, endpoint: CandidateEndpoint): s
 function buildEdges(graph: RemoteMobilityGraph): Edge[] {
   const edges: Edge[] = []
   const networkById = new Map(graph.networks.map(n => [n.id, n.code]))
-  const lineById = new Map(graph.lines.map(l => [l.id, l]))
   const stopNames = new Map(graph.reference_stops.map(s => [s.id, s.canonical_name]))
 
   for (const line of graph.lines) {
@@ -106,9 +107,12 @@ function buildEdges(graph: RemoteMobilityGraph): Edge[] {
           const toStopId = segment.stopIds[i + 1]
           const fromStopName = stopNames.get(fromStopId) ?? segment.stops[i]
           const toStopName = stopNames.get(toStopId) ?? segment.stops[i + 1]
+          const context = [networkCode, line.code, entry.direction.direction_code].join(':')
           edges.push({
             from: fromStopId,
             to: toStopId,
+            fromContext: context,
+            toContext: context,
             leg: {
               kind: 'ride',
               networkCode,
@@ -147,10 +151,14 @@ function buildEdges(graph: RemoteMobilityGraph): Edge[] {
     const names = new Set(calls.map(c => c.name))
     if (calls.length < 2 || names.size !== 1) continue
     for (const from of calls) for (const to of calls) {
-      if (from.lineCode === to.lineCode && from.directionCode === to.directionCode) continue
+      const fromContext = [from.networkCode, from.lineCode, from.directionCode].join(':')
+      const toContext = [to.networkCode, to.lineCode, to.directionCode].join(':')
+      if (fromContext === toContext) continue
       edges.push({
         from: stopId,
         to: stopId,
+        fromContext,
+        toContext,
         leg: {
           kind: 'transfer',
           transferKind: 'same-stop-identity',
@@ -185,6 +193,8 @@ function buildEdges(graph: RemoteMobilityGraph): Edge[] {
       edges.push({
         from: from.id,
         to: to.id,
+        fromContext: [from.networkCode, from.lineCode, from.directionCode].join(':'),
+        toContext: [to.networkCode, to.lineCode, to.directionCode].join(':'),
         leg: {
           kind: 'transfer',
           transferKind: 'same-name-unverified',
@@ -242,8 +252,9 @@ export function planCandidateBusJourneys(
     adjacency.set(edge.from, list)
   }
 
-  type State = { stopId: string; legs: CandidateBusLeg[]; changes: number; visited: Set<string> }
-  const queue: State[] = [{ stopId: origins[0], legs: [], changes: 0, visited: new Set([origins[0]]) }]
+  type State = { stopId: string; context: string | null; legs: CandidateBusLeg[]; changes: number; visited: Set<string> }
+  const startKey = origins[0] + '|*'
+  const queue: State[] = [{ stopId: origins[0], context: null, legs: [], changes: 0, visited: new Set([startKey]) }]
   const found: CandidateBusJourney[] = []
   const signatures = new Set<string>()
   while (queue.length && found.length < maxJourneys) {
@@ -273,16 +284,17 @@ export function planCandidateBusJourneys(
       continue
     }
     for (const edge of adjacency.get(state.stopId) ?? []) {
+      if (state.context !== null && edge.fromContext !== state.context) continue
+      if (state.context === null && edge.leg.kind === 'transfer') continue
       const isTransfer = edge.leg.kind === 'transfer'
       const changes = state.changes + (isTransfer ? 1 : 0)
       if (changes > maxChanges) continue
-      if (edge.to !== edge.from && state.visited.has(edge.to)) continue
-      // A same-ID transfer is a self-edge: it changes line context without
-      // altering the canonical stop identity. Bound repeated self-transfers.
-      if (isTransfer && state.legs.at(-1)?.kind === 'transfer') continue
+      const context = edge.toContext
+      const nextKey = edge.to + '|' + (context ?? '*')
+      if (state.visited.has(nextKey)) continue
       const visited = new Set(state.visited)
-      visited.add(edge.to)
-      queue.push({ stopId: edge.to, legs: [...state.legs, edge.leg], changes, visited })
+      visited.add(nextKey)
+      queue.push({ stopId: edge.to, context, legs: [...state.legs, edge.leg], changes, visited })
     }
   }
 
