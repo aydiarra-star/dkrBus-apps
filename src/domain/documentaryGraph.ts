@@ -96,8 +96,10 @@ export function documentaryDirections(
         { length: Math.max(0, lastSequence - firstSequence + 1) },
         (_, index) => firstSequence + index,
       ).filter((sequence) => !presentSequences.has(sequence) || invalidSequences.has(sequence))
-      const reverseCandidate = /reverse|derived/i.test(direction.direction_method ?? '')
+      const reverseCandidate = isReturn && (
+        /reverse|derived/i.test(direction.direction_method ?? '')
         || /reverse|derived/i.test(direction.direction_code)
+      )
       const candidateSegments = reverseCandidate
         ? [...segments].reverse().map((segment) => ({
           ...segment,
