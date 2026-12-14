@@ -82,7 +82,8 @@ export function hasValidMobilityGraphRelations(value: unknown): boolean {
     if (typeof transfer.from_stop_id !== 'string' || transfer.from_stop_id === '') return false
     if (typeof transfer.to_stop_id !== 'string' || transfer.to_stop_id === '') return false
     if (transfer.from_stop_id === transfer.to_stop_id) return false
-    // Preserve the transfer as an untrusted candidate; consumers must resolve labels by stop ID.
+    if (!stopIds.has(transfer.from_stop_id) || !stopIds.has(transfer.to_stop_id)) return false
+    // Preserve known-stop transfers as untrusted candidates; consumers resolve labels by canonical stop ID.
   }
 
   if (!Array.isArray(memberships)) return false
