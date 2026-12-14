@@ -18,7 +18,7 @@ function graphFor(
     stop_id: stop.id, stop_sequence: stop.rank,
   })))
   const reference_stops = [...new Map(lines.flatMap(line => line.stops.map(stop => [stop.id, {
-    id: stop.id, canonical_name: stop.name, aliases: [],
+    id: stop.id, canonical_name: stop.name, aliases: [] as string[],
   }] as const))).values()]
   return {
     generated_at: '2026-12-14T00:00:00Z',
