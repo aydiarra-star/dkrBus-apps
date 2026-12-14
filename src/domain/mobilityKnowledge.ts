@@ -235,7 +235,7 @@ function graphSupplement(line: BusLine, text: string): string {
       if (!segments.length) return []
       const label = isReturn ? 'Retour' : /outbound|aller/i.test(direction.direction_code) ? 'Aller' : direction.direction_code
       const status = valid && direction.status === 'verified' ? 'vérifié' : 'candidat incomplet'
-      const fragments = segments.map((segment) => segment.join(' → ')).join(' … ')
+      const fragments = segments.map((segment) => segment.stops.join(' → ')).join(' … ')
       const warnings = issues.length ? ` [${issues.join(', ')}]` : ''
       return [`${label} (${status}) : ${fragments}${warnings}`]
     })
