@@ -58,7 +58,6 @@ const BusLineScheduleBoard = lazy(() => import('./components/EstimatedLineSchedu
 import { isMaritimeServiceFinished, MaritimeFerryBoard, MaritimeFerrySummary } from './components/MaritimeFerryBoard'
 import { VerifiedJourneys, type ChooseSection } from './components/VerifiedJourneys'
 import { calculateRoadRoute, parseRoadRouteQuery } from './domain/roadRouting'
-import { TimetablePlanner } from './components/TimetablePlanner'
 import { HistoricalPlanner } from './components/HistoricalPlanner'
 import { SettingsPreferences } from './components/SettingsPreferences'
 import { passengerLookup } from './routing/answers'
@@ -1171,14 +1170,6 @@ function App() {
     void runJourneySearch(item.origin, item.destination)
   }
 
-  function changeRouteMode(value: boolean) {
-    if (hoursOnly === value) return
-    beginRequest('journey') // supersede an in-flight snapshot result or GPS origin
-    roadRouteRequestId.current += 1
-    setRouteAttempted(false); setJourney(IDLE_JOURNEY)
-    setPickingPoint(null); setPendingShortcut(null); setPickReturnTab(null)
-    setHoursOnly(value)
-  }
 
   function startPointSelection(key: RoutePointKey) {
     setRouteSearchOpen(true)
@@ -1972,7 +1963,6 @@ function App() {
                 />
               )}
               <RoutePanel
-                hoursOnly={hoursOnly} onHoursOnly={changeRouteMode} routingOptions={routingOptions}
                 searchOpen={routeSearchOpen} onOpenSearch={openRouteSearch} onCloseSearch={() => setRouteSearchOpen(false)}
                 routeFavorites={routeFavorites} routeHistory={routeHistory}
                 onPinFavorite={pinRouteFavorite} onChooseFavorite={chooseRouteFavorite}
@@ -2836,8 +2826,7 @@ function PointComboboxField({
 }
 
 function RoutePanel({
-  hoursOnly, onHoursOnly, routingOptions,
-  searchOpen, onOpenSearch, onCloseSearch, routeFavorites, routeHistory,
+    searchOpen, onOpenSearch, onCloseSearch, routeFavorites, routeHistory,
   onPinFavorite, onChooseFavorite, onRemoveFavorite, onChooseHistory, historyEnabled,
   routePoints,
   pickingPoint,
@@ -2855,7 +2844,6 @@ function RoutePanel({
   preferences,
   maxChanges, onMaxChanges, editionNotice, journeyPlan, shownPortion, onShowPortion, departureInput, onDepartureChange, selectedId, onSelectTrip, stepFreeOnly, onStepFreeChange, onChooseSection,
 }: {
-  hoursOnly: boolean; onHoursOnly: (value: boolean) => void; routingOptions: JourneySettings
   searchOpen: boolean; onOpenSearch: () => void; onCloseSearch: () => void
   routeFavorites: RouteFavorite[]; routeHistory: RouteHistoryItem[]
   onPinFavorite: (key: RoutePointKey) => void
