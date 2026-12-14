@@ -2882,6 +2882,10 @@ function RoutePanel({
                     origin={routePoints.origin}
                     destination={routePoints.destination}
                     maxChanges={maxChanges}
+                    networkCodes={[
+                      ...(preferences.mobility.networks.ddd ? ['ddd'] : []),
+                      ...(preferences.mobility.networks.aftu_tata ? ['aftu', 'tata'] : []),
+                    ]}
                     enabled
                   />
                 </Suspense>
