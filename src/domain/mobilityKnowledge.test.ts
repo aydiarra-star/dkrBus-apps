@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answerMobilityKnowledge, BUS_LINES, UNIFIED_BUS_LINES, TATA_BUS_LINES, TATA_CATALOG_FALLBACK_LINES, busKnowledgeSummary, setRemoteCandidateLines, setRemoteTrafficSnapshot, setRemoteMobilityGraph, type BusLine, type RemoteMobilityGraph } from './mobilityKnowledge'
+import { answerMobilityKnowledge, BUS_LINES, UNIFIED_BUS_LINES, TATA_BUS_LINES, TATA_CATALOG_FALLBACK_LINES, busKnowledgeSummary, setRemoteCandidateLines, setRemoteTrafficSnapshot, setRemoteMobilityGraph, nextTrafficExpiry, type BusLine, type RemoteMobilityGraph } from './mobilityKnowledge'
 import { copilotAnswer } from './copilot'
 import { createConversationMemory } from './conversation'
 import { answerAssistant } from './assistant'
@@ -354,8 +354,8 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
         severity: 'unknown',
         status: 'unverified',
         area_label: 'VDN',
-        observed_at: '2026-11-12T06:30:00.000Z',
-        source_published_at: '2026-11-12T06:30:00.000Z',
+        observed_at: '2026-11-12T06:45:00.000Z',
+        source_published_at: '2026-11-12T06:45:00.000Z',
         source_url: 'https://example.com/traffic-news',
       }],
       traffic_sources: [{
@@ -370,6 +370,9 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     const candidateReply = answerMobilityKnowledge('circulation à Dakar', null, when)!.text
     expect(candidateReply).toContain('Informations routières à vérifier')
     expect(candidateReply).toContain('PAS des alertes confirmées')
+    expect(nextTrafficExpiry(when)).toBe(Date.parse('2026-11-12T07:30:00Z'))
+    const expiredSourceReply = answerMobilityKnowledge('circulation à Dakar', null, Date.parse('2026-11-12T07:30:00Z'))!.text
+    expect(expiredSourceReply).not.toContain('Dakaractu · flux RSS')
     // Le générateur documentaire garde l'URL pour la traçabilité interne ;
     // c'est le nettoyage voyageur qui la retire de l'interface.
     expect(candidateReply).toContain('https://example.com/traffic-news')
