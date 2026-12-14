@@ -1820,7 +1820,7 @@ describe('barre de recherche du Trajet', () => {
   })
 
   it('efface aussi les lieux déjà enregistrés quand la conservation est désactivée', () => {
-    window.localStorage.setItem('dakar-bus:saved-destinations', JSON.stringify({ home: { lat: 14.7, lng: -17.45, label: 'Ancienne destination' } }))
+    window.localStorage.setItem('dakar-bus:destinations', JSON.stringify({ home: { lat: 14.7, lng: -17.45, label: 'Ancienne destination' } }))
     window.localStorage.setItem('dakar-bus:route-favorites', JSON.stringify([
       { id: 'old-favorite', point: { lat: 14.7, lng: -17.45, label: 'Ancien favori' }, savedAt: 1 },
     ]))
@@ -1832,7 +1832,7 @@ describe('barre de recherche du Trajet', () => {
     render(<App />)
     openRouteTab()
 
-    expect(window.localStorage.getItem('dakar-bus:saved-destinations')).toBeNull()
+    expect(window.localStorage.getItem('dakar-bus:destinations')).toBeNull()
     expect(window.localStorage.getItem('dakar-bus:route-favorites')).toBeNull()
     expect(window.localStorage.getItem('dakar-bus:route-history')).toBeNull()
     expect(screen.getByRole('region', { name: /favoris d’itinéraire/i }).textContent).not.toContain('Ancien favori')
