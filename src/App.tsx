@@ -1404,10 +1404,12 @@ function App() {
     setRouteSearchOpen(true)
     const searchedAt = Date.now()
     const historyId = searchedAt + '-' + origin.lat.toFixed(4) + '-' + destination.lat.toFixed(4)
-    setRouteHistory((current) => [
-      { id: historyId, origin, destination, searchedAt },
-      ...current.filter((item) => !(item.origin.label === origin.label && item.destination.label === destination.label)),
-    ].slice(0, 8))
+    if (preferences.privacy.keepPlaceHistory) {
+      setRouteHistory((current) => [
+        { id: historyId, origin, destination, searchedAt },
+        ...current.filter((item) => !(item.origin.label === origin.label && item.destination.label === destination.label)),
+      ].slice(0, 8))
+    }
     const id = beginRequest('journey')
     roadRouteRequestId.current += 1
     setSearchRoute(null)
@@ -2983,7 +2985,7 @@ function RoutePanel({
 
           <section className="route-saved-section route-history-section" aria-label="Historique des itinéraires">
             <div className="route-saved-heading"><strong><History size={15} /> Historique</strong><span>Vos dernières recherches</span></div>
-            {routeHistory.length ? (
+            {historyEnabled && routeHistory.length ? (
               <ul className="route-history-list">
                 {routeHistory.map((item) => (
                   <li key={item.id}>
