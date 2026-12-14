@@ -83,12 +83,13 @@ export function documentaryDirections(
         }
         const nestedMismatch = row.stop != null && row.stop.id !== row.stop_id
         const name = nestedMismatch ? references.get(row.stop_id) : (row.stop?.canonical_name ?? references.get(row.stop_id))
-        if (!references.has(row.stop_id)) issues.push('unknown_stop_reference')
+        const unknownReference = !references.has(row.stop_id)
+        if (unknownReference) issues.push('unknown_stop_reference')
         if (nestedMismatch) issues.push('nested_stop_identity_mismatch')
         if (typeof name === 'string' && name.trim()) {
           const clean = name.trim()
           stops.push(clean)
-          if (duplicateRank) {
+          if (duplicateRank || unknownReference) {
             if (segment) segments.push(segment)
             segment = null
             segments.push({ stops: [clean], stopIds: [row.stop_id], firstSequence: row.stop_sequence, lastSequence: row.stop_sequence })
