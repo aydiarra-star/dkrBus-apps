@@ -91,6 +91,16 @@ describe('planCandidateBusJourneys', () => {
     expect(transfer?.kind === 'transfer' && transfer.walkingSeconds).toBeNull()
   })
 
+  it('does not pull rail or BRT directions into the candidate bus planner', () => {
+    const graph = graphFor([{ code: 'R1', direction: 'outbound', stops: [
+      { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' },
+    ] }])
+    graph.networks[0].code = 'ter'
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' })
+    expect(result.status).toBe('unavailable')
+    expect(result.journeys).toHaveLength(0)
+  })
+
   it('never bridges a missing sequence rank', () => {
     const graph = graphFor([{ code: '1', direction: 'outbound', stops: [
       { id: 'a', rank: 1, name: 'A' }, { id: 'c', rank: 3, name: 'C' },
