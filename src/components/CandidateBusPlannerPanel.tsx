@@ -65,7 +65,7 @@ export function CandidateBusPlannerPanel({
       }
     })()
     return () => { current = false }
-  }, [origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, enabled])
+  }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, enabled])
 
   return (
     <section className="candidate-bus-panel" aria-label="Parcours bus candidats">
