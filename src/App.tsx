@@ -2872,13 +2872,13 @@ function RoutePanel({
       {routeAttempted ? (
         stepFreeOnly ? <p className="verified-hint">Les horaires directs sans preuve d’accessibilité ne sont pas proposés avec le filtre sans marches.</p>
           : <RouteOutcome journey={journey} />
-        {preferences.mobility.networks.ddd || preferences.mobility.networks.aftu_tata ? (
+        {routeAttempted && !stepFreeOnly && (preferences.mobility.networks.ddd || preferences.mobility.networks.aftu_tata) ? (
           <Suspense fallback={<p className="verified-hint" role="status">Préparation du calcul bus candidat…</p>}>
             <CandidateBusPlannerPanel
               origin={routePoints.origin}
               destination={routePoints.destination}
               maxChanges={maxChanges}
-              enabled={!stepFreeOnly && routeAttempted}
+              enabled
             />
           </Suspense>
         ) : null}
