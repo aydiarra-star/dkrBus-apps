@@ -168,6 +168,11 @@ export function nextTrafficExpiry(now: number): number {
     const explicit = trafficInstant(row.expires_at)
     if (explicit !== null && explicit > now) end = Math.min(end, explicit)
   }
+  for (const source of snapshot.traffic_sources) {
+    if (isFreshTrafficInstant(source.last_checked_at, now)) {
+      end = Math.min(end, trafficInstant(source.last_checked_at)! + TRAFFIC_ALERT_TTL_MS)
+    }
+  }
   return end
 }
 
