@@ -11,7 +11,9 @@ export interface CandidateBusRide {
   kind: 'ride'
   networkCode: string
   lineCode: string
+  lineRecordId: string
   directionCode: string
+  directionRecordId: string
   directionStatus: 'candidate' | 'verified'
   fromStopId: string
   fromStopName: string
@@ -63,7 +65,9 @@ interface StopNode {
   name: string
   networkCode: string
   lineCode: string
+  lineRecordId: string
   directionCode: string
+  directionRecordId: string
   directionStatus: 'candidate' | 'verified'
 }
 interface Edge {
@@ -107,7 +111,7 @@ function buildEdges(graph: RemoteMobilityGraph): Edge[] {
           const toStopId = segment.stopIds[i + 1]
           const fromStopName = stopNames.get(fromStopId) ?? segment.stops[i]
           const toStopName = stopNames.get(toStopId) ?? segment.stops[i + 1]
-          const context = [networkCode, line.code, entry.direction.direction_code].join(':')
+          const context = [networkCode, line.id, entry.direction.id].join(':')
           edges.push({
             from: fromStopId,
             to: toStopId,
@@ -117,7 +121,9 @@ function buildEdges(graph: RemoteMobilityGraph): Edge[] {
               kind: 'ride',
               networkCode,
               lineCode: line.code,
+              lineRecordId: line.id,
               directionCode: entry.direction.direction_code,
+              directionRecordId: entry.direction.id,
               directionStatus: entry.direction.status as 'candidate' | 'verified',
               fromStopId,
               fromStopName,
@@ -140,10 +146,11 @@ function buildEdges(graph: RemoteMobilityGraph): Edge[] {
     for (const [id, name] of [[edge.leg.fromStopId, edge.leg.fromStopName], [edge.leg.toStopId, edge.leg.toStopName]]) {
       const node: StopNode = {
         id, name, networkCode: edge.leg.networkCode, lineCode: edge.leg.lineCode,
-        directionCode: edge.leg.directionCode, directionStatus: edge.leg.directionStatus,
+        lineRecordId: edge.leg.lineRecordId, directionCode: edge.leg.directionCode,
+        directionRecordId: edge.leg.directionRecordId, directionStatus: edge.leg.directionStatus,
       }
       const list = callsByStop.get(id) ?? []
-      if (!list.some(item => item.networkCode === node.networkCode && item.lineCode === node.lineCode && item.directionCode === node.directionCode)) list.push(node)
+      if (!list.some(item => item.networkCode === node.networkCode && item.lineRecordId === node.lineRecordId && item.directionRecordId === node.directionRecordId)) list.push(node)
       callsByStop.set(id, list)
     }
   }
@@ -151,8 +158,8 @@ function buildEdges(graph: RemoteMobilityGraph): Edge[] {
     const names = new Set(calls.map(c => c.name))
     if (calls.length < 2 || names.size !== 1) continue
     for (const from of calls) for (const to of calls) {
-      const fromContext = [from.networkCode, from.lineCode, from.directionCode].join(':')
-      const toContext = [to.networkCode, to.lineCode, to.directionCode].join(':')
+      const fromContext = [from.networkCode, from.lineRecordId, from.directionRecordId].join(':')
+      const toContext = [to.networkCode, to.lineRecordId, to.directionRecordId].join(':')
       if (fromContext === toContext) continue
       edges.push({
         from: stopId,
@@ -182,7 +189,7 @@ function buildEdges(graph: RemoteMobilityGraph): Edge[] {
     const key = normalizeName(node.name)
     if (!key) continue
     const list = nodesByName.get(key) ?? []
-    if (!list.some(item => item.id === node.id && item.networkCode === node.networkCode && item.lineCode === node.lineCode && item.directionCode === node.directionCode)) list.push(node)
+    if (!list.some(item => item.id === node.id && item.networkCode === node.networkCode && item.lineRecordId === node.lineRecordId && item.directionRecordId === node.directionRecordId)) list.push(node)
     nodesByName.set(key, list)
   }
   for (const nodes of nodesByName.values()) {
@@ -193,8 +200,8 @@ function buildEdges(graph: RemoteMobilityGraph): Edge[] {
       edges.push({
         from: from.id,
         to: to.id,
-        fromContext: [from.networkCode, from.lineCode, from.directionCode].join(':'),
-        toContext: [to.networkCode, to.lineCode, to.directionCode].join(':'),
+        fromContext: [from.networkCode, from.lineRecordId, from.directionRecordId].join(':'),
+        toContext: [to.networkCode, to.lineRecordId, to.directionRecordId].join(':'),
         leg: {
           kind: 'transfer',
           transferKind: 'same-name-unverified',
