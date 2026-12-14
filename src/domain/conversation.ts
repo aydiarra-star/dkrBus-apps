@@ -86,7 +86,7 @@ export function detectFollowUp(question: string): FollowUpKind {
   if (/\b(confirme|confirmees|qu est ce qui est (?:confirme|connu|sur)|informations fiables|donnees fiables|ce qui est vrai|ce que tu sais vraiment)\b/.test(text)) {
     return 'confirmed'
   }
-  if (/^(encore|recommence|refais|reponds encore|waxaat|waxaatil)$/.test(text.trim())) {
+  if (/^(encore|repete|recommence|refais|reponds encore|waxaat|waxaatil)\s*[.!?]*$/.test(text.trim())) {
     return 'again'
   }
   return null
