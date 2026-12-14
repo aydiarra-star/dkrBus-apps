@@ -11,6 +11,7 @@ import { searchCorridorStops } from './corridors'
 import { BUS_OPERATOR_CONTACTS } from './busOperatorContacts'
 import { validatedDirectionalSheetsFor } from './validatedAftuDirectionalSheets'
 import { documentaryDirections } from './documentaryGraph'
+import { isFreshTrafficInstant, trafficInstant, TRAFFIC_ALERT_TTL_MS } from './trafficFreshness'
 
 export const KNOWLEDGE_CHECKED_AT = '2026-10-10'
 export const BUS_LINES = catalog
@@ -38,7 +39,7 @@ let remoteCandidateLines: BusLine[] = []
 
 /** Tous les itinéraires détaillés et les fiches de terminus TATA manquantes. */
 export const UNIFIED_BUS_LINES: readonly BusLine[] = uniqueEquivalentLines([...BUS_LINES, ...TATA_BUS_LINES, ...TATA_CATALOG_FALLBACK_LINES])
-export interface KnowledgeReply { text: string; lineId?: string }
+export interface KnowledgeReply { text: string; lineId?: string; traffic?: true }
 
 export interface RemoteTrafficIncident {
   id: string
@@ -146,8 +147,28 @@ export function getRemoteMobilityGraph(): RemoteMobilityGraph | null {
   return remoteMobilityGraph
 }
 let remoteTrafficSnapshot: RemoteTrafficSnapshot | null = null
+const trafficListeners = new Set<() => void>()
 export function setRemoteTrafficSnapshot(snapshot: RemoteTrafficSnapshot | null): void {
   remoteTrafficSnapshot = snapshot
+  for (const notify of trafficListeners) notify()
+}
+/** Recompute traffic bubbles only when evidence changes or reaches expiry. */
+export function subscribeTraffic(notify: () => void) {
+  trafficListeners.add(notify)
+  return () => { trafficListeners.delete(notify) }
+}
+export function nextTrafficExpiry(now: number): number {
+  const snapshot = remoteTrafficSnapshot
+  if (!snapshot || !isFreshTrafficInstant(snapshot.generated_at, now)) return Infinity
+  let end = trafficInstant(snapshot.generated_at)! + TRAFFIC_ALERT_TTL_MS
+  for (const row of [...snapshot.confirmed_traffic_incidents, ...snapshot.traffic_candidates]) {
+    for (const date of [row.observed_at, row.source_published_at]) {
+      if (isFreshTrafficInstant(date, now)) end = Math.min(end, trafficInstant(date)! + TRAFFIC_ALERT_TTL_MS)
+    }
+    const explicit = trafficInstant(row.expires_at)
+    if (explicit !== null && explicit > now) end = Math.min(end, explicit)
+  }
+  return end
 }
 
 export function setRemoteCandidateLines(lines: readonly BusLine[]): void {
@@ -454,18 +475,20 @@ function formatTrafficDate(value?: string | null): string {
   return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' }).format(date)
 }
 
-function trafficKnowledgeReply(): string {
+function trafficKnowledgeReply(now: number): string {
   const snapshot = remoteTrafficSnapshot
   if (!snapshot) {
     return `Aucun flux de circulation en temps réel n’est connecté. Les indicateurs CETUD consultés sont des statistiques historiques (2020–2024), pas l’état actuel d’une rue. Je ne peux pas annoncer qu’une route est fluide ni chiffrer un retard actuel. Les signalements de l’onglet Alertes restent des témoignages non vérifiés.${source(SOURCES.traffic)}`
   }
 
-  const now = Date.now()
-  const active = (rows: RemoteTrafficIncident[]) => rows.filter((row) =>
-    !row.expires_at || new Date(row.expires_at).getTime() > now
-  )
-  const confirmed = active(snapshot.confirmed_traffic_incidents)
-  const candidates = active(snapshot.traffic_candidates)
+  if (!isFreshTrafficInstant(snapshot.generated_at, now)) {
+    return 'Aucune synthèse trafic récente et datée. Les anciennes informations sont écartées ; je ne peux pas confirmer l’état actuel des routes.'
+  }
+  const active = (row: RemoteTrafficIncident) => isFreshTrafficInstant(row.observed_at, now)
+    && (row.expires_at == null || (trafficInstant(row.expires_at) ?? -Infinity) > now)
+  const confirmed = snapshot.confirmed_traffic_incidents.filter(row => row.status === 'confirmed' && active(row))
+  const candidates = snapshot.traffic_candidates.filter(row => ['candidate', 'unverified'].includes(row.status)
+    && active(row) && (row.source_published_at == null || isFreshTrafficInstant(row.source_published_at, now)))
 
   if (confirmed.length) {
     return `Alertes routières confirmées dans Dakar Bus :\n${confirmed.slice(0, 5).map((incident) =>
@@ -480,7 +503,7 @@ function trafficKnowledgeReply(): string {
   }
 
   const monitoredNews = snapshot.traffic_sources.filter((item) =>
-    item.status === 'partial' && /rss|news/i.test(item.source_type ?? '')
+    item.status === 'partial' && isFreshTrafficInstant(item.last_checked_at, now) && /rss|news/i.test(item.source_type ?? '')
   )
   const checkedTimes = monitoredNews
     .map((item) => item.last_checked_at)
@@ -524,7 +547,6 @@ function practicalReply(text: string): string | null {
     if (/\b(commerce|commerces|service|services|kiosque|senter)\b/.test(text)) return `SENTER indique 83 espaces commerciaux répartis sur 13 gares et haltes entre Dakar et Diamniadio, dont 58 kiosques sur les parvis. Contact : contact@senter.sn. Le site institutionnel présente aussi des chiffres de projet plus larges : je ne les transforme pas en desserte aujourd’hui confirmée vers l’AIBD.${source(SOURCES.terServices)}`
     if (/\b(aibd|aeroport|14 gares)\b/.test(text)) return `La carte et les tableaux TER vont de Dakar à AIBD via Diamniadio. Un arrêt de référence n’est pas une garantie de trajet calculable ni de service en temps réel. Les présentations SENTER mentionnent 14 gares et l’AIBD, tandis que sa page Services en gare décrit 13 gares et haltes Dakar–Diamniadio. Ces pages seules ne suffisent pas à confirmer l’ouverture et les horaires d’une extension vers l’aéroport.${source(SOURCES.terStations)}`
   }
-  if (/\b(circulation|embouteillage|embouteillages|trafic routier|trafic|accident|travaux routiers|route fermée)\b/.test(text)) return trafficKnowledgeReply()
   return null
 }
 
@@ -589,7 +611,7 @@ function busRouteReply(question: string, networks: string[]): KnowledgeReply | n
   }
 }
 
-export function answerMobilityKnowledge(question: string, lastLineId?: string | null): KnowledgeReply | null {
+export function answerMobilityKnowledge(question: string, lastLineId?: string | null, now = Date.now()): KnowledgeReply | null {
   const text = normalizeMobility(question)
   const networks = explicitNetworks(text)
   const code = /\b(?:ligne|bus|ddd|aftu|tata)\s*(?:numero\s*|n\s*)?0*(\d+[ab]?|to1)\b/.exec(text)?.[1]?.toUpperCase()
@@ -604,6 +626,9 @@ export function answerMobilityKnowledge(question: string, lastLineId?: string | 
     const line = UNIFIED_BUS_LINES.find((entry) => key(entry) === lastLineId)
       ?? remoteCandidateLines.find((entry) => key(entry) === lastLineId)
     if (line) return lineReply(line, question)
+  }
+  if (/\b(circulation|embouteillages?|trafic|accident|travaux routiers|route fermee)\b/.test(text)) {
+    return { text: trafficKnowledgeReply(now), traffic: true }
   }
   const practical = practicalReply(text)
   if (practical) return { text: practical }
