@@ -2884,7 +2884,36 @@ function RoutePanel({
     <label className="verified-departure"><input type="checkbox" checked={stepFreeOnly} onChange={e => onStepFreeChange(e.target.checked)} /> Uniquement les parcours sans marches vérifiés</label>
   </>
   return (
-    <section className={'panel route-panel ' + (searchOpen ? 'is-search-open' : 'is-search-collapsed')} aria-label="Planifier un itinéraire">
+    <>
+      <div className="route-network-filter-block">
+        <div className="route-network-filter-heading">
+          <strong>Réseaux à utiliser</strong>
+        </div>
+        <div className="route-network-filters" role="group" aria-label="Réseaux à utiliser">
+          {MOBILITY_IDS.map((id) => {
+            const active = preferences.mobility.networks[id]
+            const activeNetworkCount = MOBILITY_IDS.filter((networkId) => preferences.mobility.networks[networkId]).length
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`route-network-filter${active ? ' is-active' : ' is-inactive'}`}
+                aria-pressed={active}
+                aria-label={`${id === 'aftu_tata' ? 'AFTU' : id.toUpperCase()} ${active ? 'actif' : 'désactivé'}`}
+                disabled={active && activeNetworkCount === 1}
+                onClick={() => onToggleNetwork(id)}
+              >
+                <span className="route-coverage-item">
+                  <MobilityBadge id={id} />
+                  <span className={`route-coverage-bar mobility-${id}`} aria-hidden="true" />
+                </span>
+                <span className="route-network-filter-state">{active ? 'Actif' : 'Désactivé'}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <section className={'panel route-panel ' + (searchOpen ? 'is-search-open' : 'is-search-collapsed')} aria-label="Planifier un itinéraire">
       {!searchOpen ? (
         <button type="button" className="route-search-launcher" onClick={onOpenSearch} aria-expanded="false">
           <span className="route-search-launcher-icon"><Search size={19} /></span>
@@ -2921,24 +2950,6 @@ function RoutePanel({
                     onClear={() => onClearPoint('destination')} onPickOnMap={onSelectPoint}
                   />
                 </div>
-              </div>
-            </div>
-
-            <div className="route-network-filter-block">
-              <div className="route-network-filter-heading"><strong>Réseaux à utiliser</strong></div>
-              <div className="route-network-filters" role="group" aria-label="Réseaux à utiliser">
-                {MOBILITY_IDS.map((id) => {
-                  const active = preferences.mobility.networks[id]
-                  const activeNetworkCount = MOBILITY_IDS.filter((networkId) => preferences.mobility.networks[networkId]).length
-                  return (
-                    <button key={id} type="button" className={'route-network-filter' + (active ? ' is-active' : ' is-inactive')}
-                      aria-pressed={active} aria-label={(id === 'aftu_tata' ? 'AFTU' : id.toUpperCase()) + (active ? ' actif' : ' désactivé')}
-                      disabled={active && activeNetworkCount === 1} onClick={() => onToggleNetwork(id)}>
-                      <span className="route-coverage-item"><MobilityBadge id={id} /><span className={'route-coverage-bar mobility-' + id} aria-hidden="true" /></span>
-                      <span className="route-network-filter-state">{active ? 'Actif' : 'Désactivé'}</span>
-                    </button>
-                  )
-                })}
               </div>
             </div>
 
@@ -2996,7 +3007,8 @@ function RoutePanel({
           )}
         </>
       )}
-    </section>
+      </section>
+    </>
   )
 }
 
