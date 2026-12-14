@@ -143,7 +143,7 @@ function buildEdges(graph: RemoteMobilityGraph): Edge[] {
         directionCode: edge.leg.directionCode, directionStatus: edge.leg.directionStatus,
       }
       const list = callsByStop.get(id) ?? []
-      if (!list.some(item => item.lineCode === node.lineCode && item.directionCode === node.directionCode)) list.push(node)
+      if (!list.some(item => item.networkCode === node.networkCode && item.lineCode === node.lineCode && item.directionCode === node.directionCode)) list.push(node)
       callsByStop.set(id, list)
     }
   }
@@ -182,7 +182,7 @@ function buildEdges(graph: RemoteMobilityGraph): Edge[] {
     const key = normalizeName(node.name)
     if (!key) continue
     const list = nodesByName.get(key) ?? []
-    if (!list.some(item => item.id === node.id && item.lineCode === node.lineCode && item.directionCode === node.directionCode)) list.push(node)
+    if (!list.some(item => item.id === node.id && item.networkCode === node.networkCode && item.lineCode === node.lineCode && item.directionCode === node.directionCode)) list.push(node)
     nodesByName.set(key, list)
   }
   for (const nodes of nodesByName.values()) {
