@@ -1606,21 +1606,6 @@ function App() {
   }, [streetReports])
 
   useEffect(() => {
-    if (preferences.privacy.keepPlaceHistory) return
-    // Turning retention off must also erase data saved by an earlier session;
-    // otherwise it would silently reappear if the preference is enabled later.
-    try {
-      const storage = safeLocalStorage()
-      storage?.removeItem(SAVED_DESTINATIONS_KEY)
-      storage?.removeItem(ROUTE_FAVORITES_KEY)
-      storage?.removeItem(ROUTE_HISTORY_KEY)
-    } catch { /* privacy mode remains active even when storage is unavailable */ }
-    setSavedDestinations({})
-    setRouteFavorites([])
-    setRouteHistory([])
-  }, [preferences.privacy.keepPlaceHistory])
-
-  useEffect(() => {
     // « Ne pas conserver l'historique des lieux » : la session reste utilitaire,
     // rien n'est écrit sur l'appareil au-delà.
     if (!preferences.privacy.keepPlaceHistory) return
