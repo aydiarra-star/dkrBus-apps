@@ -290,6 +290,55 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
   })
 
 
+  it('conserve les fragments isolés et signale un sens retour sans arrêt exploitable', () => {
+    const candidate = {
+      network: 'ddd',
+      code: '999',
+      origin: 'Dakar',
+      destination: 'Rufisque',
+      waypoints: [],
+      sourceUrl: 'https://example.com/ddd-999',
+      detailSourceUrl: 'https://example.com/ddd-999/details',
+      consultedAt: '',
+      publishedAt: null,
+      note: 'Fiche candidate de test.',
+    } as BusLine
+    const graph = {
+      generated_at: '2026-11-12T07:00:00.000Z',
+      graph_only: true,
+      networks: [{ id: 'network-ddd', code: 'ddd' }],
+      lines: [{ id: 'line-ddd-999', network_id: 'network-ddd', code: '999', status: 'candidate' }],
+      directions: [
+        { id: 'direction-out', line_id: 'line-ddd-999', direction_code: 'outbound', status: 'candidate', direction_method: 'source_documented' },
+        { id: 'direction-return', line_id: 'line-ddd-999', direction_code: 'return', status: 'candidate', direction_method: 'source_documented' },
+      ],
+      ordered_line_stops: [
+        { id: 'call-1', direction_id: 'direction-out', stop_id: 'stop-dakar', stop_sequence: 1 },
+        { id: 'call-3', direction_id: 'direction-out', stop_id: 'stop-rufisque', stop_sequence: 3 },
+      ],
+      reference_stops: [
+        { id: 'stop-dakar', canonical_name: 'Dakar' },
+        { id: 'stop-rufisque', canonical_name: 'Rufisque' },
+      ],
+      stop_network_memberships: [],
+      service_patterns: [],
+      transfers: [],
+      data_assertions: [],
+      mobility_sources: [],
+    } as RemoteMobilityGraph
+
+    setRemoteCandidateLines([candidate])
+    setRemoteMobilityGraph(graph)
+    const reply = ask('arrêts aller retour DDD 999')
+    expect(reply).toContain('Dakar … Rufisque')
+    expect(reply).toContain('rang(s) manquant(s) : 2')
+    expect(reply).toContain('Les segments séparés ne sont pas raccordés entre eux')
+    expect(reply).toContain('Une revendication de sens retour existe')
+    expect(reply).not.toContain('Retour (vérifié)')
+    setRemoteMobilityGraph(null)
+    setRemoteCandidateLines([])
+  })
+
   it('masque un sens retour candidat dont la séquence ne correspond pas à l’inverse de l’aller', () => {
     const candidate = {
       network: 'ddd',
