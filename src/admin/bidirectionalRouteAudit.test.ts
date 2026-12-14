@@ -98,6 +98,14 @@ describe('auditBidirectionalBusLines', () => {
     expect(report.findings).toEqual([])
   })
 
+  it('ne raccorde pas le retour 58 SAHM → COMICO au sens Comico → Sahm du catalogue', () => {
+    const line = BIDIRECTIONAL_BUS_LINES.find(l => l.network === 'aftu' && l.line === '58')!
+    const report = auditBidirectionalBusLines([line])
+    expect(report.validatedSheetsNotWired).toBe(0)
+    const back = report.findings.find(f => f.direction === 'inbound' && f.kind === 'MISSING_DIRECTION_STOPS')
+    expect(back?.evidence.join(' ')).toContain('COMICO Yeumbeul / Terminus 43, 49 occurrences')
+  })
+
   it('qualifie une fiche validée disponible mais non raccordée, sans la recopier', () => {
     const line = lineWith(
       direction('outbound', 'Terminus 90 (Départ)', 'Deni Birame Ndao Nord (Terminus)', [], 'awaiting_stops'),
