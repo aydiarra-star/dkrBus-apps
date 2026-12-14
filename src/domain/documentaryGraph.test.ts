@@ -76,7 +76,7 @@ describe('documentary direction sequence gate', () => {
     const missing = graphFor()
     missing.ordered_line_stops[1].stop = null
     missing.reference_stops = missing.reference_stops.filter((stop) => stop.id !== 'ddd-stop-2')
-    expect(documentaryDirections(missing, 'ddd-line')[0]).toMatchObject({ valid: false, stops: ['Dakar', 'Rufisque'], segments: [{ stops: ['Dakar'], stopIds: ['ddd-stop-1'], firstSequence: 1, lastSequence: 1 }, { stops: ['Rufisque'], stopIds: ['ddd-stop-3'], firstSequence: 3, lastSequence: 3 }], issues: ['missing_stop_label'] })
+    expect(documentaryDirections(missing, 'ddd-line')[0]).toMatchObject({ valid: false, stops: ['Dakar', 'Rufisque'], segments: [{ stops: ['Dakar'], stopIds: ['ddd-stop-1'], firstSequence: 1, lastSequence: 1 }, { stops: ['Rufisque'], stopIds: ['ddd-stop-3'], firstSequence: 3, lastSequence: 3 }], issues: ['unknown_stop_reference', 'missing_stop_label'] })
 
     const mismatched = graphFor()
     mismatched.ordered_line_stops[1].stop!.id = 'another-stop'
