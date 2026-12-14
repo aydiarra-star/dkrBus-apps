@@ -1178,6 +1178,7 @@ function App() {
   }
 
   function chooseDestinationShortcut(id: DestinationShortcutId) {
+    setRouteSearchOpen(true)
     triggerHaptic(10)
     const shortcut = DESTINATION_SHORTCUTS.find((candidate) => candidate.id === id)!
     const saved = savedDestinations[id]
