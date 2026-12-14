@@ -268,6 +268,13 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
         walking_distance_m: 120,
         status: 'candidate',
         label: 'Colobane ↔ Rufisque',
+      }, {
+        id: 'transfer-rejected',
+        from_stop_id: 'stop-colobane',
+        to_stop_id: 'stop-dakar',
+        walking_distance_m: 35,
+        status: 'rejected',
+        label: 'Transfert rejeté à ne pas afficher',
       }],
       data_assertions: [],
       mobility_sources: [],
@@ -285,6 +292,8 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(transferReply).toContain('Correspondances potentielles')
     expect(transferReply).toContain('Colobane (aftu/ddd)')
     expect(transferReply).toContain('120 m')
+    expect(transferReply).not.toContain('Transfert rejeté à ne pas afficher')
+    expect(transferReply).not.toContain('35 m')
     setRemoteMobilityGraph(null)
     setRemoteCandidateLines([])
   })
