@@ -306,6 +306,16 @@ function readRouteFavorites(): RouteFavorite[] {
   } catch { return [] }
 }
 
+function routePointIdentity(point: MapPoint): string {
+  if (point.stopId) return `stop:${point.stopId}`
+  if (point.landmarkId) return `landmark:${point.landmarkId}`
+  return `coords:${point.lat.toFixed(5)}:${point.lng.toFixed(5)}`
+}
+
+function routeHistoryIdentity(item: Pick<RouteHistoryItem, 'origin' | 'destination'>): string {
+  return `${routePointIdentity(item.origin)}>${routePointIdentity(item.destination)}`
+}
+
 function readRouteHistory(): RouteHistoryItem[] {
   try {
     const parsed: unknown = JSON.parse(safeLocalStorage()?.getItem(ROUTE_HISTORY_KEY) ?? '[]')
@@ -1141,12 +1151,9 @@ function App() {
     }
     const point = routePoints[key]
     if (!point) return
-    const identity = point.stopId ?? point.landmarkId ?? (point.lat.toFixed(5) + ':' + point.lng.toFixed(5))
+    const identity = routePointIdentity(point)
     setRouteFavorites((current) => {
-      const withoutDuplicate = current.filter((item) => {
-        const savedIdentity = item.point.stopId ?? item.point.landmarkId ?? (item.point.lat.toFixed(5) + ':' + item.point.lng.toFixed(5))
-        return savedIdentity !== identity
-      })
+      const withoutDuplicate = current.filter((item) => routePointIdentity(item.point) !== identity)
       return [{ id: 'route-favorite-' + Date.now(), point, savedAt: Date.now() }, ...withoutDuplicate].slice(0, 8)
     })
     announce(point.label + ' ajouté aux favoris.')
@@ -1408,9 +1415,10 @@ function App() {
     const searchedAt = Date.now()
     const historyId = searchedAt + '-' + origin.lat.toFixed(4) + '-' + destination.lat.toFixed(4)
     if (preferences.privacy.keepPlaceHistory) {
+      const identity = routeHistoryIdentity({ origin, destination })
       setRouteHistory((current) => [
         { id: historyId, origin, destination, searchedAt },
-        ...current.filter((item) => !(item.origin.label === origin.label && item.destination.label === destination.label)),
+        ...current.filter((item) => routeHistoryIdentity(item) !== identity),
       ].slice(0, 8))
     }
     const id = beginRequest('journey')
