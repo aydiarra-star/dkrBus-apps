@@ -145,22 +145,23 @@ export function findCandidateJourneys(
         if (transfers.length >= maxTransfers) continue
         const nextUsed = new Set(usedSegments)
         nextUsed.add(segmentIndex)
-        const alternatives = (byStop.get(nextStopId) ?? []).filter(index => index !== segmentIndex && !nextUsed.has(index))
-        for (const nextIndex of alternatives) {
-          const nextSegment = segments[nextIndex]
-          if (nextSegment.network === segment.network && nextSegment.lineCode === segment.lineCode
-            && nextSegment.directionCode === segment.directionCode) continue
-          const membership = graph.stop_network_memberships.find(item => item.stop_id === nextStopId)
-          const verified = membership?.physical_interchange_verified === true
-            && membership.interchange_status === 'verified'
-          const transfer: CandidateJourneyTransfer = {
-            stopId: nextStopId,
-            stopName: refs.get(nextStopId) ?? segment.stopNames[end],
-            physicalInterchangeVerified: verified,
-            status: verified ? 'verified' : 'candidate_unverified',
-          }
-          visit(nextStopId, nextUsed, nextLegs, [...transfers, transfer])
+        const alternatives = (byStop.get(nextStopId) ?? []).filter(index => {
+          if (index === segmentIndex || nextUsed.has(index)) return false
+          const next = segments[index]
+          return next.network !== segment.network || next.lineCode !== segment.lineCode
+            || next.directionCode !== segment.directionCode
+        })
+        if (!alternatives.length) continue
+        const membership = graph.stop_network_memberships.find(item => item.stop_id === nextStopId)
+        const verified = membership?.physical_interchange_verified === true
+          && membership.interchange_status === 'verified'
+        const transfer: CandidateJourneyTransfer = {
+          stopId: nextStopId,
+          stopName: refs.get(nextStopId) ?? segment.stopNames[end],
+          physicalInterchangeVerified: verified,
+          status: verified ? 'verified' : 'candidate_unverified',
         }
+        visit(nextStopId, nextUsed, nextLegs, [...transfers, transfer])
       }
     }
   }
