@@ -114,9 +114,6 @@ async function verify(page, touch) {
 
   await activate(touch ? page.locator('.mobile-nav').getByRole('button', {name:/trajet/i}) : page.getByRole('tab', {name:/trajet/i}))
   await count(137, 'journey tab')
-  // Trajet now starts collapsed by design; open the single search launcher
-  // before exercising the departure and arrival map-picking controls.
-  await activate(page.getByRole('button', {name:/rechercher un itinéraire/i}))
   const map = page.locator('.leaflet-map')
   for (const [i,s] of stops.entries()) {
     // Marker ownership is exposed as non-visual data on the icon, avoiding

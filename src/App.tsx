@@ -536,7 +536,7 @@ function App() {
   const [stepFreeOnly, setStepFreeOnly] = useState(false)
   const [maxChanges, setMaxChanges] = useState(3)
   const [hoursOnly, setHoursOnly] = useState(false)
-  const [routeSearchOpen, setRouteSearchOpen] = useState(false)
+  const [routeSearchOpen, setRouteSearchOpen] = useState(true)
   const roadRouteRequestId = useRef(0)
   /** Comparaison calculée pour l'écran Trajet, conservée entre les onglets. */
   const [pickingPoint, setPickingPoint] = useState<RoutePointKey | null>(null)
@@ -2838,7 +2838,6 @@ function PointComboboxField({
     <StopCombobox
       title={title}
       point={point ? { label: point.label, detail: pickedPointDetail(point) } : null}
-      placeholder={pointKey === 'origin' ? 'Ma position' : 'Gare, station, arrêt ou lieu'}
       options={stopOptions} snapshotId={snapshotId}
       isPicking={isPicking}
       onPick={(option) => onPick(pointKey, option)}
@@ -2849,8 +2848,7 @@ function PointComboboxField({
 }
 
 function RoutePanel({
-    searchOpen, onOpenSearch, onCloseSearch, routeFavorites, routeHistory,
-  onPinFavorite, onChooseFavorite, onRemoveFavorite, onChooseHistory, historyEnabled,
+    searchOpen, onOpenSearch,
   routePoints,
   pickingPoint,
   routeAttempted,
@@ -2946,14 +2944,14 @@ function RoutePanel({
       {!searchOpen ? (
         <button type="button" className="route-search-launcher" onClick={onOpenSearch} aria-expanded="false">
           <span className="route-search-launcher-icon"><Search size={19} /></span>
-          <span className="route-search-launcher-copy"><strong>Rechercher un itinéraire</strong><small>Départ, arrivée, favoris et historique</small></span>
+          <span className="route-search-launcher-copy"><strong>Rechercher un itinéraire</strong><small>Départ et destination</small></span>
           <ArrowRight size={19} aria-hidden="true" />
         </button>
       ) : (
         <>
           <div className="route-search-expanded-head">
-            <div><span className="eyebrow">GUIDE DE TRAJET</span><h2>Rechercher un itinéraire</h2></div>
-            <button type="button" className="icon-button" aria-label="Fermer la recherche d’itinéraire" onClick={onCloseSearch}><X size={17} /></button>
+            <div><span className="eyebrow">GUIDE DE TRAJET</span><h2>Planifier un trajet</h2></div>
+            
           </div>
 
           <form onSubmit={onSubmit}>
@@ -2974,7 +2972,7 @@ function RoutePanel({
                 </button>
                 <div className="route-destination-group">
                   <PointComboboxField
-                    title="Arrivée" point={routePoints.destination} pointKey="destination" isPicking={pickingPoint === 'destination'}
+                    title="Destination" point={routePoints.destination} pointKey="destination" isPicking={pickingPoint === 'destination'}
                     stopOptions={stopOptions} snapshotId={snapshotId} onPick={onSelectStop}
                     onClear={() => onClearPoint('destination')} onPickOnMap={onSelectPoint}
                   />
@@ -2987,46 +2985,6 @@ function RoutePanel({
               <Search size={18} /><span>Rechercher un itinéraire</span><ArrowRight size={19} />
             </button>
           </form>
-
-          <section className="route-saved-section" aria-label="Favoris d’itinéraire">
-            <div className="route-saved-heading"><strong>Favoris</strong><span>Épinglez vos lieux préférés</span></div>
-            {historyEnabled ? (
-              <>
-                <div className="route-pin-actions">
-                  {routePoints.origin && <button type="button" onClick={() => onPinFavorite('origin')}><MapPin size={14} /> Épingler le départ</button>}
-                  {routePoints.destination && <button type="button" onClick={() => onPinFavorite('destination')}><MapPin size={14} /> Épingler l’arrivée</button>}
-                </div>
-                {routeFavorites.length ? (
-                  <div className="route-saved-chips">
-                    {routeFavorites.map((favorite) => (
-                      <span className="route-favorite-chip" key={favorite.id}>
-                        <button type="button" onClick={() => onChooseFavorite(favorite.point, 'destination')} title={'Utiliser ' + favorite.point.label + ' comme arrivée'}>
-                          <MapPin size={13} /><span>{favorite.point.label}</span>
-                        </button>
-                        <button type="button" className="route-favorite-remove" aria-label={'Retirer ' + favorite.point.label + ' des favoris'} onClick={() => onRemoveFavorite(favorite.id)}><X size={12} /></button>
-                      </span>
-                    ))}
-                  </div>
-                ) : <p className="route-saved-empty">Vos lieux épinglés apparaîtront ici.</p>}
-              </>
-            ) : <p className="route-saved-empty">Favoris désactivés dans vos réglages de confidentialité.</p>}
-          </section>
-
-          <section className="route-saved-section route-history-section" aria-label="Historique des itinéraires">
-            <div className="route-saved-heading"><strong><History size={15} /> Historique</strong><span>Vos dernières recherches</span></div>
-            {historyEnabled && routeHistory.length ? (
-              <ul className="route-history-list">
-                {routeHistory.map((item) => (
-                  <li key={item.id}>
-                    <button type="button" onClick={() => onChooseHistory(item)}>
-                      <span className="route-history-pair"><strong>{item.origin.label}</strong><ArrowRight size={13} /><strong>{item.destination.label}</strong></span>
-                      <small>{item.searchedAt ? new Date(item.searchedAt).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Recherche précédente'}</small>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="route-saved-empty">{historyEnabled ? 'Aucune recherche récente pour le moment.' : 'Historique désactivé dans vos réglages de confidentialité.'}</p>}
-          </section>
 
           {editionNotice && <p className="verified-hint" role="status">{editionNotice}</p>}
           {journeyPlan && <VerifiedJourneys result={journeyPlan} shownPortion={shownPortion} onShowPortion={onShowPortion} selectedId={selectedId} onSelect={onSelectTrip} onChooseSection={onChooseSection} preferences={preferences} />}
