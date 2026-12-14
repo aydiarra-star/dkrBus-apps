@@ -292,7 +292,7 @@ describe('documentary direction sequence gate', () => {
     })
     setRemoteMobilityGraph(incomplete)
     expect(answerMobilityKnowledge('arrêts DDD 999')?.text).toContain('candidat incomplet')
-    expect(answerMobilityKnowledge('arrêts DDD 999')?.text).toContain('Dakar … Colobane → Rufisque')
+    expect(answerMobilityKnowledge('arrêts DDD 999')?.text).toContain('Dakar … Rufisque → Colobane')
     expect(answerMobilityKnowledge('fréquence DDD 999')?.text).toContain('7–10 min')
 
     const derivedReturn = graphFor('ddd', 'reverse_derived')
