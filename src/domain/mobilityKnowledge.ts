@@ -137,6 +137,11 @@ let remoteMobilityGraph: RemoteMobilityGraph | null = null
 export function setRemoteMobilityGraph(graph: RemoteMobilityGraph | null): void {
   remoteMobilityGraph = graph
 }
+
+/** Lecture en lecture seule du graphe documentaire chargé à la demande. */
+export function getRemoteMobilityGraph(): RemoteMobilityGraph | null {
+  return remoteMobilityGraph
+}
 let remoteTrafficSnapshot: RemoteTrafficSnapshot | null = null
 export function setRemoteTrafficSnapshot(snapshot: RemoteTrafficSnapshot | null): void {
   remoteTrafficSnapshot = snapshot
