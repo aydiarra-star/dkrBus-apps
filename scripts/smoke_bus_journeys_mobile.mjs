@@ -23,6 +23,9 @@ for (const theme of ['light','dark']) {
     await page.goto(previewUrl, {waitUntil:'domcontentloaded'})
     assert.equal(await page.locator('html').getAttribute('data-theme'),theme)
     await page.locator('.mobile-nav').getByRole('button',{name:/trajet/i}).click()
+    // The redesigned Trajet panel is intentionally collapsed until its launcher is opened.
+    await page.getByRole('button',{name:'Rechercher un itinéraire'}).click()
+    assert.equal(await page.getByRole('group',{name:'Type de calcul'}).count(),0, 'obsolete timetable mode must stay removed')
     const date=page.getByLabel('Date et heure de départ à Dakar'), strict=page.getByLabel(/Uniquement les parcours sans marches vérifiés/)
     await date.fill('2026-11-19T19:00')
     async function choose(field, name) {
@@ -46,44 +49,28 @@ for (const theme of ['light','dark']) {
     await date.fill('2026-11-19T19:00'); await ride.waitFor()
     const swap=page.getByRole('button',{name:'Inverser départ et destination'}); await swap.click(); await ride.waitFor({state:'detached'}); await swap.click(); await ride.waitFor()
     await page.getByRole('button',{name:'Utiliser ma position comme départ'}).click(); await ride.waitFor({state:'detached'}); await geo.getByText(/Accès à pied non vérifié entre/).first().waitFor()
-    const mode=page.getByRole('group',{name:'Type de calcul'}); await mode.getByRole('button',{name:'Sur horaires · Maristes'}).click()
-    await page.getByRole('region',{name:'Carte de Dakar'}).waitFor({state:'detached'}); assert.equal((await boards()).length,0)
-    const tripsAtStart=apiTrips.length, hours=page.getByRole('region',{name:'Trajet sur horaires publiés'}), result=hours.getByRole('heading',{name:'Changement possible sur horaires'})
-    await date.fill('2026-11-19T05:00'); await hours.getByRole('button',{name:'Comparer les horaires'}).click(); await result.waitFor()
-    assert.match(await hours.innerText(),/05:26[^]*05:34[^]*05:46[^]*8 min entre les deux passages/)
-    assert.equal(await hours.locator('time.passage-remaining').count(),0)
-    const changes=hours.getByLabel('Correspondances autorisées'); await changes.selectOption('0'); await result.waitFor({state:'detached'}); await changes.selectOption('1'); await result.waitFor()
-    await strict.check(); await result.waitFor({state:'detached'}); await strict.uncheck(); await result.waitFor()
-    await page.getByRole('button',{name:'AFTU actif',exact:true}).click(); await result.waitFor({state:'detached'}); await page.getByRole('button',{name:'AFTU désactivé',exact:true}).click(); await result.waitFor()
-    await hours.getByLabel('Départ sur fiche').selectOption('37702627'); await hours.getByLabel('Arrivée sur fiche').selectOption('37702678')
-    await date.fill('2026-11-19T19:00'); assert.match(await hours.innerText(),/19:33[^]*19:47/)
-    await date.fill('2026-11-22T19:00'); await result.waitFor({state:'detached'}); assert.match(await hours.innerText(),/Pas de grille relue pour ce jour/)
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false); assert.equal(apiTrips.length,tripsAtStart)
-    await mode.getByRole('button',{name:'Sur la carte',exact:true}).click(); await page.getByRole('region',{name:'Carte de Dakar'}).waitFor()
-    const clear=page.getByRole('button',{name:'Effacer le trajet'}), submit=page.getByRole('button',{name:'Rechercher mon itinéraire'})
+    assert.equal(await page.getByRole('group',{name:'Type de calcul'}).count(),0, 'timetable-only mode must not return')
+    assert.equal(await page.getByRole('region',{name:'Carte de Dakar'}).count(),1)
+    const submit=page.getByRole('button',{name:'Rechercher mon itinéraire'})
+    await date.fill('2026-11-19T19:00')
     await date.fill('2026-11-19T19:00'); await clear.click()
     await choose('Départ','École Manguiers'); await choose('Destination','El Malick Sandaga'); await submit.click(); await ride.waitFor()
     assert.match(await geo.innerText(),/19:19/); assert.match((await boards())[0].name,/Manguiers/)
-    await clear.click(); await choose('Départ','PMI Médina'); await choose('Destination','Rue 37 × Blaise Diagne'); await submit.click(); await ride.waitFor()
+    await choose('Départ','PMI Médina'); await choose('Destination','Rue 37 × Blaise Diagne'); await submit.click(); await ride.waitFor()
     assert.match(await geo.innerText(),/19:05[^]*19:06/); assert.match(await geo.innerText(),/290 m/)
-    // Deliver a GPS callback only AFTER switching to schedules. On returning
-    // to the map the selected northbound origin must not have been replaced.
+    // A delayed GPS callback updates the selected departure in the expanded
+    // planner; it must not trigger an unrelated journey request.
     await page.evaluate(()=>Object.defineProperty(navigator.geolocation,'getCurrentPosition',{configurable:true,value: success=>{
-      window.releaseOrigin=()=>success({coords:{latitude:14.6890347,longitude:-17.4577499,accuracy:5}})
+      window.releaseOrigin=()=>success({coords:{latitude:14.6890347,longitude:-17.4577499,accuracy:5})
     }}))
-    await page.getByRole('button',{name:'Utiliser ma position comme départ'}).click(); await page.waitForFunction(()=>typeof window.releaseOrigin==='function')
-    await mode.getByRole('button',{name:'Sur horaires · Maristes'}).click(); const n=apiTrips.length
-    await page.evaluate(()=>window.releaseOrigin()); await hours.waitFor(); assert.equal(apiTrips.length,n)
-    await mode.getByRole('button',{name:'Sur la carte',exact:true}).click(); assert.match(await page.locator('.route-origin-group').innerText(),/PMI Médina/)
-    // The HTTP request really was made. The late NOT_PUBLISHED response must
-    // not announce a map search in the independent timetable comparison.
-    let pending; await page.route('**/api/journeys?**',r=>{ pending=r },{times:1})
-    await Promise.all([page.waitForRequest(req=>new URL(req.url()).pathname==='/api/journeys'),submit.click()])
-    await page.getByText('Recherche des courses directes déclarées…').waitFor(); await mode.getByRole('button',{name:'Sur horaires · Maristes'}).click()
-    await Promise.all([page.waitForResponse(r=>new URL(r.url()).pathname==='/api/journeys'),pending.fulfill({status:503,contentType:'application/json',body:'{"error":"NOT_PUBLISHED"}'})])
-    await hours.getByRole('button',{name:'Comparer les horaires'}).click(); await result.waitFor(); assert.equal(await geo.count(),0)
-    assert.equal(await page.getByText('Aucun jeu de transport publié. Le calcul sur tracés vérifiés fonctionne localement.',{exact:true}).count(),0)
+    const tripsBeforeLocation=apiTrips.length
+    await page.getByRole('button',{name:'Utiliser ma position comme départ'}).click()
+    await page.waitForFunction(()=>typeof window.releaseOrigin==='function')
+    await page.evaluate(()=>window.releaseOrigin())
+    await page.waitForFunction(()=>document.querySelector('.route-origin-group')?.textContent?.includes('Ma position'))
+    assert.equal(apiTrips.length,tripsBeforeLocation)
+    assert.equal(await page.getByRole('group',{name:'Type de calcul'}).count(),0)
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
-    assert.deepEqual(errors,[]); console.log(`393 × 852 · ${theme} : 3 directs Médina, filtres, Maristes, bascules pendant le GPS et la réponse HTTP OK`)
+    assert.deepEqual(errors,[]); console.log('393 × 852 · '+theme+' : 3 trajets directs, filtres, GPS différé, mode Maristes absent et aucun débordement OK')
   } finally { await browser.close() }
 }
