@@ -211,7 +211,8 @@ describe('documentary direction sequence gate', () => {
     expect(partialReply).not.toContain('Dakar → Colobane → Rufisque')
     expect(partialReply).toContain('Colobane → Rufisque')
     expect(partialReply).toContain('rang(s) manquant(s) : 2')
-    expect(answerMobilityKnowledge('fréquence DDD 999')?.text).not.toContain('7–10 min')
+    expect(answerMobilityKnowledge('fréquence DDD 999')?.text).toContain('7–10 min')
+    expect(answerMobilityKnowledge('fréquence DDD 999')?.text).toContain('à confirmer')
 
     const derivedReturn = graphFor('ddd', 'reverse_derived')
     derivedReturn.directions[0].direction_code = 'return_reverse_candidate'
