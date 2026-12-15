@@ -1341,7 +1341,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     const brtPassage = container.querySelector('.network-item-brt .network-summary-passage')
     expect(brtPassage?.querySelector('strong')?.textContent).toMatch(/^\d+ min$/)
     expect(brtPassage?.getAttribute('title')).toMatch(/passage estimé/i)
-    expect(brtPassage?.querySelector('.station-board-double-apostrophe')).toBeNull()
+    expect(brtPassage?.querySelector('.station-board-double-apostrophe')).not.toBeNull()
 
     // Les tableaux par station / par ligne : chaque créneau qui décompte affiche
     // les deux arcs, y compris en dépliant DDD et AFTU / TATA.
