@@ -139,7 +139,7 @@ export function CandidateBusPlannerPanel({
                     <li key={leg.directionRecordId + leg.fromStopId + leg.toStopId}>
                       <strong>{networkLabel(leg.networkCode)} {leg.lineCode}</strong> · {leg.fromStopName} → {leg.toStopName}
                       <small>{directionLabel(leg.directionCode, leg.directionStatus)} · séquence contiguë documentée.</small>
-                      {(legIndex === 0 || journey.legs[legIndex - 1]?.kind !== 'ride' || journey.legs[legIndex - 1]?.directionRecordId !== leg.directionRecordId) && (
+                      {(legIndex === 0 || journey.legs[legIndex - 1]?.kind !== 'ride' || (journey.legs[legIndex - 1]?.kind === 'ride' && journey.legs[legIndex - 1].directionRecordId !== leg.directionRecordId)) && (
                         <>
                           {leg.servicePatterns.map((pattern, patternIndex) => (
                             <small key={patternIndex}>{servicePatternLabel(pattern)}</small>
