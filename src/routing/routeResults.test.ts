@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { DakarOutcome } from './dakar'
 import type { CandidateBusJourney, CandidateBusPlan } from './candidateBusTopology'
-import { candidateRouteResults, verifiedRouteResultKind } from './routeResults'
+import { candidateRouteResults, verifiedRouteResultKind, verifiedRouteResults } from './routeResults'
 
 const journey: CandidateBusJourney = {
   status: 'candidate',
@@ -64,8 +64,23 @@ describe('contrat commun des résultats de trajet', () => {
     }])
   })
 
-  it('garde les parcours validés distincts des résultats indisponibles', () => {
-    expect(verifiedRouteResultKind({ ok: true } as DakarOutcome)).toBe('verified')
-    expect(verifiedRouteResultKind({ ok: false } as DakarOutcome)).toBe('unavailable')
+  it('normalise les parcours vérifiés sans les confondre avec les candidats', () => {
+    const journey = { id: 'verified-trip-1' } as Extract<DakarOutcome, { ok: true }>['options'][number]
+    expect(verifiedRouteResults({ ok: true, options: [journey] })).toEqual([{
+      kind: 'verified',
+      id: 'verified-trip-1',
+      journey,
+    }])
+    expect(verifiedRouteResultKind({ ok: true, options: [journey] })).toBe('verified')
+  })
+
+  it('représente un refus du calculateur principal comme indisponible', () => {
+    const outcome = { ok: false, code: 'NO_PATH', message: 'Aucun trajet vérifié.' } as DakarOutcome
+    expect(verifiedRouteResults(outcome)).toEqual([{
+      kind: 'unavailable',
+      id: 'verified-unavailable',
+      message: 'Aucun trajet vérifié.',
+    }])
+    expect(verifiedRouteResultKind(outcome)).toBe('unavailable')
   })
 })
