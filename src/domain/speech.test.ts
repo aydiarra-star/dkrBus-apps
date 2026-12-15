@@ -94,11 +94,34 @@ describe('synthèse vocale : lecture honnête selon les voix disponibles', () =>
     expect(speakSpy).not.toHaveBeenCalled()
   })
 
+  it('signale une erreur de synthèse au composant appelant', () => {
+    class FakeUtterance {
+      lang = ''
+      voice: unknown = null
+      onend: (() => void) | null = null
+      onerror: ((event: { error: string }) => void) | null = null
+      constructor(public text: string) {}
+    }
+    ;(window as unknown as Record<string, unknown>).SpeechSynthesisUtterance = FakeUtterance
+    const speakSpy = vi.fn()
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: { getVoices: () => [{ lang: 'fr-FR', name: 'Test' }], cancel: vi.fn(), speak: speakSpy },
+    })
+    const onError = vi.fn()
+    expect(speak({ text: 'Bonjour', lang: 'fr', onError })).toBe(true)
+    const utterance = speakSpy.mock.calls[0][0] as FakeUtterance
+    utterance.onerror?.({ error: 'synthesis-failed' })
+    expect(onError).toHaveBeenCalledWith('synthesis-failed')
+    delete (window as unknown as Record<string, unknown>).SpeechSynthesisUtterance
+  })
+
   it('une voix française disponible lit le texte réellement produit', () => {
     class FakeUtterance {
       lang = ''
       voice: unknown = null
       onend: (() => void) | null = null
+      onerror: ((event: { error: string }) => void) | null = null
       constructor(public text: string) {}
     }
     ;(window as unknown as Record<string, unknown>).SpeechSynthesisUtterance = FakeUtterance
