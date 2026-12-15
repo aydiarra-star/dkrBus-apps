@@ -1,6 +1,7 @@
 import { MAX_ACCESS_M } from '../domain/assumptions'
 import { haversineMeters } from '../domain/corridors'
 import { isValidLatLng } from '../domain/http'
+import { walkingTree } from './walking'
 import { inDakar } from './geometry'
 import type { Network, Outcome, Place, Query } from './model'
 import { fastestRideSections, search } from './search'
@@ -58,7 +59,7 @@ export interface ConnectionReport {
   sections: StopSection[]
 }
 
-interface Choice { place: Place; gapM: number | null }
+interface Choice { place: Place; gapM: number | null; walkVerified?: boolean }
 function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', settings: JourneySettings, radiusM: number): Choice[] {
   const selected = selectedVertex(net, point)
   const keep = selected ? [{ place: selected, gapM: null }] : []
@@ -81,9 +82,20 @@ function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', s
     .sort((a, b) => a.gapM - b.gapM || a.place.id.localeCompare(b.place.id))
     .slice(0, MAX_SECTION_POINTS_PER_SIDE)
   // Keep the explicitly selected entrance/path as the door-to-door anchor,
-  // but also retain nearby service calls as separate *section-only* candidates.
-  // Their straight-line gaps are never converted into walking legs or proof.
-  if (selected) return [...keep, ...nearby.filter(candidate => candidate.place.id !== selected.id)]
+  // but also retain nearby calls as section-only candidates. A separate
+  // directed walking-tree check records whether each candidate is actually
+  // reachable; its straight-line gap is never used as walking proof.
+  if (selected) {
+    const access = side === 'board'
+      ? walkingTree(net, selected.id, radiusM, settings.stepFreeOnly ?? false, 'access').distances
+      : undefined
+    return [...keep, ...nearby.filter(candidate => candidate.place.id !== selected.id).map(candidate => ({
+      ...candidate,
+      walkVerified: side === 'board'
+        ? Boolean(access?.has(candidate.place.id))
+        : walkingTree(net, candidate.place.id, radiusM, settings.stepFreeOnly ?? false, 'egress').distances.has(selected.id),
+    }))]
+  }
   return nearby
 }
 
@@ -121,8 +133,8 @@ export function compareStopSections(net: Network, from: DakarEndpoint, to: Dakar
   // separately as candidates. Null means no candidate count was needed because
   // the selected point itself is the only eligible choice; zero means none found.
   const countCandidates = (items: Choice[]) => {
-    const candidates = items.filter(item => item.gapM !== null).length
-    return candidates || (items.some(item => item.gapM === null) ? null : 0)
+    const candidates = items.filter(item => item.gapM !== null && !item.walkVerified).length
+    return candidates || (items.some(item => item.gapM === null || item.walkVerified) ? null : 0)
   }
   // Bound the displayed sections after evaluating the eligible nearby stops.
   return { radiusM, boardingCount: countCandidates(starts),
@@ -151,7 +163,7 @@ export function planPlaceJourney(net: Network, from: DakarEndpoint, to: DakarEnd
   }
   if (!(result.code === 'UNVERIFIED_ACCESS' || (result.code === 'NO_PATH' && (isWalkPoint(origin) || isWalkPoint(destination))))) return result
   const connections = compareStopSections(net, from, to, settings)
-  if (connections.boardingCount === null && connections.alightingCount === null && connections.sections.length === 0) return result
+  if (connections.boardingCount === null && connections.alightingCount === null) return result
   const name = (p: DakarEndpoint) => p.label || `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`
   const gaps = [connections.boardingCount !== null && `Accès à pied non vérifié entre ${name(from)} et un arrêt de montée.`,
     connections.alightingCount !== null && `Marche finale non vérifiée entre un arrêt de descente et ${name(to)}.`].filter(Boolean)
