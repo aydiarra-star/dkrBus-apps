@@ -53,7 +53,7 @@ export interface StopSection {
 }
 export interface ConnectionReport {
   radiusM: number
-  /** Count of eligible nearby calls, null for an already verified selection. */
+  /** Nearby calls needing an unverified access/egress leg; null when candidates are already walk-connected. */
   boardingCount: number | null
   alightingCount: number | null
   sections: StopSection[]
@@ -129,9 +129,9 @@ export function compareStopSections(net: Network, from: DakarEndpoint, to: Dakar
   }
   const gap = (s: StopSection) => (s.fromGapM ?? 0) + (s.toGapM ?? 0)
   sections.sort((a, b) => gap(a) - gap(b) || a.arriveAt - b.arriveAt || a.changes - b.changes || a.from.id.localeCompare(b.from.id) || a.to.id.localeCompare(b.to.id))
-  // A selected entrance remains an anchor, while nearby calls are counted
-  // separately as candidates. Null means no candidate count was needed because
-  // the selected point itself is the only eligible choice; zero means none found.
+  // Count only nearby calls whose directed access/egress is not verified.
+  // Null means the selected point or all nearby candidates are walk-connected;
+  // zero means no eligible service call was found.
   const countCandidates = (items: Choice[]) => {
     const candidates = items.filter(item => item.gapM !== null && !item.walkVerified).length
     return candidates || (items.some(item => item.gapM === null || item.walkVerified) ? null : 0)
