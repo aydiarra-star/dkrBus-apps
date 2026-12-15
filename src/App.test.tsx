@@ -309,6 +309,13 @@ describe('Dakar Bus experience safety', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
     expect(await screen.findByText(/pas d’itinéraire vérifié/i)).toBeTruthy()
+    const resultGroup = screen.getByRole('region', { name: /résultats de la recherche d’itinéraire/i })
+    expect(resultGroup.getAttribute('data-testid')).toBe('route-results')
+    const verifiedResults = within(resultGroup).getByRole('region', { name: /itinéraires sur tracés vérifiés/i })
+    expect(verifiedResults.getAttribute('data-result-kind')).toBe('unavailable')
+    const candidateResults = await within(resultGroup).findByRole('region', { name: /parcours bus candidats/i })
+    expect(resultGroup.contains(candidateResults)).toBe(true)
+    expect(candidateResults.getAttribute('data-result-kind')).toMatch(/candidate|unavailable|ambiguous|error/)
     expect(screen.getAllByText(/aucun jeu de transport publié/i).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/départ et la destination sont identiques/i).length).toBeGreaterThan(0)
     expect(screen.queryByText(/^≈ \d+ min$/)).toBeNull()
