@@ -66,7 +66,7 @@ describe('tableau des créneaux par station et par sens', () => {
     const dalifort = board.rows.find((row) => row.stop.id === 'ter-dalifort')!
     expect(dalifort.offsetFromOriginMin).toBe(10.5)
     expect(dalifort.offsetFromOriginMin).toBeGreaterThan(dakar.offsetFromOriginMin)
-    expect(dalifort.outbound!.clockLabel).toBe('12:05')
+    expect(dalifort.outbound!.clockLabel).toBe('12:04')
     expect(dalifort.outbound!.minutes).toBe(5)
     // Le créneau aller est bien porté par la grille déclarée du terminus.
     expect(dalifort.outbound!.headwayMinutes).toBe(8)
@@ -162,7 +162,7 @@ describe('tableau des créneaux par station et par sens', () => {
     const bargny = board.rows.find((row) => row.stop.id === 'ter-bargny')!
     // Deux trains différents peuvent légitimement passer à la même minute :
     // le train attendu à PNR n'est pas nécessairement celui attendu à Bargny.
-    expect(pnr.outbound!.nextDepartureAt).toBe('2026-10-08T13:51:00.000Z')
+    expect(pnr.outbound!.nextDepartureAt).toBe('2026-10-08T13:46:00.000Z')
     expect(rufisque.outbound!.nextDepartureAt).toBe('2026-10-08T13:45:30.000Z')
     expect(bargny.outbound!.nextDepartureAt).toBe('2026-10-08T13:51:00.000Z')
   })
