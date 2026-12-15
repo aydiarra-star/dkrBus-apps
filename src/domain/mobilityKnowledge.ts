@@ -407,7 +407,7 @@ function serviceInformation(line: BusLine): string {
     if (windows.length) return `Premiers et derniers départs publiés : ${windows.map((item) => `${item.origin} ${item.firstDeparture}–${item.lastDeparture}`).join(' ; ')}. Aucun intervalle entre les bus n’est publié ici ; prochain départ non calculable. ${unavailable}`
   }
   const notice = DDD_TERMINUS_NOTICES.find((item) => item.code === line.code
-    && item.kind === 'bounds' && !item.separateVariant && item.code !== '218')
+    && item.source === 'Dem Dikk' && item.kind === 'bounds' && !item.separateVariant && item.code !== '218')
   if (notice) return `Premiers et derniers départs annoncés (publication du ${notice.publication}) : ${notice.facts.map((fact) => `${fact.from} ${fact.morning}–${fact.evening}`).join(' ; ')}. Ces bornes ne donnent aucun intervalle ni passage intermédiaire. ${unavailable}`
   return unavailable
 }
