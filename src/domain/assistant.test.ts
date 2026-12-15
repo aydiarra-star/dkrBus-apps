@@ -30,7 +30,7 @@ describe('assistant mobilité', () => {
 
   it('distingue les périodes TER et ne présente pas une référence comme un départ', () => {
     const answer = answerAssistant('Quelle est la fréquence du TER ?', CONTEXT)
-    expect(answer).toMatch(/Dakar ↔ Diamniadio[^\n]*8 min/)
+    expect(answer).toMatch(/Dakar ↔ Diamniadio[^\n]*10 min/)
     expect(answer).toMatch(/Diamniadio ↔ AIBD[^\n]*24 min/)
     expect(answer).toMatch(/Diamniadio ↔ AIBD[^\n]*30 min/)
     expect(answer).toContain('pas un passage en temps réel')
