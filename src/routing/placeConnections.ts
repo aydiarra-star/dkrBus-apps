@@ -95,14 +95,17 @@ export function compareStopSections(net: Network, from: DakarEndpoint, to: Dakar
   const radiusM = settings.maxWalkPerLegM ?? MAX_ACCESS_M
   const starts = choices(net, from, 'board', settings, radiusM)
   const ends = choices(net, to, 'alight', settings, radiusM)
+  const selectedOrigin = selectedVertex(net, from)
+  const startChoices = destinationAlternativesOnly && (selectedOrigin?.kind === 'entrance' || selectedOrigin?.kind === 'path')
+    ? starts.filter(choice => choice.gapM !== null) : starts
   const endChoices = destinationAlternativesOnly ? ends.filter(choice => choice.gapM !== null) : ends
-  if (starts.length === 1 && endChoices.length === 1 && starts[0]?.gapM === null && endChoices[0]?.gapM === null) {
+  if (startChoices.length === 1 && endChoices.length === 1 && startChoices[0]?.gapM === null && endChoices[0]?.gapM === null) {
     return { radiusM, boardingCount: null, alightingCount: null, sections: [] }
   }
   const sections: StopSection[] = []
   const endById = new Map(endChoices.map(b => [b.place.id, b]))
   const targets = new Set(endById.keys())
-  for (const a of starts) for (const [id, trip] of fastestRideSections(net, a.place, targets, settings)) {
+  for (const a of startChoices) for (const [id, trip] of fastestRideSections(net, a.place, targets, settings)) {
     const b = endById.get(id)!
     const rides = trip.legs.flatMap(l => l.kind === 'ride' ? [l] : [])
     sections.push({ tripId: trip.id, from: a.place, to: b.place, fromGapM: a.gapM, toGapM: b.gapM,
