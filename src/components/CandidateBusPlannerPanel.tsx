@@ -47,7 +47,7 @@ export function servicePatternLabel(pattern: {
   } else if (pattern.headwayMaxMinutes !== null) {
     parts.push(`intervalle maximal ${pattern.headwayMaxMinutes} min`)
   }
-  if (pattern.expectedWaitMinutes !== null) parts.push(`attente de référence ${pattern.expectedWaitMinutes} min`)
+  if (pattern.expectedWaitMinutes !== null) parts.push(`attente moyenne théorique ${pattern.expectedWaitMinutes} min`)
   const start = pattern.serviceStart
     ?? (pattern.serviceStartEarliest && pattern.serviceStartLatest ? `entre ${pattern.serviceStartEarliest} et ${pattern.serviceStartLatest}` : pattern.serviceStartEarliest ? `début au plus tôt ${pattern.serviceStartEarliest}` : pattern.serviceStartLatest ? `au plus tard ${pattern.serviceStartLatest}` : null)
   const end = pattern.serviceEnd
