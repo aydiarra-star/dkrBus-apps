@@ -1,12 +1,33 @@
 import { useEffect, useState } from 'react'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
-import type { CandidateBusLeg, CandidateBusPlan, CandidateBusRide } from '../routing/candidateBusTopology'
+import type { CandidateBusLeg, CandidateBusPlan, CandidateBusRide, CandidateBusTransfer } from '../routing/candidateBusTopology'
 
 type Endpoint = { stopId?: string; label?: string }
 
-function shouldShowServicePatterns(legs: CandidateBusLeg[], index: number, current: CandidateBusRide): boolean {
-  const previous = legs[index - 1]
-  return index === 0 || !previous || !('directionRecordId' in previous) || previous.directionRecordId !== current.directionRecordId
+type CandidateBusDisplayLeg =
+  | { kind: 'ride'; rides: CandidateBusRide[] }
+  | { kind: 'transfer'; transfer: CandidateBusTransfer }
+
+/** Regroupe les tronçons contigus d'un même sens pour afficher un trajet lisible. */
+function displayLegs(legs: CandidateBusLeg[]): CandidateBusDisplayLeg[] {
+  const displayed: CandidateBusDisplayLeg[] = []
+  for (const leg of legs) {
+    const previous = displayed.at(-1)
+    if (leg.kind === 'ride') {
+      if (previous?.kind === 'ride') {
+        const lastRide = previous.rides.at(-1)
+        if (lastRide && lastRide.directionRecordId === leg.directionRecordId &&
+          lastRide.lineRecordId === leg.lineRecordId && lastRide.toStopId === leg.fromStopId) {
+          previous.rides.push(leg)
+          continue
+        }
+      }
+      displayed.push({ kind: 'ride', rides: [leg] })
+    } else {
+      displayed.push({ kind: 'transfer', transfer: leg })
+    }
+  }
+  return displayed
 }
 type ViewState =
   | { status: 'loading' }
@@ -140,23 +161,24 @@ export function CandidateBusPlannerPanel({
               <li key={journey.legs.map((leg) => leg.kind === 'ride' ? leg.directionRecordId + leg.fromStopId : leg.fromStopId + leg.toStopId).join('|')}>
                 <strong>Parcours candidat {index + 1} · {journey.lineChanges === 0 ? 'sans correspondance' : journey.lineChanges + ' correspondance' + (journey.lineChanges > 1 ? 's' : '')}</strong>
                 <ol>
-                  {journey.legs.map((leg, legIndex) => leg.kind === 'ride' ? (
-                    <li key={leg.directionRecordId + leg.fromStopId + leg.toStopId}>
-                      <strong>{networkLabel(leg.networkCode)} {leg.lineCode}</strong> · {leg.fromStopName} → {leg.toStopName}
-                      <small>{directionLabel(leg.directionCode, leg.directionStatus)} · séquence contiguë documentée.</small>
-                      {shouldShowServicePatterns(journey.legs, legIndex, leg) && (
-                        <>
-                          {leg.servicePatterns.map((pattern, patternIndex) => (
-                            <small key={patternIndex}>{servicePatternLabel(pattern)}</small>
-                          ))}
-                          {leg.servicePatterns.length === 0 && <small>Aucun horaire ni intervalle de passage exploitable pour ce sens.</small>}
-                        </>
-                      )}
-                    </li>
-                  ) : (
-                    <li key={leg.fromStopId + leg.toStopId + legIndex}>
-                      <strong>Correspondance candidate</strong> · {leg.fromStopName}{leg.fromStopId === leg.toStopId ? '' : ' → ' + leg.toStopName}
-                      <small>{leg.status === 'verified' ? 'Correspondance documentée' : 'Correspondance candidate'} · {leg.explanation} {leg.walkingSeconds !== null ? `Marche documentée : ${Math.ceil(leg.walkingSeconds / 60)} min${leg.walkingMeters !== null ? ` · ${Math.round(leg.walkingMeters)} m` : ''}.` : 'Durée et distance de marche non confirmées.'}</small>
+                  {displayLegs(journey.legs).map((displayLeg, legIndex) => displayLeg.kind === 'ride' ? (() => {
+                    const first = displayLeg.rides[0]
+                    const last = displayLeg.rides[displayLeg.rides.length - 1]
+                    const stopNames = [first.fromStopName, ...displayLeg.rides.map(ride => ride.toStopName)]
+                    return (
+                      <li key={first.directionRecordId + first.fromStopId}>
+                        <strong>{networkLabel(first.networkCode)} {first.lineCode}</strong> · {stopNames.join(' → ')}
+                        <small>{directionLabel(first.directionCode, first.directionStatus)} · séquence contiguë documentée.</small>
+                        {first.servicePatterns.map((pattern, patternIndex) => (
+                          <small key={patternIndex}>{servicePatternLabel(pattern)}</small>
+                        ))}
+                        {first.servicePatterns.length === 0 && <small>Aucun horaire ni intervalle de passage exploitable pour ce sens.</small>}
+                      </li>
+                    )
+                  })() : (
+                    <li key={displayLeg.transfer.fromStopId + displayLeg.transfer.toStopId + legIndex}>
+                      <strong>Correspondance candidate</strong> · {displayLeg.transfer.fromStopName}{displayLeg.transfer.fromStopId === displayLeg.transfer.toStopId ? '' : ' → ' + displayLeg.transfer.toStopName}
+                      <small>{displayLeg.transfer.status === 'verified' ? 'Correspondance documentée' : 'Correspondance candidate'} · {displayLeg.transfer.explanation} {displayLeg.transfer.walkingSeconds !== null ? `Marche documentée : ${Math.ceil(displayLeg.transfer.walkingSeconds / 60)} min${displayLeg.transfer.walkingMeters !== null ? ` · ${Math.round(displayLeg.transfer.walkingMeters)} m` : ''}.` : 'Durée et distance de marche non confirmées.'}</small>
                     </li>
                   ))}
                 </ol>
