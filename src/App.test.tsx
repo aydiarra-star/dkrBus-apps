@@ -561,6 +561,7 @@ describe('structure en quatre piliers', () => {
     expect(terPassage?.querySelector('small')).toBeNull()
     const brtPassage = document.querySelector('.network-item-brt .network-summary-passage')
     expect(brtPassage?.querySelector('strong')?.textContent).toMatch(/^\d+ min$/)
+    expect(brtPassage?.getAttribute('title')).toMatch(/passage estimé/i)
     expect(brtPassage?.querySelector('small')).toBeNull()
     // DDD et le réseau unifié AFTU / TATA invitent à choisir un arrêt, sans phase réseau inventée.
     for (const network of ['ddd','aftu_tata']) {
