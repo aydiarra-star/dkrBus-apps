@@ -7,7 +7,7 @@ import { DDD_PUBLISHED_ROUTES } from '../data/dddPublishedRoutes'
 import { DDD_TERMINUS_NOTICES } from '../data/dddTerminusNotices'
 import { DDD_233_SERVICE } from '../data/ddd233ServiceCadence'
 import { DDD_PUBLISHED_DEPARTURE_WINDOWS } from '../data/dddPublishedDepartureWindows'
-import { DDD1_TOWARD_PARCELLES } from '../data/ddd1OperatorStops'
+import { DDD1_TABLE, DDD1_TOWARD_PARCELLES } from '../data/ddd1OperatorStops'
 import catalog from '../data/mobility-lines.json'
 import tataCatalog from '../data/tata-lines.json'
 import { AFTU_TATA_PUBLIC_LINE_CATALOG, AFTU_TATA_SHARED_ROUTE_KEYS, detailedRouteIdentity, detailedRouteKey } from './publicBusLineCatalog'
@@ -430,7 +430,7 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
   } else if (/\b(prix|tarif|ticket|cout|coute|payer)\b/.test(text)) {
     detail = 'Tarif de cette ligne non documenté dans la base consultée : à confirmer auprès du receveur ou de l’opérateur.'
   } else if (returnOnly && line.network === 'ddd' && line.code === '1' && !graphDirectionsFor(line).some((item) => isReturnDirection(item.direction.direction_code, item.direction.direction_method) && item.valid)) {
-    detail = `Retour partiel après Leclerc, ${DDD1_TOWARD_PARCELLES.length} repères dans l’ordre publié :\n${DDD1_TOWARD_PARCELLES.join(' → ')}\nCette portion ne constitue pas un parcours retour complet ni un horaire de passage.`
+    detail = `Retour partiel après Leclerc, ${DDD1_TOWARD_PARCELLES.length} repères dans l’ordre publié :\n${DDD1_TOWARD_PARCELLES.join(' → ')}\nCette portion ne constitue pas un parcours retour complet ni un horaire de passage.${source(DDD1_TABLE, null, '2026-11-13')}`
   } else if (returnOnly && line.network === 'ddd' && !graphDirectionsFor(line).some((item) => isReturnDirection(item.direction.direction_code, item.direction.direction_method) && item.valid)) {
     detail = 'Le détail du sens retour n’est pas confirmé. Je n’inverse pas la liste publiée.'
   } else if (line.waypoints.length) {
