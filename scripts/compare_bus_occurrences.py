@@ -10,6 +10,7 @@ import difflib
 import hashlib
 import io
 import json
+import math
 import re
 import unicodedata
 import zipfile
@@ -31,10 +32,14 @@ def alignment(expected, actual):
     a, b = list(map(label, expected)), list(map(label, actual))
     blocks = difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks()
     count = sum(k for _, _, k in blocks)
+    covered = {i + offset for i, _, k in blocks for offset in range(k)}
+    archived = {j + offset for _, j, k in blocks for offset in range(k)}
     return {'expectedCount': len(a), 'archiveCount': len(b), 'aligned': count,
             'sameStart': a[0] == b[0], 'sameEnd': a[-1] == b[-1], 'exactOrder': a == b,
             'verbatimInComparedOrder': tuple(expected) == tuple(actual),
             # 1-based source/archived occurrence ranks, not a stop-ID crosswalk.
+            'unmatchedSourceRanks': [i+1 for i in range(len(a)) if i not in covered],
+            'unmatchedArchiveRanks': [j+1 for j in range(len(b)) if j not in archived],
             'matchingRuns': [[i + 1, j + 1, k] for i, j, k in blocks if k]}
 
 
@@ -156,7 +161,51 @@ def patterns(z, network, *, visit_variant=None):
                      'lastCalendarEnd': max((r['end_date'] for r in tables(z, 'calendar')), default=None)}
 
 
-def compare(inventory, archives):
+def geometry_visitor(z):
+    """Compare each sequence with its OWN historical shape, never a modern
+    boarding permission. Report gaps by rank, not the archive coordinates.
+    """
+    from scripts.audit_aftu_map_calls import project_calls, xy
+
+    def point(row, prefix):
+        try:
+            lon, lat = float(row[prefix+'lon']), float(row[prefix+'lat'])
+        except (ValueError, TypeError, KeyError):
+            return None
+        return xy((lon, lat)) if -180 <= lon <= 180 and -90 <= lat <= 90 else None
+
+    stops = {}
+    for row in tables(z, 'stops'):
+        sid = row['stop_id']
+        stops[sid] = None if sid in stops else point(row, 'stop_')
+    shapes = defaultdict(list)
+    for row in tables(z, 'shapes'):
+        shapes[row['shape_id']].append((int(row['shape_pt_sequence']), point(row, 'shape_pt_')))
+
+    def visit(meta, ids):
+        ordered = sorted(shapes[meta['shapeId']], key=lambda item: item[0])
+        calls = [stops.get(sid) for sid in ids]
+        result = meta['historicalShape20m'] = {
+            'fit': False, 'missing': [i for i, p in enumerate(calls, 1) if p is None],
+        }
+        if (len(ordered) < 2 or any(p is None for _, p in ordered)
+                or len(set(rank for rank, _ in ordered)) != len(ordered)):
+            result['invalidShape'] = True
+            return
+        line = [p for _, p in ordered]
+        result.update(project_calls(line, calls, 20))
+        # A polyline through the stops themselves will fit by construction.
+        # Expose that circularity and long straight jumps independently of fit.
+        result['callPolyline'] = calls == line
+        steps = [math.dist(a, b) for a, b in zip(line, line[1:])]
+        result['maxStepM'] = round(max(steps), 1)
+        result['over300mAfterRanks'] = [i for i, step in enumerate(steps, 1) if step > 300]
+        result['fit'] &= not meta['issues']
+
+    return visit
+
+
+def compare(inventory, archives, *, geometry=False):
     report = {'status': 'HISTORICAL_COMPARISON_ONLY', 'archives': {}, 'lines': []}
     sources = {}
     for network, path in archives.items():
@@ -164,7 +213,7 @@ def compare(inventory, archives):
             if hashlib.sha256(raw.read()).hexdigest() != DIGEST[network]:
                 raise ValueError('Archive fingerprint mismatch: ' + network)
         with zipfile.ZipFile(path) as z:
-            sources[network], stats = patterns(z, network)
+            sources[network], stats = patterns(z, network, visit_variant=geometry_visitor(z) if geometry else None)
         report['archives'][network] = {'sha256': DIGEST[network], **stats}
     for network, archive in report['archives'].items():
         current = {r['code'] for r in inventory['lines'] if r['network'] == network}
@@ -196,7 +245,8 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     for field in ['inventory', 'ddd', 'aftu', 'output']:
         cli.add_argument('--' + field, required=True, type=Path)
+    cli.add_argument('--geometry', action='store_true', help='Avec python -m scripts.compare_bus_occurrences : audit des rangs sur chaque tracé historique à 20 m')
     args = cli.parse_args()
-    payload = compare(json.loads(args.inventory.read_text()), {'ddd': args.ddd, 'aftu': args.aftu})
+    payload = compare(json.loads(args.inventory.read_text()), {'ddd': args.ddd, 'aftu': args.aftu}, geometry=args.geometry)
     args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n')
     print('Comparison only:', len(payload['lines']), 'line identities;', {k: len(v['variants']) for k, v in payload['archives'].items()}, 'historical patterns. No passenger data imported.')
