@@ -23,7 +23,7 @@ function networkLabel(code: string): string {
   return code === 'aftu' || code === 'tata' ? 'AFTU / TATA' : 'DDD'
 }
 
-function servicePatternLabel(pattern: {
+export function servicePatternLabel(pattern: {
   periodLabel: string | null
   serviceStart: string | null
   serviceStartEarliest: string | null
@@ -49,9 +49,9 @@ function servicePatternLabel(pattern: {
   }
   if (pattern.expectedWaitMinutes !== null) parts.push(`attente moyenne annoncée ${pattern.expectedWaitMinutes} min`)
   const start = pattern.serviceStart
-    ?? (pattern.serviceStartEarliest && pattern.serviceStartLatest ? `entre ${pattern.serviceStartEarliest} et ${pattern.serviceStartLatest}` : pattern.serviceStartEarliest ? `à partir de ${pattern.serviceStartEarliest} (borne indicative)` : pattern.serviceStartLatest ? `au plus tard ${pattern.serviceStartLatest}` : null)
+    ?? (pattern.serviceStartEarliest && pattern.serviceStartLatest ? `entre ${pattern.serviceStartEarliest} et ${pattern.serviceStartLatest}` : pattern.serviceStartEarliest ? `début au plus tôt ${pattern.serviceStartEarliest}` : pattern.serviceStartLatest ? `au plus tard ${pattern.serviceStartLatest}` : null)
   const end = pattern.serviceEnd
-    ?? (pattern.serviceEndEarliest && pattern.serviceEndLatest ? `entre ${pattern.serviceEndEarliest} et ${pattern.serviceEndLatest}` : pattern.serviceEndEarliest ? `à partir de ${pattern.serviceEndEarliest} (borne indicative)` : pattern.serviceEndLatest ? `au plus tard ${pattern.serviceEndLatest}` : null)
+    ?? (pattern.serviceEndEarliest && pattern.serviceEndLatest ? `entre ${pattern.serviceEndEarliest} et ${pattern.serviceEndLatest}` : pattern.serviceEndEarliest ? `fin au plus tôt ${pattern.serviceEndEarliest}` : pattern.serviceEndLatest ? `au plus tard ${pattern.serviceEndLatest}` : null)
   if (start || end) parts.push(`service ${start ?? 'début inconnu'}–${end ?? 'fin inconnue'}`)
   if (!parts.length) return ''
   return `${pattern.status === 'verified' ? 'Donnée de service documentée' : 'Service à confirmer'} : ${parts.join(' · ')}.`
