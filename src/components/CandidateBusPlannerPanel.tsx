@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
-import type { CandidateBusPlan } from '../routing/candidateBusTopology'
+import { groupCandidateBusLegs, type CandidateBusPlan } from '../routing/candidateBusTopology'
 
 type Endpoint = { stopId?: string; label?: string }
+
 type ViewState =
   | { status: 'loading' }
   | { status: 'ready'; plan: CandidateBusPlan }
@@ -21,12 +22,46 @@ function networkLabel(code: string): string {
   return code === 'aftu' || code === 'tata' ? 'AFTU / TATA' : 'DDD'
 }
 
-function directionLabel(code: string): string {
+function servicePatternLabel(pattern: {
+  periodLabel: string | null
+  serviceStart: string | null
+  serviceStartEarliest: string | null
+  serviceStartLatest: string | null
+  serviceEnd: string | null
+  serviceEndEarliest: string | null
+  serviceEndLatest: string | null
+  headwayMinMinutes: number | null
+  headwayMaxMinutes: number | null
+  expectedWaitMinutes: number | null
+  status: 'candidate' | 'verified'
+}): string {
+  const parts: string[] = []
+  if (pattern.periodLabel) parts.push(pattern.periodLabel)
+  if (pattern.headwayMinMinutes !== null && pattern.headwayMaxMinutes !== null) {
+    parts.push(pattern.headwayMinMinutes === pattern.headwayMaxMinutes
+      ? `intervalle ${pattern.headwayMinMinutes} min`
+      : `intervalle ${pattern.headwayMinMinutes}–${pattern.headwayMaxMinutes} min`)
+  } else if (pattern.headwayMinMinutes !== null) {
+    parts.push(`intervalle minimal ${pattern.headwayMinMinutes} min`)
+  } else if (pattern.headwayMaxMinutes !== null) {
+    parts.push(`intervalle maximal ${pattern.headwayMaxMinutes} min`)
+  }
+  if (pattern.expectedWaitMinutes !== null) parts.push(`attente moyenne annoncée ${pattern.expectedWaitMinutes} min`)
+  const start = pattern.serviceStart
+    ?? (pattern.serviceStartEarliest && pattern.serviceStartLatest ? `entre ${pattern.serviceStartEarliest} et ${pattern.serviceStartLatest}` : pattern.serviceStartEarliest ? `à partir de ${pattern.serviceStartEarliest} (borne indicative)` : pattern.serviceStartLatest ? `au plus tard ${pattern.serviceStartLatest}` : null)
+  const end = pattern.serviceEnd
+    ?? (pattern.serviceEndEarliest && pattern.serviceEndLatest ? `entre ${pattern.serviceEndEarliest} et ${pattern.serviceEndLatest}` : pattern.serviceEndEarliest ? `à partir de ${pattern.serviceEndEarliest} (borne indicative)` : pattern.serviceEndLatest ? `au plus tard ${pattern.serviceEndLatest}` : null)
+  if (start || end) parts.push(`service ${start ?? 'début inconnu'}–${end ?? 'fin inconnue'}`)
+  if (!parts.length) return ''
+  return `${pattern.status === 'verified' ? 'Donnée de service documentée' : 'Indication de service candidate'} : ${parts.join(' · ')}.`
+}
+
+function directionLabel(code: string, status: 'candidate' | 'verified'): string {
   const value = code.toLowerCase().replace(/[-_]+/g, ' ')
-  if (/reverse|derived|candidate/.test(value)) return 'sens inverse candidat'
-  if (/return|inbound|retour/.test(value)) return 'sens retour'
-  if (/outbound|aller/.test(value)) return 'sens aller'
-  return 'sens à confirmer'
+  const direction = /reverse|derived|candidate/.test(value) ? 'sens inverse candidat'
+    : /return|inbound|retour/.test(value) ? 'sens retour'
+      : /outbound|aller/.test(value) ? 'sens aller' : 'sens à confirmer'
+  return `${direction} · ${status === 'verified' ? 'direction vérifiée' : 'direction candidate à confirmer'}`
 }
 
 export function CandidateBusPlannerPanel({
@@ -101,15 +136,23 @@ export function CandidateBusPlannerPanel({
               <li key={journey.legs.map((leg) => leg.kind === 'ride' ? leg.directionRecordId + leg.fromStopId : leg.fromStopId + leg.toStopId).join('|')}>
                 <strong>Parcours candidat {index + 1} · {journey.lineChanges === 0 ? 'sans correspondance' : journey.lineChanges + ' correspondance' + (journey.lineChanges > 1 ? 's' : '')}</strong>
                 <ol>
-                  {journey.legs.map((leg, legIndex) => leg.kind === 'ride' ? (
-                    <li key={leg.directionRecordId + leg.fromStopId + leg.toStopId}>
-                      <strong>{networkLabel(leg.networkCode)} {leg.lineCode}</strong> · {leg.fromStopName} → {leg.toStopName}
-                      <small>{directionLabel(leg.directionCode)} · séquence contiguë documentée, service à confirmer.</small>
-                    </li>
-                  ) : (
-                    <li key={leg.fromStopId + leg.toStopId + legIndex}>
-                      <strong>Correspondance candidate</strong> · {leg.fromStopName}{leg.fromStopId === leg.toStopId ? '' : ' → ' + leg.toStopName}
-                      <small>{leg.explanation} Temps et distance à pied inconnus.</small>
+                  {groupCandidateBusLegs(journey.legs).map((displayLeg, legIndex) => displayLeg.kind === 'ride' ? (() => {
+                    const first = displayLeg.rides[0]
+                    const stopNames = [first.fromStopName, ...displayLeg.rides.map(ride => ride.toStopName)]
+                    return (
+                      <li key={first.directionRecordId + first.fromStopId}>
+                        <strong>{networkLabel(first.networkCode)} {first.lineCode}</strong> · {stopNames.join(' → ')}
+                        <small>{directionLabel(first.directionCode, first.directionStatus)} · séquence contiguë documentée.</small>
+                        {first.servicePatterns.map((pattern, patternIndex) => (
+                          <small key={patternIndex}>{servicePatternLabel(pattern)}</small>
+                        ))}
+                        {first.servicePatterns.length === 0 && <small>Aucun horaire ni intervalle de passage exploitable pour ce sens.</small>}
+                      </li>
+                    )
+                  })() : (
+                    <li key={displayLeg.transfer.fromStopId + displayLeg.transfer.toStopId + legIndex}>
+                      <strong>Correspondance candidate</strong> · {displayLeg.transfer.fromStopName}{displayLeg.transfer.fromStopId === displayLeg.transfer.toStopId ? '' : ' → ' + displayLeg.transfer.toStopName}
+                      <small>{displayLeg.transfer.status === 'verified' ? 'Correspondance documentée' : 'Correspondance candidate'} · {displayLeg.transfer.explanation} {displayLeg.transfer.walkingSeconds !== null ? `Marche documentée : ${Math.ceil(displayLeg.transfer.walkingSeconds / 60)} min${displayLeg.transfer.walkingMeters !== null ? ` · ${Math.round(displayLeg.transfer.walkingMeters)} m` : ''}.` : 'Durée et distance de marche non confirmées.'}</small>
                     </li>
                   ))}
                 </ol>

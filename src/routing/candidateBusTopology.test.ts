@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
-import { planCandidateBusJourneys } from './candidateBusTopology'
+import { groupCandidateBusLegs, planCandidateBusJourneys } from './candidateBusTopology'
 
 function graphFor(
   lines: Array<{ code: string; direction: string; stops: Array<{ id: string; rank: number; name: string }> }>,
@@ -51,6 +51,73 @@ describe('planCandidateBusJourneys', () => {
     expect(result.journeys[0].legs.filter(leg => leg.kind === 'ride')).toHaveLength(2)
     expect(result.journeys[0].totalSeconds).toBeNull()
     expect(result.journeys[0].departureAt).toBeNull()
+    const display = groupCandidateBusLegs(result.journeys[0].legs)
+    expect(display).toHaveLength(1)
+    expect(display[0].kind).toBe('ride')
+    if (display[0].kind === 'ride') {
+      expect(display[0].rides.map(ride => ride.fromStopName + ' → ' + ride.toStopName)).toEqual(['A → B', 'B → C'])
+    }
+  })
+
+  it('attaches only direction-specific service patterns and preserves candidate uncertainty', () => {
+    const graph = graphFor([{ code: '1', direction: 'outbound', stops: [
+      { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' },
+    ] }])
+    graph.service_patterns.push(
+      {
+        id: 'peak-outbound', direction_id: 'direction-0', pattern_type: 'estimated_frequency',
+        period_label: 'Pointe', headway_min_minutes: 7, headway_max_minutes: 10,
+        expected_wait_minutes: 4, service_start_earliest: '05:30', service_start_latest: '06:00',
+        service_end_latest: '22:30', status: 'candidate',
+      },
+      {
+        id: 'return-only', direction_id: 'direction-return', pattern_type: 'scheduled',
+        service_start: '06:00', service_end: '22:00', headway_minutes: 15, status: 'verified',
+      },
+      {
+        id: 'upper-bound-only', direction_id: 'direction-0', pattern_type: 'estimated_frequency',
+        headway_max_minutes: 12, status: 'candidate',
+      },
+      {
+        id: 'invalid-frequency', direction_id: 'direction-0', pattern_type: 'estimated_frequency',
+        headway_min_minutes: -2, headway_max_minutes: 0, expected_wait_minutes: -1, status: 'candidate',
+      },
+    )
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' })
+    expect(result.status).toBe('candidate')
+    const ride = result.journeys[0].legs.find(leg => leg.kind === 'ride')
+    expect(ride?.kind).toBe('ride')
+    if (ride?.kind === 'ride') {
+      expect(ride.servicePatterns).toEqual([{
+        patternType: 'estimated_frequency',
+        periodLabel: 'Pointe',
+        serviceStart: null,
+        serviceStartEarliest: '05:30',
+        serviceStartLatest: '06:00',
+        serviceEnd: null,
+        serviceEndEarliest: null,
+        serviceEndLatest: '22:30',
+        headwayMinMinutes: 7,
+        headwayMaxMinutes: 10,
+        expectedWaitMinutes: 4,
+        status: 'candidate',
+      }, {
+        patternType: 'estimated_frequency',
+        periodLabel: null,
+        serviceStart: null,
+        serviceStartEarliest: null,
+        serviceStartLatest: null,
+        serviceEnd: null,
+        serviceEndEarliest: null,
+        serviceEndLatest: null,
+        headwayMinMinutes: null,
+        headwayMaxMinutes: 12,
+        expectedWaitMinutes: null,
+        status: 'candidate',
+      }])
+    }
+    const reverse = planCandidateBusJourneys(graph, { stopId: 'b' }, { stopId: 'a' })
+    expect(reverse.status).toBe('unavailable')
   })
 
   it('requires an explicit candidate transfer edge between line contexts', () => {
@@ -73,6 +140,77 @@ describe('planCandidateBusJourneys', () => {
       expect(transfer.walkingSeconds).toBeNull()
     }
     expect(result.journeys[0].lineChanges).toBe(1)
+    expect(groupCandidateBusLegs(result.journeys[0].legs).map(leg => leg.kind)).toEqual(['ride', 'transfer', 'ride'])
+  })
+
+  it('finds journeys with two successive line changes when stop identities match', () => {
+    const graph = graphFor([
+      { code: '1', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'A' }, { id: 'hub-1', rank: 2, name: 'Hub 1' },
+      ] },
+      { code: '2', direction: 'outbound', stops: [
+        { id: 'hub-1', rank: 1, name: 'Hub 1' }, { id: 'hub-2', rank: 2, name: 'Hub 2' },
+      ] },
+      { code: '3', direction: 'outbound', stops: [
+        { id: 'hub-2', rank: 1, name: 'Hub 2' }, { id: 'z', rank: 2, name: 'Z' },
+      ] },
+    ])
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'z' }, { maxChanges: 2 })
+    expect(result.status).toBe('candidate')
+    expect(result.journeys[0].lineChanges).toBe(2)
+    expect(result.journeys[0].legs.map(leg => leg.kind)).toEqual(['ride', 'transfer', 'ride', 'transfer', 'ride'])
+  })
+
+  it('uses a published directional transfer and preserves verified walking metrics', () => {
+    const graph = graphFor([
+      { code: '1', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'A' }, { id: 'hub-a', rank: 2, name: 'Hub A' },
+      ] },
+      { code: '2', direction: 'outbound', stops: [
+        { id: 'hub-b', rank: 1, name: 'Hub B' }, { id: 'z', rank: 2, name: 'Z' },
+      ] },
+    ])
+    graph.transfers.push({
+      id: 'transfer-a-b', from_stop_id: 'hub-a', to_stop_id: 'hub-b',
+      walking_distance_m: 240, walking_duration_seconds: 180,
+      accessibility_status: 'unknown', status: 'verified', label: 'Passage documenté',
+    })
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'z' })
+    expect(result.status).toBe('candidate')
+    const transfer = result.journeys[0].legs.find(leg => leg.kind === 'transfer')
+    expect(transfer?.kind).toBe('transfer')
+    if (transfer?.kind === 'transfer') {
+      expect(transfer.transferKind).toBe('documented-transfer')
+      expect(transfer.status).toBe('verified')
+      expect(transfer.walkingMeters).toBe(240)
+      expect(transfer.walkingSeconds).toBe(180)
+    }
+    const reverse = planCandidateBusJourneys(graph, { stopId: 'z' }, { stopId: 'a' })
+    expect(reverse.status).toBe('unavailable')
+  })
+
+  it('does not turn candidate transfer metrics into confirmed walking values', () => {
+    const graph = graphFor([
+      { code: '1', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'A' }, { id: 'hub-a', rank: 2, name: 'Hub A' },
+      ] },
+      { code: '2', direction: 'outbound', stops: [
+        { id: 'hub-b', rank: 1, name: 'Hub B' }, { id: 'z', rank: 2, name: 'Z' },
+      ] },
+    ])
+    graph.transfers.push({
+      id: 'transfer-candidate', from_stop_id: 'hub-a', to_stop_id: 'hub-b',
+      walking_distance_m: 240, walking_duration_seconds: 180,
+      accessibility_status: 'unknown', status: 'candidate',
+    })
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'z' })
+    const transfer = result.journeys[0]?.legs.find(leg => leg.kind === 'transfer')
+    expect(transfer?.kind).toBe('transfer')
+    if (transfer?.kind === 'transfer') {
+      expect(transfer.status).toBe('candidate')
+      expect(transfer.walkingMeters).toBeNull()
+      expect(transfer.walkingSeconds).toBeNull()
+    }
   })
 
   it('surfaces identical names with different IDs only as unverified transfer candidates', () => {
