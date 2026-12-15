@@ -130,7 +130,8 @@ it('identifies the missing side of an admitted entrance without losing the other
     section.from.id === a.id && section.to.id === d.id && section.toGapM !== null,
   )).toBe(true)
   const missingExit = plan({ footways: [foot(home, a), ...fixtureData.footways] }, local)
-  expect(missingExit).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: null, alightingCount: 1 } })
+  expect(missingExit).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: 1, alightingCount: 2 } })
+  expect(!missingExit.ok && missingExit.connections?.sections.some(section => section.from.id === a.id && section.to.id === d.id)).toBe(true)
 })
 
 it('does not transfer through a catalogue call shared by two different physical platforms', () => {
