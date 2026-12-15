@@ -94,17 +94,19 @@ describe('conditional stop-to-stop comparisons, not new walk edges', () => {
 })
 
 it('expands destination-side discovery beyond the walk budget without certifying a straight-line gap as a walk', () => {
-  const far = { ...a, id: 'qa-far-origin', name: 'Far origin', lat: a.lat + 0.02 }
+  const far = { ...a, id: 'qa-far-origin', name: 'Far origin', lat: a.lat + 0.013 }
   const farCall = { ...far, id: 'call:qa-far-origin', kind: 'call' as const }
   const destinationCall = call(d)
   const lineId = 'qa-progressive-destination', direction = 'Far → D'
   const pattern = { ...fixtureData.patterns[2], lineId, direction, stops: [farCall.id, destinationCall.id],
-    shape: { ...fixtureData.patterns[2].shape, lineId, directionId: direction, positions: [far, d] } }
+    shape: { ...fixtureData.patterns[2].shape, lineId, directionId: direction, positions: Array.from({ length: 9 }, (_, index) => ({
+      lat: far.lat + (d.lat - far.lat) * index / 8, lon: far.lon + (d.lon - far.lon) * index / 8,
+    })) } }
   const bindings: PlatformBinding[] = [
     { mode: 'ddd', lineId, direction, role: 'board', stopId: farCall.id, platformId: far.id, stepFree: 'yes', evidence: pattern.evidence },
     { mode: 'ddd', lineId, direction, role: 'alight', stopId: destinationCall.id, platformId: d.id, stepFree: 'yes', evidence: pattern.evidence },
   ]
-  const longWalk = { ...foot(home, far), meters: 2000 }
+  const longWalk = { ...foot(home, far), meters: 1500 }
   const net = buildNetwork({ patterns: [pattern], places: [home, far, farCall, d, destinationCall],
     platformBindings: bindings, footways: [longWalk] })
   const report = compareStopSections(net, named(home), ref(d), { ...settings, maxWalkPerLegM: 30 })
