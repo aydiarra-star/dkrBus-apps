@@ -61,7 +61,7 @@ describe('tableau des créneaux par station et par sens', () => {
     const dakar = board.rows[0]
     expect(dakar.outbound!.clockLabel).toBe('12:10')
     // Dalifort (4e gare) est atteinte entre 10 et 11 min après Dakar : à 12:00, le
-    // départ de grille 11:54 y passe encore, projeté vers 12:04:30. Chaque
+    // départ de grille 11:50 y passe encore, projeté vers 12:00:30. Chaque
     // station affiche bien le prochain passage *chez elle*.
     const dalifort = board.rows.find((row) => row.stop.id === 'ter-dalifort')!
     expect(dalifort.offsetFromOriginMin).toBe(10.5)
