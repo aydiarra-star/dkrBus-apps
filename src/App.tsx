@@ -112,6 +112,7 @@ import { MOBILITY_IDS, isMobilityId, mobilityFromLabel, mobilityFromStopId, type
 import { NETWORK_REFERENCE_DATA, formatFrequencyPeriod } from './domain/frequencies'
 import { formatPassageCountdown, nextCountdownTickDelay, nextReferencePassage, type NextPassage } from './domain/headways'
 import { getServiceDisplayState, serviceDisplayLabel, serviceWindowForDay, type ServiceDisplayState, type ServiceDisplayStatus } from './domain/serviceStatus'
+import { isSenegalPublicHoliday } from './domain/senegalPublicHolidays'
 import { estimatedFrequencyReference, estimatedWaitMinutes } from './domain/estimatedWaits'
 import { boardLinesForNetwork, buildStationBoard, type StationBoard } from './domain/stationBoard'
 import { buildStopIndex, type StopOption } from './domain/stops'
@@ -474,6 +475,19 @@ const NAV_ITEMS: { id: TabId; label: string; icon: typeof Compass }[] = [
 
 /** Mobilités résumées dans Explorer, dans l’ordre d’affichage. */
 const COMPACT_NETWORK_IDS: readonly NetworkId[] = ['ter', 'brt', 'ddd', 'aftu_tata']
+
+/** Fenêtre générale du réseau : distincte des premiers départs par segment/gare. */
+function mobilityServiceWindow(id: NetworkId, now: number) {
+  const network = NETWORK_REFERENCE_DATA[id]
+  if (id === 'ter') {
+    const sundayOrHoliday = new Date(now).getUTCDay() === 0 || isSenegalPublicHoliday(now)
+    return { start: sundayOrHoliday ? '06:30' : '05:30', end: network.serviceEnd }
+  }
+  return serviceWindowForDay(now, network.officialFrequencies, {
+    start: network.serviceStart,
+    end: network.displayServiceEnd ?? network.serviceEnd,
+  })
+}
 
 const NETWORK_ICONS: Record<NetworkId, typeof TrainFront> = {
   ter: TrainFront,
@@ -2439,7 +2453,7 @@ function ExploreMobilityCountdowns({
     const network = NETWORK_REFERENCE_DATA[id]
     const { start, end } = id === 'brt'
       ? { start: network.serviceStart, end: network.serviceEnd }
-      : serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
+      : mobilityServiceWindow(id, now)
     return network.source.verificationStatus === 'VERIFIED_OFFICIAL'
       && getServiceDisplayState(now, start, end).status === 'FINISHED'
   })
@@ -2461,7 +2475,7 @@ function ExploreMobilityCountdowns({
           // The dot describes the network's declared window in Dakar, not a departure at a stop.
           const { start, end } = id === 'brt'
             ? { start: network.serviceStart, end: network.serviceEnd }
-            : serviceWindowForDay(now, network.officialFrequencies, { start: network.serviceStart, end: network.displayServiceEnd ?? network.serviceEnd })
+            : mobilityServiceWindow(id, now)
           // L'amplitude du réseau peut être confirmée même si aucune fréquence
           // par ligne n'est publiée (DDD/AFTU/TATA). Ne pas confondre les deux.
           const scheduleVerified = network.source.verificationStatus === 'VERIFIED_OFFICIAL'
