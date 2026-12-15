@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextStopPassageCountdown } from './stopPassageCountdown'
+import { isValidStopPassageTimetable, nextStopPassageCountdown, nextTimetableStopPassageCountdown } from './stopPassageCountdown'
 
 const plan = {
   firstDeparture: '06:00',
@@ -44,5 +44,57 @@ describe('nextStopPassageCountdown', () => {
     expect(nextStopPassageCountdown({ ...plan, cumulativeMinutesByStop: [0, 19, 7] }, 1, at(6, 0))).toBeNull()
     expect(nextStopPassageCountdown({ ...plan, cumulativeMinutesByStop: [0, Number.NaN, 19] }, 1, at(6, 0))).toBeNull()
     expect(nextStopPassageCountdown(plan, 1, new Date(Number.NaN))).toBeNull()
+  })
+})
+
+
+describe('nextTimetableStopPassageCountdown', () => {
+  const grid = [
+    ['06:00', '06:02', '06:05'],
+    ['06:15', '06:17', '06:20'],
+    ['06:42', '06:44', '06:47'],
+  ]
+
+  it('uses the next published call at the selected stop, including irregular gaps', () => {
+    expect(nextTimetableStopPassageCountdown(grid, 1, at(6, 18))).toBe(26)
+    expect(nextTimetableStopPassageCountdown(grid, 2, at(6, 21))).toBe(26)
+  })
+
+  it('returns zero at the exact published call and null after the final call', () => {
+    expect(nextTimetableStopPassageCountdown(grid, 1, at(6, 17))).toBe(0)
+    expect(nextTimetableStopPassageCountdown(grid, 1, at(6, 45))).toBeNull()
+  })
+
+  it('rejects a malformed, incomplete, ragged, or non-chronological grid', () => {
+    expect(nextTimetableStopPassageCountdown([], 0, at(6, 0))).toBeNull()
+    expect(nextTimetableStopPassageCountdown([['06:00'], ['06:10', '06:12']], 0, at(6, 0))).toBeNull()
+    expect(nextTimetableStopPassageCountdown([['06:00', 'bad']], 1, at(6, 0))).toBeNull()
+    expect(nextTimetableStopPassageCountdown([['06:10'], ['06:00']], 0, at(6, 0))).toBeNull()
+    expect(nextTimetableStopPassageCountdown(grid, 3, at(6, 0))).toBeNull()
+    expect(nextTimetableStopPassageCountdown(grid, 0, new Date(Number.NaN))).toBeNull()
+  })
+
+  it('rejects a bad value anywhere in the grid, not just the selected stop', () => {
+    expect(nextTimetableStopPassageCountdown([
+      ['06:00', '06:02', '06:05'],
+      ['06:15', 'bad', '06:20'],
+    ], 0, at(6, 0))).toBeNull()
+  })
+})
+
+describe('isValidStopPassageTimetable', () => {
+  it('accepts complete chronological grids with repeated stop times', () => {
+    expect(isValidStopPassageTimetable([
+      ['06:00', '06:00', '06:05'],
+      ['06:15', '06:17', '06:20'],
+    ])).toBe(true)
+  })
+
+  it('rejects malformed, backwards, empty, and ragged grids', () => {
+    expect(isValidStopPassageTimetable([])).toBe(false)
+    expect(isValidStopPassageTimetable([['06:00'], ['06:10', '06:12']])).toBe(false)
+    expect(isValidStopPassageTimetable([['06:00', 'bad']])).toBe(false)
+    expect(isValidStopPassageTimetable([['06:00', '06:07', '06:05']])).toBe(false)
+    expect(isValidStopPassageTimetable([['06:00', '06:02'], ['06:10', '06:01']])).toBe(false)
   })
 })

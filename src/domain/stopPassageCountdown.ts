@@ -54,3 +54,57 @@ export function nextStopPassageCountdown(plan: DirectionPassagePlan | null | und
   const next = nextOccurrence(slots, offsets[index], now.getTime())
   return next === null ? null : Math.ceil((next - now.getTime()) / MINUTE)
 }
+
+
+/**
+ * Calculate the next passage from an explicitly published stop-by-stop grid.
+ * Rows are individual trips; columns are stops in one direction. This does
+ * not infer a return, fill missing calls, or extrapolate a headway.
+ * Times are Dakar-local (UTC) and must belong to one service day.
+ */
+export function nextTimetableStopPassageCountdown(
+  timetableByDeparture: readonly (readonly string[])[] | null | undefined,
+  stopIndex: number,
+  now: Date = new Date(),
+): number | null {
+  if (!Array.isArray(timetableByDeparture) || !isValidStopPassageTimetable(timetableByDeparture)
+      || !Number.isInteger(stopIndex) || stopIndex < 0
+      || !(now instanceof Date) || !Number.isFinite(now.getTime())) return null
+
+  const current = now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60
+  let nextPassage: number | null = null
+  for (const row of timetableByDeparture) {
+    if (stopIndex >= row.length) return null
+    const passage = timetableClockMinutes(row[stopIndex])
+    if (passage === null) return null
+    if (passage >= current && (nextPassage === null || passage < nextPassage)) nextPassage = passage
+  }
+  return nextPassage === null ? null : Math.max(0, Math.ceil(nextPassage - current))
+}
+
+/** Validate the entire grid before a single stop column is used. */
+export function isValidStopPassageTimetable(
+  timetableByDeparture: readonly (readonly string[])[] | null | undefined,
+): boolean {
+  if (!Array.isArray(timetableByDeparture) || timetableByDeparture.length === 0) return false
+  const stopCount = timetableByDeparture[0]?.length ?? 0
+  if (stopCount === 0) return false
+  const previousByStop = Array<number>(stopCount).fill(-1)
+  for (const row of timetableByDeparture) {
+    if (!Array.isArray(row) || row.length !== stopCount) return false
+    let previousWithinTrip = -1
+    for (let stopIndex = 0; stopIndex < stopCount; stopIndex += 1) {
+      const passage = timetableClockMinutes(row[stopIndex])
+      if (passage === null || passage < previousWithinTrip || passage < previousByStop[stopIndex]) return false
+      previousWithinTrip = passage
+      previousByStop[stopIndex] = passage
+    }
+  }
+  return true
+}
+
+function timetableClockMinutes(value: unknown): number | null {
+  if (typeof value !== 'string') return null
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value)
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null
+}
