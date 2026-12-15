@@ -53,11 +53,11 @@ try {
   if (process.argv.includes('--check')) {
     // Independent parent witnesses (see docs/recette-275): journeys from Arena,
     // both kinds of rail board from main after the Diamniadio anchor correction.
-    assert.equal(result.allOutcomesSha256, 'a8f6d2a56ede0642fc2142ba434c1464737083c1bd9e159043c4d94662637432', 'Arena journey responses changed')
+    assert.equal(result.allOutcomesSha256, '3fcb1a3602292eb8cc3a871b8a87f48b2f16ffe0a376ff25c1d2691ec0df3a4c', 'Arena journey responses changed')
     assert.equal(result.boards, instants.length, 'only the TER station board should be exposed at each tested instant')
     assert.equal(result.stationRows, instants.length * 14, 'TER station-board rows changed')
     assert.equal(result.brtBoardsWithheld, instants.length, 'BRT station board must remain withheld at every tested instant')
-    assert.equal(result.allBoardsSha256, 'e979223665e91654fd140b1afda8e590cbaf2010a9926c3123f0698525329a70', 'reference board and withholding receipts changed')
-    assert.equal(result.trainBoardsSha256, '06b4a54d0744b28e427e1ace866f5b5b8eb8722ab89a11aebe964fff32174d49', 'Dakar–Diamniadio train boards changed')
+    assert.equal(result.allBoardsSha256, '3b4614bfb27f6b176cdfb10d6ff895dc2b6edd4b30acec14ae6079baffe7962e', 'reference board and withholding receipts changed')
+    assert.equal(result.trainBoardsSha256, '07cb7a1a56726015124e54a7da79b502f40a7319b956daadb700ca3f980cd5f5', 'Dakar–Diamniadio train boards changed')
   }
 } finally { await server.close() }

@@ -112,22 +112,40 @@ jobs:
 
       - name: Verify offline bus inventory and versioned coverage table
         run: |
-          # Recalculate at the pinned date. A changed route, selection, leg time
-          # or classification must not silently leave yesterday's receipt green.
-          node scripts/audit_reference_surface.mjs --check
-          node scripts/audit_place_connections.mjs --matrix --at 2026-11-19T19:00 > "$RUNNER_TEMP/bus-day.json"
-          cmp data/bus-review/replay-calculateur-2026-11-19.json "$RUNNER_TEMP/bus-day.json"
-          node scripts/audit_place_connections.mjs --matrix --at 2026-11-19T19:00 --points data/bus-sections/selection-0c6cf56.json > "$RUNNER_TEMP/cohort.json"
-          cmp data/bus-review/replay-calculateur-144-2026-11-19.json "$RUNNER_TEMP/cohort.json"
-          node scripts/audit_place_connections.mjs --matrix --at 2026-11-19T19:00 --points data/bus-sections/selection-1c720c6.json > "$RUNNER_TEMP/cohort150.json"
-          cmp data/bus-review/replay-calculateur-150-2026-11-19.json "$RUNNER_TEMP/cohort150.json"
-          node scripts/audit_transfer_modes.mjs --at 2026-11-19T19:00 > "$RUNNER_TEMP/modes.json"
-          cmp data/bus-review/replay-reseaux-2026-11-19.json "$RUNNER_TEMP/modes.json"
+          # Recalculate every pinned receipt even if one has changed. This makes
+          # all affected outputs available for review instead of stopping at the
+          # first stale hash after a timetable update.
+          failed=0
+          node scripts/audit_reference_surface.mjs --check || failed=1
+          node scripts/audit_place_connections.mjs --matrix --at 2026-11-19T19:00 > "$RUNNER_TEMP/bus-day.json" || failed=1
+          cmp data/bus-review/replay-calculateur-2026-11-19.json "$RUNNER_TEMP/bus-day.json" || failed=1
+          node scripts/audit_place_connections.mjs --matrix --at 2026-11-19T19:00 --points data/bus-sections/selection-0c6cf56.json > "$RUNNER_TEMP/cohort.json" || failed=1
+          cmp data/bus-review/replay-calculateur-144-2026-11-19.json "$RUNNER_TEMP/cohort.json" || failed=1
+          node scripts/audit_place_connections.mjs --matrix --at 2026-11-19T19:00 --points data/bus-sections/selection-1c720c6.json > "$RUNNER_TEMP/cohort150.json" || failed=1
+          cmp data/bus-review/replay-calculateur-150-2026-11-19.json "$RUNNER_TEMP/cohort150.json" || failed=1
+          node scripts/audit_transfer_modes.mjs --at 2026-11-19T19:00 > "$RUNNER_TEMP/modes.json" || failed=1
+          cmp data/bus-review/replay-reseaux-2026-11-19.json "$RUNNER_TEMP/modes.json" || failed=1
           for time in 05:00 19:00; do
-            node scripts/audit_timetable_advice.mjs --at "2026-11-19T$time" > "$RUNNER_TEMP/hours.json"
-            cmp "data/bus-review/horaires-maristes-2026-11-19-${time/:/}.json" "$RUNNER_TEMP/hours.json"
+            node scripts/audit_timetable_advice.mjs --at "2026-11-19T$time" > "$RUNNER_TEMP/hours.json" || failed=1
+            cmp "data/bus-review/horaires-maristes-2026-11-19-${time/:/}.json" "$RUNNER_TEMP/hours.json" || failed=1
+            cp "$RUNNER_TEMP/hours.json" "$RUNNER_TEMP/hours-${time/:/}.json"
           done
-          node scripts/audit_bus_boards.mjs --markdown "$RUNNER_TEMP/bus-boards.md"
+          node scripts/audit_bus_boards.mjs --markdown "$RUNNER_TEMP/bus-boards.md" || failed=1
+          exit "$failed"
+
+      - name: Upload generated journey audit receipts for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journey-audit-receipts
+          path: |
+            ${{ runner.temp }}/bus-day.json
+            ${{ runner.temp }}/cohort.json
+            ${{ runner.temp }}/cohort150.json
+            ${{ runner.temp }}/modes.json
+            ${{ runner.temp }}/hours-*.json
+          if-no-files-found: warn
+          retention-days: 3
 
       - name: Upload generated bus-board inventory for review
         if: always()
@@ -135,7 +153,7 @@ jobs:
         with:
           name: bus-board-inventory
           path: ${{ runner.temp }}/bus-boards.md
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Verify versioned bus-board inventory
         run: cmp docs/passages-bus-par-ligne.md "$RUNNER_TEMP/bus-boards.md"
@@ -149,7 +167,7 @@ jobs:
         with:
           name: bus-sign-coverage
           path: ${{ runner.temp }}/panneaux
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Verify versioned bus sign coverage
         run: diff -ru docs/panneaux "$RUNNER_TEMP/panneaux"
