@@ -40,7 +40,7 @@ describe('références officielles de fréquence', () => {
 
   it('applique la grille TER officielle Dakar–Diamniadio et conserve la référence AIBD distincte', () => {
     const [weekdayTrunk, weekdayEvening, weekdayAirport, sundayTrunk, sundayAirport] = OFFICIAL_REFERENCE_FREQUENCIES.ter
-    expect([weekdayTrunk.headwayMinutes, weekdayEvening.headwayMinutes, weekdayAirport.headwayMinutes, sundayTrunk.headwayMinutes, sundayAirport.headwayMinutes]).toEqual([8, 20, 24, 20, 30])
+    expect([weekdayTrunk.headwayMinutes, weekdayEvening.headwayMinutes, weekdayAirport.headwayMinutes, sundayTrunk.headwayMinutes, sundayAirport.headwayMinutes]).toEqual([10, 20, 24, 20, 30])
     expect([weekdayTrunk.serviceStart, weekdayTrunk.serviceEnd]).toEqual(['05:30', '21:00'])
     expect([weekdayEvening.serviceStart, weekdayEvening.serviceEnd]).toEqual(['21:00', '22:00'])
     expect([weekdayAirport.serviceStart, weekdayAirport.serviceEnd]).toEqual(['05:35', '22:00'])
@@ -68,7 +68,7 @@ describe('références officielles de fréquence', () => {
     expect(NETWORK_REFERENCE_DATA.ter).toMatchObject({
       coverage: 'Dakar ↔ AIBD via Diamniadio',
       stationCount: 14,
-      frequencyLabel: '8 min Dakar–Diamniadio (05:30–21:00) · 20 min en soirée · 20 min dimanches et jours fériés · 24 min Diamniadio–AIBD en semaine',
+      frequencyLabel: '10 min Dakar–Diamniadio (05:30–21:00) · 20 min en soirée · 20 min dimanches et jours fériés · 24 min Diamniadio–AIBD en semaine',
     })
   })
 
@@ -120,7 +120,7 @@ describe('références officielles de fréquence', () => {
   it('uses only source URLs already recorded in the repository', () => {
     expect(FREQUENCY_SOURCES.brt.sourceUrl).toBe('https://www.sunubrt.sn/brt-1-omnibus/')
     expect(FREQUENCY_SOURCES.brt).toMatchObject({ verifiedAt: '2026-12-13', verificationStatus: 'VERIFIED_OFFICIAL' })
-    expect(FREQUENCY_SOURCES.ter.sourceUrl).toBe('https://www.terdakar.sn/news/choisissez-le-ter-pour-vos-deplacements-entre-dakar-et-aibd/')
+    expect(FREQUENCY_SOURCES.ter.sourceUrl).toBe('https://www.terdakar.sn/les_horaires_des_trains')
     expect(FREQUENCY_SOURCES.terPhase2.sourceUrl).toContain('aps.sn/train-express-regional')
     expect(FREQUENCY_SOURCES.cetud.sourceUrl).toBe('https://cetud.sn')
     for (const source of [FREQUENCY_SOURCES.cetud]) {
@@ -146,7 +146,7 @@ describe('références officielles de fréquence', () => {
         validUntil: '2026-12-02T00:00:00Z',
       },
     }
-    expect(permanent.headwayMinutes).toBe(8)
+    expect(permanent.headwayMinutes).toBe(10)
     expect(exceptional.headwayMinutes).toBe(5)
     expect(exceptional.serviceVariant?.type).toBe('EXCEPTIONAL')
     // Aucun renfort (dont 3 min sur le BRT) n'est affirmé sans source vérifiée.
