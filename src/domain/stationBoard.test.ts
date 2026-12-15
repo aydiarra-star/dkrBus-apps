@@ -104,6 +104,20 @@ describe('tableau des créneaux par station et par sens', () => {
   })
 
 
+  it('applique la cadence AIBD de 30 minutes les dimanches et jours fériés', () => {
+    const board = buildStationBoard(
+      boardLinesForNetwork('ter')[0],
+      Date.parse('2026-10-11T09:00:00.000Z'),
+    )!
+    const diamniadio = board.rows.find((row) => row.stop.id === 'ter-diamniadio')!
+    const aibd = board.rows.find((row) => row.stop.id === 'ter-aibd')!
+
+    expect(diamniadio.outboundAirport!.headwayMinutes).toBe(30)
+    expect(diamniadio.inboundAirport!.headwayMinutes).toBe(30)
+    expect(aibd.outbound!.headwayMinutes).toBe(30)
+    expect(aibd.inbound!.headwayMinutes).toBe(30)
+  })
+
   it('propage les missions depuis leur terminus et conserve la phase 1 train sur 3 à Diamniadio', () => {
     const board = buildStationBoard(
       boardLinesForNetwork('ter')[0],

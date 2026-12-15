@@ -57,7 +57,7 @@ try {
     assert.equal(result.boards, instants.length, 'only the TER station board should be exposed at each tested instant')
     assert.equal(result.stationRows, instants.length * 14, 'TER station-board rows changed')
     assert.equal(result.brtBoardsWithheld, instants.length, 'BRT station board must remain withheld at every tested instant')
-    assert.equal(result.allBoardsSha256, '3b4614bfb27f6b176cdfb10d6ff895dc2b6edd4b30acec14ae6079baffe7962e', 'reference board and withholding receipts changed')
+    assert.equal(result.allBoardsSha256, '013d04b27bbbb8cfd1ae8f94757b840b6bc8a5c3390c3aad75952f456922f4b6', 'reference board and withholding receipts changed')
     assert.equal(result.trainBoardsSha256, '07cb7a1a56726015124e54a7da79b502f40a7319b956daadb700ca3f980cd5f5', 'Dakar–Diamniadio train boards changed')
   }
 } finally { await server.close() }
