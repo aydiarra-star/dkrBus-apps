@@ -152,11 +152,11 @@
   "exclusive": {
     "whole": 716,
     "exactBusMap": 108,
-    "stopSection": 4804,
+    "stopSection": 4814,
     "nearbyBusMap": 0,
     "changeLead": 914,
     "lineSheet": 336,
-    "noProposal": 13714
+    "noProposal": 13704
   },
   "diagnosis": {
     "minimumChanges": {
@@ -173,8 +173,8 @@
     },
     "refusalsByCode": {
       "OUT_OF_SCOPE": 286,
-      "NO_PATH": 844,
-      "UNVERIFIED_ACCESS": 18638,
+      "NO_PATH": 778,
+      "UNVERIFIED_ACCESS": 18704,
       "DOCUMENTED_SECTION_ONLY": 108
     }
   },
