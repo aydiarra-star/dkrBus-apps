@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import { groupCandidateBusLegs, type CandidateBusPlan } from '../routing/candidateBusTopology'
+import { candidateRouteResults, type RouteResult } from '../routing/routeResults'
 
 type Endpoint = { stopId?: string; label?: string }
 
 type ViewState =
   | { status: 'loading' }
-  | { status: 'ready'; plan: CandidateBusPlan }
+  | { status: 'ready'; plan: CandidateBusPlan; results: RouteResult[] }
   | { status: 'error'; message: string }
 
 function endpointFor(graph: RemoteMobilityGraph, endpoint: Endpoint) {
@@ -86,7 +87,8 @@ export function CandidateBusPlannerPanel({
   useEffect(() => {
     let current = true
     if (!enabled || !origin || !destination) {
-      setView({ status: 'ready', plan: { status: 'unavailable', journeys: [], message: 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.' } })
+      const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.' }
+      setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
       return () => { current = false }
     }
     setView({ status: 'loading' })
@@ -108,7 +110,7 @@ export function CandidateBusPlannerPanel({
           return
         }
         const plan = planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5, networkCodes })
-        if (current) setView({ status: 'ready', plan })
+        if (current) setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
       } catch {
         if (current) setView({ status: 'error', message: 'Le calcul des parcours bus candidats a échoué. Les trajets confirmés restent indépendants.' })
       }
@@ -162,7 +164,7 @@ export function CandidateBusPlannerPanel({
           </ol>
         </>
       )}
-      <p className="candidate-bus-disclaimer">Ces parcours ne sont pas des horaires confirmés. Une correspondance candidate ne garantit pas un accès physique praticable. Les trajets TER/BRT confirmés sont affichés séparément.</p>
+      <p className="candidate-bus-disclaimer">Ces parcours ne sont pas des horaires confirmés. Une correspondance candidate ne garantit pas un accès physique praticable. Les propositions confirmées et documentaires appartiennent à cette même recherche, avec des niveaux de preuve distincts.</p>
     </section>
   )
 }
