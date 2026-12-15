@@ -36,6 +36,10 @@ function servicePatternLabel(pattern: {
     parts.push(pattern.headwayMinMinutes === pattern.headwayMaxMinutes
       ? `intervalle ${pattern.headwayMinMinutes} min`
       : `intervalle ${pattern.headwayMinMinutes}–${pattern.headwayMaxMinutes} min`)
+  } else if (pattern.headwayMinMinutes !== null) {
+    parts.push(`intervalle minimal ${pattern.headwayMinMinutes} min`)
+  } else if (pattern.headwayMaxMinutes !== null) {
+    parts.push(`intervalle maximal ${pattern.headwayMaxMinutes} min`)
   }
   if (pattern.expectedWaitMinutes !== null) parts.push(`attente moyenne annoncée ${pattern.expectedWaitMinutes} min`)
   if (pattern.serviceStart || pattern.serviceEnd) parts.push(`service ${pattern.serviceStart ?? 'début inconnu'}–${pattern.serviceEnd ?? 'fin inconnue'}`)
