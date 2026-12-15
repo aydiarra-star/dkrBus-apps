@@ -2468,9 +2468,11 @@ function ExploreMobilityCountdowns({
         {MOBILITY_IDS.map((id) => {
           const network = NETWORK_REFERENCE_DATA[id]
           const referenceNetwork = id === 'ter' || id === 'brt'
-          // Une cadence BRT publiée n'est pas une heure de départ : sans horaire
-          // individuel validé, ne pas fabriquer un compte à rebours depuis le headway.
-          const passage = id === 'ter' ? nextReferencePassage(network.officialFrequencies, now) : null
+          // Le TER et le BRT disposent d'une grille de fréquence déclarée :
+          // le prochain créneau est une estimation théorique, jamais du temps réel.
+          const passage = id === 'ter' || id === 'brt'
+            ? nextReferencePassage(network.officialFrequencies, now)
+            : null
           const isSelected = selectedNetwork === id
           // The dot describes the network's declared window in Dakar, not a departure at a stop.
           const { start, end } = id === 'brt'
@@ -2505,13 +2507,9 @@ function ExploreMobilityCountdowns({
                   ? <span className="network-summary-passage is-unknown" role="status"><strong>Horaires à confirmer</strong></span>
                   : status === 'FINISHED'
                     ? <span className="network-summary-passage is-finished" role="status"><strong>Fin de service</strong></span>
-                    : id === 'brt'
-                      ? <span className="network-summary-passage" role="status"><strong>Fréquence publiée</strong></span>
-                      : id === 'ter'
-                        ? passage
-                          ? <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
-                          : <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
-                        : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
+                    : id === 'ter' || id === 'brt'
+                      ? <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} estimated={id === 'brt'} />
+                      : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
               </button>
               {isSelected && status !== 'FINISHED' && (
                 <div className="network-summary-detail">
@@ -2629,9 +2627,9 @@ function passageServiceState(
 
 /** Only the network summary takes its colour from today's service window.
  * At a station, a train that departed before closing may still be on its way. */
-function ReferencePassage({ passage, now: _now, summaryStatus, windowState, terminus }: {
+function ReferencePassage({ passage, now: _now, summaryStatus, windowState, terminus, estimated }: {
   passage: NextPassage | null; now: number; summaryStatus?: ServiceDisplayStatus
-  windowState?: ServiceDisplayState; terminus?: boolean
+  windowState?: ServiceDisplayState; terminus?: boolean; estimated?: boolean
 }) {
   const state = passageServiceState(passage, summaryStatus, windowState)
   const status = state.status
@@ -2642,7 +2640,10 @@ function ReferencePassage({ passage, now: _now, summaryStatus, windowState, term
     ? passage ? formatPassageCountdown(passage.minutes) : '—'
     : state.label
   const missing = '—'
-  return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off">
+  const estimateLabel = estimated && passage
+    ? `Prochain passage estimé selon la fréquence publiée : ${passage.headwayMinutes} minutes. Ce n'est pas du temps réel.`
+    : undefined
+  return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off" title={estimateLabel} aria-label={estimated && passage ? `${label}, passage estimé selon la fréquence publiée` : undefined}>
     <strong>{terminus || !passage ? missing : <>{active && <PassageArcs />}{label}</>}</strong>
   </span>
 }
