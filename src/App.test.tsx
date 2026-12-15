@@ -1577,7 +1577,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
 
   it('décline les créneaux TER station par station et sens par sens', async () => {
     vi.useFakeTimers()
-    // Jeudi 8 octobre 2026, 12:00 UTC : grille TER de 10 min en service.
+    // Jeudi 8 octobre 2026, 12:00 UTC : grille TER de 8 min en service.
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
