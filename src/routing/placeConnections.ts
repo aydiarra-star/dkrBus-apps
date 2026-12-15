@@ -1,7 +1,6 @@
 import { MAX_ACCESS_M } from '../domain/assumptions'
 import { haversineMeters } from '../domain/corridors'
 import { isValidLatLng } from '../domain/http'
-import { walkingTree } from './walking'
 import { inDakar } from './geometry'
 import type { Network, Outcome, Place, Query } from './model'
 import { fastestRideSections, search } from './search'
@@ -77,12 +76,7 @@ function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', s
   // Keep the explicitly selected entrance/path as the door-to-door anchor,
   // but also retain nearby service calls as separate *section-only* candidates.
   // Their straight-line gaps are never converted into walking legs or proof.
-  if (selected) {
-    const walk = (id: string) => walkingTree(net, id, radiusM, settings.stepFreeOnly ?? false, side === 'board' ? 'access' : 'egress').distances
-    if (side === 'board') walk(selected.id)
-    else for (const candidate of nearby) walk(candidate.place.id)
-    return [...keep, ...nearby.filter(candidate => candidate.place.id !== selected.id)]
-  }
+  if (selected) return [...keep, ...nearby.filter(candidate => candidate.place.id !== selected.id)]
   return nearby
 }
 
