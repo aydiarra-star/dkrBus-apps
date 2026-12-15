@@ -77,7 +77,7 @@ describe('prochains créneaux théoriques', () => {
   })
 
   it('suit la nouvelle grille TER en semaine', () => {
-    // Lundi 5 octobre 2026 : grille Dakar–Diamniadio toutes les 8 min.
+    // Lundi 5 octobre 2026 : grille Dakar–Diamniadio toutes les 10 min.
     const midday = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), at('2026-10-05T12:00:00Z'))!
     expect(midday.clockLabel).toBe('12:10')
     expect(midday.headwayMinutes).toBe(10)
