@@ -135,7 +135,7 @@ it('keeps a verified door-to-door journey and also reports a separate dated serv
   expect(result.connections?.sections).toEqual(expect.arrayContaining([
     expect.objectContaining({ to: expect.objectContaining({ id: eCall.id }), toGapM: expect.any(Number) }),
   ]))
-  expect(result.connections?.sections.every(section => section.to.id !== end.id)).toBe(true)
+  expect(result.connections?.sections.every(section => section.to.id !== end.id && section.from.kind !== 'entrance' && section.from.kind !== 'path')).toBe(true)
 })
 
 it('a single multi-target section scan reproduces the selected per-destination journey, even through another target', () => {
