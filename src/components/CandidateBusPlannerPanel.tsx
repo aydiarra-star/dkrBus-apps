@@ -119,8 +119,12 @@ export function CandidateBusPlannerPanel({
     return () => { current = false }
   }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, networkCodes.join('|'), enabled])
 
+  const candidateResults = view.status === 'ready'
+    ? view.results.filter((item): item is Extract<RouteResult, { kind: 'candidate' }> => item.kind === 'candidate')
+    : []
+
   return (
-    <section className="candidate-bus-panel" aria-label="Parcours bus candidats">
+    <section className="candidate-bus-panel" aria-label="Parcours bus candidats" data-result-kind={view.status === 'ready' ? view.results.map(item => item.kind).join(' ') : view.status}>
       <div className="candidate-bus-heading">
         <span className="eyebrow">{headingNetworks}</span>
         <strong>Parcours candidats — à vérifier</strong>
