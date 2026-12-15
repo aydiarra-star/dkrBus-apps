@@ -670,7 +670,8 @@ describe('structure en quatre piliers', () => {
     expect(screen.queryByText(/résultats de recherche/i)).toBeNull()
     fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
 
-    expect(screen.getByRole('heading', { name: /planifier un trajet/i })).toBeTruthy()
+    expect(screen.getByText('GUIDE DE TRAJET')).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: /planifier un trajet/i })).toBeNull()
     expect(screen.getByRole('button', { name: /rechercher mon itinéraire/i })).toBeTruthy()
     expect(screen.queryByRole('search')).toBeNull()
     expect(screen.queryByText(/réseaux pris en charge/i)).toBeNull()
