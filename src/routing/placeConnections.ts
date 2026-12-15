@@ -120,7 +120,7 @@ export function compareStopSections(net: Network, from: DakarEndpoint, to: Dakar
     const candidates = items.filter(item => item.gapM !== null).length
     return candidates || (items.some(item => item.gapM === null) ? null : 0)
   }
-  // Limit the display, not the search: the closest pair may be disconnected.
+  // Bound the displayed sections after evaluating the eligible nearby stops.
   return { radiusM, boardingCount: countCandidates(starts),
     alightingCount: countCandidates(ends), sections: sections.slice(0, 3) }
 }
