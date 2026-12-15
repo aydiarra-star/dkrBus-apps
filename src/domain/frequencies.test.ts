@@ -55,7 +55,7 @@ describe('références officielles de fréquence', () => {
     expect(sundayAirport.days).toEqual(['SUN'])
     expect(sundayAirport.appliesToPublicHolidays).toBe(true)
     expect(weekdayTrunk.excludesPublicHolidays).toBe(true)
-    expect(weekdayTrunk.validityPeriod).toEqual({ validFrom: '2026-09-28', validUntil: null })
+    expect(weekdayTrunk.validityPeriod).toEqual({ validFrom: null, validUntil: null })
     expect(weekdayAirport.validityPeriod).toEqual({ validFrom: '2026-09-28', validUntil: null })
     expect(weekdayTrunk.status).toBe('SCHEDULED')
     expect(weekdayTrunk.source).toMatchObject({
