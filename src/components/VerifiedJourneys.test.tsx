@@ -3,7 +3,7 @@ import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { DEFAULT_PREFERENCES } from '../domain/preferences'
 import { search } from '../routing/search'
-import { fixtureNetwork, fixtureQuery as query } from '../test/passengerTransferFixture'
+import { fixtureData, fixtureNetwork, fixtureQuery as query } from '../test/passengerTransferFixture'
 import { VerifiedJourneys } from './VerifiedJourneys'
 
 // This edition is synthetic and never imported in production.
@@ -17,6 +17,27 @@ function jump(seconds: number) {
   vi.setSystemTime((query.departAt + seconds) * 1000)
   act(() => document.dispatchEvent(new Event('visibilitychange')))
 }
+
+
+it('shows destination-side section alternatives without replacing the verified door-to-door result', () => {
+  const withAlternatives = {
+    ...result,
+    connections: {
+      radiusM: 300, boardingCount: 1, alightingCount: 1,
+      sections: [{
+        tripId: 'qa-near-destination', from: fixtureData.places[0], to: fixtureData.places[5],
+        fromGapM: 12, toGapM: 45, boardAt: query.departAt + 30, arriveAt: query.departAt + 240,
+        lines: ['DDD Direct'], changes: 0,
+      }],
+    },
+  }
+  const { container } = render(<VerifiedJourneys {...props} result={withAlternatives} />)
+  expect(container.textContent).toContain('Autres tronçons possibles près de votre destination')
+  expect(container.textContent).toContain('pas des marches validées')
+  expect(container.querySelector('.verified-trip.is-selected')).not.toBeNull()
+  expect(container.textContent).toContain('DDD Direct')
+  expect(container.textContent).toContain('Les heures affichées sont calculées à partir des fréquences publiées')
+})
 
 it('follows the selected runs, the directed walk and the second boarding without rolling over a missed vehicle', () => {
   const { container, unmount } = render(<VerifiedJourneys {...props} />)

@@ -1,6 +1,19 @@
 import type { Footway, Network, Walk } from './model'
 
 interface Entry { id: string; meters: number }
+
+interface WalkingTreeResult {
+  distances: Map<string, number>
+  pathTo: (target: string) => Footway[]
+}
+
+// Network instances are immutable after admission. Cache bounded pedestrian
+// trees by network identity and search parameters so OD matrix audits and
+// repeated passenger searches do not rerun the same graph traversal.
+const walkingTreeCache = new WeakMap<Network, Map<string, WalkingTreeResult>>()
+const walkingTreeToCache = new WeakMap<Network, Map<string, Map<string, number>>>()
+const walkingCacheKey = (origin: string, budgetM: number, stepFreeOnly: boolean, role: Walk['role']) =>
+  JSON.stringify([origin, budgetM, stepFreeOnly, role])
 /** Binary min-heap; stale entries are discarded when popped (no decrease-key). */
 class Queue {
   private items: Entry[] = []
@@ -31,7 +44,10 @@ class Queue {
 
 /** Bounded directed Dijkstra on reviewed pedestrian ways only. No reverse
  * edges, coordinate lookup, station-parent links or zero-cost transfers. */
-export function walkingTree(net: Network, origin: string, budgetM: number, stepFreeOnly: boolean, role: Walk['role']) {
+export function walkingTree(net: Network, origin: string, budgetM: number, stepFreeOnly: boolean, role: Walk['role']): WalkingTreeResult {
+  const key = walkingCacheKey(origin, budgetM, stepFreeOnly, role)
+  const cached = walkingTreeCache.get(net)?.get(key)
+  if (cached) return cached
   const distances = new Map<string, number>([[origin, 0]])
   const previous = new Map<string, Footway>()
   const queue = new Queue()
@@ -50,7 +66,43 @@ export function walkingTree(net: Network, origin: string, budgetM: number, stepF
     for (let edge = previous.get(target); edge; edge = previous.get(edge.from)) path.push(edge)
     return path.reverse()
   }
-  return { distances, pathTo }
+  const result = { distances, pathTo }
+  const cache = walkingTreeCache.get(net) ?? new Map<string, WalkingTreeResult>()
+  cache.set(key, result)
+  walkingTreeCache.set(net, cache)
+  return result
+}
+
+/** Reverse Dijkstra for directed egress checks: find every candidate origin
+ * that can reach one selected entrance. This avoids one full walk search per
+ * nearby alighting candidate while preserving edge direction and role rules. */
+export function walkingTreeTo(net: Network, target: string, budgetM: number, stepFreeOnly: boolean, role: Walk['role']) {
+  const key = walkingCacheKey(target, budgetM, stepFreeOnly, role)
+  const cached = walkingTreeToCache.get(net)?.get(key)
+  if (cached) return cached
+  const incoming = new Map<string, Array<{ from: string; edge: Footway }>>()
+  for (const [from, edges] of net.walking) for (const edge of edges) {
+    if ((edge.onlyFor && edge.onlyFor !== role) || (stepFreeOnly && edge.stepFree !== 'yes')) continue
+    const list = incoming.get(edge.to) ?? []
+    list.push({ from, edge })
+    incoming.set(edge.to, list)
+  }
+  const distances = new Map<string, number>([[target, 0]])
+  const queue = new Queue()
+  queue.push({ id: target, meters: 0 })
+  for (let item = queue.pop(); item; item = queue.pop()) {
+    if (item.meters !== distances.get(item.id)) continue
+    for (const { from, edge } of incoming.get(item.id) ?? []) {
+      const meters = item.meters + edge.meters
+      if (meters > budgetM || meters >= (distances.get(from) ?? Infinity)) continue
+      distances.set(from, meters)
+      queue.push({ id: from, meters })
+    }
+  }
+  const cache = walkingTreeToCache.get(net) ?? new Map<string, Map<string, number>>()
+  cache.set(key, distances)
+  walkingTreeToCache.set(net, cache)
+  return distances
 }
 
 /** Transfer only. A shorter crossing may take longer at a signal. Retain

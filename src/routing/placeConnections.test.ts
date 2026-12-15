@@ -96,8 +96,10 @@ describe('conditional stop-to-stop comparisons, not new walk edges', () => {
 it('identifies the missing side of an admitted entrance without losing the other surveyed walk', () => {
   const local = { ...settings, maxWalkPerLegM: 150 }
   const missingAccess = plan({ footways: [...fixtureData.footways, foot(d, end)] }, local)
-  expect(missingAccess).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: 1, alightingCount: null,
-    sections: [{ from: { id: a.id }, to: { id: end.id }, toGapM: null }] } })
+  expect(missingAccess).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: 1, alightingCount: null } })
+  expect(!missingAccess.ok && missingAccess.connections?.sections.some(section =>
+    section.from.id === a.id && section.to.id === d.id && section.toGapM !== null,
+  )).toBe(true)
   const missingExit = plan({ footways: [foot(home, a), ...fixtureData.footways] }, local)
   expect(missingExit).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: null, alightingCount: 1 } })
 })
@@ -108,11 +110,38 @@ it('does not transfer through a catalogue call shared by two different physical 
   const net = buildNetwork({ ...data, patterns: [patterns[0], { ...patterns[1], stops: [shared.id, call(d).id] }],
     platformBindings: links.map((l, i) => i === 2 ? { ...l, stopId: shared.id } : l), footways: [foot(home, a), foot(d, end)] })
   expect(net.rejected).toEqual([])
-  expect(planPlaceJourney(net, named(home), named(end), settings)).toMatchObject({ ok: false, code: 'NO_PATH' })
+  const unavailable = planPlaceJourney(net, named(home), named(end), settings)
+  expect(unavailable).toMatchObject({ ok: false, code: 'UNVERIFIED_ACCESS' })
+  // Nearby one-line sections may be reported, but the shared catalogue call
+  // must never become a fabricated transfer between the two physical platforms.
+  expect(!unavailable.ok && unavailable.connections?.sections.every(section => section.changes === 0 && section.lines.length === 1)).toBe(true)
   const first = planPlaceJourney(net, ref(call(a)), ref(shared), settings)
   expect(first.ok && mapItinerary(first.options[0]).calls.map(m => m.place.id)).toEqual([a.id, b.id])
   const second = planPlaceJourney(net, ref(shared), ref(call(d)), settings)
   expect(second.ok && mapItinerary(second.options[0]).calls.map(m => m.place.id)).toEqual([c.id, d.id])
+})
+
+it('keeps a verified door-to-door journey and also reports a separate dated service near the destination', () => {
+  // Synthetic only: a second service reaches E, a nearby stop with no surveyed
+  // pedestrian link to the selected destination entrance.
+  const e = { ...d, id: 'qa-E', name: 'E', lat: d.lat + .00015, lon: d.lon + .00015, kind: 'platform' as const }
+  const eCall = { ...e, id: 'call:qa-E', kind: 'call' as const }
+  const lineId = 'qa-destination-alternative', direction = 'A → E'
+  const alternative = { ...fixtureData.patterns[2], lineId, direction, stops: [call(a).id, eCall.id],
+    shape: { ...fixtureData.patterns[2].shape, lineId, directionId: direction, positions: [a, e] } }
+  const alternativeBindings: PlatformBinding[] = [
+    { ...links[0], mode: 'ddd', lineId, direction, stopId: call(a).id, platformId: a.id },
+    { ...links[1], mode: 'ddd', lineId, direction, stopId: eCall.id, platformId: e.id, role: 'alight' },
+  ]
+  const net = buildNetwork({ ...data, patterns: [...patterns, alternative],
+    places: [...data.places, e, eCall], platformBindings: [...links, ...alternativeBindings] })
+  const result = planPlaceJourney(net, named(home), named(end), settings)
+  if (!result.ok) throw Error(result.message)
+  expect(result.options[0].legs.some(leg => leg.kind === 'walk' && leg.role === 'egress')).toBe(true)
+  expect(result.connections?.sections).toEqual(expect.arrayContaining([
+    expect.objectContaining({ to: expect.objectContaining({ id: e.id }), toGapM: expect.any(Number) }),
+  ]))
+  expect(result.connections?.sections.every(section => section.to.id !== end.id && section.from.kind !== 'entrance' && section.from.kind !== 'path')).toBe(true)
 })
 
 it('a single multi-target section scan reproduces the selected per-destination journey, even through another target', () => {

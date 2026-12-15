@@ -10,7 +10,7 @@ import type { Preferences } from '../domain/preferences'
 import { formatDistance, formatDuration, transferLabel } from '../domain/units'
 import type { ChangeLead, ChangeSide } from '../routing/changePreparation'
 import type { BusMapSection } from '../routing/busGeography'
-import type { StopSection } from '../routing/placeConnections'
+import type { ConnectionReport, StopSection } from '../routing/placeConnections'
 import type { Leg } from '../routing/model'
 import type { DakarOutcome } from '../routing/dakar'
 import { criterionLabels, dakarClock, dakarClockAtSecond } from '../routing/presentation'
@@ -107,6 +107,26 @@ function ConnectionDetails({ failure, preferences, onChoose }: {
   </div>
 }
 
+function DestinationAlternatives({ report, preferences, onChoose }: {
+  report: ConnectionReport; preferences: Preferences; onChoose: ChooseSection
+}) {
+  if (!report.sections.length) return null
+  const distance = (m: number) => formatDistance(m, preferences.units.distance)
+  return <div className="connection-details" aria-label="Autres possibilités près de la destination">
+    <h4>Autres tronçons possibles près de votre destination</h4>
+    <p>Le trajet principal ci-dessus reste calculé sur les cheminements vérifiés. Ces alternatives sont des trajets entre arrêts : les écarts indiqués sont à vol d’oiseau, pas des marches validées. Aucun accès ou dernier kilomètre n’est ajouté automatiquement.</p>
+    <ul>{report.sections.map(s => <li key={JSON.stringify([s.from.id, s.to.id])}>
+      <strong>{s.from.name} → {s.to.name}</strong><br />
+      {s.lines.join(' → ')} · montée vers {dakarClock(s.boardAt)}, arrivée vers {dakarClock(s.arriveAt)} · {transferLabel(s.changes)}.<br />
+      <small>Écarts à vol d’oiseau : {[
+        s.fromGapM !== null && `${distance(s.fromGapM)} au départ`,
+        s.toGapM !== null && `${distance(s.toGapM)} à l’arrivée`,
+      ].filter(Boolean).join(' ; ')}.</small><br />
+      <button type="button" className="text-action" onClick={() => onChoose(s)}>Choisir ce tronçon et recalculer le trajet</button>
+    </li>)}</ul>
+  </div>
+}
+
 function GeographicPortion({ section: s, selected, onShow, preferences }: {
   section: BusMapSection; selected: boolean; onShow?: (id: string) => void; preferences: Preferences
 }) {
@@ -138,8 +158,9 @@ export function VerifiedJourneys({ result, selectedId, onSelect, onChooseSection
         {result.mapSections.length > 1 && !result.mapSections.some(s => s.review.id === 'tata-1-fass') && <p>Choisissez la fiche à afficher. Deux fiches sur la même rue ne prouvent pas deux services ni une correspondance.</p>}
         {result.mapSections.map(s => <GeographicPortion key={s.id} section={s} selected={s.id === shownPortion} onShow={onShowPortion} preferences={preferences} />)}</div>}
       <ConnectionDetails failure={result} preferences={preferences} onChoose={onChooseSection} />{Boolean(result.changesToCheck?.length) && <ChangeDetails changes={result.changesToCheck!} onChoose={onChooseSection} />}</> : <>
-      <p className="verified-hint">Heures de Dakar. Les créneaux de fréquence et les durées sont des estimations, pas des passages garantis.</p>
+      <p className="verified-hint">Heures de Dakar. Les heures affichées sont calculées à partir des fréquences publiées ; elles ne garantissent pas un passage exact.</p>
       {!selectedId && <p role="status">La variante précédente n’est plus disponible avec ces réglages. Choisissez un trajet pour l’afficher sur la carte.</p>}
+      {result.connections && <DestinationAlternatives report={result.connections} preferences={preferences} onChoose={onChooseSection} />}
       {result.options.map(trip => {
         const selected = selectedId === trip.id
         const rides = trip.legs.flatMap(l => l.kind === 'ride' ? [l] : [])

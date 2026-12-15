@@ -162,11 +162,11 @@
   "exclusive": {
     "whole": 745,
     "exactBusMap": 108,
-    "stopSection": 5160,
+    "stopSection": 5170,
     "nearbyBusMap": 0,
     "changeLead": 914,
     "lineSheet": 336,
-    "noProposal": 16299
+    "noProposal": 16289
   },
   "diagnosis": {
     "minimumChanges": {
@@ -183,8 +183,8 @@
     },
     "refusalsByCode": {
       "OUT_OF_SCOPE": 306,
-      "NO_PATH": 1705,
-      "UNVERIFIED_ACCESS": 20698,
+      "NO_PATH": 1599,
+      "UNVERIFIED_ACCESS": 20804,
       "DOCUMENTED_SECTION_ONLY": 108
     }
   },
@@ -232,8 +232,8 @@
     "graphe → repère": {
       "pairs": 1392,
       "whole": 44,
-      "sectionsOnly": 65,
-      "neither": 1283,
+      "sectionsOnly": 69,
+      "neither": 1279,
       "withChangeLead": 34,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -322,8 +322,8 @@
     "repère → graphe": {
       "pairs": 1392,
       "whole": 44,
-      "sectionsOnly": 54,
-      "neither": 1294,
+      "sectionsOnly": 58,
+      "neither": 1290,
       "withChangeLead": 120,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -352,8 +352,8 @@
     "repère → repère": {
       "pairs": 812,
       "whole": 0,
-      "sectionsOnly": 11,
-      "neither": 801,
+      "sectionsOnly": 13,
+      "neither": 799,
       "withChangeLead": 8,
       "withBusMap": 0,
       "withExactBusMap": 0,
