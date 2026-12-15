@@ -86,10 +86,11 @@ function ConnectionDetails({ failure, preferences, onChoose }: {
   const distance = (m: number) => formatDistance(m, preferences.units.distance)
   const count = (n: number) => n === 0 ? 'aucun point' : `${n} point${n > 1 ? 's' : ''}`
   return <div className="connection-details">
-    <p>Dans les dessertes vérifiées, à {distance(report.radiusM)} à vol d’oiseau ou moins : {[
-      report.boardingCount !== null && `${count(report.boardingCount)} de montée près du départ`,
-      report.alightingCount !== null && `${count(report.alightingCount)} de descente près de l’arrivée`,
-    ].filter(Boolean).join(' ; ')}. Ce rayon ne mesure pas la marche.</p>
+    <p>Recherche des dessertes élargie progressivement jusqu’à {distance(report.radiusM)} à vol d’oiseau : {[
+      report.boardingCount !== null && `${count(report.boardingCount)} avec accès non vérifié près du départ`,
+      report.alightingCount !== null && `${count(report.alightingCount)} avec sortie non vérifiée près de l’arrivée`,
+    ].filter(Boolean).join(' ; ')}. Ces écarts ne mesurent pas la marche.</p>
+    {report.searchLimited && <p>Pour préserver la réactivité mobile, seuls les {report.candidateLimit} arrêts candidats les plus proches par côté sont examinés.</p>}
     {report.sections.length > 0 ? <>
       <h4>Tronçons calculables entre arrêts</h4>
       <p>À condition d’être déjà au départ du tronçon à l’heure demandée. Les liaisons manquantes ne sont pas incluses.</p>
@@ -114,7 +115,7 @@ function DestinationAlternatives({ report, preferences, onChoose }: {
   const distance = (m: number) => formatDistance(m, preferences.units.distance)
   return <div className="connection-details" aria-label="Autres possibilités près de la destination">
     <h4>Autres tronçons possibles près de votre destination</h4>
-    <p>Le trajet principal ci-dessus reste calculé sur les cheminements vérifiés. Ces alternatives sont des trajets entre arrêts : les écarts indiqués sont à vol d’oiseau, pas des marches validées. Aucun accès ou dernier kilomètre n’est ajouté automatiquement.</p>
+    <p>Le trajet principal ci-dessus reste calculé sur les cheminements vérifiés. La recherche des dessertes est élargie progressivement jusqu’à {distance(report.radiusM)} à vol d’oiseau. {report.searchLimited ? \`Au plus \${report.candidateLimit} arrêts candidats par côté sont examinés.\` : 'Tous les arrêts candidats disponibles dans le graphe ont été examinés.'} Ces alternatives sont des trajets entre arrêts : les écarts indiqués ne sont pas des marches validées. Aucun accès ou dernier kilomètre n’est ajouté automatiquement.</p>
     <ul>{report.sections.map(s => <li key={JSON.stringify([s.from.id, s.to.id])}>
       <strong>{s.from.name} → {s.to.name}</strong><br />
       {s.lines.join(' → ')} · montée vers {dakarClock(s.boardAt)}, arrivée vers {dakarClock(s.arriveAt)} · {transferLabel(s.changes)}.<br />

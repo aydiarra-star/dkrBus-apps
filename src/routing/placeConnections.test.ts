@@ -93,6 +93,29 @@ describe('conditional stop-to-stop comparisons, not new walk edges', () => {
   })
 })
 
+it('expands destination-side discovery beyond the walk budget without certifying a straight-line gap as a walk', () => {
+  const far = { ...a, id: 'qa-far-origin', name: 'Far origin', lat: a.lat + 0.02 }
+  const farCall = { ...far, id: 'call:qa-far-origin', kind: 'call' as const }
+  const destinationCall = call(d)
+  const lineId = 'qa-progressive-destination', direction = 'Far → D'
+  const pattern = { ...fixtureData.patterns[2], lineId, direction, stops: [farCall.id, destinationCall.id],
+    shape: { ...fixtureData.patterns[2].shape, lineId, directionId: direction, positions: [far, d] } }
+  const bindings: PlatformBinding[] = [
+    { mode: 'ddd', lineId, direction, role: 'board', stopId: farCall.id, platformId: far.id, stepFree: 'yes', evidence: pattern.evidence },
+    { mode: 'ddd', lineId, direction, role: 'alight', stopId: destinationCall.id, platformId: d.id, stepFree: 'yes', evidence: pattern.evidence },
+  ]
+  const longWalk = { ...foot(home, far), meters: 2000 }
+  const net = buildNetwork({ patterns: [pattern], places: [home, far, farCall, d, destinationCall],
+    platformBindings: bindings, footways: [longWalk] })
+  const report = compareStopSections(net, named(home), ref(d), { ...settings, maxWalkPerLegM: 30 })
+  const section = report.sections.find(candidate => candidate.from.id === far.id)
+  expect(section).toBeDefined()
+  expect(section!.fromGapM).toBeGreaterThan(1200)
+  expect(report.radiusM).toBeGreaterThan(1200)
+  expect(report.boardingCount).toBe(1)
+  expect(report.searchLimited).toBe(false)
+})
+
 it('identifies the missing side of an admitted entrance without losing the other surveyed walk', () => {
   const local = { ...settings, maxWalkPerLegM: 150 }
   const missingAccess = plan({ footways: [...fixtureData.footways, foot(d, end)] }, local)

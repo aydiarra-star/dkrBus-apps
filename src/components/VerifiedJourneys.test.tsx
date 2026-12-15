@@ -23,7 +23,7 @@ it('shows destination-side section alternatives without replacing the verified d
   const withAlternatives = {
     ...result,
     connections: {
-      radiusM: 300, boardingCount: 1, alightingCount: 1,
+      radiusM: 300, candidateLimit: 12, searchLimited: true, boardingCount: 1, alightingCount: 1,
       sections: [{
         tripId: 'qa-near-destination', from: fixtureData.places[0], to: fixtureData.places[5],
         fromGapM: 12, toGapM: 45, boardAt: query.departAt + 30, arriveAt: query.departAt + 240,
@@ -37,6 +37,7 @@ it('shows destination-side section alternatives without replacing the verified d
   expect(container.querySelector('.verified-trip.is-selected')).not.toBeNull()
   expect(container.textContent).toContain('DDD Direct')
   expect(container.textContent).toContain('Les heures affichées sont calculées à partir des fréquences publiées')
+  expect(container.textContent).toContain('12 arrêts candidats par côté')
 })
 
 it('follows the selected runs, the directed walk and the second boarding without rolling over a missed vehicle', () => {
