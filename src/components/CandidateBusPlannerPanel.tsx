@@ -54,7 +54,7 @@ function servicePatternLabel(pattern: {
     ?? (pattern.serviceEndEarliest && pattern.serviceEndLatest ? `entre ${pattern.serviceEndEarliest} et ${pattern.serviceEndLatest}` : pattern.serviceEndEarliest ? `à partir de ${pattern.serviceEndEarliest} (borne indicative)` : pattern.serviceEndLatest ? `au plus tard ${pattern.serviceEndLatest}` : null)
   if (start || end) parts.push(`service ${start ?? 'début inconnu'}–${end ?? 'fin inconnue'}`)
   if (!parts.length) return ''
-  return `${pattern.status === 'verified' ? 'Donnée de service documentée' : 'Indication de service candidate'} : ${parts.join(' · ')}.`
+  return `${pattern.status === 'verified' ? 'Donnée de service documentée' : 'Service à confirmer'} : ${parts.join(' · ')}.`
 }
 
 export function directionLabel(code: string, status: 'candidate' | 'verified'): string {
