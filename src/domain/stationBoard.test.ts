@@ -56,20 +56,20 @@ describe('tableau des créneaux par station et par sens', () => {
   it('projette le créneau aller avec le temps de parcours depuis le terminus', () => {
     const line = boardLinesForNetwork('ter')[0]
     const board = buildStationBoard(line, NOW)!
-    // À 12:00 pile, la grille TER (8 min depuis 05:30) place le prochain
-    // départ de Dakar à 12:02.
+    // À 12:00 pile, la grille TER (10 min depuis 05:30) place le prochain
+    // départ de Dakar à 12:10.
     const dakar = board.rows[0]
-    expect(dakar.outbound!.clockLabel).toBe('12:02')
+    expect(dakar.outbound!.clockLabel).toBe('12:10')
     // Dalifort (4e gare) est atteinte entre 10 et 11 min après Dakar : à 12:00, le
     // départ de grille 11:54 y passe encore, projeté vers 12:04:30. Chaque
     // station affiche bien le prochain passage *chez elle*.
     const dalifort = board.rows.find((row) => row.stop.id === 'ter-dalifort')!
     expect(dalifort.offsetFromOriginMin).toBe(10.5)
     expect(dalifort.offsetFromOriginMin).toBeGreaterThan(dakar.offsetFromOriginMin)
-    expect(dalifort.outbound!.clockLabel).toBe('12:04')
-    expect(dalifort.outbound!.minutes).toBe(5)
+    expect(dalifort.outbound!.clockLabel).toBe('12:01')
+    expect(dalifort.outbound!.minutes).toBe(1)
     // Le créneau aller est bien porté par la grille déclarée du terminus.
-    expect(dalifort.outbound!.headwayMinutes).toBe(8)
+    expect(dalifort.outbound!.headwayMinutes).toBe(10)
   })
 
   it('applique la cadence propre à chaque segment TER, dans les deux sens', () => {
@@ -162,7 +162,7 @@ describe('tableau des créneaux par station et par sens', () => {
     const bargny = board.rows.find((row) => row.stop.id === 'ter-bargny')!
     // Deux trains différents peuvent légitimement passer à la même minute :
     // le train attendu à PNR n'est pas nécessairement celui attendu à Bargny.
-    expect(pnr.outbound!.nextDepartureAt).toBe('2026-10-08T13:46:00.000Z')
+    expect(pnr.outbound!.nextDepartureAt).toBe('2026-10-08T13:52:00.000Z')
     expect(rufisque.outbound!.nextDepartureAt).toBe('2026-10-08T13:45:30.000Z')
     expect(bargny.outbound!.nextDepartureAt).toBe('2026-10-08T13:51:00.000Z')
   })
