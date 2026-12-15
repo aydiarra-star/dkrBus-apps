@@ -155,7 +155,7 @@ export function VerifiedJourneys({ result, selectedId, onSelect, onChooseSection
         {result.mapSections.length > 1 && !result.mapSections.some(s => s.review.id === 'tata-1-fass') && <p>Choisissez la fiche à afficher. Deux fiches sur la même rue ne prouvent pas deux services ni une correspondance.</p>}
         {result.mapSections.map(s => <GeographicPortion key={s.id} section={s} selected={s.id === shownPortion} onShow={onShowPortion} preferences={preferences} />)}</div>}
       <ConnectionDetails failure={result} preferences={preferences} onChoose={onChooseSection} />{Boolean(result.changesToCheck?.length) && <ChangeDetails changes={result.changesToCheck!} onChoose={onChooseSection} />}</> : <>
-      <p className="verified-hint">Heures de Dakar. Les créneaux de fréquence et les durées sont des estimations, pas des passages garantis.</p>
+      <p className="verified-hint">Heures de Dakar. Les heures affichées sont calculées à partir des fréquences publiées ; elles ne garantissent pas un passage exact.</p>
       {!selectedId && <p role="status">La variante précédente n’est plus disponible avec ces réglages. Choisissez un trajet pour l’afficher sur la carte.</p>}
       {result.connections && <DestinationAlternatives report={result.connections} preferences={preferences} onChoose={onChooseSection} />}
       {result.options.map(trip => {
