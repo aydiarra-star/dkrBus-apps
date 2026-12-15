@@ -141,7 +141,7 @@ function servicePatternsForDirection(graph: RemoteMobilityGraph, directionId: st
         ? pattern.expected_wait_minutes! : null,
       status: pattern.status as 'candidate' | 'verified',
     }))
-    .filter(pattern => pattern.headwayMinMinutes !== null || pattern.expectedWaitMinutes !== null || pattern.serviceStart !== null || pattern.serviceStartEarliest !== null || pattern.serviceStartLatest !== null || pattern.serviceEnd !== null || pattern.serviceEndEarliest !== null || pattern.serviceEndLatest !== null)
+    .filter(pattern => pattern.headwayMinMinutes !== null || pattern.headwayMaxMinutes !== null || pattern.expectedWaitMinutes !== null || pattern.serviceStart !== null || pattern.serviceStartEarliest !== null || pattern.serviceStartLatest !== null || pattern.serviceEnd !== null || pattern.serviceEndEarliest !== null || pattern.serviceEndLatest !== null)
     .sort((a, b) => Number(a.status !== 'verified') - Number(b.status !== 'verified'))
 }
 
