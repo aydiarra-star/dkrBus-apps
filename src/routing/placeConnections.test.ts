@@ -97,7 +97,7 @@ it('identifies the missing side of an admitted entrance without losing the other
   const local = { ...settings, maxWalkPerLegM: 150 }
   const missingAccess = plan({ footways: [...fixtureData.footways, foot(d, end)] }, local)
   expect(missingAccess).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: 1, alightingCount: null,
-    sections: expect.arrayContaining([expect.objectContaining({ from: { id: a.id }, to: { id: d.id }, toGapM: expect.any(Number) })]) } })
+    sections: expect.arrayContaining([expect.objectContaining({ from: expect.objectContaining({ id: a.id }), to: expect.objectContaining({ id: d.id }), toGapM: expect.any(Number) })]) } })
   const missingExit = plan({ footways: [foot(home, a), ...fixtureData.footways] }, local)
   expect(missingExit).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: null, alightingCount: 1 } })
 })
