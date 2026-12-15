@@ -77,16 +77,16 @@ describe('prochains créneaux théoriques', () => {
   })
 
   it('suit la nouvelle grille TER en semaine', () => {
-    // Lundi 5 octobre 2026 : grille Dakar–Diamniadio toutes les 10 min.
+    // Lundi 5 octobre 2026 : grille Dakar–Diamniadio toutes les 8 min, jusqu'au soir.
     const midday = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), at('2026-10-05T12:00:00Z'))!
-    expect(midday.clockLabel).toBe('12:10')
-    expect(midday.headwayMinutes).toBe(10)
+    expect(midday.clockLabel).toBe('12:02')
+    expect(midday.headwayMinutes).toBe(8)
     expect(midday.holidayCaveat).toBe(true)
 
-    // La grille de soirée passe à 20 minutes jusqu'à la fin de service.
+    // La même cadence de 8 minutes est conservée jusqu'à la fin de service.
     const evening = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), at('2026-10-05T21:30:00Z'))!
-    expect(evening.clockLabel).toBe('21:40')
-    expect(evening.headwayMinutes).toBe(20)
+    expect(evening.clockLabel).toBe('21:34')
+    expect(evening.headwayMinutes).toBe(8)
   })
 
   it('applique la grille du dimanche selon le segment TER', () => {
@@ -97,7 +97,7 @@ describe('prochains créneaux théoriques', () => {
     expect(sunday.minutes).toBe(30)
     const airport = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DIAMNIADIO_AIBD'), at('2026-10-11T06:00:00Z'))!
     expect(airport.clockLabel).toBe('06:17')
-    expect(airport.headwayMinutes).toBe(30)
+    expect(airport.headwayMinutes).toBe(24)
   })
 
   it('applique la grille spéciale TER un jour férié en semaine', () => {
@@ -259,11 +259,11 @@ describe('projection terminus → station intermédiaire', () => {
   })
 
   it('conserve le dernier départ TER en approche après 21:00', () => {
-    // À 21:00 à la station, le départ 20:50 du terminus est encore en approche.
+    // À 21:00 à la station, le départ 20:58 du terminus est encore en approche.
     // La fenêtre de service est évaluée au terminus, pas à l'arrivée en gare.
     const now = at('2026-10-05T21:00:00Z')
     const projected = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), now, 12)!
-    expect(projected.clockLabel).toBe('21:02')
+    expect(projected.clockLabel).toBe('21:10')
     expect(projected.status).toBe('RUNNING')
     expect(projected.note).not.toMatch(/service non commencé/i)
   })
