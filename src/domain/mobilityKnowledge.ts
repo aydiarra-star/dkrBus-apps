@@ -389,6 +389,7 @@ function publishedDddOrder(line: BusLine) {
   if (line.network !== 'ddd' || isRemoteCandidate(line)) return null
   return DDD_PUBLISHED_ROUTES.find((route) => route.line === line.code
     && route.kind === 'published_order' && !route.sourceConflict
+    && !route.sourceDirectionNote?.startsWith('CONFLIT SOURCE')
     && route.origin === line.origin && route.destination === line.destination) ?? null
 }
 
