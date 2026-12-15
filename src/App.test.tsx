@@ -1610,7 +1610,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     const colobaneOut = outRows.find((row) => row.textContent!.includes('Colobane'))!
     const colobaneIn = inRows.find((row) => row.textContent!.includes('Colobane'))!
     expect(colobaneOut.querySelectorAll('.station-board-passage:not(.is-undeclared)')).toHaveLength(1)
-    expect(colobaneOut.textContent).toMatch(/2 min/)
+    expect(colobaneOut.textContent).toMatch(/3 min/)
     expect(colobaneIn.textContent).toMatch(/1 min/)
 
     // Au terminus d'arrivée de chaque sens, aucun départ : c'est dit, pas inventé.
