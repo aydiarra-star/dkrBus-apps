@@ -115,6 +115,29 @@ it('does not transfer through a catalogue call shared by two different physical 
   expect(second.ok && mapItinerary(second.options[0]).calls.map(m => m.place.id)).toEqual([c.id, d.id])
 })
 
+it('keeps a verified door-to-door journey and also reports a separate dated service near the destination', () => {
+  // Synthetic only: a second service reaches E, a nearby stop with no surveyed
+  // pedestrian link to the selected destination entrance.
+  const e = { ...d, id: 'qa-E', name: 'E', lat: d.lat + .00015, lon: d.lon + .00015, kind: 'platform' as const }
+  const eCall = { ...e, id: 'call:qa-E', kind: 'call' as const }
+  const lineId = 'qa-destination-alternative', direction = 'A → E'
+  const alternative = { ...fixtureData.patterns[2], lineId, direction, stops: [call(a).id, eCall.id],
+    shape: { ...fixtureData.patterns[2].shape, lineId, directionId: direction, positions: [a, e] } }
+  const alternativeBindings: PlatformBinding[] = [
+    { ...links[0], mode: 'ddd', lineId, direction, stopId: call(a).id, platformId: a.id },
+    { ...links[1], mode: 'ddd', lineId, direction, stopId: eCall.id, platformId: e.id, role: 'alight' },
+  ]
+  const net = buildNetwork({ ...data, patterns: [...patterns, alternative],
+    places: [...data.places, e, eCall], platformBindings: [...links, ...alternativeBindings] })
+  const result = planPlaceJourney(net, named(home), named(end), settings)
+  if (!result.ok) throw Error(result.message)
+  expect(result.options[0].legs.some(leg => leg.kind === 'walk' && leg.role === 'egress')).toBe(true)
+  expect(result.connections?.sections).toEqual(expect.arrayContaining([
+    expect.objectContaining({ to: expect.objectContaining({ id: eCall.id }), toGapM: expect.any(Number) }),
+  ]))
+  expect(result.connections?.sections.every(section => section.to.id !== end.id)).toBe(true)
+})
+
 it('a single multi-target section scan reproduces the selected per-destination journey, even through another target', () => {
   const net = buildNetwork(data), targets = new Set(net.places.keys())
   for (const origin of [home, a, c]) {
