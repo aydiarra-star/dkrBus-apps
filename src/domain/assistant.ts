@@ -293,7 +293,7 @@ export function answerAssistant(question: string, context: AssistantContext, now
   if (!text) return 'Posez-moi une question sur les transports de Dakar : arrêts BRT, gares TER, itinéraires, fréquences ou perturbations.'
 
   const knowledge = answerMobilityKnowledge(question, null, now)
-  if (knowledge) return knowledge.text
+  if (knowledge && !knowledge.traffic) return knowledge.text
 
   // La mémoire embarquée reste consultable sans API ni fichier GTFS.
   if (includesAny(text, ['memoire', 'base de connaissances', 'quels reseaux', 'toutes les mobilites'])) {
