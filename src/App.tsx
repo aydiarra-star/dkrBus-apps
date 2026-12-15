@@ -2648,7 +2648,7 @@ function ReferenceStationBoard({ network, now, onSelectStop }: { network: 'ter' 
   // Une seule amplitude déclarée par réseau : les stations la réutilisent
   // au lieu de déduire un état de service d'un horaire de passage.
   const reference = NETWORK_REFERENCE_DATA[network]
-  const { start, end } = serviceWindowForDay(now, reference.officialFrequencies, { start: reference.serviceStart, end: reference.serviceEnd })
+  const { start, end } = mobilityServiceWindow(network, now)
   const windowState = getServiceDisplayState(now, start, end)
 
   return (
