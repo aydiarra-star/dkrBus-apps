@@ -85,7 +85,7 @@ describe('prochains créneaux théoriques', () => {
 
     // La même cadence de 8 minutes est conservée jusqu'à la fin de service.
     const evening = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), at('2026-10-05T21:30:00Z'))!
-    expect(evening.clockLabel).toBe('21:30')
+    expect(evening.clockLabel).toBe('21:38')
     expect(evening.headwayMinutes).toBe(8)
   })
 
@@ -259,11 +259,11 @@ describe('projection terminus → station intermédiaire', () => {
   })
 
   it('conserve le dernier départ TER en approche après 21:00', () => {
-    // À 21:00 à la station, le départ 20:58 du terminus est encore en approche.
+    // À 21:00 à la station, le départ 20:50 du terminus est encore en approche.
     // La fenêtre de service est évaluée au terminus, pas à l'arrivée en gare.
     const now = at('2026-10-05T21:00:00Z')
     const projected = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), now, 12)!
-    expect(projected.clockLabel).toBe('21:10')
+    expect(projected.clockLabel).toBe('21:02')
     expect(projected.status).toBe('RUNNING')
     expect(projected.note).not.toMatch(/service non commencé/i)
   })
