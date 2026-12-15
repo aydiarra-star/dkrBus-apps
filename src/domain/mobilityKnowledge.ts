@@ -431,6 +431,8 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
     detail = 'Tarif de cette ligne non documenté dans la base consultée : à confirmer auprès du receveur ou de l’opérateur.'
   } else if (returnOnly && line.network === 'ddd' && line.code === '1') {
     detail = `Retour partiel après Leclerc, ${DDD1_TOWARD_PARCELLES.length} repères dans l’ordre publié :\n${DDD1_TOWARD_PARCELLES.join(' → ')}\nCette portion ne constitue pas un parcours retour complet ni un horaire de passage.`
+  } else if (returnOnly && line.network === 'ddd') {
+    detail = 'Le détail du sens retour n’est pas confirmé. Je n’inverse pas la liste publiée.'
   } else if (line.waypoints.length) {
     const graphDetails = graphDirectionsFor(line)
     const hasGraphReturn = graphDetails.some((item) =>
