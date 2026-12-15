@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
-import { planCandidateBusJourneys } from './candidateBusTopology'
+import { groupCandidateBusLegs, planCandidateBusJourneys } from './candidateBusTopology'
 
 function graphFor(
   lines: Array<{ code: string; direction: string; stops: Array<{ id: string; rank: number; name: string }> }>,
@@ -51,6 +51,12 @@ describe('planCandidateBusJourneys', () => {
     expect(result.journeys[0].legs.filter(leg => leg.kind === 'ride')).toHaveLength(2)
     expect(result.journeys[0].totalSeconds).toBeNull()
     expect(result.journeys[0].departureAt).toBeNull()
+    const display = groupCandidateBusLegs(result.journeys[0].legs)
+    expect(display).toHaveLength(1)
+    expect(display[0].kind).toBe('ride')
+    if (display[0].kind === 'ride') {
+      expect(display[0].rides.map(ride => ride.fromStopName + ' → ' + ride.toStopName)).toEqual(['A → B', 'B → C'])
+    }
   })
 
   it('attaches only direction-specific service patterns and preserves candidate uncertainty', () => {
