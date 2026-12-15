@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { directionLabel, servicePatternLabel } from './CandidateBusPlannerPanel'
+import { directionLabel, isIdentifiableEndpoint, servicePatternLabel } from './CandidateBusPlannerPanel'
 
 describe('directionLabel', () => {
   it('does not confuse a candidate outbound direction with a reverse direction', () => {
@@ -25,5 +25,18 @@ describe('servicePatternLabel', () => {
     expect(label).toContain('attente moyenne théorique 5 min')
     expect(label).not.toContain('indicatif')
     expect(label).not.toContain('estimation')
+  })
+})
+
+describe('isIdentifiableEndpoint', () => {
+  it('rejects generic map points before requesting the remote bus graph', () => {
+    expect(isIdentifiableEndpoint({ label: 'Point choisi sur la carte' })).toBe(false)
+    expect(isIdentifiableEndpoint({ label: 'Ma position' })).toBe(false)
+    expect(isIdentifiableEndpoint({ label: 'Destination' })).toBe(false)
+  })
+
+  it('accepts a stop identity or a named published stop', () => {
+    expect(isIdentifiableEndpoint({ stopId: 'ddd-stop-1' })).toBe(true)
+    expect(isIdentifiableEndpoint({ label: 'Petersen' })).toBe(true)
   })
 })
