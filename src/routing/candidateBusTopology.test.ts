@@ -75,6 +75,24 @@ describe('planCandidateBusJourneys', () => {
     expect(result.journeys[0].lineChanges).toBe(1)
   })
 
+  it('finds journeys with two successive line changes when stop identities match', () => {
+    const graph = graphFor([
+      { code: '1', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'A' }, { id: 'hub-1', rank: 2, name: 'Hub 1' },
+      ] },
+      { code: '2', direction: 'outbound', stops: [
+        { id: 'hub-1', rank: 1, name: 'Hub 1' }, { id: 'hub-2', rank: 2, name: 'Hub 2' },
+      ] },
+      { code: '3', direction: 'outbound', stops: [
+        { id: 'hub-2', rank: 1, name: 'Hub 2' }, { id: 'z', rank: 2, name: 'Z' },
+      ] },
+    ])
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'z' }, { maxChanges: 2 })
+    expect(result.status).toBe('candidate')
+    expect(result.journeys[0].lineChanges).toBe(2)
+    expect(result.journeys[0].legs.map(leg => leg.kind)).toEqual(['ride', 'transfer', 'ride', 'transfer', 'ride'])
+  })
+
   it('uses a published directional transfer and preserves verified walking metrics', () => {
     const graph = graphFor([
       { code: '1', direction: 'outbound', stops: [
