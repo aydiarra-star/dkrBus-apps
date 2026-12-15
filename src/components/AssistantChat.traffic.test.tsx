@@ -63,7 +63,8 @@ describe('la discussion ne conserve pas des alertes obsolètes', () => {
 
   test('retire une alerte distante à la seconde de son expiration sans attendre un rendu parent', async () => {
     const { setRemoteTrafficSnapshot } = await import('../domain/mobilityKnowledge')
-    render(<AssistantChat context={active} />)
+    const noSummary: AssistantContext = { ...active, trafficSummaryFr: null, trafficSummaryWo: null, trafficSummaryValidUntil: null }
+    render(<AssistantChat context={noSummary} />)
     fireEvent.click(screen.getByRole('button', { name: 'Assistant IA' }))
     try {
       await ask('Circulation à Dakar ?')
