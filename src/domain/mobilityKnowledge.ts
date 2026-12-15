@@ -3,6 +3,11 @@
  * courses. Aucun horaire, sens retour ou transfert pédestre n'en est déduit.
  * Voir docs/mobility-research-2026-10-10.md pour les vérifications et lacunes.
  */
+import { DDD_PUBLISHED_ROUTES } from '../data/dddPublishedRoutes'
+import { DDD_TERMINUS_NOTICES } from '../data/dddTerminusNotices'
+import { DDD_233_SERVICE } from '../data/ddd233ServiceCadence'
+import { DDD_PUBLISHED_DEPARTURE_WINDOWS } from '../data/dddPublishedDepartureWindows'
+import { DDD1_TABLE, DDD1_TOWARD_PARCELLES } from '../data/ddd1OperatorStops'
 import catalog from '../data/mobility-lines.json'
 import tataCatalog from '../data/tata-lines.json'
 import { AFTU_TATA_PUBLIC_LINE_CATALOG, AFTU_TATA_SHARED_ROUTE_KEYS, detailedRouteIdentity, detailedRouteKey } from './publicBusLineCatalog'
@@ -379,9 +384,47 @@ function validatedDirectionalDetail(line: BusLine, text: string): string | null 
   return `${blocks.join('\n\n')}\nCes libellés sont des repères d’itinéraire dans l’ordre validé, pas des quais géolocalisés ni des horaires de passage. ${caveat}`
 }
 
+/** Only exact-endpoint, non-conflicting DDD orders may supplement an empty local sheet. */
+function publishedDddOrder(line: BusLine) {
+  if (line.network !== 'ddd' || isRemoteCandidate(line)) return null
+  return DDD_PUBLISHED_ROUTES.find((route) => route.line === line.code
+    && route.kind === 'published_order' && !route.sourceConflict
+    && !route.sourceDirectionNote?.startsWith('CONFLIT SOURCE')
+    && route.origin === line.origin && route.destination === line.destination) ?? null
+}
+
+function publishedDddConflict(line: BusLine) {
+  if (line.network !== 'ddd' || isRemoteCandidate(line)) return null
+  return DDD_PUBLISHED_ROUTES.find((route) => route.line === line.code
+    && route.origin === line.origin && route.destination === line.destination
+    && (route.sourceConflict?.startsWith('CONFLIT SOURCE')
+      || route.sourceDirectionNote?.startsWith('CONFLIT SOURCE'))) ?? null
+}
+
+/** Published bounds and line-level cadence are not stop departures or live countdowns. */
+function serviceInformation(line: BusLine): string {
+  const unavailable = 'Aucun prochain départ fiable ni compte à rebours pour cette fiche.'
+  if (line.network !== 'ddd' || isRemoteCandidate(line)) return unavailable
+  if (line.code === '233') {
+    const { weekday, saturday, sunday } = DDD_233_SERVICE.days
+    const period = (value: typeof weekday | typeof saturday | typeof sunday) =>
+      `${value.first}–${value.last}, fréquence ${value.headwayMinutes} min`
+    return `Cadence de ligne confirmée dans les deux sens : semaine ${period(weekday)} ; samedi ${period(saturday)} ; dimanche ${period(sunday)}. Ce sont des repères de service, pas des heures de passage ni un compte à rebours. ${unavailable}`
+  }
+  if (line.code === '1') {
+    const windows = DDD_PUBLISHED_DEPARTURE_WINDOWS.filter((item) => item.service === 'Ligne 1')
+    if (windows.length) return `Premiers et derniers départs publiés : ${windows.map((item) => `${item.origin} ${item.firstDeparture}–${item.lastDeparture}`).join(' ; ')}. Aucun intervalle entre les bus n’est publié ici ; prochain départ non calculable. ${unavailable}`
+  }
+  const notice = DDD_TERMINUS_NOTICES.find((item) => item.code === line.code
+    && item.source === 'Dem Dikk' && item.kind === 'bounds' && !item.separateVariant && item.code !== '218')
+  if (notice) return `Premiers et derniers départs annoncés (publication du ${notice.publication}) : ${notice.facts.map((fact) => `${fact.from} ${fact.morning}–${fact.evening}`).join(' ; ')}. Ces bornes ne donnent aucun intervalle ni passage intermédiaire. ${unavailable}`
+  return unavailable
+}
+
 function lineReply(line: BusLine, question: string): KnowledgeReply {
   const text = normalizeMobility(question)
   let detail: string
+  const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens|aller retour/.test(text)
   const validatedDetail = /\b(prochain|prochaine|attente|passage|frequence|horaire|horaires|heure|depart|prix|tarif|ticket|cout|coute|payer)\b/.test(text)
     ? null
     : validatedDirectionalDetail(line, text)
@@ -392,11 +435,14 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
       ? 'La fiche mentionne la gare TER / gare de Dakar comme point de passage. Cela fournit un repère pour rejoindre le TER, mais l’arrêt bus précis, le chemin piéton, les horaires coordonnés et le billet combiné ne sont pas validés ici.'
       : 'Aucune correspondance garantie documentée. Un quartier commun ne confirme ni le même arrêt, ni un chemin piéton sûr, ni des horaires coordonnés.'
   } else if (/\b(prochain|prochaine|attente|passage|frequence|horaire|horaires|heure|depart)\b/.test(text) && !/\b(ou|arrets|itineraire|parcours)\b/.test(text)) {
-    detail = 'Aucun prochain départ fiable ni fréquence par ligne dans cette fiche. Je ne peux pas calculer un compte à rebours.'
+    detail = serviceInformation(line)
   } else if (/\b(prix|tarif|ticket|cout|coute|payer)\b/.test(text)) {
     detail = 'Tarif de cette ligne non documenté dans la base consultée : à confirmer auprès du receveur ou de l’opérateur.'
+  } else if (returnOnly && line.network === 'ddd' && line.code === '1' && !graphDirectionsFor(line).some((item) => isReturnDirection(item.direction.direction_code, item.direction.direction_method) && item.valid)) {
+    detail = `Retour partiel après Leclerc, ${DDD1_TOWARD_PARCELLES.length} repères dans l’ordre publié :\n${DDD1_TOWARD_PARCELLES.join(' → ')}\nCette portion ne constitue pas un parcours retour complet ni un horaire de passage.${source(DDD1_TABLE, null, '2026-11-13')}`
+  } else if (returnOnly && line.network === 'ddd' && !graphDirectionsFor(line).some((item) => isReturnDirection(item.direction.direction_code, item.direction.direction_method) && item.valid)) {
+    detail = 'Le détail du sens retour n’est pas confirmé. Je n’inverse pas la liste publiée.'
   } else if (line.waypoints.length) {
-    const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens|aller retour/.test(text)
     const graphDetails = graphDirectionsFor(line)
     const hasGraphReturn = graphDetails.some((item) =>
       isReturnDirection(item.direction.direction_code, item.direction.direction_method) && item.valid
@@ -411,7 +457,13 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
         : `${isRemoteCandidate(line) ? 'Séquence directionnelle candidate' : 'Points de passage dans le sens publié'} :\n${line.waypoints.join(' → ')}\nCe sont des repères d’itinéraire, pas une liste d’arrêts géolocalisés. Le détail du sens retour n’est pas confirmé.`
 
   } else {
-    detail = 'Terminaux documentés ; arrêts intermédiaires pas encore transcrits. Consultez l’opérateur pour le parcours complet.'
+    const published = publishedDddOrder(line)
+    const conflict = publishedDddConflict(line)
+    detail = conflict
+      ? `Séquence publiée non attribuable avec certitude : ${conflict.sourceConflict ?? conflict.sourceDirectionNote} Aucun parcours complet n’est validé pour cette fiche.${source(conflict.sourceUrl, null, conflict.retrievedOn)}`
+      : published
+        ? `${published.stops.length} repères dans l’ordre publié :\n${published.stops.join(' → ')}\nOrdre documentaire seulement, pas des quais ni des horaires vérifiés. Retour non établi.${source(published.sourceUrl, null, published.retrievedOn)}`
+        : 'Terminaux documentés ; arrêts intermédiaires pas encore transcrits pour ce parcours. Consultez l’opérateur pour le détail.'
   }
   const supplement = graphSupplement(line, text)
   if (supplement) detail += `\n\n${supplement}`

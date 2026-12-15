@@ -115,6 +115,36 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(ask('prix DDD 1')).toContain('Tarif de cette ligne non documenté')
   })
 
+  it('expose les fenêtres DDD publiées sans fabriquer un prochain départ', () => {
+    const line1 = ask('horaires DDD 1')
+    expect(line1).toContain('Parcelles Assainies 05:30–20:30')
+    expect(line1).toContain('Place Leclerc 06:30–21:00')
+    expect(line1).toContain('prochain départ non calculable')
+    expect(line1).not.toMatch(/dans \d+ min/)
+
+    const line233 = ask('fréquence DDD 233')
+    expect(line233).toContain('semaine 07:00–21:00, fréquence 15 min')
+    expect(line233).toContain('samedi 07:30–20:50, fréquence 20 min')
+    expect(line233).toContain('dimanche 08:00–20:55, fréquence 25 min')
+    expect(line233).toContain('pas des heures de passage')
+    expect(line233).toContain('Divergence dans la source')
+  })
+
+  it('conserve le retour DDD 1 comme portion documentaire distincte', () => {
+    const result = ask('retour DDD 1')
+    expect(result).toContain('Retour partiel après Leclerc')
+    expect(result).toContain('PMI Médina')
+    expect(result).toContain('Unité 9 PA')
+    expect(result).toContain('ne constitue pas un parcours retour complet')
+  })
+
+  it('ne transforme jamais un ordre DDD publié en sens retour', () => {
+    const result = ask('retour DDD 8')
+    expect(result).toContain('Le détail du sens retour n’est pas confirmé')
+    expect(result).toContain('Je n’inverse pas la liste publiée')
+    expect(result).not.toContain('Cité ASECNA')
+  })
+
   it('trouve une piste de trajet dans le sens textuel publié sans la géocoder', () => {
     const result = ask('trajet DDD de Ouakam à UCAD')
     expect(result).toContain('DDD 7')
@@ -412,6 +442,50 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(weather.text).toContain('aucune source météo connectée')
     expect(weather.text).not.toMatch(/\d+\s*°/)
   })
+
+  it('expose les fenêtres DDD sans inventer une fréquence ni un prochain passage', () => {
+    const hours = ask('horaires DDD 8')
+    expect(hours).not.toContain('05:45')
+    expect(hours).not.toContain('06:15')
+    expect(hours).toContain('Aucun prochain départ fiable')
+    expect(hours).not.toMatch(/dans \d+ min/)
+  })
+
+  it('expose la cadence de la DDD 233 comme repère de ligne, jamais comme compte à rebours', () => {
+    const hours = ask('fréquence DDD 233')
+    expect(hours).toContain('semaine 07:00–21:00, fréquence 15 min')
+    expect(hours).toContain('samedi 07:30–20:50, fréquence 20 min')
+    expect(hours).toContain('dimanche 08:00–20:55, fréquence 25 min')
+    expect(hours).toContain('pas des heures de passage')
+    expect(hours).toContain('Aucun prochain départ fiable')
+  })
+
+  it('utilise une séquence DDD publiée seulement si ses terminus correspondent exactement', () => {
+    const route = ask('itinéraire DDD TO1')
+    expect(route).toContain('Terminus Ouakam')
+    expect(route).toContain('Place de l’Indépendance')
+    expect(route).toContain('Ordre documentaire seulement')
+    expect(route).toContain('Retour non établi')
+    expect(route).toContain('https://demdikk.sn/reseau-urbain-dakar/')
+    expect(publicPassengerText(route)).not.toMatch(/https?:\/\//)
+  })
+
+  it('préserve le conflit directionnel DDD 218 sans publier sa séquence comme un itinéraire fiable', () => {
+    const route = ask('itinéraire DDD 218')
+    expect(route).toContain('Séquence publiée non attribuable avec certitude')
+    expect(route).toContain('CONFLIT SOURCE')
+    expect(route).not.toContain('15 repères dans l’ordre publié')
+  })
+
+  it('présente le retour DDD 1 comme une portion partielle, sans le faire passer pour un aller-retour complet', () => {
+    const route = ask('retour DDD 1')
+    expect(route).toContain('Retour partiel après Leclerc')
+    expect(route).toContain('mole 1')
+    expect(route).toContain('ne constitue pas un parcours retour complet')
+    expect(route).toContain('https://demdikk.sn/chatbot-arrets/')
+    expect(publicPassengerText(route)).not.toMatch(/https?:\/\//)
+  })
+
 })
 
 describe('liste des lignes : lisible et sans identifiant interne', () => {
