@@ -115,6 +115,29 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(ask('prix DDD 1')).toContain('Tarif de cette ligne non documenté')
   })
 
+  it('expose les fenêtres DDD publiées sans fabriquer un prochain départ', () => {
+    const line1 = ask('horaires DDD 1')
+    expect(line1).toContain('Parcelles Assainies 05:30–20:30')
+    expect(line1).toContain('Place Leclerc 06:30–21:00')
+    expect(line1).toContain('prochain départ non calculable')
+    expect(line1).not.toMatch(/dans \d+ min/)
+
+    const line233 = ask('fréquence DDD 233')
+    expect(line233).toContain('semaine 07:00–21:00, fréquence 15 min')
+    expect(line233).toContain('samedi 07:30–20:50, fréquence 20 min')
+    expect(line233).toContain('dimanche 08:00–20:55, fréquence 25 min')
+    expect(line233).toContain('pas des heures de passage')
+    expect(line233).toContain('Divergence dans la source')
+  })
+
+  it('conserve le retour DDD 1 comme portion documentaire distincte', () => {
+    const result = ask('retour DDD 1')
+    expect(result).toContain('Retour partiel après Leclerc')
+    expect(result).toContain('PMI Médina')
+    expect(result).toContain('Unité 9 PA')
+    expect(result).toContain('ne constitue pas un parcours retour complet')
+  })
+
   it('trouve une piste de trajet dans le sens textuel publié sans la géocoder', () => {
     const result = ask('trajet DDD de Ouakam à UCAD')
     expect(result).toContain('DDD 7')
