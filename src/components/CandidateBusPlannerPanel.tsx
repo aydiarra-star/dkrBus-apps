@@ -106,7 +106,8 @@ export function CandidateBusPlannerPanel({
         const from = endpointFor(graph, origin)
         const to = endpointFor(graph, destination)
         if (!from || !to) {
-          if (current) setView({ status: 'ready', plan: { status: 'unavailable', journeys: [], message: 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.' } })
+          const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.' }
+          if (current) setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
           return
         }
         const plan = planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5, networkCodes })
@@ -118,8 +119,12 @@ export function CandidateBusPlannerPanel({
     return () => { current = false }
   }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, networkCodes.join('|'), enabled])
 
+  const candidateResults = view.status === 'ready'
+    ? view.results.filter((result): result is Extract<RouteResult, { kind: 'candidate' }> => result.kind === 'candidate')
+    : []
+
   return (
-    <section className="candidate-bus-panel" aria-label="Parcours bus candidats">
+    <section className="candidate-bus-panel" aria-label="Parcours bus candidats" data-result-kind={view.status === 'ready' ? view.results.map(result => result.kind).join(' ') : view.status}>
       <div className="candidate-bus-heading">
         <span className="eyebrow">{headingNetworks}</span>
         <strong>Parcours candidats — à vérifier</strong>
@@ -134,7 +139,7 @@ export function CandidateBusPlannerPanel({
         <>
           <p>{view.plan.message}</p>
           <ol className="candidate-bus-journeys">
-            {view.plan.journeys.map((journey, index) => (
+            {candidateResults.map(({ journey }, index) => (
               <li key={journey.legs.map((leg) => leg.kind === 'ride' ? leg.directionRecordId + leg.fromStopId : leg.fromStopId + leg.toStopId).join('|')}>
                 <strong>Parcours candidat {index + 1} · {journey.lineChanges === 0 ? 'sans correspondance' : journey.lineChanges + ' correspondance' + (journey.lineChanges > 1 ? 's' : '')}</strong>
                 <ol>
