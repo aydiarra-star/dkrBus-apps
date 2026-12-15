@@ -28,7 +28,7 @@ it('keeps the 13 phase-one and 23 B1 calls, adding only the eight southbound and
 })
 
 it.each([
-  ['ter-dakar','ter-pikine',11305,360,960], ['ter-colobane','ter-diamniadio',32777,60,2490],
+  ['ter-dakar','ter-pikine',11305,60,960], ['ter-colobane','ter-diamniadio',32777,240,2490],
   ['brt-prefecture-guediawaye','brt-petersen',17500,300,3163], ['brt-grand-medine','brt-liberte-6',3029,283,529],
 ] as const)('routes %s → %s over source vertices with a compatible departure', (from, to, meters, wait, ride) => {
   const r = plan(from, to)

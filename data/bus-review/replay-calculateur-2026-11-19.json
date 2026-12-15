@@ -188,8 +188,8 @@
       "DOCUMENTED_SECTION_ONLY": 108
     }
   },
-  "movementSha256": "cc60af5e48d89d3a61a679ff7a3ae5dcb8fb8a19788ef66fb7c0f788ee818380",
-  "wholeJourneySha256": "585342a320cc9223faece4ea4142f3d915f0c319368f671ac62c3d4a6de02083",
+  "movementSha256": "1018a12351eadc0b45ba575d188832d9b5b4cce0cff9884dc83e6faf76a95bd2",
+  "wholeJourneySha256": "fb7697d8ae4e8c85a44d92bf4d4dd0837fa230c7929994a10cbeb40651e78805",
   "includes": {
     "accessWalk": 44,
     "egressWalk": 44,
@@ -486,17 +486,17 @@
         "from": "ref:ter-dakar",
         "to": "ref:ter-colobane",
         "start": 1795114800,
-        "end": 1795115160,
+        "end": 1795115340,
         "legs": [
           {
             "from": "ter-dakar",
             "to": "ter-colobane",
-            "start": 1795114980,
-            "end": 1795115160,
+            "start": 1795115160,
+            "end": 1795115340,
             "mode": "ter",
             "lineId": "ter-dakar-diamniadio",
             "direction": "Dakar → Diamniadio",
-            "waitSeconds": 180
+            "waitSeconds": 360
           }
         ]
       }

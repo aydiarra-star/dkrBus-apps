@@ -77,34 +77,34 @@ describe('prochains créneaux théoriques', () => {
   })
 
   it('suit la nouvelle grille TER en semaine', () => {
-    // Lundi 5 octobre 2026 : grille Dakar–Diamniadio toutes les 8 min.
+    // Lundi 5 octobre 2026 : grille Dakar–Diamniadio toutes les 8 min, jusqu'au soir.
     const midday = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), at('2026-10-05T12:00:00Z'))!
-    expect(midday.clockLabel).toBe('12:07')
+    expect(midday.clockLabel).toBe('12:02')
     expect(midday.headwayMinutes).toBe(8)
     expect(midday.holidayCaveat).toBe(true)
 
-    // La grille de soirée conserve la même cadence jusqu'à la fin de service.
+    // La même cadence de 8 minutes est conservée jusqu'à la fin de service.
     const evening = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), at('2026-10-05T21:30:00Z'))!
-    expect(evening.clockLabel).toBe('21:35')
+    expect(evening.clockLabel).toBe('21:38')
     expect(evening.headwayMinutes).toBe(8)
   })
 
   it('applique la grille du dimanche selon le segment TER', () => {
-    // Dimanche 11 octobre 2026 : phase 1 à 20 min ; phase 2 à 30 min.
+    // Dimanche 11 octobre 2026 : phase 1 à 20 min ; phase 2 à 24 min.
     const sunday = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), at('2026-10-11T06:00:00Z'))!
     expect(sunday.clockLabel).toBe('06:30')
     expect(sunday.status).toBe('BEFORE_SERVICE')
     expect(sunday.minutes).toBe(30)
     const airport = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DIAMNIADIO_AIBD'), at('2026-10-11T06:00:00Z'))!
     expect(airport.clockLabel).toBe('06:17')
-    expect(airport.headwayMinutes).toBe(30)
+    expect(airport.headwayMinutes).toBe(24)
   })
 
   it('applique la grille spéciale TER un jour férié en semaine', () => {
     // Noël 2026 tombe un vendredi : la grille spéciale du segment AIBD s'applique.
     const holiday = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DIAMNIADIO_AIBD'), at('2026-12-25T06:00:00Z'))!
     expect(holiday.clockLabel).toBe('06:17')
-    expect(holiday.headwayMinutes).toBe(30)
+    expect(holiday.headwayMinutes).toBe(24)
     expect(holiday.status).toBe('BEFORE_SERVICE')
     expect(holiday.holidayCaveat).toBe(false)
   })
@@ -258,13 +258,12 @@ describe('projection terminus → station intermédiaire', () => {
     expect([terminus, downstream].some((p) => p.status === 'BEFORE_SERVICE')).toBe(false)
   })
 
-  it('projette un départ TER au-delà de 21:00 sans changer de cadence', () => {
-    // TER : 05:35–22:00 à 8 min. Le départ de grille 20:55 atteint une gare
-    // à 12 min de parcours à 21:07 : la fenêtre de service s’apprécie au
-    // terminus, donc ce passage reste porté par un départ en service.
+  it('conserve le dernier départ TER en approche après 21:00', () => {
+    // À 21:00 à la station, le départ 20:50 du terminus est encore en approche.
+    // La fenêtre de service est évaluée au terminus, pas à l'arrivée en gare.
     const now = at('2026-10-05T21:00:00Z')
     const projected = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), now, 12)!
-    expect(projected.clockLabel).toBe('21:07')
+    expect(projected.clockLabel).toBe('21:02')
     expect(projected.status).toBe('RUNNING')
     expect(projected.note).not.toMatch(/service non commencé/i)
   })
