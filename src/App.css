@@ -4902,3 +4902,15 @@ button:disabled { cursor: not-allowed; }
     padding-left: 3px;
   }
 }
+
+
+/* A single search owns both verified and documentary route proposals. */
+.route-results {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.route-results > .verified-journeys,
+.route-results > .candidate-bus-panel {
+  margin-top: 0;
+}
