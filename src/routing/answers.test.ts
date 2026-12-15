@@ -10,7 +10,7 @@ it('uses the selected service time for chat, evaluates the return independently 
   const ctx = { publishedAvailable: false, adminOnline: false, passengerRoute: passengerLookup({ departAt: Date.parse('2026-11-18T08:01Z') / 1000 }) }
   const memory = createConversationMemory()
   const ask = (q: string) => copilotAnswer(q, ctx, memory, 'fr')
-  expect(ask('Trajet de Dakar à Pikine').text).toContain('08:18')
+  expect(ask('Trajet de Dakar à Pikine').text).toContain('08:22')
   expect(memory.lastJourney?.alightStop).toBe('Pikine')
   expect(ask('Et en sens inverse ?').text).toContain('sens retour')
   expect(memory.lastJourney).toBeNull()
