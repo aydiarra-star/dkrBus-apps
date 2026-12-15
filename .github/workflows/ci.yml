@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify:
@@ -85,49 +85,6 @@ jobs:
       # third-party passenger pages on every PR in lieu of reuse permission.
       - name: Install dependencies
         run: npm ci
-
-      # Temporary regeneration: publish the two audit documents from the same source model tested below.
-      - name: Regenerate bus readiness documents from reviewed evidence
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/bus-readiness-evidence-on-main' }}
-        run: |
-          node --input-type=module <<'JS'
-          import { readFile, writeFile } from 'node:fs/promises'
-          import { createServer } from 'vite'
-          import { busInventory, coverageTable } from './scripts/bus_inventory.mjs'
-          import { busReadiness, readinessTable } from './scripts/lib/busReadiness.mjs'
-          const observations = JSON.parse(await readFile('data/bus-review/sources-2026-11-19.json', 'utf8'))
-          const matrix = JSON.parse(await readFile('data/bus-review/replay-calculateur-2026-11-19.json', 'utf8'))
-          const bindings = JSON.parse(await readFile('data/bus-review/local-pattern-bindings.json', 'utf8'))
-          const server = await createServer({ configFile: false, appType: 'custom', logLevel: 'error', server: { middlewareMode: true, watch: null, hmr: false, ws: false } })
-          try {
-            const load = p => server.ssrLoadModule(p)
-            const inventory = await busInventory(load)
-            const { dakarNetwork } = await load('/src/routing/dakar.ts')
-            const { dakarTransferReport } = await load('/src/admin/dakarTransferDossiers.ts')
-            const dossiers = dakarTransferReport(dakarNetwork, Date.parse(matrix.atDakar + 'Z') / 1000)
-            const report = busReadiness(inventory, observations, dossiers, matrix, matrix.atDakar, bindings)
-            await writeFile('docs/couverture-sources-bus.md', coverageTable(inventory))
-            await writeFile('docs/etat-par-ligne-2026-11-19.md', readinessTable(report))
-          } finally { await server.close() }
-          if (process.env.GITHUB_HEAD_REF) {
-            const { execFileSync } = await import('node:child_process')
-            const { copyFileSync, existsSync } = await import('node:fs')
-            const temp = process.env.RUNNER_TEMP
-            copyFileSync('docs/couverture-sources-bus.md', temp + '/couverture-sources-bus.md')
-            copyFileSync('docs/etat-par-ligne-2026-11-19.md', temp + '/etat-par-ligne-2026-11-19.md')
-            execFileSync('git', ['fetch', 'origin', process.env.GITHUB_HEAD_REF])
-            execFileSync('git', ['checkout', '-B', process.env.GITHUB_HEAD_REF, 'origin/' + process.env.GITHUB_HEAD_REF])
-            copyFileSync(temp + '/couverture-sources-bus.md', 'docs/couverture-sources-bus.md')
-            copyFileSync(temp + '/etat-par-ligne-2026-11-19.md', 'docs/etat-par-ligne-2026-11-19.md')
-            execFileSync('git', ['config', 'user.name', 'github-actions[bot]'])
-            execFileSync('git', ['config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'])
-            execFileSync('git', ['add', 'docs/couverture-sources-bus.md', 'docs/etat-par-ligne-2026-11-19.md'])
-            try { execFileSync('git', ['diff', '--cached', '--quiet']) }
-            catch {
-              execFileSync('git', ['commit', '-m', 'docs: régénérer les audits directionnels bus'])
-              execFileSync('git', ['push', 'origin', 'HEAD:' + process.env.GITHUB_HEAD_REF])
-            }
-          }
 
       - name: Build checksum-verified DDD and AFTU countdown assets for the app
         run: npm run build:passbi-boards
