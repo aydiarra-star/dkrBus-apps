@@ -96,8 +96,10 @@ describe('conditional stop-to-stop comparisons, not new walk edges', () => {
 it('identifies the missing side of an admitted entrance without losing the other surveyed walk', () => {
   const local = { ...settings, maxWalkPerLegM: 150 }
   const missingAccess = plan({ footways: [...fixtureData.footways, foot(d, end)] }, local)
-  expect(missingAccess).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: 1, alightingCount: null,
-    sections: expect.arrayContaining([expect.objectContaining({ from: expect.objectContaining({ id: a.id }), to: expect.objectContaining({ id: d.id }), toGapM: expect.any(Number) })]) } })
+  expect(missingAccess).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: 1, alightingCount: null } })
+  expect(!missingAccess.ok && missingAccess.connections?.sections.some(section =>
+    section.from.id === a.id && section.to.id === d.id && section.toGapM !== null,
+  )).toBe(true)
   const missingExit = plan({ footways: [foot(home, a), ...fixtureData.footways] }, local)
   expect(missingExit).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: null, alightingCount: 1 } })
 })
