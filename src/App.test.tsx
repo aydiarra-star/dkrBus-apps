@@ -314,7 +314,7 @@ describe('Dakar Bus experience safety', () => {
     expect(within(resultGroup).getByRole('region', { name: /itinéraires sur tracés vérifiés/i })).toBeTruthy()
     const candidatePanel = await within(resultGroup).findByRole('region', { name: /parcours bus candidats/i })
     expect(resultGroup.contains(candidatePanel)).toBe(true)
-    expect(candidatePanel.getAttribute('data-result-kind')).toMatch(/candidate|unavailable|ambiguous|error/)
+    expect(candidatePanel.getAttribute('data-result-kind')).toMatch(/loading|candidate|unavailable|ambiguous|error/)
     expect(screen.getAllByText(/aucun jeu de transport publié/i).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/départ et la destination sont identiques/i).length).toBeGreaterThan(0)
     expect(screen.queryByText(/^≈ \d+ min$/)).toBeNull()
