@@ -109,7 +109,7 @@ export function CandidateBusPlannerPanel({
                   ) : (
                     <li key={leg.fromStopId + leg.toStopId + legIndex}>
                       <strong>Correspondance candidate</strong> · {leg.fromStopName}{leg.fromStopId === leg.toStopId ? '' : ' → ' + leg.toStopName}
-                      <small>{leg.explanation} Temps et distance à pied inconnus.</small>
+                      <small>{leg.status === 'verified' ? 'Correspondance documentée' : 'Correspondance candidate'} · {leg.explanation} {leg.walkingSeconds !== null ? `Marche documentée : ${Math.ceil(leg.walkingSeconds / 60)} min${leg.walkingMeters !== null ? ` · ${Math.round(leg.walkingMeters)} m` : ''}.` : 'Durée et distance de marche non confirmées.'}</small>
                     </li>
                   ))}
                 </ol>
