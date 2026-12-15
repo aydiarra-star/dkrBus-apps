@@ -63,11 +63,15 @@ describe('PassageArcs', () => {
       const header = item.querySelector('.network-summary-header')!
       const summaryPassage = header.querySelector('.network-summary-passage strong')!
       const summaryIcon = summaryPassage.querySelector('svg.station-board-double-apostrophe')
-      if (network === 'ter') {
+      if (network === 'ter' || network === 'brt') {
         expect(summaryPassage.textContent).toMatch(/[1-9]\d* min/)
+        expect(header.querySelector('[role="timer"]')).not.toBeNull()
         expect(summaryIcon?.outerHTML).toBe(expectedSvgHtml)
+        if (network === 'brt') {
+          expect(item.querySelector('.network-summary-passage')?.getAttribute('title')).toMatch(/passage estimé/i)
+        }
       } else {
-        // The summary may still be loading (…) or report unavailable (—); neither is a countdown.
+        // The bus network summary does not invent a single passage from its headway.
         expect(summaryPassage.textContent).not.toMatch(/\d+\s*min/)
         expect(header.querySelector('time, [role="timer"]')).toBeNull()
         expect(summaryIcon).toBeNull()
