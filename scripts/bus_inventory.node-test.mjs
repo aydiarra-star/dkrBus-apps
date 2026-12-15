@@ -90,7 +90,7 @@ test('keeps the one-sided COMICO 58 off the Fass Mbao clock and quarantined seco
   for (const code of ['68','70','71','72','73']) {
     const blocked = report.unassigned.filter(s => s.sourceCode === code && s.kind === 'quarantined-directional-sheet')
     assert.equal(blocked.length, 2)
-    assert.ok(!evidence('aftu', code).some(s => s.kind === 'reader-sheet' && blocked.some(b => b.url === s.url)))
+    assert.ok(!evidence('aftu', code).some(s => s.kind === 'reader-sheet' && /moovitapp\.com/i.test(s.url ?? '')))
     assert.ok(evidence('aftu', code).some(s => s.kind === 'source-order' && s.labels?.length))
   }
   assert.deepEqual(evidence('ddd', '218').filter(s => s.kind === 'origin-notice').map(s => s.evening), ['19:30','20:30'])
