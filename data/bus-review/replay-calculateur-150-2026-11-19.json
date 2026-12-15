@@ -250,7 +250,7 @@
       "whole": 0,
       "sectionsOnly": 285,
       "neither": 837,
-      "withChangeLead": 214,
+      "withChangeLead": 178,
       "withBusMap": 0,
       "withExactBusMap": 0,
       "wholeWithBus": 0
@@ -270,7 +270,7 @@
       "whole": 0,
       "sectionsOnly": 87,
       "neither": 899,
-      "withChangeLead": 46,
+      "withChangeLead": 31,
       "withBusMap": 0,
       "withExactBusMap": 0,
       "wholeWithBus": 0
@@ -330,7 +330,7 @@
       "whole": 0,
       "sectionsOnly": 67,
       "neither": 919,
-      "withChangeLead": 67,
+      "withChangeLead": 56,
       "withBusMap": 0,
       "withExactBusMap": 0,
       "wholeWithBus": 0
@@ -350,7 +350,7 @@
       "whole": 0,
       "sectionsOnly": 11,
       "neither": 801,
-      "withChangeLead": 11,
+      "withChangeLead": 8,
       "withBusMap": 0,
       "withExactBusMap": 0,
       "wholeWithBus": 0
