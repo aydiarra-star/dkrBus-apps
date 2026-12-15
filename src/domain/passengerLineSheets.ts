@@ -7,6 +7,7 @@ import { JOURNEY_LANDMARKS } from './journeyLandmarks'
 import { BUS_LINES, TATA_BUS_LINES, normalizeMobility } from './mobilityKnowledge'
 import {
   DIRECTIONAL_SHEET_SOURCE_LABEL,
+  excludedAftuSheet,
   DIRECTIONAL_TRANSCRIPTION_BASE,
   VALIDATED_AFTU_DIRECTIONAL_SHEETS,
 } from './validatedAftuDirectionalSheets'
@@ -42,7 +43,7 @@ for (const sheet of VALIDATED_AFTU_DIRECTIONAL_SHEETS) {
     source: DIRECTIONAL_SHEET_SOURCE_LABEL, url: sheet.url })
 }
 for (const file of Object.values(files)) {
-  if (file.network !== 'aftu' || file.code.endsWith('-unverified') || file.sourceStatus === 'unverified-terminal-crosswalk') continue
+  if (excludedAftuSheet(file)) continue
   // An official overview is a separate reading link, never the source of the
   // stop order or timetable below. Do not manufacture URLs from line numbers.
   const detail = BUS_LINES.find(l => l.network === 'aftu' && l.code === file.code)?.detailSourceUrl
