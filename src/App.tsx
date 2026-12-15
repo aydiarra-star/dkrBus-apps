@@ -2951,8 +2951,7 @@ function RoutePanel({
       ) : (
         <>
           <div className="panel-heading-row route-search-expanded-head">
-            <div><span className="eyebrow">GUIDE DE TRAJET</span><h2>Planifier un trajet</h2></div>
-            
+            <div><span className="eyebrow">GUIDE DE TRAJET</span></div>
           </div>
 
           <form onSubmit={onSubmit}>
