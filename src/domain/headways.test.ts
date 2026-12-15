@@ -77,16 +77,16 @@ describe('prochains créneaux théoriques', () => {
   })
 
   it('suit la nouvelle grille TER en semaine', () => {
-    // Lundi 5 octobre 2026 : grille Dakar–Diamniadio toutes les 8 min.
+    // Lundi 5 octobre 2026 : grille Dakar–Diamniadio toutes les 10 min.
     const midday = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), at('2026-10-05T12:00:00Z'))!
-    expect(midday.clockLabel).toBe('12:07')
-    expect(midday.headwayMinutes).toBe(8)
+    expect(midday.clockLabel).toBe('12:10')
+    expect(midday.headwayMinutes).toBe(10)
     expect(midday.holidayCaveat).toBe(true)
 
     // La grille de soirée conserve la même cadence jusqu'à la fin de service.
     const evening = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), at('2026-10-05T21:30:00Z'))!
-    expect(evening.clockLabel).toBe('21:35')
-    expect(evening.headwayMinutes).toBe(8)
+    expect(evening.clockLabel).toBe('21:40')
+    expect(evening.headwayMinutes).toBe(10)
   })
 
   it('applique la grille du dimanche selon le segment TER', () => {
@@ -259,12 +259,12 @@ describe('projection terminus → station intermédiaire', () => {
   })
 
   it('projette un départ TER au-delà de 21:00 sans changer de cadence', () => {
-    // TER : 05:35–22:00 à 8 min. Le départ de grille 20:55 atteint une gare
+    // TER : 05:35–22:00 à 10 min. Le départ de grille 20:50 atteint une gare
     // à 12 min de parcours à 21:07 : la fenêtre de service s’apprécie au
     // terminus, donc ce passage reste porté par un départ en service.
     const now = at('2026-10-05T21:00:00Z')
     const projected = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), now, 12)!
-    expect(projected.clockLabel).toBe('21:07')
+    expect(projected.clockLabel).toBe('21:02')
     expect(projected.status).toBe('RUNNING')
     expect(projected.note).not.toMatch(/service non commencé/i)
   })
