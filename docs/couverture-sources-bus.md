@@ -12,9 +12,9 @@ Les colonnes donnent les nombres d’occurrences par liste, sans additionner les
 | 2 | 35 | 35 | — | catalogue, ArcGIS | — |
 | 4 | 26 / 27 | 27 | — | catalogue, ArcGIS, repères, revue de sources | 787 m vers Leclerc ; 1790 m vers Liberté 5 |
 | 5 | 15 | 15 | — | catalogue, ArcGIS | — |
-| 6 | 24 / 25 | 24 | — | catalogue, ArcGIS, horaires de référence, revue de sources | — |
+| 6 | 24 / 25 | 24 | — | annonce au terminus, catalogue, ArcGIS, horaires de référence, revue de sources | — |
 | 7 | 21 | 21 / 27 | 29 | catalogue, ArcGIS, revue de sources | 2334 m vers Palais (portion UCAD–Stade) ; 2422 m vers Ouakam |
-| 8 | 28 | 28 | — | catalogue, ArcGIS | 2064 m vers Palais 2 |
+| 8 | 28 | 28 | — | annonce au terminus, catalogue, ArcGIS | 2064 m vers Palais 2 |
 | 9 | 24 | 24 | — | catalogue, ArcGIS, revue de sources | — |
 | 10 | 29 | 29 | — | catalogue, ArcGIS, revue de sources | — |
 | 11 | 16 | 16 | — | catalogue, ArcGIS | — |
@@ -32,14 +32,14 @@ Les colonnes donnent les nombres d’occurrences par liste, sans additionner les
 | 208 | 7 | 7 | — | catalogue, repères | — |
 | 213 | 17 | 17 | — | catalogue | — |
 | 217 | 15 | 15 | — | catalogue, ArcGIS, repères, horaires de référence | — |
-| 218 | 15 | 15 | — | catalogue, ArcGIS, horaires de référence | — |
+| 218 | 15 | 15 | — | annonce au terminus, catalogue, ArcGIS, horaires de référence | — |
 | 219 | 19 | 19 | — | catalogue, ArcGIS, horaires de référence | — |
-| 220 | 16 | 16 | — | catalogue, repères | 441 m vers Keur Massar (sens Guédiawaye) |
+| 220 | 16 | 16 | — | annonce au terminus, catalogue, repères | 441 m vers Keur Massar (sens Guédiawaye) |
 | 221 | 15 | 15 | — | catalogue | — |
-| 227 | 16 | 16 | — | catalogue, ArcGIS, horaires de référence | — |
+| 227 | 16 | 16 | — | annonce au terminus, catalogue, ArcGIS, horaires de référence | — |
 | 228 | 4 | 4 | — | catalogue, ArcGIS, repères | — |
 | 232 | 15 | 15 | — | catalogue, ArcGIS | 917 m vers Front de Terre (sens aéroport LSS) |
-| 233 | 15 | 15 | — | catalogue, horaires de référence, revue de sources | — |
+| 233 | 15 | 15 | — | cadence de ligne, catalogue, horaires de référence, revue de sources | — |
 | 234 | 13 | 13 | — | catalogue | — |
 | 311 | 5 / 6 | — | — | circuit | — |
 | 319 | 17 | 17 | 26 | catalogue, horaires de référence | — |
@@ -100,7 +100,7 @@ Les colonnes donnent les nombres d’occurrences par liste, sans additionner les
 | 55 | 13 | — | — | catalogue, descriptif | — |
 | 56 | 12 | — | — | catalogue, descriptif | — |
 | 57 | 14 / 56 / 57 | 56 | 57 | catalogue, descriptif, horaires de référence | — |
-| 58 | 12 / 39 / 43 | 39 | 43 | catalogue, descriptif, horaires de référence | — |
+| 58 | 12 / 39 / 43 | 39 | 43 | autre axe : Sham Terminus 38 45 58 → Terminus 43 Yeumbeul Nord (49 repères), catalogue, descriptif, horaires de référence | — |
 | 59 | 15 | — | — | catalogue, descriptif | — |
 | 60 | 11 | 50 | 48 | catalogue, descriptif, repères | — |
 | 61 | 10 | — | — | catalogue, descriptif, repères | — |
@@ -110,12 +110,12 @@ Les colonnes donnent les nombres d’occurrences par liste, sans additionner les
 | 65 | 2 / 56 / 57 | 57 | 56 | catalogue, descriptif, horaires de référence | — |
 | 66 | 23 / 77 | 77 | 77 | catalogue, descriptif, horaires de référence | — |
 | 67 | 22 / 71 | 71 | 71 | catalogue, descriptif, repères, horaires de référence | — |
-| 68 | 9 / 50 | — | — | catalogue, descriptif | — |
+| 68 | 9 | — | — | catalogue, descriptif | — |
 | 69 | 15 | — | — | catalogue, descriptif | — |
-| 70 | 14 / 57 / 58 | — | — | catalogue, descriptif | — |
-| 71 | 18 / 54 / 55 | — | — | catalogue, descriptif | — |
-| 72 | 22 / 78 | — | — | catalogue, descriptif, horaires de référence | — |
-| 73 | 10 / 75 | — | — | catalogue, descriptif, horaires de référence | — |
+| 70 | 14 | — | — | catalogue, descriptif | — |
+| 71 | 18 | — | — | catalogue, descriptif | — |
+| 72 | 22 | — | — | catalogue, descriptif, horaires de référence | — |
+| 73 | 10 | — | — | catalogue, descriptif, horaires de référence | — |
 | 74 | 14 | 14 | — | catalogue, descriptif, repères, grilles d’un autre parcours, retour non attesté | 1179 m vers Keur Massar ; 1117 m vers Rufisque |
 | 75 | 15 / 51 / 52 | 52 | 51 | catalogue, descriptif, repères, horaires de référence | 917 m vers Front de Terre ; 917 m vers carrefour des Civilisations |
 | 76 | 12 | — | — | catalogue, descriptif, horaires de référence | — |
