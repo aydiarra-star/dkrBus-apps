@@ -108,7 +108,11 @@ it('does not transfer through a catalogue call shared by two different physical 
   const net = buildNetwork({ ...data, patterns: [patterns[0], { ...patterns[1], stops: [shared.id, call(d).id] }],
     platformBindings: links.map((l, i) => i === 2 ? { ...l, stopId: shared.id } : l), footways: [foot(home, a), foot(d, end)] })
   expect(net.rejected).toEqual([])
-  expect(planPlaceJourney(net, named(home), named(end), settings)).toMatchObject({ ok: false, code: 'NO_PATH' })
+  const unavailable = planPlaceJourney(net, named(home), named(end), settings)
+  expect(unavailable).toMatchObject({ ok: false, code: 'UNVERIFIED_ACCESS' })
+  // Nearby one-line sections may be reported, but the shared catalogue call
+  // must never become a fabricated transfer between the two physical platforms.
+  expect(!unavailable.ok && unavailable.connections?.sections.every(section => section.changes === 0 && section.lines.length === 1)).toBe(true)
   const first = planPlaceJourney(net, ref(call(a)), ref(shared), settings)
   expect(first.ok && mapItinerary(first.options[0]).calls.map(m => m.place.id)).toEqual([a.id, b.id])
   const second = planPlaceJourney(net, ref(shared), ref(call(d)), settings)
@@ -133,7 +137,7 @@ it('keeps a verified door-to-door journey and also reports a separate dated serv
   if (!result.ok) throw Error(result.message)
   expect(result.options[0].legs.some(leg => leg.kind === 'walk' && leg.role === 'egress')).toBe(true)
   expect(result.connections?.sections).toEqual(expect.arrayContaining([
-    expect.objectContaining({ to: expect.objectContaining({ id: eCall.id }), toGapM: expect.any(Number) }),
+    expect.objectContaining({ to: expect.objectContaining({ id: e.id }), toGapM: expect.any(Number) }),
   ]))
   expect(result.connections?.sections.every(section => section.to.id !== end.id && section.from.kind !== 'entrance' && section.from.kind !== 'path')).toBe(true)
 })
