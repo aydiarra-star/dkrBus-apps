@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, cleanup, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, cleanup, within, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import * as dakarRouting from './routing/dakar'
@@ -315,7 +315,7 @@ describe('Dakar Bus experience safety', () => {
     expect(verifiedResults.getAttribute('data-result-kind')).toBe('unavailable')
     const candidateResults = await within(resultGroup).findByRole('region', { name: /parcours bus candidats/i })
     expect(resultGroup.contains(candidateResults)).toBe(true)
-    expect(candidateResults.getAttribute('data-result-kind')).toBeTruthy()
+    await waitFor(() => expect(candidateResults.getAttribute('data-result-kind')).not.toBe('loading'))
     expect(screen.getAllByText(/aucun jeu de transport publié/i).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/départ et la destination sont identiques/i).length).toBeGreaterThan(0)
     expect(screen.queryByText(/^≈ \d+ min$/)).toBeNull()
