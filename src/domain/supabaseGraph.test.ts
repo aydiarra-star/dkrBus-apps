@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { refreshSupabaseGraph } from './supabaseGraph'
 
-type NetworkCode = 'ddd' | 'aftu' | 'tata'
+type NetworkCode = 'ddd' | 'aftu' | 'tata' | 'ter' | 'brt'
 
 function graphFor(network: NetworkCode, directionMethod = 'source_documented', generatedAt = new Date().toISOString()) {
   const networkId = `${network}-network`
@@ -83,7 +83,7 @@ describe('remote mobility graph validation', () => {
     )
 
     expect(result.ok).toBe(false)
-    expect(result.networks).toBe(2)
+    expect(result.networks).toBe(4)
   })
 
   it('rejects payloads missing a collection consumed by the merge', async () => {
@@ -126,6 +126,8 @@ describe('remote mobility graph validation', () => {
       ddd: new Date(now - 6 * 60 * 60 * 1000).toISOString(),
       aftu: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
       tata: new Date(now - 30 * 60 * 1000).toISOString(),
+      ter: new Date(now - 60 * 60 * 1000).toISOString(),
+      brt: new Date(now - 15 * 60 * 1000).toISOString(),
     }
     const result = await refreshSupabaseGraph(
       config,
@@ -145,6 +147,25 @@ describe('remote mobility graph validation', () => {
 
     expect(result.ok).toBe(false)
     expect(result.graph).toBeUndefined()
+  })
+
+  it('accepts network-qualified line codes emitted by the public knowledge endpoint', async () => {
+    const result = await refreshSupabaseGraph(config, fetcherFor((network) => {
+      const payload = graphFor(network) as unknown as Record<string, unknown>
+      payload.stop_network_memberships = [{
+        stop_id: `${network}-stop-1`,
+        canonical_name: 'Origin',
+        network_codes: [network],
+        line_codes: [`${network.toUpperCase()} TEST`],
+        direction_codes: ['outbound'],
+        has_geolocation: false,
+        interchange_status: 'single_network_reference',
+        physical_interchange_verified: false,
+      }]
+      return payload
+    }))
+    expect(result.ok).toBe(true)
+    expect(result.networks).toBe(5)
   })
 
   it('rejects lines that reference a network absent from the snapshot', async () => {
@@ -232,7 +253,7 @@ describe('remote mobility graph validation', () => {
 
     expect(result.ok).toBe(true)
     expect(result.graph).toBeDefined()
-    expect(result.networks).toBe(3)
+    expect(result.networks).toBe(5)
     expect(result.candidateLines?.some((line) => line.network === 'ddd' && line.waypoints.length === 0)).toBe(true)
     expect(result.candidateLines?.some((line) => line.network === 'aftu')).toBe(true)
     expect(result.candidateLines?.some((line) => line.network === 'tata')).toBe(true)
@@ -253,7 +274,7 @@ describe('remote mobility graph validation', () => {
     }))
 
     expect(result.ok).toBe(false)
-    expect(result.networks).toBe(3)
+    expect(result.networks).toBe(5)
     expect(result.graph).toBeUndefined()
   })
 

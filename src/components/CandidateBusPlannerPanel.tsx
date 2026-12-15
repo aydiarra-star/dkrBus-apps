@@ -25,8 +25,26 @@ function endpointFor(graph: RemoteMobilityGraph, endpoint: CandidateEndpoint) {
   return { name: label }
 }
 
-function networkLabel(code: string): string {
-  return code === 'aftu' || code === 'tata' ? 'AFTU / TATA' : 'DDD'
+export function networkLabel(code: string): string {
+  if (code === 'aftu' || code === 'tata') return 'AFTU / TATA'
+  if (code === 'ter') return 'TER'
+  if (code === 'brt') return 'BRT'
+  return 'DDD'
+}
+
+export function keepBusLinkedCandidatePlan(plan: CandidateBusPlan): CandidateBusPlan {
+  if (plan.status !== 'candidate') return plan
+  const journeys = plan.journeys.filter(journey => journey.legs.some(leg =>
+    leg.kind === 'ride' && ['ddd', 'aftu', 'tata'].includes(leg.networkCode),
+  ))
+  if (!journeys.length) {
+    return {
+      status: 'unavailable',
+      journeys: [],
+      message: 'Aucun parcours candidat ne relie les arrêts via un tronçon DDD ou AFTU / TATA.',
+    }
+  }
+  return journeys.length === plan.journeys.length ? plan : { ...plan, journeys }
 }
 
 export function servicePatternLabel(pattern: {
@@ -88,6 +106,8 @@ export function CandidateBusPlannerPanel({
   const headingNetworks = [
     ...(networkCodes.includes('ddd') ? ['DDD'] : []),
     ...(networkCodes.some(code => code === 'aftu' || code === 'tata') ? ['AFTU / TATA'] : []),
+    ...(networkCodes.includes('ter') ? ['TER'] : []),
+    ...(networkCodes.includes('brt') ? ['BRT'] : []),
   ].join(' · ')
 
   useEffect(() => {
@@ -109,7 +129,7 @@ export function CandidateBusPlannerPanel({
         const { planCandidateBusJourneys } = await import('../routing/candidateBusTopology')
         const graph = getRemoteMobilityGraph()
         if (!graph) {
-          if (current) setView({ status: 'error', message: 'Le graphe documentaire bus est indisponible. Aucun parcours candidat ne peut être calculé.' })
+          if (current) setView({ status: 'error', message: 'Le graphe documentaire multimodal est indisponible. Aucun parcours candidat ne peut être calculé.' })
           return
         }
         const from = endpointFor(graph, origin)
@@ -119,7 +139,7 @@ export function CandidateBusPlannerPanel({
           if (current) setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
           return
         }
-        const plan = planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5, networkCodes })
+        const plan = keepBusLinkedCandidatePlan(planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5, networkCodes }))
         if (current) setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
       } catch {
         if (current) setView({ status: 'error', message: 'Le calcul des parcours bus candidats a échoué. Les trajets confirmés restent indépendants.' })
@@ -139,7 +159,7 @@ export function CandidateBusPlannerPanel({
         <strong>Parcours candidats — à vérifier</strong>
       </div>
       {view.status === 'loading' ? (
-        <p role="status">Recherche des segments bus documentés…</p>
+        <p role="status">Recherche des segments documentaires…</p>
       ) : view.status === 'error' ? (
         <p role="status">{view.message}</p>
       ) : view.plan.journeys.length === 0 ? (
