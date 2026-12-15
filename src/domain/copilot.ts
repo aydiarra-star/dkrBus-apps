@@ -1,4 +1,5 @@
 import { answerMobilityKnowledge } from './mobilityKnowledge'
+import { trafficInstant } from './trafficFreshness'
 import { OFFICIAL_REFERENCE_FREQUENCIES } from './frequencies'
 import { publicPassengerText } from './publicText'
 /**
@@ -85,6 +86,7 @@ import {
 } from './wolof'
 
 export interface CopilotReply {
+  traffic?: true
   text: string
   language: ResponseLanguage
   /** Trajet injectable dans l'onglet Trajet, si la réponse en produit un. */
@@ -658,8 +660,16 @@ function copilotReply(
 
   // Consultation documentaire avant le parseur de trajets TER/BRT : les noms
   // de quartiers et numéros bus ne doivent pas être interprétés comme du rail.
-  const knowledge = answerMobilityKnowledge(question, memory.lastKnowledgeLineId)
+  const knowledge = answerMobilityKnowledge(question, memory.lastKnowledgeLineId, now)
   if (knowledge) {
+    if (knowledge.traffic) {
+      const validUntil = trafficInstant(context.trafficSummaryValidUntil)
+      if (context.trafficSummaryFr && validUntil !== null && validUntil > now) {
+        const summary = answerAssistant(question, context, now)
+        memory.lastAnswer = summary
+        return { text: language === 'wo' ? woFrenchFallbackPrefix() + summary : summary, language: 'fr', traffic: true }
+      }
+    }
     memory.lastKnowledgeLineId = knowledge.lineId ?? null
     memory.lastAnswer = knowledge.text
     // Ne pas réutiliser un ancien trajet TER/BRT après une fiche bus.
@@ -668,7 +678,7 @@ function copilotReply(
       memory.lastOrigin = null
       memory.lastDestination = null
     }
-    return { text: language === 'wo' ? woFrenchFallbackPrefix() + knowledge.text : knowledge.text, language: 'fr' }
+    return { text: language === 'wo' ? woFrenchFallbackPrefix() + knowledge.text : knowledge.text, language: 'fr', ...(knowledge.traffic && { traffic: true }) }
   }
 
   // 1) Questions de suivi, résolues avec le contexte précédent.
