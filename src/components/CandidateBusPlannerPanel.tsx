@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
-import type { CandidateBusPlan } from '../routing/candidateBusTopology'
+import type { CandidateBusLeg, CandidateBusPlan, CandidateBusRide } from '../routing/candidateBusTopology'
 
 type Endpoint = { stopId?: string; label?: string }
+
+function shouldShowServicePatterns(legs: CandidateBusLeg[], index: number, current: CandidateBusRide): boolean {
+  const previous = legs[index - 1]
+  return index === 0 || !previous || !('directionRecordId' in previous) || previous.directionRecordId !== current.directionRecordId
+}
 type ViewState =
   | { status: 'loading' }
   | { status: 'ready'; plan: CandidateBusPlan }
@@ -139,7 +144,7 @@ export function CandidateBusPlannerPanel({
                     <li key={leg.directionRecordId + leg.fromStopId + leg.toStopId}>
                       <strong>{networkLabel(leg.networkCode)} {leg.lineCode}</strong> · {leg.fromStopName} → {leg.toStopName}
                       <small>{directionLabel(leg.directionCode, leg.directionStatus)} · séquence contiguë documentée.</small>
-                      {(legIndex === 0 || journey.legs[legIndex - 1]?.kind !== 'ride' || (journey.legs[legIndex - 1]?.kind === 'ride' && journey.legs[legIndex - 1].directionRecordId !== leg.directionRecordId)) && (
+                      {shouldShowServicePatterns(journey.legs, legIndex, leg) && (
                         <>
                           {leg.servicePatterns.map((pattern, patternIndex) => (
                             <small key={patternIndex}>{servicePatternLabel(pattern)}</small>
