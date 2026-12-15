@@ -90,10 +90,11 @@ function ConnectionDetails({ failure, preferences, onChoose }: {
       report.boardingCount !== null && `${count(report.boardingCount)} avec accès non vérifié près du départ`,
       report.alightingCount !== null && `${count(report.alightingCount)} avec sortie non vérifiée près de l’arrivée`,
     ].filter(Boolean).join(' ; ')}. Ces écarts ne mesurent pas la marche.</p>
-    {report.searchLimited && <p>Pour préserver la réactivité mobile, seuls les {report.candidateLimit} arrêts candidats les plus proches par côté sont examinés.</p>}
+    {report.searchLimited && <p>Pour préserver la pertinence et la réactivité mobile, la recherche est bornée par le contexte du trajet et les calculs de tronçons sont limités aux {report.candidateLimit} arrêts les plus proches par côté.</p>}
     {report.sections.length > 0 ? <>
       <h4>Tronçons calculables entre arrêts</h4>
       <p>À condition d’être déjà au départ du tronçon à l’heure demandée. Les liaisons manquantes ne sont pas incluses.</p>
+      <p>Ces tronçons ne couvrent pas les accès et sorties ; l’absence d’un itinéraire complet ne signifie pas qu’aucun bus ne circule.</p>
       <ul>{report.sections.map(s => <li key={JSON.stringify([s.from.id, s.to.id])}>
         <strong>{s.from.name} → {s.to.name}</strong><br />
         {s.lines.join(' → ')} · montée vers {dakarClock(s.boardAt)}, arrivée vers {dakarClock(s.arriveAt)} · {transferLabel(s.changes)}.<br />

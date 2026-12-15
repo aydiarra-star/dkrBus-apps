@@ -64,7 +64,7 @@ export interface ConnectionReport {
 
 interface Choice { place: Place; gapM: number | null; walkVerified?: boolean }
 interface ChoiceSearch { items: Choice[]; radiusM: number; limited: boolean }
-function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', settings: JourneySettings, walkBudgetM: number): ChoiceSearch {
+function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', settings: JourneySettings, walkBudgetM: number, searchCeilingM: number): ChoiceSearch {
   const selected = selectedVertex(net, point)
   const keep = selected ? [{ place: selected, gapM: null }] : []
   if (selected?.kind === 'call' || selected?.kind === 'platform') return { items: keep, radiusM: walkBudgetM, limited: false }
@@ -84,23 +84,24 @@ function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', s
   const candidates = Array.from(possible, place => ({ place, gapM: haversineMeters(location, place) }))
     .sort((a, b) => a.gapM - b.gapM || a.place.id.localeCompare(b.place.id))
 
-  // Expand the geographic search progressively until we have enough nearby
-  // service points or have exhausted the available network. This radius is
-  // discovery only: it never changes the independently configured walk budget.
+  // Expand from the walking preference toward an OD-adaptive relevance
+  // envelope. The envelope is discovery only: it never changes the actual
+  // walking budget and avoids presenting city-wide stops as nearby options.
+  const ceilingM = Math.max(walkBudgetM, searchCeilingM)
   let searchRadiusM = Math.max(0, walkBudgetM)
   let eligibleCount = candidates.findIndex(candidate => candidate.gapM > searchRadiusM)
   if (eligibleCount < 0) eligibleCount = candidates.length
   const farthestGapM = candidates.at(-1)?.gapM ?? searchRadiusM
-  while (eligibleCount < MAX_SECTION_POINTS_PER_SIDE && eligibleCount < candidates.length) {
-    searchRadiusM = Math.min(farthestGapM, Math.max(searchRadiusM + 1, searchRadiusM * 2))
+  while (eligibleCount < MAX_SECTION_POINTS_PER_SIDE && eligibleCount < candidates.length && searchRadiusM < ceilingM) {
+    searchRadiusM = Math.min(ceilingM, Math.max(searchRadiusM + 1, searchRadiusM * 2))
     eligibleCount = candidates.findIndex(candidate => candidate.gapM > searchRadiusM)
     if (eligibleCount < 0) eligibleCount = candidates.length
   }
-  const limited = candidates.length > MAX_SECTION_POINTS_PER_SIDE
   const nearby = candidates.slice(0, Math.min(eligibleCount, MAX_SECTION_POINTS_PER_SIDE))
+  const limited = candidates.length > nearby.length
   const effectiveRadiusM = nearby.length >= MAX_SECTION_POINTS_PER_SIDE
     ? Math.max(walkBudgetM, nearby[MAX_SECTION_POINTS_PER_SIDE - 1].gapM)
-    : Math.max(walkBudgetM, farthestGapM)
+    : ceilingM
 
   // Keep the explicitly selected entrance/path as the door-to-door anchor,
   // but also retain nearby calls as section-only candidates. A separate
@@ -129,8 +130,15 @@ function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', s
  * The spatial filter is only a lower bound, never an access/egress leg. */
 export function compareStopSections(net: Network, from: DakarEndpoint, to: DakarEndpoint, settings: JourneySettings, destinationAlternativesOnly = false): ConnectionReport {
   const walkBudgetM = settings.maxWalkPerLegM ?? MAX_ACCESS_M
-  const starts = choices(net, from, 'board', settings, walkBudgetM)
-  const ends = choices(net, to, 'alight', settings, walkBudgetM)
+  const directDistanceM = haversineMeters({ lat: from.lat, lon: from.lng }, { lat: to.lat, lon: to.lng })
+  // The search envelope scales with both the user's walk setting and the OD
+  // distance: at least 300 m, no more than 3× the walk budget, and otherwise
+  // 20% of the straight-line trip length. It is not a walking allowance.
+  const searchCeilingM = Number.isFinite(directDistanceM)
+    ? Math.max(walkBudgetM, Math.max(300, Math.min(walkBudgetM * 3, directDistanceM * 0.2)))
+    : walkBudgetM
+  const starts = choices(net, from, 'board', settings, walkBudgetM, searchCeilingM)
+  const ends = choices(net, to, 'alight', settings, walkBudgetM, searchCeilingM)
   const radiusM = Math.max(starts.radiusM, ends.radiusM)
   const selectedOrigin = selectedVertex(net, from)
   const selectedDestination = selectedVertex(net, to)
