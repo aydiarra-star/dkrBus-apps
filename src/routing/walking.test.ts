@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Footway, Network } from './model'
-import { walkingTreeTo } from './walking'
+import { walkingTree, walkingTreeTo } from './walking'
 
 function edge(overrides: Partial<Footway> = {}): Footway {
   return {
@@ -26,6 +26,16 @@ function network(edges: Footway[]): Network {
 }
 
 describe('walkingTreeTo', () => {
+  it('reuses bounded trees only for the same network and search parameters', () => {
+    const net = network([edge()])
+    const first = walkingTreeTo(net, 'b', 100, false, 'egress')
+    expect(walkingTreeTo(net, 'b', 100, false, 'egress')).toBe(first)
+    expect(walkingTreeTo(net, 'b', 50, false, 'egress')).not.toBe(first)
+    const forward = walkingTree(net, 'a', 100, false, 'access')
+    expect(walkingTree(net, 'a', 100, false, 'access')).toBe(forward)
+    expect(walkingTree(net, 'a', 100, true, 'access')).not.toBe(forward)
+  })
+
   it('finds directed origins that can reach the selected egress point in one reverse search', () => {
     const distances = walkingTreeTo(network([edge(), edge({
       id: 'c-to-a', from: 'c', to: 'a', meters: 25,
