@@ -450,7 +450,7 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
   } else {
     const published = publishedDddOrder(line)
     detail = published
-      ? `${published.stops.length} repères dans l’ordre publié :\n${published.stops.join(' → ')}\nOrdre documentaire seulement, pas des quais ni des horaires vérifiés. Retour non établi.`
+      ? `${published.stops.length} repères dans l’ordre publié :\n${published.stops.join(' → ')}\nOrdre documentaire seulement, pas des quais ni des horaires vérifiés. Retour non établi.${source(published.sourceUrl, null, published.retrievedOn)}`
       : 'Terminaux documentés ; arrêts intermédiaires pas encore transcrits pour ce parcours. Consultez l’opérateur pour le détail.'
   }
   const supplement = graphSupplement(line, text)
