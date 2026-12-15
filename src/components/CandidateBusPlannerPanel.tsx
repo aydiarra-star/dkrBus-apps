@@ -139,10 +139,14 @@ export function CandidateBusPlannerPanel({
                     <li key={leg.directionRecordId + leg.fromStopId + leg.toStopId}>
                       <strong>{networkLabel(leg.networkCode)} {leg.lineCode}</strong> · {leg.fromStopName} → {leg.toStopName}
                       <small>{directionLabel(leg.directionCode, leg.directionStatus)} · séquence contiguë documentée.</small>
-                      {leg.servicePatterns.map((pattern, patternIndex) => (
-                        <small key={patternIndex}>{servicePatternLabel(pattern)}</small>
-                      ))}
-                      {leg.servicePatterns.length === 0 && <small>Aucun horaire ni intervalle de passage exploitable pour ce sens.</small>}
+                      {(legIndex === 0 || journey.legs[legIndex - 1]?.kind !== 'ride' || journey.legs[legIndex - 1]?.directionRecordId !== leg.directionRecordId) && (
+                        <>
+                          {leg.servicePatterns.map((pattern, patternIndex) => (
+                            <small key={patternIndex}>{servicePatternLabel(pattern)}</small>
+                          ))}
+                          {leg.servicePatterns.length === 0 && <small>Aucun horaire ni intervalle de passage exploitable pour ce sens.</small>}
+                        </>
+                      )}
                     </li>
                   ) : (
                     <li key={leg.fromStopId + leg.toStopId + legIndex}>
