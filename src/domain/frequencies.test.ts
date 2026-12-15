@@ -40,7 +40,7 @@ describe('références officielles de fréquence', () => {
 
   it('applique la grille TER officielle Dakar–Diamniadio et conserve la référence AIBD distincte', () => {
     const [weekdayTrunk, weekdayEvening, weekdayAirport, sundayTrunk, sundayAirport] = OFFICIAL_REFERENCE_FREQUENCIES.ter
-    expect([weekdayTrunk.headwayMinutes, weekdayEvening.headwayMinutes, weekdayAirport.headwayMinutes, sundayTrunk.headwayMinutes, sundayAirport.headwayMinutes]).toEqual([10, 20, 24, 20, 30])
+    expect([weekdayTrunk.headwayMinutes, weekdayEvening.headwayMinutes, weekdayAirport.headwayMinutes, sundayTrunk.headwayMinutes, sundayAirport.headwayMinutes]).toEqual([8, 20, 24, 20, 30])
     expect([weekdayTrunk.serviceStart, weekdayTrunk.serviceEnd]).toEqual(['05:30', '21:00'])
     expect([weekdayEvening.serviceStart, weekdayEvening.serviceEnd]).toEqual(['21:00', '22:00'])
     expect([weekdayAirport.serviceStart, weekdayAirport.serviceEnd]).toEqual(['05:35', '22:00'])
@@ -58,15 +58,15 @@ describe('références officielles de fréquence', () => {
     expect(weekdayTrunk.status).toBe('SCHEDULED')
     expect(weekdayTrunk.source).toMatchObject({
       authority: 'TER_DAKAR',
-      sourceUrl: 'https://www.terdakar.sn/news/choisissez-le-ter-pour-vos-deplacements-entre-dakar-et-aibd/',
-      publishedAt: '2022-05-19',
-      verifiedAt: '2026-12-15',
+      sourceUrl: 'https://aps.sn/train-express-regional-la-phase-diamniadio-aibd-inauguree-un-investissement-de-plus-de-300-milliards-fcfa/',
+      publishedAt: '2026-09-28',
+      verifiedAt: '2026-11-20',
       verificationStatus: 'VERIFIED_OFFICIAL',
     })
     expect(NETWORK_REFERENCE_DATA.ter).toMatchObject({
       coverage: 'Dakar ↔ AIBD via Diamniadio',
       stationCount: 14,
-      frequencyLabel: '10 min Dakar–Diamniadio (05:30–21:00) · 20 min en soirée · 20 min dimanches et jours fériés · 24 min Diamniadio–AIBD en semaine',
+      frequencyLabel: '8 min Dakar–Diamniadio (05:30–21:00) · 20 min en soirée · 20 min dimanches et jours fériés · 24 min Diamniadio–AIBD en semaine',
     })
   })
 
@@ -144,7 +144,7 @@ describe('références officielles de fréquence', () => {
         validUntil: '2026-12-02T00:00:00Z',
       },
     }
-    expect(permanent.headwayMinutes).toBe(10)
+    expect(permanent.headwayMinutes).toBe(8)
     expect(exceptional.headwayMinutes).toBe(5)
     expect(exceptional.serviceVariant?.type).toBe('EXCEPTIONAL')
     // Aucun renfort (dont 3 min sur le BRT) n'est affirmé sans source vérifiée.
