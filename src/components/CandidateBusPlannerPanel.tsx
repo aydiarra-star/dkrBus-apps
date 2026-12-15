@@ -1,34 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
-import type { CandidateBusLeg, CandidateBusPlan, CandidateBusRide, CandidateBusTransfer } from '../routing/candidateBusTopology'
+import { groupCandidateBusLegs, type CandidateBusPlan } from '../routing/candidateBusTopology'
 
 type Endpoint = { stopId?: string; label?: string }
 
-type CandidateBusDisplayLeg =
-  | { kind: 'ride'; rides: CandidateBusRide[] }
-  | { kind: 'transfer'; transfer: CandidateBusTransfer }
-
-/** Regroupe les tronçons contigus d'un même sens pour afficher un trajet lisible. */
-function displayLegs(legs: CandidateBusLeg[]): CandidateBusDisplayLeg[] {
-  const displayed: CandidateBusDisplayLeg[] = []
-  for (const leg of legs) {
-    const previous = displayed.at(-1)
-    if (leg.kind === 'ride') {
-      if (previous?.kind === 'ride') {
-        const lastRide = previous.rides.at(-1)
-        if (lastRide && lastRide.directionRecordId === leg.directionRecordId &&
-          lastRide.lineRecordId === leg.lineRecordId && lastRide.toStopId === leg.fromStopId) {
-          previous.rides.push(leg)
-          continue
-        }
-      }
-      displayed.push({ kind: 'ride', rides: [leg] })
-    } else {
-      displayed.push({ kind: 'transfer', transfer: leg })
-    }
-  }
-  return displayed
-}
 type ViewState =
   | { status: 'loading' }
   | { status: 'ready'; plan: CandidateBusPlan }
@@ -161,7 +136,7 @@ export function CandidateBusPlannerPanel({
               <li key={journey.legs.map((leg) => leg.kind === 'ride' ? leg.directionRecordId + leg.fromStopId : leg.fromStopId + leg.toStopId).join('|')}>
                 <strong>Parcours candidat {index + 1} · {journey.lineChanges === 0 ? 'sans correspondance' : journey.lineChanges + ' correspondance' + (journey.lineChanges > 1 ? 's' : '')}</strong>
                 <ol>
-                  {displayLegs(journey.legs).map((displayLeg, legIndex) => displayLeg.kind === 'ride' ? (() => {
+                  {groupCandidateBusLegs(journey.legs).map((displayLeg, legIndex) => displayLeg.kind === 'ride' ? (() => {
                     const first = displayLeg.rides[0]
                     const stopNames = [first.fromStopName, ...displayLeg.rides.map(ride => ride.toStopName)]
                     return (
