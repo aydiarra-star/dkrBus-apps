@@ -3007,30 +3007,34 @@ function RoutePanel({
             </button>
           </form>
 
-          {editionNotice && <p className="verified-hint" role="status">{editionNotice}</p>}
-          {journeyPlan && <VerifiedJourneys result={journeyPlan} shownPortion={shownPortion} onShowPortion={onShowPortion} selectedId={selectedId} onSelect={onSelectTrip} onChooseSection={onChooseSection} preferences={preferences} />}
-          {routeAttempted ? (
-            stepFreeOnly ? <p className="verified-hint">Les horaires directs sans preuve d’accessibilité ne sont pas proposés avec le filtre sans marches.</p>
-              : (
-                <>
-                  <RouteOutcome journey={journey} />
-                  {(preferences.mobility.networks.ddd || preferences.mobility.networks.aftu_tata) ? (
-                    <Suspense fallback={<p className="verified-hint" role="status">Préparation du calcul bus candidat…</p>}>
-                      <CandidateBusPlannerPanel
-                        origin={routePoints.origin}
-                        destination={routePoints.destination}
-                        maxChanges={maxChanges}
-                        networkCodes={[
-                          ...(preferences.mobility.networks.ddd ? ['ddd'] : []),
-                          ...(preferences.mobility.networks.aftu_tata ? ['aftu', 'tata'] : []),
-                        ]}
-                        enabled
-                      />
-                    </Suspense>
-                  ) : null}
-                </>
-              )
-          ) : !journeyPlan && (
+          {(editionNotice || journeyPlan || routeAttempted) ? (
+            <section className="route-results" aria-label="Résultats de la recherche d’itinéraire" data-testid="route-results">
+              {editionNotice && <p className="verified-hint" role="status">{editionNotice}</p>}
+              {journeyPlan && <VerifiedJourneys result={journeyPlan} shownPortion={shownPortion} onShowPortion={onShowPortion} selectedId={selectedId} onSelect={onSelectTrip} onChooseSection={onChooseSection} preferences={preferences} />}
+              {routeAttempted ? (
+                stepFreeOnly ? <p className="verified-hint">Les horaires directs sans preuve d’accessibilité ne sont pas proposés avec le filtre sans marches.</p>
+                  : (
+                    <>
+                      <RouteOutcome journey={journey} />
+                      {(preferences.mobility.networks.ddd || preferences.mobility.networks.aftu_tata) ? (
+                        <Suspense fallback={<p className="verified-hint" role="status">Préparation du calcul bus candidat…</p>}>
+                          <CandidateBusPlannerPanel
+                            origin={routePoints.origin}
+                            destination={routePoints.destination}
+                            maxChanges={maxChanges}
+                            networkCodes={[
+                              ...(preferences.mobility.networks.ddd ? ['ddd'] : []),
+                              ...(preferences.mobility.networks.aftu_tata ? ['aftu', 'tata'] : []),
+                            ]}
+                            enabled
+                          />
+                        </Suspense>
+                      ) : null}
+                    </>
+                  )
+              ) : null}
+            </section>
+          ) : (
             <div className="route-truth-card"><div className="route-truth-icon"><ShieldCheck size={17} /></div>
               <div><strong>Choisissez un départ et une arrivée.</strong></div>
             </div>
