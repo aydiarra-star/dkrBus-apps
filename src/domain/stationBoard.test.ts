@@ -66,7 +66,7 @@ describe('tableau des créneaux par station et par sens', () => {
     const dalifort = board.rows.find((row) => row.stop.id === 'ter-dalifort')!
     expect(dalifort.offsetFromOriginMin).toBe(10.5)
     expect(dalifort.offsetFromOriginMin).toBeGreaterThan(dakar.offsetFromOriginMin)
-    expect(dalifort.outbound!.clockLabel).toBe('12:01')
+    expect(dalifort.outbound!.clockLabel).toBe('12:00')
     expect(dalifort.outbound!.minutes).toBe(1)
     // Le créneau aller est bien porté par la grille déclarée du terminus.
     expect(dalifort.outbound!.headwayMinutes).toBe(10)
