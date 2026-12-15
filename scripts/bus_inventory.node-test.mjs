@@ -79,3 +79,20 @@ test('the Jaxaay attributions are specific six-occurrence slices of the pinned t
   }
   assert.deepEqual(evidence('ddd','233').filter(e => e.kind === 'cartographic-section'), [])
 })
+
+test('keeps the one-sided COMICO 58 off the Fass Mbao clock and quarantined secondary grids out of reading sheets', () => {
+  const e = evidence('aftu', '58')
+  const back = e.filter(s => s.kind === 'owner-sequence')
+  assert.deepEqual(back.map(s => [s.side, s.scope, s.validatedAt, s.labels.length]), [['inbound', 'other-axis', '2026-12-08', 49]])
+  assert.deepEqual(back[0].labels.slice(1, 3), ['Sham', 'Sham'])
+  assert.ok(!back[0].frequency && !back[0].schedule)
+  assert.deepEqual(e.filter(s => s.kind === 'directional-sheet').map(s => s.labels.length), [39, 43])
+  for (const code of ['68','70','71','72','73']) {
+    const blocked = report.unassigned.filter(s => s.sourceCode === code && s.kind === 'quarantined-directional-sheet')
+    assert.equal(blocked.length, 2)
+    assert.ok(!evidence('aftu', code).some(s => s.kind === 'reader-sheet' && /moovitapp\.com/i.test(s.url ?? '')))
+    assert.ok(evidence('aftu', code).some(s => s.kind === 'source-order' && s.labels?.length))
+  }
+  assert.deepEqual(evidence('ddd', '218').filter(s => s.kind === 'origin-notice').map(s => s.evening), ['19:30','20:30'])
+  assert.deepEqual(evidence('ddd', '233').filter(s => s.kind === 'line-cadence').map(s => s.side), ['outbound','inbound'])
+})

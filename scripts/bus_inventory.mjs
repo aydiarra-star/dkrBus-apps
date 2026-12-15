@@ -22,7 +22,7 @@ export async function busInventory(load) {
   }
   const json = async file => JSON.parse(await readFile(new URL(`../src/data/${file}`, import.meta.url), 'utf8'))
   for (const file of ['mobility-lines.json','tata-lines.json']) for (const r of await json(file)) {
-    add(r.network, r.code, record(file, 'source-order', 'as-published', r.waypoints, { termini: [r.origin, r.destination], url: r.detailSourceUrl ?? r.sourceUrl, note: r.note }))
+    add(r.network, r.code, record(file, 'source-order', 'as-published', r.waypoints, { termini: [r.origin, r.destination], url: r.detailSourceUrl ?? r.sourceUrl, note: r.note, consultedAt: r.consultedAt, publishedAt: r.publishedAt }))
     if (r.outboundSchedule || r.inboundSchedule) for (const side of sides) {
       const w = r[`${side}Schedule`]
       if (w) add(r.network, r.code, record(file, 'service-reference', side, null, { schedule: w }))
@@ -46,10 +46,10 @@ export async function busInventory(load) {
   const publishedDdd = (await data('dddPublishedRoutes')).DDD_PUBLISHED_ROUTES
   const circuits = new Set(publishedDdd.filter(r => r.kind === 'published_circuit').map(r => r.line))
   for (const r of publishedDdd)
-    add('ddd', r.line, record('dddPublishedRoutes', r.kind === 'published_circuit' ? 'circuit' : 'source-order', 'as-published', r.stops, { termini: [r.origin, r.destination], url: r.sourceUrl, conflict: r.sourceConflict }))
+    add('ddd', r.line, record('dddPublishedRoutes', r.kind === 'published_circuit' ? 'circuit' : 'source-order', 'as-published', r.stops, { termini: [r.origin, r.destination], url: r.sourceUrl, consultedAt: r.retrievedOn, conflict: r.sourceConflict, directionNote: r.sourceDirectionNote }))
   const official = await data('dddOfficialPublishedRoutes')
   for (const r of official.DDD_OFFICIAL_PUBLISHED_ROUTE_SEQUENCES)
-    add('ddd', r.line, record('dddOfficialPublishedRoutes', circuits.has(r.line) || r.stops[0] === r.stops.at(-1) ? 'circuit' : 'source-order', 'as-published', r.stops, { url: official.DDD_OFFICIAL_ROUTE_SOURCE.url }))
+    add('ddd', r.line, record('dddOfficialPublishedRoutes', circuits.has(r.line) || r.stops[0] === r.stops.at(-1) ? 'circuit' : 'source-order', 'as-published', r.stops, { url: official.DDD_OFFICIAL_ROUTE_SOURCE.url, consultedAt: official.DDD_OFFICIAL_ROUTE_SOURCE.retrievedOn }))
   for (const r of (await domain('bidirectionalBusLines')).BIDIRECTIONAL_BUS_LINES) for (const side of sides) {
     const d = r.directions[side]
     // Historical stopIds in status stops_mapped are often *street names*. Their
@@ -108,14 +108,34 @@ export async function busInventory(load) {
       }
     }
   }
-  for (const r of (await domain('passengerLineSheets')).PASSENGER_LINE_SHEETS)
+  const { VALIDATED_AFTU_DIRECTIONAL_SHEETS } = await domain('validatedAftuDirectionalSheets')
+  for (const s of VALIDATED_AFTU_DIRECTIONAL_SHEETS.filter(s => s.variant)) {
+    add(s.network, s.line, record(`aftu-${s.line}-directions.json`, 'owner-sequence', s.side, s.labels, {
+      field: `projectValidatedDirections.${s.side}`, status: s.sourceStatus, url: s.url,
+      scope: 'other-axis', termini: [s.variant.origin, s.variant.destination], validatedAt: s.variant.validatedAt,
+      conflict: 'Variante SAHM–COMICO distincte de Fass Mbao ; horaires et autre sens non établis.',
+    }))
+  }
+  for (const r of (await domain('passengerLineSheets')).PASSENGER_LINE_SHEETS) {
+    // The source-specific variant above already records the order and side.
+    if (VALIDATED_AFTU_DIRECTIONAL_SHEETS.some(s => s.variant && r.labels === s.labels)) continue
     add(r.network, r.line, record('passengerLineSheets', 'reader-sheet', 'as-published', r.labels, { url: r.url, ...(r.drawing && { drawing: r.drawing }) }))
+  }
   for (const [file, key, network] of [['aftuPublishedRouteCandidates','AFTU_PUBLISHED_ROUTE_CANDIDATES','aftu'], ['tataPublishedRouteCandidates','TATA_PUBLISHED_ROUTE_CANDIDATES','tata']]) {
     for (const r of (await data(file))[key]) add(network, r.line, record(file, 'description', 'as-published', null, { url: r.sourceUrl, status: r.directionCoverage, description: r.description, publishedOn: r.publishedOn, returnVariants: r.returnVariants }))
   }
   const schedules = await domain('estimatedSchedules')
   for (const [key, network] of [['DDD_ESTIMATED_LINE_SCHEDULES','ddd'], ['AFTU_ESTIMATED_LINE_SCHEDULES','aftu']])
     for (const r of schedules[key]) add(network, r.line, record(key, 'service-reference', 'unspecified', null, { schedule: r }))
+  for (const r of (await data('dddTerminusNotices')).DDD_TERMINUS_NOTICES)
+    for (const fact of r.facts) add('ddd', r.code, record('dddTerminusNotices', 'origin-notice', 'as-published', null, {
+      termini: [fact.from, fact.to], publishedAt: r.publication, url: r.url, noticeKind: r.kind,
+      morning: fact.morning, evening: fact.evening, nextDay: fact.nextDay, separateVariant: r.separateVariant,
+    }))
+  const cadence = (await data('ddd233ServiceCadence')).DDD_233_SERVICE
+  for (const side of cadence.directions) add('ddd', '233', record('ddd233ServiceCadence', 'line-cadence', side, null, {
+    validatedAt: cadence.confirmedOn, status: cadence.status, windows: cadence.days,
+  }))
   for (const r of (await data('dddPublishedDepartureWindows')).DDD_PUBLISHED_DEPARTURE_WINDOWS)
     add('ddd', r.service === 'TAF TAF' ? 'TAF_TAF' : r.service.replace(/^Ligne /, ''), record('dddPublishedDepartureWindows','terminal-window','as-published',null,{ termini: [r.origin,r.destination], start: r.firstDeparture, end: r.lastDeparture, interval: null, url: r.sourceUrl }))
   for (const [file, key, network] of [['dddAdditionalMapRoutes','DDD_ADDITIONAL_MAP_ROUTES','ddd'], ['aftuTataMapRoutes','AFTU_TATA_MAP_ROUTES','aftu']])
@@ -188,7 +208,7 @@ export function coverageTable(inventory) {
     for (const r of rows) {
       const e = r.evidence, has = kind => e.some(v => v.kind === kind)
       const counts = side => [...new Set(e.filter(v => textKinds.has(v.kind) && v.scope !== 'other-axis' && (side === 'published' ? v.side === 'as-published' : v.side === side)).map(v => v.labels?.length).filter(Boolean))].sort((a,b) => a-b).join(' / ') || '—'
-      const refs = [...e.filter(v => v.scope === 'other-axis').map(v => `autre axe : ${v.labels[0]} → ${v.labels.at(-1)} (${v.labels.length} repères)`), has('catalogue') && 'catalogue', has('fare-stages') && 'sections 2020 (pas des arrêts)', has('circuit') && 'circuit', has('description') && 'descriptif', has('historical-layer') && 'ArcGIS',
+      const refs = [...e.filter(v => v.scope === 'other-axis').map(v => `autre axe : ${v.labels[0]} → ${v.labels.at(-1)} (${v.labels.length} repères)`), has('origin-notice') && 'annonce au terminus', has('line-cadence') && 'cadence de ligne', has('catalogue') && 'catalogue', has('fare-stages') && 'sections 2020 (pas des arrêts)', has('circuit') && 'circuit', has('description') && 'descriptif', has('historical-layer') && 'ArcGIS',
         (has('area-marker') || has('reference-poles') || has('map-landmarks')) && 'repères', (e.some(v => v.kind === 'service-reference' && !v.scope) || has('terminal-window')) && 'horaires de référence', e.some(v => v.scope === 'other-corridor') && 'grilles d’un autre parcours', has('unconfirmed-return') && 'retour non attesté', has('operating-profile') && 'profil indicatif', e.some(v => v.sourceTimeCount) && 'heures aux repères', has('crosscheck') && 'revue de sources'].filter(Boolean)
       const parts = e.filter(v => v.kind === 'cartographic-section').map(v => `${v.meters} m vers ${v.side}${v.sourceSlice ? ` (fiche ${v.sourceSlice.side === 'inbound' ? 'retour' : 'aller'}, rangs ${v.sourceSlice.first}–${v.sourceSlice.last})` : ''}`)
       out.push(`| ${r.code} | ${counts('published')} | ${counts('outbound')} | ${counts('inbound')} | ${refs.join(', ') || '—'} | ${parts.join(' ; ') || '—'} |`)
