@@ -329,7 +329,9 @@ export function planCandidateBusJourneys(
           warnings: [
             'Parcours topologique candidat, pas un service horaire confirmé.',
             'Départs, attentes et durées à bord non calculés faute de données suffisantes.',
-            'Toute correspondance exige une vérification de l’accès physique.',
+            state.legs.some(leg => leg.kind === 'transfer' && leg.status === 'candidate')
+              ? 'Les correspondances candidates et leurs accès physiques restent à vérifier.'
+              : 'Vérifier les conditions d’accès et d’accessibilité propres aux correspondances documentées.',
           ],
         })
       }
@@ -351,6 +353,6 @@ export function planCandidateBusJourneys(
   }
 
   return found.length
-    ? { status: 'candidate', journeys: found, message: 'Parcours candidats trouvés à partir des segments documentés ; aucune durée ni correspondance physique n’est supposée.' }
+    ? { status: 'candidate', journeys: found, message: 'Parcours calculés à partir des segments et correspondances documentés ; les horaires ou durées absents restent inconnus.' }
     : { status: 'unavailable', journeys: [], message: 'Aucun chemin topologique candidat trouvé dans les segments actuellement documentés et les correspondances publiées.' }
 }
