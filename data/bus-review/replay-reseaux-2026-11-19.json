@@ -78,8 +78,8 @@
       },
       "refusals": {
         "OUT_OF_SCOPE": 306,
-        "NO_PATH": 2343,
-        "UNVERIFIED_ACCESS": 20715,
+        "NO_PATH": 2323,
+        "UNVERIFIED_ACCESS": 20735,
         "DOCUMENTED_SECTION_ONLY": 91
       },
       "movementSha256": "7a0db43daecc2337bc1628e51c4dbebcd1147e00c5f8d52bd3855a96b480d820"
@@ -98,8 +98,8 @@
       },
       "refusals": {
         "OUT_OF_SCOPE": 306,
-        "NO_PATH": 2372,
-        "UNVERIFIED_ACCESS": 20784,
+        "NO_PATH": 2352,
+        "UNVERIFIED_ACCESS": 20804,
         "DOCUMENTED_SECTION_ONLY": 22
       },
       "movementSha256": "fe3a0fe5d8ddabdf00174b7c69012d098735a88fd99f47a00f2a67652891e24d"
@@ -118,8 +118,8 @@
       },
       "refusals": {
         "OUT_OF_SCOPE": 306,
-        "NO_PATH": 2372,
-        "UNVERIFIED_ACCESS": 20796,
+        "NO_PATH": 2352,
+        "UNVERIFIED_ACCESS": 20816,
         "DOCUMENTED_SECTION_ONLY": 10
       },
       "movementSha256": "fe3a0fe5d8ddabdf00174b7c69012d098735a88fd99f47a00f2a67652891e24d"

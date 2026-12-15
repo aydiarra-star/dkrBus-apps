@@ -52,7 +52,10 @@ export interface StopSection {
   changes: number
 }
 export interface ConnectionReport {
+  /** OD-adaptive geographic search envelope; never a walking budget. */
   radiusM: number
+  candidateLimit: number
+  searchLimited: boolean
   /** Nearby calls needing an unverified access/egress leg; null when candidates are already walk-connected. */
   boardingCount: number | null
   alightingCount: number | null
@@ -60,12 +63,13 @@ export interface ConnectionReport {
 }
 
 interface Choice { place: Place; gapM: number | null; walkVerified?: boolean }
-function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', settings: JourneySettings, radiusM: number): Choice[] {
+interface ChoiceSearch { items: Choice[]; radiusM: number; limited: boolean }
+function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', settings: JourneySettings, walkBudgetM: number, searchCeilingM: number): ChoiceSearch {
   const selected = selectedVertex(net, point)
   const keep = selected ? [{ place: selected, gapM: null }] : []
-  if (selected?.kind === 'call' || selected?.kind === 'platform') return keep // an explicitly chosen stop is not interchangeable
+  if (selected?.kind === 'call' || selected?.kind === 'platform') return { items: keep, radiusM: walkBudgetM, limited: false }
   const location = { lat: point.lat, lon: point.lng }
-  if (!inDakar(location)) return []
+  if (!inDakar(location)) return { items: [], radiusM: walkBudgetM, limited: false }
   const possible = new Set<Place>()
   for (const p of net.patterns) {
     if (settings.modes && !settings.modes.includes(p.network) && !settings.modes.includes(p.mode)) continue
@@ -77,29 +81,46 @@ function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', s
       if (!observed || !settings.stepFreeOnly || observed.stepFree === 'yes') possible.add(observed?.place ?? p.calls[i])
     }
   }
-  const nearby = Array.from(possible, place => ({ place, gapM: haversineMeters(location, place) }))
-    .filter(c => c.gapM <= radiusM)
+  const candidates = Array.from(possible, place => ({ place, gapM: haversineMeters(location, place) }))
     .sort((a, b) => a.gapM - b.gapM || a.place.id.localeCompare(b.place.id))
-    .slice(0, MAX_SECTION_POINTS_PER_SIDE)
+
+  // Expand from the walking preference toward an OD-adaptive relevance
+  // envelope. The envelope is discovery only: it never changes the actual
+  // walking budget and avoids presenting city-wide stops as nearby options.
+  const ceilingM = Math.max(walkBudgetM, searchCeilingM)
+  let searchRadiusM = Math.max(0, walkBudgetM)
+  let eligibleCount = candidates.findIndex(candidate => candidate.gapM > searchRadiusM)
+  if (eligibleCount < 0) eligibleCount = candidates.length
+  while (eligibleCount < MAX_SECTION_POINTS_PER_SIDE && eligibleCount < candidates.length && searchRadiusM < ceilingM) {
+    searchRadiusM = Math.min(ceilingM, Math.max(searchRadiusM + 1, searchRadiusM * 2))
+    eligibleCount = candidates.findIndex(candidate => candidate.gapM > searchRadiusM)
+    if (eligibleCount < 0) eligibleCount = candidates.length
+  }
+  const nearby = candidates.slice(0, Math.min(eligibleCount, MAX_SECTION_POINTS_PER_SIDE))
+  const limited = candidates.length > nearby.length
+  const effectiveRadiusM = nearby.length >= MAX_SECTION_POINTS_PER_SIDE
+    ? Math.max(walkBudgetM, nearby[MAX_SECTION_POINTS_PER_SIDE - 1].gapM)
+    : searchRadiusM
+
   // Keep the explicitly selected entrance/path as the door-to-door anchor,
   // but also retain nearby calls as section-only candidates. A separate
   // directed walking-tree check records whether each candidate is actually
   // reachable; its straight-line gap is never used as walking proof.
   if (selected) {
     const access = side === 'board'
-      ? walkingTree(net, selected.id, radiusM, settings.stepFreeOnly ?? false, 'access').distances
+      ? walkingTree(net, selected.id, walkBudgetM, settings.stepFreeOnly ?? false, 'access').distances
       : undefined
     const egress = side === 'alight'
-      ? walkingTreeTo(net, selected.id, radiusM, settings.stepFreeOnly ?? false, 'egress')
+      ? walkingTreeTo(net, selected.id, walkBudgetM, settings.stepFreeOnly ?? false, 'egress')
       : undefined
-    return [...keep, ...nearby.filter(candidate => candidate.place.id !== selected.id).map(candidate => ({
+    return { items: [...keep, ...nearby.filter(candidate => candidate.place.id !== selected.id).map(candidate => ({
       ...candidate,
       walkVerified: side === 'board'
         ? Boolean(access?.has(candidate.place.id))
         : Boolean(egress?.has(candidate.place.id)),
-    }))]
+    }))], radiusM: effectiveRadiusM, limited }
   }
-  return nearby
+  return { items: nearby, radiusM: effectiveRadiusM, limited }
 }
 
 /** A distinct question from door-to-door routing: which journeys could be
@@ -107,19 +128,27 @@ function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', s
  * multimodal search, including its transfer and accessibility constraints.
  * The spatial filter is only a lower bound, never an access/egress leg. */
 export function compareStopSections(net: Network, from: DakarEndpoint, to: DakarEndpoint, settings: JourneySettings, destinationAlternativesOnly = false): ConnectionReport {
-  const radiusM = settings.maxWalkPerLegM ?? MAX_ACCESS_M
-  const starts = choices(net, from, 'board', settings, radiusM)
-  const ends = choices(net, to, 'alight', settings, radiusM)
+  const walkBudgetM = settings.maxWalkPerLegM ?? MAX_ACCESS_M
+  const directDistanceM = haversineMeters({ lat: from.lat, lon: from.lng }, { lat: to.lat, lon: to.lng })
+  // The search envelope scales with both the user's walk setting and the OD
+  // distance: at least 300 m, no more than 3× the walk budget, and otherwise
+  // 20% of the straight-line trip length. It is not a walking allowance.
+  const searchCeilingM = Number.isFinite(directDistanceM)
+    ? Math.max(walkBudgetM, Math.max(300, Math.min(walkBudgetM * 3, directDistanceM * 0.2)))
+    : walkBudgetM
+  const starts = choices(net, from, 'board', settings, walkBudgetM, searchCeilingM)
+  const ends = choices(net, to, 'alight', settings, walkBudgetM, searchCeilingM)
+  const radiusM = Math.max(starts.radiusM, ends.radiusM)
   const selectedOrigin = selectedVertex(net, from)
   const selectedDestination = selectedVertex(net, to)
   // A named entrance/path is not a service stop. Section-only results must
   // begin and end at actual eligible calls/platforms, never at the landmark.
   const startChoices = selectedOrigin?.kind === 'entrance' || selectedOrigin?.kind === 'path'
-    ? starts.filter(choice => choice.gapM !== null) : starts
+    ? starts.items.filter(choice => choice.gapM !== null) : starts.items
   const endChoices = destinationAlternativesOnly || selectedDestination?.kind === 'entrance' || selectedDestination?.kind === 'path'
-    ? ends.filter(choice => choice.gapM !== null) : ends
+    ? ends.items.filter(choice => choice.gapM !== null) : ends.items
   if (startChoices.length === 1 && endChoices.length === 1 && startChoices[0]?.gapM === null && endChoices[0]?.gapM === null) {
-    return { radiusM, boardingCount: null, alightingCount: null, sections: [] }
+    return { radiusM, candidateLimit: MAX_SECTION_POINTS_PER_SIDE, searchLimited: starts.limited || ends.limited, boardingCount: null, alightingCount: null, sections: [] }
   }
   const sections: StopSection[] = []
   const endById = new Map(endChoices.map(b => [b.place.id, b]))
@@ -140,8 +169,8 @@ export function compareStopSections(net: Network, from: DakarEndpoint, to: Dakar
     return candidates || (items.some(item => item.gapM === null || item.walkVerified) ? null : 0)
   }
   // Bound the displayed sections after evaluating the eligible nearby stops.
-  return { radiusM, boardingCount: countCandidates(starts),
-    alightingCount: countCandidates(ends), sections: sections.slice(0, 3) }
+  return { radiusM, candidateLimit: MAX_SECTION_POINTS_PER_SIDE, searchLimited: starts.limited || ends.limited,
+    boardingCount: countCandidates(starts.items), alightingCount: countCandidates(ends.items), sections: sections.slice(0, 3) }
 }
 
 export type PlaceJourneyOutcome = (Extract<Outcome, { ok: true }> & { connections?: ConnectionReport }) | (Extract<Outcome, { ok: false }> & { connections?: ConnectionReport })

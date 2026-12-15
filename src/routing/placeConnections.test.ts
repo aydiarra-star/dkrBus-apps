@@ -83,9 +83,10 @@ describe('conditional stop-to-stop comparisons, not new walk edges', () => {
     const net = buildNetwork({ ...data, patterns: [...patterns, isolated], places: [...data.places, x, y] })
     expect(net.rejected).toEqual([])
     const r = compareStopSections(net, pin(x), ref(d), { ...settings, maxWalkPerLegM: 30 })
-    expect(r).toMatchObject({ boardingCount: 2, alightingCount: null, sections: [] }) // 30 m is too short for the transfer
+    expect(r).toMatchObject({ boardingCount: 3, alightingCount: null, sections: expect.any(Array) })
+    expect(r.sections.map(section => [section.from.id, section.to.id, section.changes, section.toGapM])).toEqual([[c.id, d.id, 0, null]])
     const available = compareStopSections(net, pin(x), ref(d), { ...settings, maxWalkPerLegM: 150 })
-    expect(available.sections.map(s => [s.from.id, s.to.id, s.changes, s.toGapM])).toEqual([[a.id, d.id, 1, null]])
+    expect(available.sections.map(s => [s.from.id, s.to.id, s.changes, s.toGapM])).toEqual([[a.id, d.id, 1, null], [c.id, d.id, 0, null]])
     expect(available.sections[0].fromGapM).toBeGreaterThan(0)
     expect(compareStopSections(net, pin(x), ref(d), { ...settings, departAt: testEpoch + 601 }).sections).toEqual([])
     const partial = planPlaceJourney(net, pin(a), ref(d), settings)
@@ -93,15 +94,44 @@ describe('conditional stop-to-stop comparisons, not new walk edges', () => {
   })
 })
 
+it('expands destination-side discovery beyond the walk budget without certifying a straight-line gap as a walk', () => {
+  const far = { ...a, id: 'qa-far-origin', name: 'Far origin', lat: a.lat + 0.02 }
+  const destination = { ...d, id: 'qa-far-destination', name: 'Far destination', lat: d.lat + 0.16 }
+  const farCall = { ...far, id: 'call:qa-far-origin', kind: 'call' as const }
+  const destinationCall = call(destination)
+  const lineId = 'qa-progressive-destination', direction = 'Far → D'
+  const pattern = { ...fixtureData.patterns[2], lineId, direction, stops: [farCall.id, destinationCall.id],
+    shape: { ...fixtureData.patterns[2].shape, lineId, directionId: direction, positions: Array.from({ length: 80 }, (_, index) => ({
+      lat: far.lat + (destination.lat - far.lat) * index / 79, lon: far.lon + (destination.lon - far.lon) * index / 79,
+    })) } }
+  const bindings: PlatformBinding[] = [
+    { mode: 'ddd', lineId, direction, role: 'board', stopId: farCall.id, platformId: far.id, stepFree: 'yes', evidence: pattern.evidence },
+    { mode: 'ddd', lineId, direction, role: 'alight', stopId: destinationCall.id, platformId: destination.id, stepFree: 'yes', evidence: pattern.evidence },
+  ]
+  const longWalk = { ...foot(home, far), meters: 2300 }
+  const net = buildNetwork({ patterns: [pattern], places: [home, far, farCall, destination, destinationCall],
+    platformBindings: bindings, footways: [longWalk] })
+  const report = compareStopSections(net, named(home), ref(destination), { ...settings, maxWalkPerLegM: 1200 })
+  const section = report.sections.find(candidate => candidate.from.id === far.id)
+  expect(section).toBeDefined()
+  expect(section!.fromGapM).toBeGreaterThan(1200)
+  expect(report.radiusM).toBeGreaterThan(1200)
+  expect(report.radiusM).toBeLessThan(4000)
+  expect(report.boardingCount).toBe(1)
+  expect(report.alightingCount).toBeNull()
+  expect(report.searchLimited).toBe(false)
+})
+
 it('identifies the missing side of an admitted entrance without losing the other surveyed walk', () => {
   const local = { ...settings, maxWalkPerLegM: 150 }
   const missingAccess = plan({ footways: [...fixtureData.footways, foot(d, end)] }, local)
-  expect(missingAccess).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: 1, alightingCount: null } })
+  expect(missingAccess).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: 2, alightingCount: 1 } })
   expect(!missingAccess.ok && missingAccess.connections?.sections.some(section =>
     section.from.id === a.id && section.to.id === d.id && section.toGapM !== null,
   )).toBe(true)
   const missingExit = plan({ footways: [foot(home, a), ...fixtureData.footways] }, local)
-  expect(missingExit).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: null, alightingCount: 1 } })
+  expect(missingExit).toMatchObject({ code: 'UNVERIFIED_ACCESS', connections: { boardingCount: 1, alightingCount: 2 } })
+  expect(!missingExit.ok && missingExit.connections?.sections.some(section => section.from.id === a.id && section.to.id === d.id)).toBe(true)
 })
 
 it('does not transfer through a catalogue call shared by two different physical platforms', () => {

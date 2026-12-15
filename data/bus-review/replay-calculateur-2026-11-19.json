@@ -162,11 +162,11 @@
   "exclusive": {
     "whole": 745,
     "exactBusMap": 108,
-    "stopSection": 5170,
+    "stopSection": 6186,
     "nearbyBusMap": 0,
-    "changeLead": 914,
+    "changeLead": 865,
     "lineSheet": 336,
-    "noProposal": 16289
+    "noProposal": 15322
   },
   "diagnosis": {
     "minimumChanges": {
@@ -212,8 +212,8 @@
     "graphe → catalogue seul": {
       "pairs": 1632,
       "whole": 0,
-      "sectionsOnly": 439,
-      "neither": 1193,
+      "sectionsOnly": 457,
+      "neither": 1175,
       "withChangeLead": 100,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -222,8 +222,8 @@
     "graphe → repère de portion bus": {
       "pairs": 2064,
       "whole": 0,
-      "sectionsOnly": 829,
-      "neither": 1235,
+      "sectionsOnly": 863,
+      "neither": 1201,
       "withChangeLead": 0,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -232,8 +232,8 @@
     "graphe → repère": {
       "pairs": 1392,
       "whole": 44,
-      "sectionsOnly": 69,
-      "neither": 1279,
+      "sectionsOnly": 109,
+      "neither": 1239,
       "withChangeLead": 34,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -242,8 +242,8 @@
     "catalogue seul → graphe": {
       "pairs": 1632,
       "whole": 0,
-      "sectionsOnly": 493,
-      "neither": 1139,
+      "sectionsOnly": 548,
+      "neither": 1084,
       "withChangeLead": 411,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -252,8 +252,8 @@
     "catalogue seul → catalogue seul": {
       "pairs": 1122,
       "whole": 0,
-      "sectionsOnly": 285,
-      "neither": 837,
+      "sectionsOnly": 338,
+      "neither": 784,
       "withChangeLead": 178,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -262,8 +262,8 @@
     "catalogue seul → repère de portion bus": {
       "pairs": 1462,
       "whole": 0,
-      "sectionsOnly": 475,
-      "neither": 987,
+      "sectionsOnly": 594,
+      "neither": 868,
       "withChangeLead": 0,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -272,8 +272,8 @@
     "catalogue seul → repère": {
       "pairs": 986,
       "whole": 0,
-      "sectionsOnly": 87,
-      "neither": 899,
+      "sectionsOnly": 145,
+      "neither": 841,
       "withChangeLead": 31,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -282,8 +282,8 @@
     "repère de portion bus → graphe": {
       "pairs": 2064,
       "whole": 0,
-      "sectionsOnly": 917,
-      "neither": 1147,
+      "sectionsOnly": 1036,
+      "neither": 1028,
       "withChangeLead": 0,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -292,8 +292,8 @@
     "repère de portion bus → catalogue seul": {
       "pairs": 1462,
       "whole": 0,
-      "sectionsOnly": 471,
-      "neither": 991,
+      "sectionsOnly": 582,
+      "neither": 880,
       "withChangeLead": 0,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -302,8 +302,8 @@
     "repère de portion bus → repère de portion bus": {
       "pairs": 1806,
       "whole": 0,
-      "sectionsOnly": 812,
-      "neither": 994,
+      "sectionsOnly": 950,
+      "neither": 856,
       "withChangeLead": 0,
       "withBusMap": 108,
       "withExactBusMap": 108,
@@ -312,8 +312,8 @@
     "repère de portion bus → repère": {
       "pairs": 1247,
       "whole": 0,
-      "sectionsOnly": 124,
-      "neither": 1123,
+      "sectionsOnly": 229,
+      "neither": 1018,
       "withChangeLead": 0,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -322,8 +322,8 @@
     "repère → graphe": {
       "pairs": 1392,
       "whole": 44,
-      "sectionsOnly": 58,
-      "neither": 1290,
+      "sectionsOnly": 109,
+      "neither": 1239,
       "withChangeLead": 120,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -332,8 +332,8 @@
     "repère → catalogue seul": {
       "pairs": 986,
       "whole": 0,
-      "sectionsOnly": 67,
-      "neither": 919,
+      "sectionsOnly": 107,
+      "neither": 879,
       "withChangeLead": 56,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -342,8 +342,8 @@
     "repère → repère de portion bus": {
       "pairs": 1247,
       "whole": 0,
-      "sectionsOnly": 116,
-      "neither": 1131,
+      "sectionsOnly": 166,
+      "neither": 1081,
       "withChangeLead": 0,
       "withBusMap": 0,
       "withExactBusMap": 0,
@@ -352,8 +352,8 @@
     "repère → repère": {
       "pairs": 812,
       "whole": 0,
-      "sectionsOnly": 13,
-      "neither": 799,
+      "sectionsOnly": 38,
+      "neither": 774,
       "withChangeLead": 8,
       "withBusMap": 0,
       "withExactBusMap": 0,
