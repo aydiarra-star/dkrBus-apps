@@ -177,30 +177,16 @@ export const OFFICIAL_REFERENCE_FREQUENCIES: Readonly<Record<'brt' | 'ter', read
     {
       status: 'SCHEDULED',
       routeSegment: 'DAKAR_DIAMNIADIO',
-      headwayMinutes: 10,
+      headwayMinutes: 8,
       serviceStart: '05:30',
-      serviceEnd: '21:00',
-      days: WEEKDAYS_AND_SATURDAY,
-      excludesPublicHolidays: true,
-      source: FREQUENCY_SOURCES.ter,
-      operator: 'TER / SETER',
-      scope: 'Dakar ↔ Diamniadio · lundi au samedi, hors jours fériés · grille horaire opérateur consultée',
-      label: 'Toutes les 10 minutes',
-      validityPeriod: NO_CALENDAR_VALIDITY,
-    },
-    {
-      status: 'SCHEDULED',
-      routeSegment: 'DAKAR_DIAMNIADIO',
-      headwayMinutes: 20,
-      serviceStart: '21:00',
       serviceEnd: '22:00',
       days: WEEKDAYS_AND_SATURDAY,
       excludesPublicHolidays: true,
-      source: FREQUENCY_SOURCES.ter,
+      source: FREQUENCY_SOURCES.terPhase2,
       operator: 'TER / SETER',
-      scope: 'Dakar ↔ Diamniadio · soirée, lundi au samedi',
-      label: 'Toutes les 20 minutes',
-      validityPeriod: NO_CALENDAR_VALIDITY,
+      scope: 'Dakar ↔ Diamniadio · lundi au samedi, toute la journée',
+      label: 'Toutes les 8 minutes',
+      validityPeriod: { validFrom: '2026-09-28', validUntil: null },
     },
     {
       status: 'SCHEDULED',
@@ -233,7 +219,7 @@ export const OFFICIAL_REFERENCE_FREQUENCIES: Readonly<Record<'brt' | 'ter', read
     {
       status: 'SCHEDULED',
       routeSegment: 'DIAMNIADIO_AIBD',
-      headwayMinutes: 30,
+      headwayMinutes: 24,
       serviceStart: '06:17',
       serviceEnd: '22:00',
       days: SUNDAY,
@@ -241,7 +227,7 @@ export const OFFICIAL_REFERENCE_FREQUENCIES: Readonly<Record<'brt' | 'ter', read
       source: FREQUENCY_SOURCES.ter,
       operator: 'TER / SETER',
       scope: 'Diamniadio ↔ AIBD · dimanches et jours fériés',
-      label: 'Toutes les 30 minutes',
+      label: 'Toutes les 24 minutes',
       validityPeriod: NO_CALENDAR_VALIDITY,
     },
   ],
@@ -252,20 +238,7 @@ export const OFFICIAL_REFERENCE_FREQUENCIES: Readonly<Record<'brt' | 'ter', read
  * correspondante déjà vérifiée dans les sources du projet (notamment le tronc
  * commun BRT à 3 min). Le type accepte de futurs ajouts séparés de la base.
  */
-/**
- * Divergence de sources TER vérifiée le 15/12/2026 :
- * - la fiche horaire opérateur publie 10 min lun.–sam. sur Dakar–Diamniadio ;
- * - l’APS rapporte une annonce ministérielle de 8 min lors de l’ouverture de la phase 2.
- * Le calculateur conserve la grille opérateur de 10 min tant que cette fiche
- * n’a pas été mise à jour ; l’annonce APS reste tracée dans FREQUENCY_SOURCES.terPhase2.
- */
-export const TER_FREQUENCY_SOURCE_CONFLICT = {
-  operatorPublishedHeadwayMinutes: 10,
-  phaseTwoAnnouncedHeadwayMinutes: 8,
-  checkedAt: '2026-12-15',
-} as const
-
-export const OFFICIAL_FREQUENCY_VARIANTS: readonly OfficialFrequency[] = []
+ export const OFFICIAL_FREQUENCY_VARIANTS: readonly OfficialFrequency[] = []
 
 export const NETWORK_REFERENCE_DATA: Readonly<Record<ReferenceNetworkId, NetworkReferenceData>> = {
   brt: {
@@ -302,7 +275,7 @@ export const NETWORK_REFERENCE_DATA: Readonly<Record<ReferenceNetworkId, Network
     serviceEnd: '22:00',
     serviceWindow: '05:30–22:00 selon le jour et la période',
     frequencyStatus: 'OFFICIAL_REFERENCE',
-    frequencyLabel: '10 min Dakar–Diamniadio (05:30–21:00) · 20 min en soirée · 20 min dimanches et jours fériés · 24 min Diamniadio–AIBD en semaine',
+    frequencyLabel: '8 min Dakar–Diamniadio (05:30–22:00) · 24 min Diamniadio–AIBD',
     officialFrequencies: OFFICIAL_REFERENCE_FREQUENCIES.ter,
     sourceAuthority: 'TER_DAKAR',
     source: FREQUENCY_SOURCES.terPhase2,
