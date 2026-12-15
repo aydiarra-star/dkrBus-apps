@@ -67,6 +67,7 @@ describe('PassageArcs', () => {
         expect(summaryPassage.textContent).toMatch(/[1-9]\d* min/)
         expect(summaryIcon?.outerHTML).toBe(expectedSvgHtml)
         expect(header.querySelector('[role="timer"]')).not.toBeNull()
+        if (network === 'brt') expect(header.querySelector('.network-summary-passage')?.getAttribute('title')).toMatch(/passage estimé/i)
       } else {
         // Les résumés DDD/AFTU restent sans compte à rebours réseau inventé.
         expect(summaryPassage.textContent).not.toMatch(/\d+\s*min/)

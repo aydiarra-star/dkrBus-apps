@@ -18,6 +18,20 @@ describe('prochains créneaux théoriques', () => {
     expect(passage.note).toMatch(/ni une position de véhicule, ni du temps réel/)
   })
 
+  it('bascule de 10 à 7 minutes sur la grille BRT du dimanche', () => {
+    // Dimanche 11 octobre 2026 : 10 min jusqu'à 11:00, puis 7 min.
+    const morning = nextReferencePassage(BRT, at('2026-10-11T10:00:00Z'))!
+    expect(morning.headwayMinutes).toBe(10)
+    expect(morning.clockLabel).toBe('10:10')
+    const transition = nextReferencePassage(BRT, at('2026-10-11T10:58:00Z'))!
+    expect(transition.headwayMinutes).toBe(7)
+    expect(transition.clockLabel).toBe('11:00')
+    expect(transition.minutes).toBe(2)
+    const afternoon = nextReferencePassage(BRT, at('2026-10-11T11:00:00Z'))!
+    expect(afternoon.headwayMinutes).toBe(7)
+    expect(afternoon.clockLabel).toBe('11:07')
+  })
+
   it('décrémente le décompte à mesure que le temps passe', () => {
     const start = at('2026-10-08T12:00:00Z')
     expect(nextReferencePassage(BRT, start)!.minutes).toBe(6)

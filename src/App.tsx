@@ -2506,7 +2506,7 @@ function ExploreMobilityCountdowns({
                   : status === 'FINISHED'
                     ? <span className="network-summary-passage is-finished" role="status"><strong>Fin de service</strong></span>
                     : referenceNetwork
-                      ? <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
+                      ? <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} estimated={id === 'brt'} />
                       : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
               </button>
               {isSelected && status !== 'FINISHED' && (
@@ -2625,9 +2625,9 @@ function passageServiceState(
 
 /** Only the network summary takes its colour from today's service window.
  * At a station, a train that departed before closing may still be on its way. */
-function ReferencePassage({ passage, now: _now, summaryStatus, windowState, terminus }: {
+function ReferencePassage({ passage, now: _now, summaryStatus, windowState, terminus, estimated }: {
   passage: NextPassage | null; now: number; summaryStatus?: ServiceDisplayStatus
-  windowState?: ServiceDisplayState; terminus?: boolean
+  windowState?: ServiceDisplayState; terminus?: boolean; estimated?: boolean
 }) {
   const state = passageServiceState(passage, summaryStatus, windowState)
   const status = state.status
@@ -2638,7 +2638,10 @@ function ReferencePassage({ passage, now: _now, summaryStatus, windowState, term
     ? passage ? formatPassageCountdown(passage.minutes) : '—'
     : state.label
   const missing = '—'
-  return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off">
+  const estimateLabel = estimated && passage
+    ? `Prochain passage estimé selon la fréquence publiée : ${passage.headwayMinutes} minutes. Ce n'est pas du temps réel.`
+    : undefined
+  return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off" title={estimateLabel} aria-label={estimated && passage ? 'BRT, passage estimé selon la fréquence publiée, pas du temps réel' : undefined}>
     <strong>{terminus || !passage ? missing : <>{active && <PassageArcs />}{label}</>}</strong>
   </span>
 }
