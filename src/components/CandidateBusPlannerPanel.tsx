@@ -57,7 +57,7 @@ function servicePatternLabel(pattern: {
   return `${pattern.status === 'verified' ? 'Donnée de service documentée' : 'Indication de service candidate'} : ${parts.join(' · ')}.`
 }
 
-function directionLabel(code: string, status: 'candidate' | 'verified'): string {
+export function directionLabel(code: string, status: 'candidate' | 'verified'): string {
   const value = code.toLowerCase().replace(/[-_]+/g, ' ')
   const direction = /reverse|derived/.test(value) ? 'sens inverse candidat'
     : /return|inbound|retour/.test(value) ? 'sens retour'
