@@ -186,10 +186,10 @@ describe('tableau des créneaux par station et par sens', () => {
         .toBeLessThan(board.rows[index - 1].offsetFromDestinationMin)
     }
 
-    // Tronc commun : 8 min dans les deux sens jusqu'à Diamniadio.
+    // Tronc commun : 10 min dans les deux sens jusqu'à Diamniadio.
     for (const row of board.rows.slice(1, 12)) {
-      expect(row.outbound?.headwayMinutes).toBe(8)
-      expect(row.inbound?.headwayMinutes).toBe(8)
+      expect(row.outbound?.headwayMinutes).toBe(10)
+      expect(row.inbound?.headwayMinutes).toBe(10)
     }
 
     // L'extension aéroport reste séparée : 24 min à Diamniadio et au-delà.
