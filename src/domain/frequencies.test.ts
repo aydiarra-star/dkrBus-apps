@@ -46,7 +46,7 @@ describe('références officielles de fréquence', () => {
     expect([sundayTrunk.serviceStart, sundayTrunk.serviceEnd]).toEqual(['06:30', '22:00'])
     expect([sundayAirport.serviceStart, sundayAirport.serviceEnd]).toEqual(['06:17', '22:00'])
     expect(weekdayTrunk.routeSegment).toBe('DAKAR_DIAMNIADIO')
-     expect(weekdayAirport.routeSegment).toBe('DIAMNIADIO_AIBD')
+    expect(weekdayAirport.routeSegment).toBe('DIAMNIADIO_AIBD')
     expect(sundayTrunk.routeSegment).toBe('DAKAR_DIAMNIADIO')
     expect(sundayAirport.routeSegment).toBe('DIAMNIADIO_AIBD')
     expect(weekdayTrunk.days).toEqual(['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'])
