@@ -1,4 +1,5 @@
 import { answerMobilityKnowledge } from './mobilityKnowledge'
+import { trafficInstant } from './trafficFreshness'
 import { OFFICIAL_REFERENCE_FREQUENCIES } from './frequencies'
 import { publicPassengerText } from './publicText'
 /**
@@ -661,6 +662,14 @@ function copilotReply(
   // de quartiers et numéros bus ne doivent pas être interprétés comme du rail.
   const knowledge = answerMobilityKnowledge(question, memory.lastKnowledgeLineId, now)
   if (knowledge) {
+    if (knowledge.traffic) {
+      const validUntil = trafficInstant(context.trafficSummaryValidUntil)
+      if (context.trafficSummaryFr && validUntil !== null && validUntil > now) {
+        const summary = answerAssistant(question, context, now)
+        memory.lastAnswer = summary
+        return { text: language === 'wo' ? woFrenchFallbackPrefix() + summary : summary, language: 'fr', traffic: true }
+      }
+    }
     memory.lastKnowledgeLineId = knowledge.lineId ?? null
     memory.lastAnswer = knowledge.text
     // Ne pas réutiliser un ancien trajet TER/BRT après une fiche bus.
