@@ -84,15 +84,16 @@ function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', s
  * taken BETWEEN nearby stops? Check every eligible pair with the real dated
  * multimodal search, including its transfer and accessibility constraints.
  * The spatial filter is only a lower bound, never an access/egress leg. */
-export function compareStopSections(net: Network, from: DakarEndpoint, to: DakarEndpoint, settings: JourneySettings): ConnectionReport {
+export function compareStopSections(net: Network, from: DakarEndpoint, to: DakarEndpoint, settings: JourneySettings, destinationAlternativesOnly = false): ConnectionReport {
   const radiusM = settings.maxWalkPerLegM ?? MAX_ACCESS_M
   const starts = choices(net, from, 'board', settings, radiusM)
   const ends = choices(net, to, 'alight', settings, radiusM)
-  if (starts.length === 1 && ends.length === 1 && starts[0]?.gapM === null && ends[0]?.gapM === null) {
+  const endChoices = destinationAlternativesOnly ? ends.filter(choice => choice.gapM !== null) : ends
+  if (starts.length === 1 && endChoices.length === 1 && starts[0]?.gapM === null && endChoices[0]?.gapM === null) {
     return { radiusM, boardingCount: null, alightingCount: null, sections: [] }
   }
   const sections: StopSection[] = []
-  const endById = new Map(ends.map(b => [b.place.id, b]))
+  const endById = new Map(endChoices.map(b => [b.place.id, b]))
   const targets = new Set(endById.keys())
   for (const a of starts) for (const [id, trip] of fastestRideSections(net, a.place, targets, settings)) {
     const b = endById.get(id)!
@@ -116,8 +117,8 @@ export function compareStopSections(net: Network, from: DakarEndpoint, to: Dakar
 
 export type PlaceJourneyOutcome = (Extract<Outcome, { ok: true }> & { connections?: ConnectionReport }) | (Extract<Outcome, { ok: false }> & { connections?: ConnectionReport })
 
-/** Whole-journey search takes precedence, including all verified paths from a
- * named entrance. Stop-section comparisons can only enrich a refusal. */
+/** Whole-journey search takes precedence. Separate stop-to-stop alternatives
+ * may enrich either a successful journey or a refusal, but never certify a walk. */
 export function planPlaceJourney(net: Network, from: DakarEndpoint, to: DakarEndpoint, settings: JourneySettings): PlaceJourneyOutcome {
   if (!isValidLatLng(from.lat, from.lng) || !isValidLatLng(to.lat, to.lng)) return { ok: false, code: 'INVALID_QUERY', message: 'Coordonnées de départ ou de destination invalides.' }
   if (from.lat === to.lat && from.lng === to.lng && from.stopId === to.stopId && from.landmarkId === to.landmarkId &&
@@ -131,9 +132,8 @@ export function planPlaceJourney(net: Network, from: DakarEndpoint, to: DakarEnd
     // A successful door-to-door route must not hide distinct stop-to-stop
     // options closer to the destination. These remain separate from the
     // verified journey and carry no inferred access/egress walk.
-    const connections = compareStopSections(net, from, to, settings)
-    const destinationAlternatives = connections.sections.filter(section => section.toGapM !== null)
-    return destinationAlternatives.length ? { ...result, connections: { ...connections, sections: destinationAlternatives } } : result
+    const connections = compareStopSections(net, from, to, settings, true)
+    return connections.sections.length ? { ...result, connections } : result
   }
   if (!(result.code === 'UNVERIFIED_ACCESS' || (result.code === 'NO_PATH' && (isWalkPoint(origin) || isWalkPoint(destination))))) return result
   const connections = compareStopSections(net, from, to, settings)
