@@ -259,12 +259,11 @@ describe('projection terminus → station intermédiaire', () => {
   })
 
   it('projette un départ TER au-delà de 21:00 sans changer de cadence', () => {
-    // TER : 05:30–22:00, cadence 8 min avant 21:00 puis 20 min en soirée.
-    // Le dernier départ de tronc commun à 20:58 atteint une gare à 21:10 :
-    // terminus, donc ce passage reste porté par un départ en service.
+    // À 21:00 à la station, le départ 20:50 du terminus est encore en approche.
+    // La fenêtre de service est évaluée au terminus, pas à l'arrivée en gare.
     const now = at('2026-10-05T21:00:00Z')
     const projected = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), now, 12)!
-    expect(projected.clockLabel).toBe('21:10')
+    expect(projected.clockLabel).toBe('21:02')
     expect(projected.status).toBe('RUNNING')
     expect(projected.note).not.toMatch(/service non commencé/i)
   })
