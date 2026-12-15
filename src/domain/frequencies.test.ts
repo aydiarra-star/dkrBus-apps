@@ -38,14 +38,16 @@ describe('références officielles de fréquence', () => {
     })
   })
 
-  it('distingue les fréquences TER par segment et par jour', () => {
-    const [weekdayTrunk, weekdayAirport, sundayTrunk, sundayAirport] = OFFICIAL_REFERENCE_FREQUENCIES.ter
-    expect([weekdayTrunk.headwayMinutes, weekdayAirport.headwayMinutes, sundayTrunk.headwayMinutes, sundayAirport.headwayMinutes]).toEqual([8, 24, 20, 30])
-    expect([weekdayTrunk.serviceStart, weekdayTrunk.serviceEnd]).toEqual(['05:35', '22:00'])
+  it('applique la grille TER officielle Dakar–Diamniadio et conserve la référence AIBD distincte', () => {
+    const [weekdayTrunk, weekdayEvening, weekdayAirport, sundayTrunk, sundayAirport] = OFFICIAL_REFERENCE_FREQUENCIES.ter
+    expect([weekdayTrunk.headwayMinutes, weekdayEvening.headwayMinutes, weekdayAirport.headwayMinutes, sundayTrunk.headwayMinutes, sundayAirport.headwayMinutes]).toEqual([10, 20, 24, 20, 30])
+    expect([weekdayTrunk.serviceStart, weekdayTrunk.serviceEnd]).toEqual(['05:30', '21:00'])
+    expect([weekdayEvening.serviceStart, weekdayEvening.serviceEnd]).toEqual(['21:00', '22:00'])
     expect([weekdayAirport.serviceStart, weekdayAirport.serviceEnd]).toEqual(['05:35', '22:00'])
     expect([sundayTrunk.serviceStart, sundayTrunk.serviceEnd]).toEqual(['06:30', '22:00'])
     expect([sundayAirport.serviceStart, sundayAirport.serviceEnd]).toEqual(['06:17', '22:00'])
     expect(weekdayTrunk.routeSegment).toBe('DAKAR_DIAMNIADIO')
+    expect(weekdayEvening.routeSegment).toBe('DAKAR_DIAMNIADIO')
     expect(weekdayAirport.routeSegment).toBe('DIAMNIADIO_AIBD')
     expect(sundayTrunk.routeSegment).toBe('DAKAR_DIAMNIADIO')
     expect(sundayAirport.routeSegment).toBe('DIAMNIADIO_AIBD')
@@ -56,15 +58,15 @@ describe('références officielles de fréquence', () => {
     expect(weekdayTrunk.status).toBe('SCHEDULED')
     expect(weekdayTrunk.source).toMatchObject({
       authority: 'TER_DAKAR',
-      sourceUrl: 'https://aps.sn/train-express-regional-la-phase-diamniadio-aibd-inauguree-un-investissement-de-plus-de-300-milliards-fcfa/',
-      publishedAt: '2026-09-28',
-      verifiedAt: '2026-11-20',
+      sourceUrl: 'https://www.terdakar.sn/news/choisissez-le-ter-pour-vos-deplacements-entre-dakar-et-aibd/',
+      publishedAt: '2022-05-19',
+      verifiedAt: '2026-12-15',
       verificationStatus: 'VERIFIED_OFFICIAL',
     })
     expect(NETWORK_REFERENCE_DATA.ter).toMatchObject({
       coverage: 'Dakar ↔ AIBD via Diamniadio',
       stationCount: 14,
-      frequencyLabel: '8 min Dakar–Diamniadio · 24 min Diamniadio–AIBD',
+      frequencyLabel: '10 min Dakar–Diamniadio (05:30–21:00) · 20 min en soirée · 20 min dimanches et jours fériés · 24 min Diamniadio–AIBD en semaine',
     })
   })
 
@@ -116,10 +118,10 @@ describe('références officielles de fréquence', () => {
   it('uses only source URLs already recorded in the repository', () => {
     expect(FREQUENCY_SOURCES.brt.sourceUrl).toBe('https://www.sunubrt.sn/brt-1-omnibus/')
     expect(FREQUENCY_SOURCES.brt).toMatchObject({ verifiedAt: '2026-12-13', verificationStatus: 'VERIFIED_OFFICIAL' })
-    expect(FREQUENCY_SOURCES.ter.sourceUrl).toBe('https://www.senersa.sn')
+    expect(FREQUENCY_SOURCES.ter.sourceUrl).toBe('https://www.terdakar.sn/news/choisissez-le-ter-pour-vos-deplacements-entre-dakar-et-aibd/')
     expect(FREQUENCY_SOURCES.terPhase2.sourceUrl).toContain('aps.sn/train-express-regional')
     expect(FREQUENCY_SOURCES.cetud.sourceUrl).toBe('https://cetud.sn')
-    for (const source of [FREQUENCY_SOURCES.ter, FREQUENCY_SOURCES.cetud]) {
+    for (const source of [FREQUENCY_SOURCES.cetud]) {
       expect(source.sourceUrl).toMatch(/^https:\/\//)
       expect(source.verifiedAt).toBeNull()
       expect(source.verificationStatus).toBe('UNVERIFIED_IN_REPOSITORY')
@@ -142,7 +144,7 @@ describe('références officielles de fréquence', () => {
         validUntil: '2026-12-02T00:00:00Z',
       },
     }
-    expect(permanent.headwayMinutes).toBe(8)
+    expect(permanent.headwayMinutes).toBe(10)
     expect(exceptional.headwayMinutes).toBe(5)
     expect(exceptional.serviceVariant?.type).toBe('EXCEPTIONAL')
     // Aucun renfort (dont 3 min sur le BRT) n'est affirmé sans source vérifiée.
