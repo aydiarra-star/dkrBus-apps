@@ -1577,7 +1577,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
 
   it('décline les créneaux TER station par station et sens par sens', async () => {
     vi.useFakeTimers()
-    // Jeudi 8 octobre 2026, 12:00 UTC : grille TER de 10 min en service.
+    // Jeudi 8 octobre 2026, 12:00 UTC : grille TER de 8 min en service.
     vi.setSystemTime(new Date('2026-10-08T12:00:00.000Z'))
     stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
     const { container } = render(<App />)
@@ -1610,7 +1610,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     const colobaneOut = outRows.find((row) => row.textContent!.includes('Colobane'))!
     const colobaneIn = inRows.find((row) => row.textContent!.includes('Colobane'))!
     expect(colobaneOut.querySelectorAll('.station-board-passage:not(.is-undeclared)')).toHaveLength(1)
-    expect(colobaneOut.textContent).toMatch(/3 min/)
+    expect(colobaneOut.textContent).toMatch(/5 min/)
     expect(colobaneIn.textContent).toMatch(/1 min/)
 
     // Au terminus d'arrivée de chaque sens, aucun départ : c'est dit, pas inventé.
