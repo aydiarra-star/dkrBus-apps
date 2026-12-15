@@ -3007,7 +3007,7 @@ function RoutePanel({
             </button>
           </form>
 
-          {(editionNotice || journeyPlan || routeAttempted) ? (
+          {(journeyPlan || routeAttempted) ? (
             <section className="route-results" aria-label="Résultats de la recherche d’itinéraire" data-testid="route-results">
               {editionNotice && <p className="verified-hint" role="status">{editionNotice}</p>}
               {journeyPlan && <VerifiedJourneys result={journeyPlan} shownPortion={shownPortion} onShowPortion={onShowPortion} selectedId={selectedId} onSelect={onSelectTrip} onChooseSection={onChooseSection} preferences={preferences} />}
@@ -3035,9 +3035,12 @@ function RoutePanel({
               ) : null}
             </section>
           ) : (
-            <div className="route-truth-card"><div className="route-truth-icon"><ShieldCheck size={17} /></div>
-              <div><strong>Choisissez un départ et une arrivée.</strong></div>
-            </div>
+            <>
+              {editionNotice && <p className="verified-hint" role="status">{editionNotice}</p>}
+              <div className="route-truth-card"><div className="route-truth-icon"><ShieldCheck size={17} /></div>
+                <div><strong>Choisissez un départ et une arrivée.</strong></div>
+              </div>
+            </>
           )}
         </>
       )}
