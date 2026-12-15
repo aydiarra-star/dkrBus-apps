@@ -52,7 +52,7 @@ export interface StopSection {
   changes: number
 }
 export interface ConnectionReport {
-  /** Furthest geographic search radius actually reached; not a walking budget. */
+  /** OD-adaptive geographic search envelope; never a walking budget. */
   radiusM: number
   candidateLimit: number
   searchLimited: boolean
@@ -91,7 +91,6 @@ function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', s
   let searchRadiusM = Math.max(0, walkBudgetM)
   let eligibleCount = candidates.findIndex(candidate => candidate.gapM > searchRadiusM)
   if (eligibleCount < 0) eligibleCount = candidates.length
-  const farthestGapM = candidates.at(-1)?.gapM ?? searchRadiusM
   while (eligibleCount < MAX_SECTION_POINTS_PER_SIDE && eligibleCount < candidates.length && searchRadiusM < ceilingM) {
     searchRadiusM = Math.min(ceilingM, Math.max(searchRadiusM + 1, searchRadiusM * 2))
     eligibleCount = candidates.findIndex(candidate => candidate.gapM > searchRadiusM)
