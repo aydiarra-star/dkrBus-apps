@@ -259,8 +259,8 @@ describe('projection terminus → station intermédiaire', () => {
   })
 
   it('projette un départ TER au-delà de 21:00 sans changer de cadence', () => {
-    // TER : 05:35–22:00 à 10 min. Le départ de grille 20:50 atteint une gare
-    // à 12 min de parcours à 21:07 : la fenêtre de service s’apprécie au
+    // TER : 05:30–22:00 à 10 min. Le départ de grille 20:50 atteint une gare
+    // à 12 min de parcours à 21:02 : la fenêtre de service s’apprécie au
     // terminus, donc ce passage reste porté par un départ en service.
     const now = at('2026-10-05T21:00:00Z')
     const projected = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), now, 12)!
