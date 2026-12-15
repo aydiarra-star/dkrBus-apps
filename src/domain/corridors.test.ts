@@ -240,9 +240,9 @@ describe('source unique des fréquences', () => {
     expect(brt.headwayMin).toBe(10)
     expect(brt.frequencyStatus).toBe('UNKNOWN')
     expect(brt.officialFrequencies).toEqual([])
-    expect(ter.headwayMin).toBe(24)
+    expect(ter.headwayMin).toBe(30)
     // Le moteur sans contexte temporel conserve un repli estimatif prudent.
     expect(OFFICIAL_REFERENCE_FREQUENCIES.brt.map((f) => f.headwayMinutes)).toEqual([6, 10, 7])
-    expect(OFFICIAL_REFERENCE_FREQUENCIES.ter.map((f) => f.headwayMinutes)).toEqual([8, 24, 20, 24])
+    expect(OFFICIAL_REFERENCE_FREQUENCIES.ter.map((f) => f.headwayMinutes)).toEqual([8, 24, 20, 30])
   })
 })
