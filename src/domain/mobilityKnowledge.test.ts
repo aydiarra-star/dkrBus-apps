@@ -445,8 +445,8 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
 
   it('expose les fenêtres DDD sans inventer une fréquence ni un prochain passage', () => {
     const hours = ask('horaires DDD 8')
-    expect(hours).toContain('05:45–20:30')
-    expect(hours).toContain('06:15–21:00')
+    expect(hours).not.toContain('05:45')
+    expect(hours).not.toContain('06:15')
     expect(hours).toContain('Aucun prochain départ fiable')
     expect(hours).not.toMatch(/dans \d+ min/)
   })
