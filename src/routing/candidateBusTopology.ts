@@ -7,6 +7,17 @@ export type CandidateEndpoint =
 
 export type CandidateTransferKind = 'same-stop-identity' | 'same-name-unverified' | 'documented-transfer'
 
+export interface CandidateBusServicePattern {
+  patternType: string
+  periodLabel: string | null
+  serviceStart: string | null
+  serviceEnd: string | null
+  headwayMinMinutes: number | null
+  headwayMaxMinutes: number | null
+  expectedWaitMinutes: number | null
+  status: 'candidate' | 'verified'
+}
+
 export interface CandidateBusRide {
   kind: 'ride'
   networkCode: string
@@ -22,6 +33,8 @@ export interface CandidateBusRide {
   /** A known adjacent pair in one uninterrupted documentary segment. */
   sequenceStatus: 'documented-contiguous'
   sourceStatus: 'candidate' | 'verified'
+  /** Explicit service evidence attached to this direction; never inferred from another line or direction. */
+  servicePatterns: CandidateBusServicePattern[]
 }
 
 export interface CandidateBusTransfer {
@@ -102,6 +115,28 @@ function endpointIds(graph: RemoteMobilityGraph, endpoint: CandidateEndpoint): s
   ).map(stop => stop.id)
 }
 
+function servicePatternsForDirection(graph: RemoteMobilityGraph, directionId: string): CandidateBusServicePattern[] {
+  return graph.service_patterns
+    .filter(pattern => pattern.direction_id === directionId && (pattern.status === 'candidate' || pattern.status === 'verified'))
+    .map(pattern => ({
+      patternType: pattern.pattern_type,
+      periodLabel: pattern.period_label ?? null,
+      serviceStart: pattern.service_start ?? null,
+      serviceEnd: pattern.service_end ?? null,
+      headwayMinMinutes: Number.isFinite(pattern.headway_min_minutes) && (pattern.headway_min_minutes ?? 0) > 0
+        ? pattern.headway_min_minutes! : Number.isFinite(pattern.headway_minutes) && (pattern.headway_minutes ?? 0) > 0
+          ? pattern.headway_minutes! : null,
+      headwayMaxMinutes: Number.isFinite(pattern.headway_max_minutes) && (pattern.headway_max_minutes ?? 0) > 0
+        ? pattern.headway_max_minutes! : Number.isFinite(pattern.headway_minutes) && (pattern.headway_minutes ?? 0) > 0
+          ? pattern.headway_minutes! : null,
+      expectedWaitMinutes: Number.isFinite(pattern.expected_wait_minutes) && (pattern.expected_wait_minutes ?? -1) >= 0
+        ? pattern.expected_wait_minutes! : null,
+      status: pattern.status as 'candidate' | 'verified',
+    }))
+    .filter(pattern => pattern.headwayMinMinutes !== null || pattern.expectedWaitMinutes !== null || pattern.serviceStart !== null || pattern.serviceEnd !== null)
+    .sort((a, b) => Number(a.status !== 'verified') - Number(b.status !== 'verified'))
+}
+
 function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySet<string>): Edge[] {
   const edges: Edge[] = []
   const networkById = new Map(graph.networks.map(n => [n.id, n.code]))
@@ -141,6 +176,7 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
               toStopName,
               sequenceStatus: 'documented-contiguous',
               sourceStatus: entry.direction.status as 'candidate' | 'verified',
+              servicePatterns: servicePatternsForDirection(graph, entry.direction.id),
             },
           })
         }
