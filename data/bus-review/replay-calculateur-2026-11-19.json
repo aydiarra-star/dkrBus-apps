@@ -584,7 +584,7 @@
       "withChange": 0,
       "directExample": {
         "from": "ref:ddd-1-medina-retour-4666430956",
-        "to": "ddd-1-medina-retour-4666430957",
+        "to": "ref:ddd-1-medina-retour-4666430957",
         "start": 1795114800,
         "end": 1795115204,
         "legs": [
