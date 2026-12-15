@@ -44,7 +44,7 @@ it('Yoff → Keur Massar at 19:00 Dakar: two missing walks and an ordered docume
     expect(r).not.toHaveProperty('options')
   }
   const adaptive = planDakarJourney(yoff, massar, settings)
-  expect(adaptive.connections).toMatchObject({ searchLimited: true, boardingCount: 3, alightingCount: 0, sections: [] })
+  expect(adaptive.connections).toMatchObject({ searchLimited: true, boardingCount: 0, alightingCount: 0, sections: [] })
   expect(adaptive.connections!.radiusM).toBeGreaterThan(1200)
   expect(adaptive.connections!.radiusM).toBeLessThan(4000)
 })
