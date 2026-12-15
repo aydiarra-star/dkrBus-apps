@@ -36,6 +36,7 @@ it('shows destination-side section alternatives without replacing the verified d
   expect(container.textContent).toContain('pas des marches validées')
   expect(container.querySelector('.verified-trip.is-selected')).not.toBeNull()
   expect(container.textContent).toContain('DDD Direct')
+  expect(container.textContent).toContain('Les heures affichées sont calculées à partir des fréquences publiées')
 })
 
 it('follows the selected runs, the directed walk and the second boarding without rolling over a missed vehicle', () => {
