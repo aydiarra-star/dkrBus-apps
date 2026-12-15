@@ -328,7 +328,18 @@ export function AssistantChat({ context, onOpenJourney }: { context: AssistantCo
       return
     }
     const lang = message.lang ?? 'fr'
-    const started = speak({ text: stripPublicSourceTail(message.text), lang, onEnd: () => setSpeakingId(null) })
+    const started = speak({
+      text: stripPublicSourceTail(message.text),
+      lang,
+      // A late event from a canceled utterance must not clear a newer message's playback state.
+      onEnd: () => setSpeakingId((current) => current === message.id ? null : current),
+      onError: (error) => {
+        setSpeakingId((current) => current === message.id ? null : current)
+        if (error !== 'canceled' && error !== 'interrupted') {
+          setNotice('La lecture audio a échoué. Le texte reste affiché.')
+        }
+      },
+    })
     if (!started) {
       setNotice(lang === 'wo'
         ? 'La lecture audio en wolof n’est pas disponible : aucune voix wolof dans ce navigateur. Le texte reste affiché.'

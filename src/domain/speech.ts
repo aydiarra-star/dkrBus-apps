@@ -138,6 +138,7 @@ export interface SpeakRequest {
   text: string
   lang: 'fr' | 'wo'
   onEnd?: () => void
+  onError?: (error?: string) => void
 }
 
 /**
@@ -156,6 +157,7 @@ export function speak(request: SpeakRequest): boolean {
     const voice = voicesFor(request.lang)[0]
     if (voice) utterance.voice = voice
     if (request.onEnd) utterance.onend = () => request.onEnd?.()
+    if (request.onError) utterance.onerror = (event) => request.onError?.(event.error)
     window.speechSynthesis.speak(utterance)
     return true
   } catch {
