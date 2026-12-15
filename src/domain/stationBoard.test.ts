@@ -50,7 +50,7 @@ describe('tableau des créneaux par station et par sens', () => {
     // Le créneau aller est projeté depuis Dakar : il suit la grille déclarée.
     expect(colobane.outbound!.headwayMinutes).toBe(8)
     expect(colobane.outbound!.clockLabel).toMatch(/^\d{2}:\d{2}$/)
-    expect(colobane.inbound!.headwayMinutes).toBe(10)
+    expect(colobane.inbound!.headwayMinutes).toBe(8)
   })
 
   it('projette le créneau aller avec le temps de parcours depuis le terminus', () => {
@@ -59,7 +59,7 @@ describe('tableau des créneaux par station et par sens', () => {
     // À 12:00 pile, la grille TER (8 min depuis 05:30) place le prochain
     // départ de Dakar à 12:02.
     const dakar = board.rows[0]
-    expect(dakar.outbound!.clockLabel).toBe('12:10')
+    expect(dakar.outbound!.clockLabel).toBe('12:02')
     // Dalifort (4e gare) est atteinte entre 10 et 11 min après Dakar : à 12:00, le
     // départ de grille 11:54 y passe encore, projeté vers 12:04:30. Chaque
     // station affiche bien le prochain passage *chez elle*.
@@ -69,7 +69,7 @@ describe('tableau des créneaux par station et par sens', () => {
     expect(dalifort.outbound!.clockLabel).toBe('12:04')
     expect(dalifort.outbound!.minutes).toBe(5)
     // Le créneau aller est bien porté par la grille déclarée du terminus.
-    expect(dalifort.outbound!.headwayMinutes).toBe(10)
+    expect(dalifort.outbound!.headwayMinutes).toBe(8)
   })
 
   it('applique la cadence propre à chaque segment TER, dans les deux sens', () => {
@@ -77,10 +77,10 @@ describe('tableau des créneaux par station et par sens', () => {
     const colobane = board.rows.find((row) => row.stop.id === 'ter-colobane')!
     const diamniadio = board.rows.find((row) => row.stop.id === 'ter-diamniadio')!
     const aibd = board.rows.find((row) => row.stop.id === 'ter-aibd')!
-    expect(colobane.outbound!.headwayMinutes).toBe(10)
-    expect(colobane.inbound!.headwayMinutes).toBe(10)
-    expect(diamniadio.outbound!.headwayMinutes).toBe(10)
-    expect(diamniadio.inbound!.headwayMinutes).toBe(10)
+    expect(colobane.outbound!.headwayMinutes).toBe(8)
+    expect(colobane.inbound!.headwayMinutes).toBe(8)
+    expect(diamniadio.outbound!.headwayMinutes).toBe(8)
+    expect(diamniadio.inbound!.headwayMinutes).toBe(8)
     expect(diamniadio.outboundAirport!.headwayMinutes).toBe(24)
     expect(diamniadio.inboundAirport!.headwayMinutes).toBe(24)
     // La grille de l'extension est ancrée à Diamniadio, indépendamment
@@ -111,7 +111,7 @@ describe('tableau des créneaux par station et par sens', () => {
     )!
     const diamniadio = board.rows.find((row) => row.stop.id === 'ter-diamniadio')!
     const aibd = board.rows.find((row) => row.stop.id === 'ter-aibd')!
-    expect(diamniadio.outbound!.headwayMinutes).toBe(10)
+    expect(diamniadio.outbound!.headwayMinutes).toBe(8)
     expect(diamniadio.outboundAirport!.headwayMinutes).toBe(24)
     expect(diamniadio.outboundAirport!.nextDepartureAt).toBe(
       nextReferencePassage(
@@ -135,7 +135,7 @@ describe('tableau des créneaux par station et par sens', () => {
     const board = buildStationBoard(boardLinesForNetwork('ter')[0], now)!
     const diamniadio = board.rows.find((row) => row.stop.id === 'ter-diamniadio')!
     const pnr = board.rows.find((row) => row.stop.id === 'ter-pnr')!
-    expect(diamniadio.inbound!.headwayMinutes).toBe(10)
+    expect(diamniadio.inbound!.headwayMinutes).toBe(8)
     expect(diamniadio.inbound!.nextDepartureAt).toBe(
       nextReferencePassage(
         OFFICIAL_REFERENCE_FREQUENCIES.ter.filter((frequency) => frequency.routeSegment === 'DAKAR_DIAMNIADIO'),
@@ -143,7 +143,7 @@ describe('tableau des créneaux par station et par sens', () => {
         0,
       )!.nextDepartureAt,
     )
-    expect(pnr.inbound!.headwayMinutes).toBe(10)
+    expect(pnr.inbound!.headwayMinutes).toBe(8)
     expect(pnr.inbound!.nextDepartureAt).toBe(
       nextReferencePassage(
         OFFICIAL_REFERENCE_FREQUENCIES.ter.filter((frequency) => frequency.routeSegment === 'DAKAR_DIAMNIADIO'),
@@ -162,9 +162,9 @@ describe('tableau des créneaux par station et par sens', () => {
     const bargny = board.rows.find((row) => row.stop.id === 'ter-bargny')!
     // Deux trains différents peuvent légitimement passer à la même minute :
     // le train attendu à PNR n'est pas nécessairement celui attendu à Bargny.
-    expect(pnr.outbound!.nextDepartureAt).toBe('2026-10-08T13:52:00.000Z')
-    expect(rufisque.outbound!.nextDepartureAt).toBe('2026-10-08T13:44:30.000Z')
-    expect(bargny.outbound!.nextDepartureAt).toBe('2026-10-08T13:50:00.000Z')
+    expect(pnr.outbound!.nextDepartureAt).toBe('2026-10-08T13:46:00.000Z')
+    expect(rufisque.outbound!.nextDepartureAt).toBe('2026-10-08T13:48:30.000Z')
+    expect(bargny.outbound!.nextDepartureAt).toBe('2026-10-08T13:46:00.000Z')
   })
 
   it('couvre les 14 gares TER dans les deux sens avec des offsets strictement cohérents', () => {
@@ -188,8 +188,8 @@ describe('tableau des créneaux par station et par sens', () => {
 
     // Tronc commun : 8 min dans les deux sens jusqu'à Diamniadio.
     for (const row of board.rows.slice(1, 12)) {
-      expect(row.outbound?.headwayMinutes).toBe(10)
-      expect(row.inbound?.headwayMinutes).toBe(10)
+      expect(row.outbound?.headwayMinutes).toBe(8)
+      expect(row.inbound?.headwayMinutes).toBe(8)
     }
 
     // L'extension aéroport reste séparée : 24 min à Diamniadio et au-delà.
@@ -209,7 +209,7 @@ describe('tableau des créneaux par station et par sens', () => {
     )!
     const diamniadio = board.rows.find((row) => row.stop.id === 'ter-diamniadio')!
 
-    expect(diamniadio.inbound?.headwayMinutes).toBe(10)
+    expect(diamniadio.inbound?.headwayMinutes).toBe(8)
     expect(diamniadio.inboundAirport?.headwayMinutes).toBe(24)
     expect(diamniadio.inboundAirport).not.toBeNull()
     // À 14:29 à Dakar, la mission partie d'AIBD à 14:23 atteint
