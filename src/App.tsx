@@ -2518,7 +2518,16 @@ function ExploreMobilityCountdowns({
                   {referenceNetwork
                     ? id === 'brt'
                       ? <p className="network-summary-loading" role="status">BRT B1 : 21 stations annoncées entre la Préfecture de Guédiawaye et Papa Gueye Fall, avec un service quotidien de 06:00 à 21:00. Fréquences publiées : 6 min du lundi au samedi ; 10 min de 06:00 à 11:00 puis 7 min de 11:00 à 21:00 le dimanche et les jours fériés. Un schéma réseau 2025 et le référentiel cartographique du projet présentent 23 points d’infrastructure sur B1 : cet écart n’est pas résolu. La liste active et les deux sens ne sont pas raccordés avec assez de certitude pour publier des passages par station.</p>
-                      : <ReferenceStationBoard network="ter" now={now} onSelectStop={onFocusNearbyStop} />
+                      : <>
+                        <ul className="network-reference-periods" aria-label="Fréquences TER publiées">
+                          {network.officialFrequencies.map((frequency, index) => (
+                            <li key={`${frequency.routeSegment ?? 'ter'}-${frequency.days.join('-')}-${index}`}>
+                              <strong>{frequency.scope}</strong> : {frequency.label} ({frequency.days.includes('SUN') ? 'dimanches et jours fériés' : 'lundi au samedi'})
+                            </li>
+                          ))}
+                        </ul>
+                        <ReferenceStationBoard network="ter" now={now} onSelectStop={onFocusNearbyStop} />
+                      </>
                     : <Suspense fallback={<p className="network-summary-loading" role="status">Chargement des horaires…</p>}><BusLineScheduleBoard now={now} network={id} published={busEdition} /></Suspense>}
                   {id === 'ter' && <PassBiCountdownBoard network="TER" now={now} />}
                 </div>
