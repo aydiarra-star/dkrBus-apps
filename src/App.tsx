@@ -2468,9 +2468,9 @@ function ExploreMobilityCountdowns({
         {MOBILITY_IDS.map((id) => {
           const network = NETWORK_REFERENCE_DATA[id]
           const referenceNetwork = id === 'ter' || id === 'brt'
-          // Une cadence BRT publiée n'est pas une heure de départ : sans horaire
-          // individuel validé, ne pas fabriquer un compte à rebours depuis le headway.
-          const passage = id === 'ter' ? nextReferencePassage(network.officialFrequencies, now) : null
+          // TER et BRT utilisent leur grille officielle pour afficher un créneau
+          // théorique en minutes, sans le présenter comme du temps réel.
+          const passage = referenceNetwork ? nextReferencePassage(network.officialFrequencies, now) : null
           const isSelected = selectedNetwork === id
           // The dot describes the network's declared window in Dakar, not a departure at a stop.
           const { start, end } = id === 'brt'
@@ -2505,13 +2505,9 @@ function ExploreMobilityCountdowns({
                   ? <span className="network-summary-passage is-unknown" role="status"><strong>Horaires à confirmer</strong></span>
                   : status === 'FINISHED'
                     ? <span className="network-summary-passage is-finished" role="status"><strong>Fin de service</strong></span>
-                    : id === 'brt'
-                      ? <span className="network-summary-passage" role="status"><strong>Fréquence publiée</strong></span>
-                      : id === 'ter'
-                        ? passage
-                          ? <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
-                          : <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
-                        : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
+                    : referenceNetwork
+                      ? <ReferencePassage passage={passage} now={now} summaryStatus={serviceState!.status} />
+                      : <PassBiNetworkCountdown network={id === 'ddd' ? 'DDD' : 'AFTU'} now={now} />}
               </button>
               {isSelected && status !== 'FINISHED' && (
                 <div className="network-summary-detail">
