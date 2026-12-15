@@ -116,7 +116,7 @@ export const FREQUENCY_SOURCES: Readonly<Record<'brt' | 'ter' | 'terPhase2' | 'c
     authority: 'TER_DAKAR',
     sourceUrl: 'https://aps.sn/train-express-regional-la-phase-diamniadio-aibd-inauguree-un-investissement-de-plus-de-300-milliards-fcfa/',
     publishedAt: '2026-09-28',
-    verifiedAt: '2026-11-20',
+    verifiedAt: '2026-12-15',
     verificationStatus: 'VERIFIED_OFFICIAL',
   },
   cetud: {
@@ -215,7 +215,7 @@ export const OFFICIAL_REFERENCE_FREQUENCIES: Readonly<Record<'brt' | 'ter', read
       operator: 'TER / SETER',
       scope: 'Diamniadio ↔ AIBD · un train sur trois',
       label: 'Toutes les 24 minutes',
-      validityPeriod: NO_CALENDAR_VALIDITY,
+      validityPeriod: { validFrom: '2026-09-28', validUntil: null },
     },
     {
       status: 'SCHEDULED',
