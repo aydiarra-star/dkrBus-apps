@@ -163,7 +163,6 @@ export function CandidateBusPlannerPanel({
                 <ol>
                   {displayLegs(journey.legs).map((displayLeg, legIndex) => displayLeg.kind === 'ride' ? (() => {
                     const first = displayLeg.rides[0]
-                    const last = displayLeg.rides[displayLeg.rides.length - 1]
                     const stopNames = [first.fromStopName, ...displayLeg.rides.map(ride => ride.toStopName)]
                     return (
                       <li key={first.directionRecordId + first.fromStopId}>
