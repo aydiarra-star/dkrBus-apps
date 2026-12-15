@@ -53,6 +53,32 @@ export function walkingTree(net: Network, origin: string, budgetM: number, stepF
   return { distances, pathTo }
 }
 
+/** Reverse Dijkstra for directed egress checks: find every candidate origin
+ * that can reach one selected entrance. This avoids one full walk search per
+ * nearby alighting candidate while preserving edge direction and role rules. */
+export function walkingTreeTo(net: Network, target: string, budgetM: number, stepFreeOnly: boolean, role: Walk['role']) {
+  const incoming = new Map<string, Array<{ from: string; edge: Footway }>>()
+  for (const [from, edges] of net.walking) for (const edge of edges) {
+    if ((edge.onlyFor && edge.onlyFor !== role) || (stepFreeOnly && edge.stepFree !== 'yes')) continue
+    const list = incoming.get(edge.to) ?? []
+    list.push({ from, edge })
+    incoming.set(edge.to, list)
+  }
+  const distances = new Map<string, number>([[target, 0]])
+  const queue = new Queue()
+  queue.push({ id: target, meters: 0 })
+  for (let item = queue.pop(); item; item = queue.pop()) {
+    if (item.meters !== distances.get(item.id)) continue
+    for (const { from, edge } of incoming.get(item.id) ?? []) {
+      const meters = item.meters + edge.meters
+      if (meters > budgetM || meters >= (distances.get(from) ?? Infinity)) continue
+      distances.set(from, meters)
+      queue.push({ id: from, meters })
+    }
+  }
+  return distances
+}
+
 /** Transfer only. A shorter crossing may take longer at a signal. Retain
  * nondominated (metres, measured seconds) paths within the walking budget;
  * do not let an unmeasured shortcut hide a measured route. Both costs are
