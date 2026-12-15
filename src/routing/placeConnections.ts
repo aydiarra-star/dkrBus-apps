@@ -74,14 +74,14 @@ function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', s
     }
   }
   const nearby = Array.from(possible, place => ({ place, gapM: haversineMeters(location, place) })).filter(c => c.gapM <= radiusM)
-  // A surveyed entrance may lack the directed link for this side. Keep a
-  // reachable entrance; merely having a vertex does not certify either walk.
+  // Keep the explicitly selected entrance/path as the door-to-door anchor,
+  // but also retain nearby service calls as separate *section-only* candidates.
+  // Their straight-line gaps are never converted into walking legs or proof.
   if (selected) {
     const walk = (id: string) => walkingTree(net, id, radiusM, settings.stepFreeOnly ?? false, side === 'board' ? 'access' : 'egress').distances
-    if (side === 'board') {
-      const reachable = walk(selected.id)
-      if (nearby.some(c => reachable.has(c.place.id))) return keep
-    } else if (nearby.some(c => walk(c.place.id).has(selected.id))) return keep
+    if (side === 'board') walk(selected.id)
+    else for (const candidate of nearby) walk(candidate.place.id)
+    return [...keep, ...nearby.filter(candidate => candidate.place.id !== selected.id)]
   }
   return nearby
 }
@@ -94,7 +94,9 @@ export function compareStopSections(net: Network, from: DakarEndpoint, to: Dakar
   const radiusM = settings.maxWalkPerLegM ?? MAX_ACCESS_M
   const starts = choices(net, from, 'board', settings, radiusM)
   const ends = choices(net, to, 'alight', settings, radiusM)
-  if (starts[0]?.gapM === null && ends[0]?.gapM === null) return { radiusM, boardingCount: null, alightingCount: null, sections: [] }
+  if (starts.length === 1 && ends.length === 1 && starts[0]?.gapM === null && ends[0]?.gapM === null) {
+    return { radiusM, boardingCount: null, alightingCount: null, sections: [] }
+  }
   const sections: StopSection[] = []
   const endById = new Map(ends.map(b => [b.place.id, b]))
   const targets = new Set(endById.keys())
@@ -111,7 +113,7 @@ export function compareStopSections(net: Network, from: DakarEndpoint, to: Dakar
     alightingCount: ends[0]?.gapM === null ? null : ends.length, sections: sections.slice(0, 3) }
 }
 
-export type PlaceJourneyOutcome = Extract<Outcome, { ok: true }> | (Extract<Outcome, { ok: false }> & { connections?: ConnectionReport })
+export type PlaceJourneyOutcome = (Extract<Outcome, { ok: true }> & { connections?: ConnectionReport }) | (Extract<Outcome, { ok: false }> & { connections?: ConnectionReport })
 
 /** Whole-journey search takes precedence, including all verified paths from a
  * named entrance. Stop-section comparisons can only enrich a refusal. */
@@ -124,7 +126,15 @@ export function planPlaceJourney(net: Network, from: DakarEndpoint, to: DakarEnd
   const origin = selectedVertex(net, from), destination = selectedVertex(net, to)
   const result = search(net, { ...settings, origin: origin?.id ?? '', destination: destination?.id ?? '' })
   const isWalkPoint = (p?: Place) => p?.kind === 'entrance' || p?.kind === 'path'
-  if (result.ok || !(result.code === 'UNVERIFIED_ACCESS' || (result.code === 'NO_PATH' && (isWalkPoint(origin) || isWalkPoint(destination))))) return result
+  if (result.ok) {
+    // A successful door-to-door route must not hide distinct stop-to-stop
+    // options closer to the destination. These remain separate from the
+    // verified journey and carry no inferred access/egress walk.
+    const connections = compareStopSections(net, from, to, settings)
+    const destinationAlternatives = connections.sections.filter(section => section.toGapM !== null)
+    return destinationAlternatives.length ? { ...result, connections: { ...connections, sections: destinationAlternatives } } : result
+  }
+  if (!(result.code === 'UNVERIFIED_ACCESS' || (result.code === 'NO_PATH' && (isWalkPoint(origin) || isWalkPoint(destination))))) return result
   const connections = compareStopSections(net, from, to, settings)
   if (connections.boardingCount === null && connections.alightingCount === null) return result
   const name = (p: DakarEndpoint) => p.label || `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`
