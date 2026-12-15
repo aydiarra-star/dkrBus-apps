@@ -69,6 +69,10 @@ describe('planCandidateBusJourneys', () => {
         service_start: '06:00', service_end: '22:00', headway_minutes: 15, status: 'verified',
       },
       {
+        id: 'upper-bound-only', direction_id: 'direction-0', pattern_type: 'estimated_frequency',
+        headway_max_minutes: 12, status: 'candidate',
+      },
+      {
         id: 'invalid-frequency', direction_id: 'direction-0', pattern_type: 'estimated_frequency',
         headway_min_minutes: -2, headway_max_minutes: 0, expected_wait_minutes: -1, status: 'candidate',
       },
@@ -90,6 +94,19 @@ describe('planCandidateBusJourneys', () => {
         headwayMinMinutes: 7,
         headwayMaxMinutes: 10,
         expectedWaitMinutes: 4,
+        status: 'candidate',
+      }, {
+        patternType: 'estimated_frequency',
+        periodLabel: null,
+        serviceStart: null,
+        serviceStartEarliest: null,
+        serviceStartLatest: null,
+        serviceEnd: null,
+        serviceEndEarliest: null,
+        serviceEndLatest: null,
+        headwayMinMinutes: null,
+        headwayMaxMinutes: 12,
+        expectedWaitMinutes: null,
         status: 'candidate',
       }])
     }
