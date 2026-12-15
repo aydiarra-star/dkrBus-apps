@@ -331,9 +331,10 @@ export function AssistantChat({ context, onOpenJourney }: { context: AssistantCo
     const started = speak({
       text: stripPublicSourceTail(message.text),
       lang,
-      onEnd: () => setSpeakingId(null),
+      // A late event from a canceled utterance must not clear a newer message's playback state.
+      onEnd: () => setSpeakingId((current) => current === message.id ? null : current),
       onError: (error) => {
-        setSpeakingId(null)
+        setSpeakingId((current) => current === message.id ? null : current)
         if (error !== 'canceled' && error !== 'interrupted') {
           setNotice('La lecture audio a échoué. Le texte reste affiché.')
         }
