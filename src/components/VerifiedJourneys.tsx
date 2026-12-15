@@ -115,7 +115,7 @@ function DestinationAlternatives({ report, preferences, onChoose }: {
   const distance = (m: number) => formatDistance(m, preferences.units.distance)
   return <div className="connection-details" aria-label="Autres possibilités près de la destination">
     <h4>Autres tronçons possibles près de votre destination</h4>
-    <p>Le trajet principal ci-dessus reste calculé sur les cheminements vérifiés. La recherche des dessertes est élargie progressivement jusqu’à {distance(report.radiusM)} à vol d’oiseau. {report.searchLimited ? \`Au plus \${report.candidateLimit} arrêts candidats par côté sont examinés.\` : 'Tous les arrêts candidats disponibles dans le graphe ont été examinés.'} Ces alternatives sont des trajets entre arrêts : les écarts indiqués ne sont pas des marches validées. Aucun accès ou dernier kilomètre n’est ajouté automatiquement.</p>
+    <p>Le trajet principal ci-dessus reste calculé sur les cheminements vérifiés. La recherche des dessertes est élargie progressivement jusqu’à {distance(report.radiusM)} à vol d’oiseau. {report.searchLimited ? `Au plus ${report.candidateLimit} arrêts candidats par côté sont examinés.` : 'Tous les arrêts candidats disponibles dans le graphe ont été examinés.'} Ces alternatives sont des trajets entre arrêts : les écarts indiqués ne sont pas des marches validées. Aucun accès ou dernier kilomètre n’est ajouté automatiquement.</p>
     <ul>{report.sections.map(s => <li key={JSON.stringify([s.from.id, s.to.id])}>
       <strong>{s.from.name} → {s.to.name}</strong><br />
       {s.lines.join(' → ')} · montée vers {dakarClock(s.boardAt)}, arrivée vers {dakarClock(s.arriveAt)} · {transferLabel(s.changes)}.<br />
