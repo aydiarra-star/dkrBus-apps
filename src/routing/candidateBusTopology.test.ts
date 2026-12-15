@@ -280,6 +280,32 @@ describe('planCandidateBusJourneys', () => {
     expect(transfers.every(leg => leg.status === 'candidate' && leg.walkingMeters === null && leg.walkingSeconds === null)).toBe(true)
   })
 
+  it('finds TER to Keur Mbaye Fall then AFTU 55 to Croisement Keur Massar without inventing the final link', () => {
+    const graph = graphFor([
+      { code: 'TER', network: 'ter', direction: 'Dakar → Diamniadio', stops: [
+        { id: 'dakar', rank: 1, name: 'Dakar' }, { id: 'keur-mbaye-fall', rank: 2, name: 'Keur Mbaye Fall' },
+      ] },
+      { code: '55', network: 'aftu', direction: 'outbound_candidate', stops: [
+        { id: 'keur-mbaye-fall', rank: 1, name: 'Keur Mbaye Fall' }, { id: 'croisement-keur-massar', rank: 2, name: 'Croisement Keur Massar' },
+      ] },
+      { code: '59', network: 'aftu', direction: 'outbound_candidate', stops: [
+        { id: 'boune', rank: 1, name: 'Boune' }, { id: 'keur-massar', rank: 2, name: 'Keur Massar' },
+      ] },
+    ])
+    const toCroisement = planCandidateBusJourneys(graph, { stopId: 'dakar' }, { stopId: 'croisement-keur-massar' }, {
+      networkCodes: ['ter', 'aftu'], maxChanges: 1,
+    })
+    expect(toCroisement.status).toBe('candidate')
+    expect(toCroisement.journeys[0].legs.filter(leg => leg.kind === 'ride').map(leg => leg.networkCode)).toEqual(['ter', 'aftu'])
+    expect(toCroisement.journeys[0].legs.filter(leg => leg.kind === 'transfer').map(leg => leg.transferKind)).toEqual(['same-stop-identity'])
+
+    const toKeurMassar = planCandidateBusJourneys(graph, { stopId: 'dakar' }, { stopId: 'keur-massar' }, {
+      networkCodes: ['ter', 'aftu'], maxChanges: 1,
+    })
+    expect(toKeurMassar.status).toBe('unavailable')
+    expect(toKeurMassar.journeys).toHaveLength(0)
+  })
+
   it('does not apply a transfer to every network sharing an ambiguous endpoint', () => {
     const graph = graphFor([
       { code: '37', network: 'aftu', direction: 'outbound', stops: [

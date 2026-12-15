@@ -8,7 +8,7 @@ afterEach(() => {
   setRemoteCandidateLines([])
 })
 
-function graphFor(network: 'ddd' | 'aftu' | 'tata' = 'ddd', method = 'source_documented'): RemoteMobilityGraph {
+function graphFor(network: 'ddd' | 'aftu' | 'tata' | 'ter' | 'brt' = 'ddd', method = 'source_documented'): RemoteMobilityGraph {
   const networkId = `${network}-network`
   const lineId = `${network}-line`
   const directionId = `${network}-outbound`
@@ -84,7 +84,7 @@ describe('documentary direction sequence gate', () => {
   })
 
   it('keeps a candidate line discoverable when its sequence is incomplete', async () => {
-    const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
+    const payloads = (['ddd', 'aftu', 'tata', 'ter', 'brt'] as const).map((network) => graphFor(network))
     payloads[0].ordered_line_stops[1].stop_sequence = 5
     const fetcher = (async (input: RequestInfo | URL) => {
       const network = new URL(input.toString()).searchParams.get('network')
@@ -102,7 +102,7 @@ describe('documentary direction sequence gate', () => {
   })
 
   it('retains competing outbound claims as separate candidate variants', async () => {
-    const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
+    const payloads = (['ddd', 'aftu', 'tata', 'ter', 'brt'] as const).map((network) => graphFor(network))
     payloads[0].directions.push({
       ...payloads[0].directions[0],
       id: 'ddd-second-outbound',
@@ -144,7 +144,7 @@ describe('documentary direction sequence gate', () => {
   })
 
   it('keeps an orphan stop reference as a named but unverified candidate', async () => {
-    const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
+    const payloads = (['ddd', 'aftu', 'tata', 'ter', 'brt'] as const).map((network) => graphFor(network))
     payloads[0].reference_stops = payloads[0].reference_stops.filter((stop) => stop.id !== 'ddd-stop-2')
     const fetcher = (async (input: RequestInfo | URL) => {
       const network = new URL(input.toString()).searchParams.get('network')
@@ -161,7 +161,7 @@ describe('documentary direction sequence gate', () => {
   })
 
   it('keeps a snapshot with an unnamed reference stop and preserves the surrounding fragments', async () => {
-    const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
+    const payloads = (['ddd', 'aftu', 'tata', 'ter', 'brt'] as const).map((network) => graphFor(network))
     payloads[0].ordered_line_stops[1].stop = null
     payloads[0].reference_stops[1].canonical_name = ''
     payloads[0].stop_network_memberships.push({
@@ -185,7 +185,7 @@ describe('documentary direction sequence gate', () => {
   })
 
   it('keeps a snapshot when one nested stop identity is inconsistent', async () => {
-    const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
+    const payloads = (['ddd', 'aftu', 'tata', 'ter', 'brt'] as const).map((network) => graphFor(network))
     payloads[0].ordered_line_stops[1].stop!.id = 'wrong-nested-id'
     const fetcher = (async (input: RequestInfo | URL) => {
       const network = new URL(input.toString()).searchParams.get('network')
@@ -197,7 +197,7 @@ describe('documentary direction sequence gate', () => {
       fetcher,
     )
     expect(result.ok).toBe(true)
-    expect(result.networks).toBe(3)
+    expect(result.networks).toBe(5)
     expect(result.candidateLines?.some((line) => line.network === 'ddd' && line.waypoints.length === 0)).toBe(true)
   })
 
@@ -232,7 +232,7 @@ describe('documentary direction sequence gate', () => {
   })
 
   it('retains reverse-derived direction claims as candidates, never as validated waypoints', async () => {
-    const payloads = (['ddd', 'aftu', 'tata'] as const).map((network) => graphFor(network))
+    const payloads = (['ddd', 'aftu', 'tata', 'ter', 'brt'] as const).map((network) => graphFor(network))
     payloads[0].directions[0].direction_code = 'return_reverse_candidate'
     payloads[0].directions[0].direction_method = 'reverse_derived'
     const fetcher = (async (input: RequestInfo | URL) => {
