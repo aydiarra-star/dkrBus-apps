@@ -21,6 +21,28 @@ function networkLabel(code: string): string {
   return code === 'aftu' || code === 'tata' ? 'AFTU / TATA' : 'DDD'
 }
 
+function servicePatternLabel(pattern: {
+  periodLabel: string | null
+  serviceStart: string | null
+  serviceEnd: string | null
+  headwayMinMinutes: number | null
+  headwayMaxMinutes: number | null
+  expectedWaitMinutes: number | null
+  status: 'candidate' | 'verified'
+}): string {
+  const parts: string[] = []
+  if (pattern.periodLabel) parts.push(pattern.periodLabel)
+  if (pattern.headwayMinMinutes !== null && pattern.headwayMaxMinutes !== null) {
+    parts.push(pattern.headwayMinMinutes === pattern.headwayMaxMinutes
+      ? `intervalle ${pattern.headwayMinMinutes} min`
+      : `intervalle ${pattern.headwayMinMinutes}–${pattern.headwayMaxMinutes} min`)
+  }
+  if (pattern.expectedWaitMinutes !== null) parts.push(`attente moyenne annoncée ${pattern.expectedWaitMinutes} min`)
+  if (pattern.serviceStart || pattern.serviceEnd) parts.push(`service ${pattern.serviceStart ?? 'début inconnu'}–${pattern.serviceEnd ?? 'fin inconnue'}`)
+  if (!parts.length) return ''
+  return `${pattern.status === 'verified' ? 'Donnée de service documentée' : 'Indication de service candidate'} : ${parts.join(' · ')}.`
+}
+
 function directionLabel(code: string): string {
   const value = code.toLowerCase().replace(/[-_]+/g, ' ')
   if (/reverse|derived|candidate/.test(value)) return 'sens inverse candidat'
@@ -104,7 +126,11 @@ export function CandidateBusPlannerPanel({
                   {journey.legs.map((leg, legIndex) => leg.kind === 'ride' ? (
                     <li key={leg.directionRecordId + leg.fromStopId + leg.toStopId}>
                       <strong>{networkLabel(leg.networkCode)} {leg.lineCode}</strong> · {leg.fromStopName} → {leg.toStopName}
-                      <small>{directionLabel(leg.directionCode)} · séquence contiguë documentée, service à confirmer.</small>
+                      <small>{directionLabel(leg.directionCode)} · séquence contiguë documentée.</small>
+                      {leg.servicePatterns.map((pattern, patternIndex) => (
+                        <small key={patternIndex}>{servicePatternLabel(pattern)}</small>
+                      ))}
+                      {leg.servicePatterns.length === 0 && <small>Aucun horaire ni intervalle de passage exploitable pour ce sens.</small>}
                     </li>
                   ) : (
                     <li key={leg.fromStopId + leg.toStopId + legIndex}>
