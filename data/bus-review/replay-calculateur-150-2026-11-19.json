@@ -160,9 +160,9 @@
     "exactBusMap": 108,
     "stopSection": 5050,
     "nearbyBusMap": 0,
-    "changeLead": 979,
-    "lineSheet": 331,
-    "noProposal": 15151
+    "changeLead": 914,
+    "lineSheet": 336,
+    "noProposal": 15211
   },
   "diagnosis": {
     "minimumChanges": {
