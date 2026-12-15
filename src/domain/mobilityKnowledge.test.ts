@@ -470,6 +470,13 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(publicPassengerText(route)).not.toMatch(/https?:\/\//)
   })
 
+  it('préserve le conflit directionnel DDD 218 sans publier sa séquence comme un itinéraire fiable', () => {
+    const route = ask('itinéraire DDD 218')
+    expect(route).toContain('Séquence publiée non attribuable avec certitude')
+    expect(route).toContain('CONFLIT SOURCE')
+    expect(route).not.toContain('15 repères dans l’ordre publié')
+  })
+
   it('présente le retour DDD 1 comme une portion partielle, sans le faire passer pour un aller-retour complet', () => {
     const route = ask('retour DDD 1')
     expect(route).toContain('Retour partiel après Leclerc')
