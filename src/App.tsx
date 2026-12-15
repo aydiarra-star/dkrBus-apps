@@ -2641,7 +2641,7 @@ function ReferencePassage({ passage, now: _now, summaryStatus, windowState, term
   const estimateLabel = estimated && passage
     ? `Prochain passage estimé selon la fréquence publiée : ${passage.headwayMinutes} minutes. Ce n'est pas du temps réel.`
     : undefined
-  return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off" title={estimateLabel} aria-label={estimated && passage ? 'BRT, passage estimé selon la fréquence publiée' : undefined}>
+  return <span className={`network-summary-passage${summaryStatus ? '' : ' station-board-passage'}${passage ? '' : ' is-undeclared'}${inactivePassageClass(status)}`} role={passage ? 'timer' : undefined} aria-live="off" title={estimateLabel} aria-label={estimated && passage ? 'BRT, passage estimé selon la fréquence publiée, pas du temps réel' : undefined}>
     <strong>{terminus || !passage ? missing : <>{active && <PassageArcs />}{label}</>}</strong>
   </span>
 }
