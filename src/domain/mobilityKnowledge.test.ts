@@ -476,7 +476,7 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(route).toContain('mole 1')
     expect(route).toContain('ne constitue pas un parcours retour complet')
     expect(route).toContain('https://demdikk.sn/chatbot-arrets/')
-    expect(publicPassengerText(route)).not.toMatch(/https?:\\/\\//)
+    expect(publicPassengerText(route)).not.toMatch(/https?:\/\//)
   })
 
 })
