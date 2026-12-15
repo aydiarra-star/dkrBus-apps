@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import { groupCandidateBusLegs, type CandidateBusPlan } from '../routing/candidateBusTopology'
+import { candidateRouteResults, type RouteResult } from '../routing/routeResults'
 
 type Endpoint = { stopId?: string; label?: string }
 
 type ViewState =
   | { status: 'loading' }
-  | { status: 'ready'; plan: CandidateBusPlan }
+  | { status: 'ready'; plan: CandidateBusPlan; results: RouteResult[] }
   | { status: 'error'; message: string }
 
 function endpointFor(graph: RemoteMobilityGraph, endpoint: Endpoint) {
@@ -86,7 +87,8 @@ export function CandidateBusPlannerPanel({
   useEffect(() => {
     let current = true
     if (!enabled || !origin || !destination) {
-      setView({ status: 'ready', plan: { status: 'unavailable', journeys: [], message: 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.' } })
+      const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.' }
+      setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
       return () => { current = false }
     }
     setView({ status: 'loading' })
@@ -104,11 +106,12 @@ export function CandidateBusPlannerPanel({
         const from = endpointFor(graph, origin)
         const to = endpointFor(graph, destination)
         if (!from || !to) {
-          if (current) setView({ status: 'ready', plan: { status: 'unavailable', journeys: [], message: 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.' } })
+          const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.' }
+          if (current) setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
           return
         }
         const plan = planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5, networkCodes })
-        if (current) setView({ status: 'ready', plan })
+        if (current) setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
       } catch {
         if (current) setView({ status: 'error', message: 'Le calcul des parcours bus candidats a échoué. Les trajets confirmés restent indépendants.' })
       }
@@ -116,8 +119,12 @@ export function CandidateBusPlannerPanel({
     return () => { current = false }
   }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, networkCodes.join('|'), enabled])
 
+  const candidateResults = view.status === 'ready'
+    ? view.results.filter((result): result is Extract<RouteResult, { kind: 'candidate' }> => result.kind === 'candidate')
+    : []
+
   return (
-    <section className="candidate-bus-panel" aria-label="Parcours bus candidats">
+    <section className="candidate-bus-panel" aria-label="Parcours bus candidats" data-result-kind={view.status === 'ready' ? view.results.map(result => result.kind).join(' ') : view.status}>
       <div className="candidate-bus-heading">
         <span className="eyebrow">{headingNetworks}</span>
         <strong>Parcours candidats — à vérifier</strong>
@@ -132,7 +139,7 @@ export function CandidateBusPlannerPanel({
         <>
           <p>{view.plan.message}</p>
           <ol className="candidate-bus-journeys">
-            {view.plan.journeys.map((journey, index) => (
+            {candidateResults.map(({ journey }, index) => (
               <li key={journey.legs.map((leg) => leg.kind === 'ride' ? leg.directionRecordId + leg.fromStopId : leg.fromStopId + leg.toStopId).join('|')}>
                 <strong>Parcours candidat {index + 1} · {journey.lineChanges === 0 ? 'sans correspondance' : journey.lineChanges + ' correspondance' + (journey.lineChanges > 1 ? 's' : '')}</strong>
                 <ol>
@@ -162,7 +169,7 @@ export function CandidateBusPlannerPanel({
           </ol>
         </>
       )}
-      <p className="candidate-bus-disclaimer">Ces parcours ne sont pas des horaires confirmés. Une correspondance candidate ne garantit pas un accès physique praticable. Les trajets TER/BRT confirmés sont affichés séparément.</p>
+      <p className="candidate-bus-disclaimer">Ces parcours ne sont pas des horaires confirmés. Une correspondance candidate ne garantit pas un accès physique praticable. Les propositions confirmées et documentaires appartiennent à cette même recherche, avec des niveaux de preuve distincts.</p>
     </section>
   )
 }
