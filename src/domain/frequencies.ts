@@ -238,7 +238,7 @@ export const OFFICIAL_REFERENCE_FREQUENCIES: Readonly<Record<'brt' | 'ter', read
  * correspondante déjà vérifiée dans les sources du projet (notamment le tronc
  * commun BRT à 3 min). Le type accepte de futurs ajouts séparés de la base.
  */
- export const OFFICIAL_FREQUENCY_VARIANTS: readonly OfficialFrequency[] = []
+export const OFFICIAL_FREQUENCY_VARIANTS: readonly OfficialFrequency[] = []
 
 export const NETWORK_REFERENCE_DATA: Readonly<Record<ReferenceNetworkId, NetworkReferenceData>> = {
   brt: {
