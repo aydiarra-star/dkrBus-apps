@@ -14,8 +14,15 @@ export type RouteResult =
   | { kind: 'unavailable'; id: string; message: string }
   | { kind: 'ambiguous'; id: string; message: string; endpointIds: string[] }
 
+export function verifiedRouteResults(outcome: DakarOutcome): RouteResult[] {
+  if (!outcome.ok) {
+    return [{ kind: 'unavailable', id: 'verified-unavailable', message: outcome.message }]
+  }
+  return outcome.options.map(journey => ({ kind: 'verified' as const, id: journey.id, journey }))
+}
+
 export function verifiedRouteResultKind(outcome: DakarOutcome): RouteResult['kind'] {
-  return outcome.ok ? 'verified' : 'unavailable'
+  return verifiedRouteResults(outcome)[0]?.kind ?? 'unavailable'
 }
 
 export function candidateRouteResults(plan: CandidateBusPlan): RouteResult[] {
