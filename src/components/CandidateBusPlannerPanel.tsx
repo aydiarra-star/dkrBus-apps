@@ -24,7 +24,11 @@ function networkLabel(code: string): string {
 function servicePatternLabel(pattern: {
   periodLabel: string | null
   serviceStart: string | null
+  serviceStartEarliest: string | null
+  serviceStartLatest: string | null
   serviceEnd: string | null
+  serviceEndEarliest: string | null
+  serviceEndLatest: string | null
   headwayMinMinutes: number | null
   headwayMaxMinutes: number | null
   expectedWaitMinutes: number | null
@@ -42,7 +46,11 @@ function servicePatternLabel(pattern: {
     parts.push(`intervalle maximal ${pattern.headwayMaxMinutes} min`)
   }
   if (pattern.expectedWaitMinutes !== null) parts.push(`attente moyenne annoncée ${pattern.expectedWaitMinutes} min`)
-  if (pattern.serviceStart || pattern.serviceEnd) parts.push(`service ${pattern.serviceStart ?? 'début inconnu'}–${pattern.serviceEnd ?? 'fin inconnue'}`)
+  const start = pattern.serviceStart
+    ?? (pattern.serviceStartEarliest && pattern.serviceStartLatest ? `entre ${pattern.serviceStartEarliest} et ${pattern.serviceStartLatest}` : pattern.serviceStartEarliest ? `à partir de ${pattern.serviceStartEarliest} (borne indicative)` : pattern.serviceStartLatest ? `au plus tard ${pattern.serviceStartLatest}` : null)
+  const end = pattern.serviceEnd
+    ?? (pattern.serviceEndEarliest && pattern.serviceEndLatest ? `entre ${pattern.serviceEndEarliest} et ${pattern.serviceEndLatest}` : pattern.serviceEndEarliest ? `à partir de ${pattern.serviceEndEarliest} (borne indicative)` : pattern.serviceEndLatest ? `au plus tard ${pattern.serviceEndLatest}` : null)
+  if (start || end) parts.push(`service ${start ?? 'début inconnu'}–${end ?? 'fin inconnue'}`)
   if (!parts.length) return ''
   return `${pattern.status === 'verified' ? 'Donnée de service documentée' : 'Indication de service candidate'} : ${parts.join(' · ')}.`
 }
