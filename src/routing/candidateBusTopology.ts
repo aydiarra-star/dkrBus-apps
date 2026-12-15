@@ -11,7 +11,11 @@ export interface CandidateBusServicePattern {
   patternType: string
   periodLabel: string | null
   serviceStart: string | null
+  serviceStartEarliest: string | null
+  serviceStartLatest: string | null
   serviceEnd: string | null
+  serviceEndEarliest: string | null
+  serviceEndLatest: string | null
   headwayMinMinutes: number | null
   headwayMaxMinutes: number | null
   expectedWaitMinutes: number | null
@@ -122,7 +126,11 @@ function servicePatternsForDirection(graph: RemoteMobilityGraph, directionId: st
       patternType: pattern.pattern_type,
       periodLabel: pattern.period_label ?? null,
       serviceStart: pattern.service_start ?? null,
+      serviceStartEarliest: pattern.service_start_earliest ?? null,
+      serviceStartLatest: pattern.service_start_latest ?? null,
       serviceEnd: pattern.service_end ?? null,
+      serviceEndEarliest: pattern.service_end_earliest ?? null,
+      serviceEndLatest: pattern.service_end_latest ?? null,
       headwayMinMinutes: Number.isFinite(pattern.headway_min_minutes) && (pattern.headway_min_minutes ?? 0) > 0
         ? pattern.headway_min_minutes! : Number.isFinite(pattern.headway_minutes) && (pattern.headway_minutes ?? 0) > 0
           ? pattern.headway_minutes! : null,
@@ -133,7 +141,7 @@ function servicePatternsForDirection(graph: RemoteMobilityGraph, directionId: st
         ? pattern.expected_wait_minutes! : null,
       status: pattern.status as 'candidate' | 'verified',
     }))
-    .filter(pattern => pattern.headwayMinMinutes !== null || pattern.expectedWaitMinutes !== null || pattern.serviceStart !== null || pattern.serviceEnd !== null)
+    .filter(pattern => pattern.headwayMinMinutes !== null || pattern.expectedWaitMinutes !== null || pattern.serviceStart !== null || pattern.serviceStartEarliest !== null || pattern.serviceStartLatest !== null || pattern.serviceEnd !== null || pattern.serviceEndEarliest !== null || pattern.serviceEndLatest !== null)
     .sort((a, b) => Number(a.status !== 'verified') - Number(b.status !== 'verified'))
 }
 
