@@ -53,6 +53,45 @@ describe('planCandidateBusJourneys', () => {
     expect(result.journeys[0].departureAt).toBeNull()
   })
 
+  it('attaches only direction-specific service patterns and preserves candidate uncertainty', () => {
+    const graph = graphFor([{ code: '1', direction: 'outbound', stops: [
+      { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' },
+    ] }])
+    graph.service_patterns.push(
+      {
+        id: 'peak-outbound', direction_id: 'direction-0', pattern_type: 'estimated_frequency',
+        period_label: 'Pointe', headway_min_minutes: 7, headway_max_minutes: 10,
+        expected_wait_minutes: 4, status: 'candidate',
+      },
+      {
+        id: 'return-only', direction_id: 'direction-return', pattern_type: 'scheduled',
+        service_start: '06:00', service_end: '22:00', headway_minutes: 15, status: 'verified',
+      },
+      {
+        id: 'invalid-frequency', direction_id: 'direction-0', pattern_type: 'estimated_frequency',
+        headway_min_minutes: -2, headway_max_minutes: 0, expected_wait_minutes: -1, status: 'candidate',
+      },
+    )
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' })
+    expect(result.status).toBe('candidate')
+    const ride = result.journeys[0].legs.find(leg => leg.kind === 'ride')
+    expect(ride?.kind).toBe('ride')
+    if (ride?.kind === 'ride') {
+      expect(ride.servicePatterns).toEqual([{
+        patternType: 'estimated_frequency',
+        periodLabel: 'Pointe',
+        serviceStart: null,
+        serviceEnd: null,
+        headwayMinMinutes: 7,
+        headwayMaxMinutes: 10,
+        expectedWaitMinutes: 4,
+        status: 'candidate',
+      }])
+    }
+    const reverse = planCandidateBusJourneys(graph, { stopId: 'b' }, { stopId: 'a' })
+    expect(reverse.status).toBe('unavailable')
+  })
+
   it('requires an explicit candidate transfer edge between line contexts', () => {
     const graph = graphFor([
       { code: '1', direction: 'outbound', stops: [
