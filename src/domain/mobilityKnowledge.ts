@@ -393,6 +393,14 @@ function publishedDddOrder(line: BusLine) {
     && route.origin === line.origin && route.destination === line.destination) ?? null
 }
 
+function publishedDddConflict(line: BusLine) {
+  if (line.network !== 'ddd' || isRemoteCandidate(line)) return null
+  return DDD_PUBLISHED_ROUTES.find((route) => route.line === line.code
+    && route.origin === line.origin && route.destination === line.destination
+    && (route.sourceConflict?.startsWith('CONFLIT SOURCE')
+      || route.sourceDirectionNote?.startsWith('CONFLIT SOURCE'))) ?? null
+}
+
 /** Published bounds and line-level cadence are not stop departures or live countdowns. */
 function serviceInformation(line: BusLine): string {
   const unavailable = 'Aucun prochain départ fiable ni compte à rebours pour cette fiche.'
@@ -450,9 +458,12 @@ function lineReply(line: BusLine, question: string): KnowledgeReply {
 
   } else {
     const published = publishedDddOrder(line)
-    detail = published
-      ? `${published.stops.length} repères dans l’ordre publié :\n${published.stops.join(' → ')}\nOrdre documentaire seulement, pas des quais ni des horaires vérifiés. Retour non établi.${source(published.sourceUrl, null, published.retrievedOn)}`
-      : 'Terminaux documentés ; arrêts intermédiaires pas encore transcrits pour ce parcours. Consultez l’opérateur pour le détail.'
+    const conflict = publishedDddConflict(line)
+    detail = conflict
+      ? `Séquence publiée non attribuable avec certitude : ${conflict.sourceConflict ?? conflict.sourceDirectionNote} Aucun parcours complet n’est validé pour cette fiche.${source(conflict.sourceUrl, null, conflict.retrievedOn)}`
+      : published
+        ? `${published.stops.length} repères dans l’ordre publié :\n${published.stops.join(' → ')}\nOrdre documentaire seulement, pas des quais ni des horaires vérifiés. Retour non établi.${source(published.sourceUrl, null, published.retrievedOn)}`
+        : 'Terminaux documentés ; arrêts intermédiaires pas encore transcrits pour ce parcours. Consultez l’opérateur pour le détail.'
   }
   const supplement = graphSupplement(line, text)
   if (supplement) detail += `\n\n${supplement}`
