@@ -5,7 +5,7 @@ export type CandidateEndpoint =
   | { stopId: string }
   | { name: string }
 
-export type CandidateTransferKind = 'same-stop-identity' | 'same-name-unverified'
+export type CandidateTransferKind = 'same-stop-identity' | 'same-name-unverified' | 'documented-transfer'
 
 export interface CandidateBusRide {
   kind: 'ride'
@@ -31,10 +31,10 @@ export interface CandidateBusTransfer {
   fromStopName: string
   toStopId: string
   toStopName: string
-  status: 'candidate'
-  /** Deliberately null: no walking path, distance or duration is inferred. */
-  walkingMeters: null
-  walkingSeconds: null
+  status: 'candidate' | 'verified'
+  /** Null means the source did not provide a defensible value. */
+  walkingMeters: number | null
+  walkingSeconds: number | null
   explanation: string
 }
 
@@ -164,6 +164,38 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
       callsByStop.set(id, list)
     }
   }
+  // Explicit transfer records are stronger than name matching. They are
+  // directional: never synthesize the reverse edge unless the source contains it.
+  // Keep their source status and any supplied walking metrics intact.
+  for (const transfer of graph.transfers) {
+    if (!['candidate', 'verified'].includes(transfer.status)) continue
+    const fromCalls = callsByStop.get(transfer.from_stop_id) ?? []
+    const toCalls = callsByStop.get(transfer.to_stop_id) ?? []
+    for (const from of fromCalls) for (const to of toCalls) {
+      const fromContext = [from.networkCode, from.lineRecordId, from.directionRecordId].join(':')
+      const toContext = [to.networkCode, to.lineRecordId, to.directionRecordId].join(':')
+      if (fromContext === toContext || samePublicLine(from, to)) continue
+      edges.push({
+        from: transfer.from_stop_id,
+        to: transfer.to_stop_id,
+        fromContext,
+        toContext,
+        leg: {
+          kind: 'transfer',
+          transferKind: 'documented-transfer',
+          fromStopId: transfer.from_stop_id,
+          fromStopName: stopNames.get(transfer.from_stop_id) ?? transfer.from_stop?.canonical_name ?? from.name,
+          toStopId: transfer.to_stop_id,
+          toStopName: stopNames.get(transfer.to_stop_id) ?? transfer.to_stop?.canonical_name ?? to.name,
+          status: transfer.status as 'candidate' | 'verified',
+          walkingMeters: transfer.status === 'verified' && Number.isFinite(transfer.walking_distance_m) && (transfer.walking_distance_m ?? -1) >= 0 ? transfer.walking_distance_m! : null,
+          walkingSeconds: transfer.status === 'verified' && Number.isFinite(transfer.walking_duration_seconds) && (transfer.walking_duration_seconds ?? -1) >= 0 ? transfer.walking_duration_seconds! : null,
+          explanation: transfer.label?.trim() || 'Correspondance issue du référentiel ; conditions d’accès à vérifier selon son statut.',
+        },
+      })
+    }
+  }
+
   for (const [stopId, calls] of callsByStop) {
     const names = new Set(calls.map(c => c.name))
     if (calls.length < 2 || names.size !== 1) continue
@@ -320,5 +352,5 @@ export function planCandidateBusJourneys(
 
   return found.length
     ? { status: 'candidate', journeys: found, message: 'Parcours candidats trouvés à partir des segments documentés ; aucune durée ni correspondance physique n’est supposée.' }
-    : { status: 'unavailable', journeys: [], message: 'Aucun chemin topologique candidat trouvé dans les segments actuellement documentés.' }
+    : { status: 'unavailable', journeys: [], message: 'Aucun chemin topologique candidat trouvé dans les segments actuellement documentés et les correspondances publiées.' }
 }
