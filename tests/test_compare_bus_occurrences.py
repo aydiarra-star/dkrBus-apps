@@ -7,7 +7,7 @@ import zipfile
 from unittest.mock import patch
 import hashlib
 
-from scripts.compare_bus_occurrences import alignment, compare, patterns, shared_blocks
+from scripts.compare_bus_occurrences import alignment, compare, geometry_visitor, patterns, shared_blocks
 
 
 def fixture():
@@ -58,6 +58,32 @@ class BusOccurrenceTests(unittest.TestCase):
         self.assertTrue(alignment(['Nié (Départ)','A','A'], ['nie','A','A'])['exactOrder'])
         for a in (['A','Nié','A'], ['Nié','A'], ['Nié','A 2','A']):
             self.assertFalse(alignment(['Nié','A','A'], a)['exactOrder'])
+
+    def test_unmatched_ranks_and_shape_checks_are_directional_not_a_geocoder(self):
+        diff = alignment(['A', 'A', 'C', 'D'], ['A', 'Q', 'C', 'D'])
+        self.assertEqual(diff['unmatchedSourceRanks'], [2])
+        self.assertEqual(diff['unmatchedArchiveRanks'], [2])
+        payload = io.BytesIO()
+        with zipfile.ZipFile(payload, 'w') as z:
+            z.writestr('stops.txt', 'stop_id,stop_lon,stop_lat\na,-17.4,14.7\nb,-17.401,14.7\nc,-17.402,14.7\nd,-17.4,14.71\ne,-17.4,nan\n')
+            z.writestr('shapes.txt', 'shape_id,shape_pt_sequence,shape_pt_lon,shape_pt_lat\nx,2,-17.402,14.7\nx,1,-17.4,14.7\ny,1,-17.4,14.7\ny,1,-17.402,14.7\n')
+        with zipfile.ZipFile(io.BytesIO(payload.getvalue())) as z:
+            visit = geometry_visitor(z)
+
+        def check(seq, shape='x', issues=()):
+            meta = {'shapeId': shape, 'issues': issues}
+            visit(meta, seq)
+            return meta['historicalShape20m']
+
+        self.assertTrue(check('abc')['fit'])
+        self.assertFalse(check('abc')['callPolyline'])
+        self.assertTrue(check('ac')['callPolyline'])
+        self.assertFalse(check('cba')['fit'])
+        self.assertFalse(check('abc', issues=['DUPLICATE_RANK'])['fit'])
+        self.assertEqual(check('abbc')['noProgress'], [3])
+        self.assertEqual(check('adec')['outside'], [2])
+        self.assertEqual(check('adec')['missing'], [3])
+        self.assertTrue(check('abc', shape='y')['invalidShape'])
 
     def test_shared_block_is_directional_exact_and_keeps_all_ranks_and_anomalies(self):
         def variant(shape, ids, tied=False):
