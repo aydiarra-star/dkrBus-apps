@@ -96,9 +96,13 @@ export function compareStopSections(net: Network, from: DakarEndpoint, to: Dakar
   const starts = choices(net, from, 'board', settings, radiusM)
   const ends = choices(net, to, 'alight', settings, radiusM)
   const selectedOrigin = selectedVertex(net, from)
-  const startChoices = destinationAlternativesOnly && (selectedOrigin?.kind === 'entrance' || selectedOrigin?.kind === 'path')
+  const selectedDestination = selectedVertex(net, to)
+  // A named entrance/path is not a service stop. Section-only results must
+  // begin and end at actual eligible calls/platforms, never at the landmark.
+  const startChoices = selectedOrigin?.kind === 'entrance' || selectedOrigin?.kind === 'path'
     ? starts.filter(choice => choice.gapM !== null) : starts
-  const endChoices = destinationAlternativesOnly ? ends.filter(choice => choice.gapM !== null) : ends
+  const endChoices = destinationAlternativesOnly || selectedDestination?.kind === 'entrance' || selectedDestination?.kind === 'path'
+    ? ends.filter(choice => choice.gapM !== null) : ends
   if (startChoices.length === 1 && endChoices.length === 1 && startChoices[0]?.gapM === null && endChoices[0]?.gapM === null) {
     return { radiusM, boardingCount: null, alightingCount: null, sections: [] }
   }
