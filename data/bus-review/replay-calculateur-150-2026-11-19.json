@@ -530,7 +530,7 @@
       "withChange": 0,
       "directExample": {
         "from": "ref:brt-grande-mosquee",
-        "to": "brt-petersen-quai-arrivee",
+        "to": "ref:brt-petersen",
         "start": 1795114800,
         "end": 1795115083,
         "legs": [
