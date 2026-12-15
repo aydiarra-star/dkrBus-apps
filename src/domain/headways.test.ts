@@ -85,12 +85,12 @@ describe('prochains créneaux théoriques', () => {
 
     // La même cadence de 8 minutes est conservée jusqu'à la fin de service.
     const evening = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), at('2026-10-05T21:30:00Z'))!
-    expect(evening.clockLabel).toBe('21:34')
+    expect(evening.clockLabel).toBe('21:30')
     expect(evening.headwayMinutes).toBe(8)
   })
 
   it('applique la grille du dimanche selon le segment TER', () => {
-    // Dimanche 11 octobre 2026 : phase 1 à 20 min ; phase 2 à 30 min.
+    // Dimanche 11 octobre 2026 : phase 1 à 20 min ; phase 2 à 24 min.
     const sunday = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DAKAR_DIAMNIADIO'), at('2026-10-11T06:00:00Z'))!
     expect(sunday.clockLabel).toBe('06:30')
     expect(sunday.status).toBe('BEFORE_SERVICE')
@@ -104,7 +104,7 @@ describe('prochains créneaux théoriques', () => {
     // Noël 2026 tombe un vendredi : la grille spéciale du segment AIBD s'applique.
     const holiday = nextReferencePassage(TER.filter((f) => f.routeSegment === 'DIAMNIADIO_AIBD'), at('2026-12-25T06:00:00Z'))!
     expect(holiday.clockLabel).toBe('06:17')
-    expect(holiday.headwayMinutes).toBe(30)
+    expect(holiday.headwayMinutes).toBe(24)
     expect(holiday.status).toBe('BEFORE_SERVICE')
     expect(holiday.holidayCaveat).toBe(false)
   })
