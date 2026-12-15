@@ -442,6 +442,39 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(weather.text).toContain('aucune source météo connectée')
     expect(weather.text).not.toMatch(/\d+\s*°/)
   })
+
+  it('expose les fenêtres DDD sans inventer une fréquence ni un prochain passage', () => {
+    const hours = ask('horaires DDD 8')
+    expect(hours).toContain('05:45–20:30')
+    expect(hours).toContain('06:15–21:00')
+    expect(hours).toContain('Aucun prochain départ fiable')
+    expect(hours).not.toMatch(/dans \\d+ min/)
+  })
+
+  it('expose la cadence de la DDD 233 comme repère de ligne, jamais comme compte à rebours', () => {
+    const hours = ask('fréquence DDD 233')
+    expect(hours).toContain('semaine 07:00–21:00, fréquence 15 min')
+    expect(hours).toContain('samedi 07:30–20:50, fréquence 20 min')
+    expect(hours).toContain('dimanche 08:00–20:55, fréquence 25 min')
+    expect(hours).toContain('pas des heures de passage')
+    expect(hours).toContain('Aucun prochain départ fiable')
+  })
+
+  it('utilise une séquence DDD publiée seulement si ses terminus correspondent exactement', () => {
+    const route = ask('itinéraire DDD TO1')
+    expect(route).toContain('Terminus Ouakam')
+    expect(route).toContain('Place de l’Indépendance')
+    expect(route).toContain('Ordre documentaire seulement')
+    expect(route).toContain('Retour non établi')
+  })
+
+  it('présente le retour DDD 1 comme une portion partielle, sans le faire passer pour un aller-retour complet', () => {
+    const route = ask('retour DDD 1')
+    expect(route).toContain('Retour partiel après Leclerc')
+    expect(route).toContain('mole 1')
+    expect(route).toContain('ne constitue pas un parcours retour complet')
+  })
+
 })
 
 describe('liste des lignes : lisible et sans identifiant interne', () => {
