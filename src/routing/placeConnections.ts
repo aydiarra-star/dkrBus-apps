@@ -1,7 +1,7 @@
 import { MAX_ACCESS_M } from '../domain/assumptions'
 import { haversineMeters } from '../domain/corridors'
 import { isValidLatLng } from '../domain/http'
-import { walkingTree } from './walking'
+import { walkingTree, walkingTreeTo } from './walking'
 import { inDakar } from './geometry'
 import type { Network, Outcome, Place, Query } from './model'
 import { fastestRideSections, search } from './search'
@@ -89,11 +89,14 @@ function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', s
     const access = side === 'board'
       ? walkingTree(net, selected.id, radiusM, settings.stepFreeOnly ?? false, 'access').distances
       : undefined
+    const egress = side === 'alight'
+      ? walkingTreeTo(net, selected.id, radiusM, settings.stepFreeOnly ?? false, 'egress')
+      : undefined
     return [...keep, ...nearby.filter(candidate => candidate.place.id !== selected.id).map(candidate => ({
       ...candidate,
       walkVerified: side === 'board'
         ? Boolean(access?.has(candidate.place.id))
-        : walkingTree(net, candidate.place.id, radiusM, settings.stepFreeOnly ?? false, 'egress').distances.has(selected.id),
+        : Boolean(egress?.has(candidate.place.id)),
     }))]
   }
   return nearby
