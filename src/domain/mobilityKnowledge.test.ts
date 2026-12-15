@@ -448,7 +448,7 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(hours).toContain('05:45–20:30')
     expect(hours).toContain('06:15–21:00')
     expect(hours).toContain('Aucun prochain départ fiable')
-    expect(hours).not.toMatch(/dans \\d+ min/)
+    expect(hours).not.toMatch(/dans \d+ min/)
   })
 
   it('expose la cadence de la DDD 233 comme repère de ligne, jamais comme compte à rebours', () => {
