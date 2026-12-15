@@ -47,12 +47,12 @@ function servicePatternLabel(pattern: {
   return `${pattern.status === 'verified' ? 'Donnée de service documentée' : 'Indication de service candidate'} : ${parts.join(' · ')}.`
 }
 
-function directionLabel(code: string): string {
+function directionLabel(code: string, status: 'candidate' | 'verified'): string {
   const value = code.toLowerCase().replace(/[-_]+/g, ' ')
-  if (/reverse|derived|candidate/.test(value)) return 'sens inverse candidat'
-  if (/return|inbound|retour/.test(value)) return 'sens retour'
-  if (/outbound|aller/.test(value)) return 'sens aller'
-  return 'sens à confirmer'
+  const direction = /reverse|derived|candidate/.test(value) ? 'sens inverse candidat'
+    : /return|inbound|retour/.test(value) ? 'sens retour'
+      : /outbound|aller/.test(value) ? 'sens aller' : 'sens à confirmer'
+  return `${direction} · ${status === 'verified' ? 'direction vérifiée' : 'direction candidate à confirmer'}`
 }
 
 export function CandidateBusPlannerPanel({
@@ -130,7 +130,7 @@ export function CandidateBusPlannerPanel({
                   {journey.legs.map((leg, legIndex) => leg.kind === 'ride' ? (
                     <li key={leg.directionRecordId + leg.fromStopId + leg.toStopId}>
                       <strong>{networkLabel(leg.networkCode)} {leg.lineCode}</strong> · {leg.fromStopName} → {leg.toStopName}
-                      <small>{directionLabel(leg.directionCode)} · séquence contiguë documentée.</small>
+                      <small>{directionLabel(leg.directionCode, leg.directionStatus)} · séquence contiguë documentée.</small>
                       {leg.servicePatterns.map((pattern, patternIndex) => (
                         <small key={patternIndex}>{servicePatternLabel(pattern)}</small>
                       ))}
