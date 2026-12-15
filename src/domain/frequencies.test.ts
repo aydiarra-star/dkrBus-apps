@@ -53,7 +53,7 @@ describe('références officielles de fréquence', () => {
     expect(sundayAirport.days).toEqual(['SUN'])
     expect(sundayAirport.appliesToPublicHolidays).toBe(true)
     expect(weekdayTrunk.excludesPublicHolidays).toBe(true)
-    expect(weekdayTrunk.validityPeriod).toEqual({ validFrom: null, validUntil: null })
+    expect(weekdayTrunk.validityPeriod).toEqual({ validFrom: '2026-09-28', validUntil: null })
     expect(weekdayAirport.validityPeriod).toEqual({ validFrom: '2026-09-28', validUntil: null })
     expect(weekdayTrunk.status).toBe('SCHEDULED')
     expect(weekdayTrunk.source).toMatchObject({
@@ -66,7 +66,7 @@ describe('références officielles de fréquence', () => {
     expect(NETWORK_REFERENCE_DATA.ter).toMatchObject({
       coverage: 'Dakar ↔ AIBD via Diamniadio',
       stationCount: 14,
-      frequencyLabel: '8 min Dakar–Diamniadio (05:30–22:00) · 24 min Diamniadio–AIBD',
+      frequencyLabel: '8 min Dakar–Diamniadio (05:30–22:00, lun.–sam.) · 20 min dimanches et jours fériés · 24 min Diamniadio–AIBD',
     })
   })
 
