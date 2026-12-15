@@ -22,7 +22,7 @@ describe('servicePatternLabel', () => {
     })
     expect(label).toContain('début au plus tôt 06:00')
     expect(label).toContain('fin au plus tôt 21:00')
-    expect(label).toContain('attente de référence 5 min')
+    expect(label).toContain('attente moyenne théorique 5 min')
     expect(label).not.toContain('indicatif')
     expect(label).not.toContain('estimation')
   })
