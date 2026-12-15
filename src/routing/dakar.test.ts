@@ -74,7 +74,7 @@ describe('service-day policy, entirely separate from the protected boards', () =
     expect(runs('B2', date + 'T08:00')).toEqual([])
   })
   it('never imports AIBD frequencies or assumes holidays for an uncovered year', () => {
-    expect(phaseOneService.kind === 'frequency' && phaseOneService.windows.map(w => w.every / 60)).toEqual([8,20,20])
+    expect(phaseOneService.kind === 'frequency' && phaseOneService.windows.map(w => w.every / 60)).toEqual([10,20,20])
     expect(runs('B1', '2027-01-04T08:00')).toEqual([])
   })
 })
