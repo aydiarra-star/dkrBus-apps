@@ -102,9 +102,16 @@ export function compareStopSections(net: Network, from: DakarEndpoint, to: Dakar
   }
   const gap = (s: StopSection) => (s.fromGapM ?? 0) + (s.toGapM ?? 0)
   sections.sort((a, b) => gap(a) - gap(b) || a.arriveAt - b.arriveAt || a.changes - b.changes || a.from.id.localeCompare(b.from.id) || a.to.id.localeCompare(b.to.id))
+  // A selected entrance remains an anchor, while nearby calls are counted
+  // separately as candidates. Null means no candidate count was needed because
+  // the selected point itself is the only eligible choice; zero means none found.
+  const countCandidates = (items: Choice[]) => {
+    const candidates = items.filter(item => item.gapM !== null).length
+    return candidates || (items.some(item => item.gapM === null) ? null : 0)
+  }
   // Limit the display, not the search: the closest pair may be disconnected.
-  return { radiusM, boardingCount: starts[0]?.gapM === null ? null : starts.length,
-    alightingCount: ends[0]?.gapM === null ? null : ends.length, sections: sections.slice(0, 3) }
+  return { radiusM, boardingCount: countCandidates(starts),
+    alightingCount: countCandidates(ends), sections: sections.slice(0, 3) }
 }
 
 export type PlaceJourneyOutcome = (Extract<Outcome, { ok: true }> & { connections?: ConnectionReport }) | (Extract<Outcome, { ok: false }> & { connections?: ConnectionReport })
@@ -130,7 +137,7 @@ export function planPlaceJourney(net: Network, from: DakarEndpoint, to: DakarEnd
   }
   if (!(result.code === 'UNVERIFIED_ACCESS' || (result.code === 'NO_PATH' && (isWalkPoint(origin) || isWalkPoint(destination))))) return result
   const connections = compareStopSections(net, from, to, settings)
-  if (connections.boardingCount === null && connections.alightingCount === null) return result
+  if (connections.boardingCount === null && connections.alightingCount === null && connections.sections.length === 0) return result
   const name = (p: DakarEndpoint) => p.label || `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`
   const gaps = [connections.boardingCount !== null && `Accès à pied non vérifié entre ${name(from)} et un arrêt de montée.`,
     connections.alightingCount !== null && `Marche finale non vérifiée entre un arrêt de descente et ${name(to)}.`].filter(Boolean)
