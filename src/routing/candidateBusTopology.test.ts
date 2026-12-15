@@ -140,6 +140,7 @@ describe('planCandidateBusJourneys', () => {
       expect(transfer.walkingSeconds).toBeNull()
     }
     expect(result.journeys[0].lineChanges).toBe(1)
+    expect(groupCandidateBusLegs(result.journeys[0].legs).map(leg => leg.kind)).toEqual(['ride', 'transfer', 'ride'])
   })
 
   it('finds journeys with two successive line changes when stop identities match', () => {
