@@ -477,7 +477,7 @@ const NAV_ITEMS: { id: TabId; label: string; icon: typeof Compass }[] = [
 const COMPACT_NETWORK_IDS: readonly NetworkId[] = ['ter', 'brt', 'ddd', 'aftu_tata']
 
 /** Fenêtre générale du réseau : distincte des premiers départs par segment/gare. */
-function mobilityServiceWindow(id: NetworkId, now: number) {
+function mobilityServiceWindow(id: MobilityId, now: number) {
   const network = NETWORK_REFERENCE_DATA[id]
   if (id === 'ter') {
     const sundayOrHoliday = new Date(now).getUTCDay() === 0 || isSenegalPublicHoliday(now)
