@@ -466,6 +466,8 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(route).toContain('Place de l’Indépendance')
     expect(route).toContain('Ordre documentaire seulement')
     expect(route).toContain('Retour non établi')
+    expect(route).toContain('https://demdikk.sn/reseau-urbain-dakar/')
+    expect(publicPassengerText(route)).not.toMatch(/https?:\\/\\//)
   })
 
   it('présente le retour DDD 1 comme une portion partielle, sans le faire passer pour un aller-retour complet', () => {
