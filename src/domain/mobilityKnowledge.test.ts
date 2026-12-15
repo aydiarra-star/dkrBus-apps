@@ -138,6 +138,13 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(result).toContain('ne constitue pas un parcours retour complet')
   })
 
+  it('ne transforme jamais un ordre DDD publié en sens retour', () => {
+    const result = ask('retour DDD 8')
+    expect(result).toContain('Le détail du sens retour n’est pas confirmé')
+    expect(result).toContain('Je n’inverse pas la liste publiée')
+    expect(result).not.toContain('Cité ASECNA')
+  })
+
   it('trouve une piste de trajet dans le sens textuel publié sans la géocoder', () => {
     const result = ask('trajet DDD de Ouakam à UCAD')
     expect(result).toContain('DDD 7')
