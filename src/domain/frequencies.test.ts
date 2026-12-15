@@ -130,7 +130,7 @@ describe('références officielles de fréquence', () => {
     }
     expect(FREQUENCY_SOURCES.terPhase2).toMatchObject({
       publishedAt: '2026-09-28',
-      verifiedAt: '2026-11-20',
+      verifiedAt: '2026-12-15',
       verificationStatus: 'VERIFIED_OFFICIAL',
     })
   })
