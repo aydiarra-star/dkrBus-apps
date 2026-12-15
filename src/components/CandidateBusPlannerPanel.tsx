@@ -3,14 +3,20 @@ import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import { groupCandidateBusLegs, type CandidateBusPlan } from '../routing/candidateBusTopology'
 import { candidateRouteResults, type RouteResult } from '../routing/routeResults'
 
-type Endpoint = { stopId?: string; label?: string }
+export type CandidateEndpoint = { stopId?: string; label?: string }
+
+export function isIdentifiableEndpoint(endpoint: CandidateEndpoint): boolean {
+  if (endpoint.stopId?.trim()) return true
+  const label = endpoint.label?.trim()
+  return Boolean(label && !/^(ma position|point choisi sur la carte|point de départ|destination)$/i.test(label))
+}
 
 type ViewState =
   | { status: 'loading' }
   | { status: 'ready'; plan: CandidateBusPlan; results: RouteResult[] }
   | { status: 'error'; message: string }
 
-function endpointFor(graph: RemoteMobilityGraph, endpoint: Endpoint) {
+function endpointFor(graph: RemoteMobilityGraph, endpoint: CandidateEndpoint) {
   if (endpoint.stopId && graph.reference_stops.some((stop) => stop.id === endpoint.stopId)) {
     return { stopId: endpoint.stopId }
   }
@@ -72,8 +78,8 @@ export function CandidateBusPlannerPanel({
   networkCodes,
   enabled,
 }: {
-  origin?: Endpoint
-  destination?: Endpoint
+  origin?: CandidateEndpoint
+  destination?: CandidateEndpoint
   maxChanges: number
   networkCodes: string[]
   enabled: boolean
@@ -86,8 +92,11 @@ export function CandidateBusPlannerPanel({
 
   useEffect(() => {
     let current = true
-    if (!enabled || !origin || !destination) {
-      const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.' }
+    if (!enabled || !origin || !destination || !isIdentifiableEndpoint(origin) || !isIdentifiableEndpoint(destination)) {
+      const message = origin && destination && (!isIdentifiableEndpoint(origin) || !isIdentifiableEndpoint(destination))
+        ? 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.'
+        : 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.'
+      const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message }
       setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
       return () => { current = false }
     }
