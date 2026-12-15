@@ -55,12 +55,14 @@ describe('références officielles de fréquence', () => {
     expect(sundayAirport.days).toEqual(['SUN'])
     expect(sundayAirport.appliesToPublicHolidays).toBe(true)
     expect(weekdayTrunk.excludesPublicHolidays).toBe(true)
+    expect(weekdayTrunk.validityPeriod).toEqual({ validFrom: '2026-09-28', validUntil: null })
+    expect(weekdayAirport.validityPeriod).toEqual({ validFrom: '2026-09-28', validUntil: null })
     expect(weekdayTrunk.status).toBe('SCHEDULED')
     expect(weekdayTrunk.source).toMatchObject({
       authority: 'TER_DAKAR',
       sourceUrl: 'https://aps.sn/train-express-regional-la-phase-diamniadio-aibd-inauguree-un-investissement-de-plus-de-300-milliards-fcfa/',
       publishedAt: '2026-09-28',
-      verifiedAt: '2026-11-20',
+      verifiedAt: '2026-12-15',
       verificationStatus: 'VERIFIED_OFFICIAL',
     })
     expect(NETWORK_REFERENCE_DATA.ter).toMatchObject({
