@@ -8,6 +8,10 @@ import { fastestRideSections, search } from './search'
 export interface DakarEndpoint { snapshotId?: string; stopId?: string; landmarkId?: string; lat: number; lng: number; kind?: 'map' | 'stop'; label?: string }
 export type JourneySettings = Omit<Query, 'origin' | 'destination'>
 
+// Bound the number of per-origin graph scans on mobile. The result list is
+// separately capped; this limit protects computation, not the number displayed.
+const MAX_SECTION_POINTS_PER_SIDE = 12
+
 /** Bind an explicit selection to a reviewed vertex, never to a neighbour.
  * A reviewed entrance/path with the landmark's ID can use all its directed
  * walk links. A landmark cannot masquerade as a call. Published stops belong
@@ -72,7 +76,10 @@ function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', s
       if (!observed || !settings.stepFreeOnly || observed.stepFree === 'yes') possible.add(observed?.place ?? p.calls[i])
     }
   }
-  const nearby = Array.from(possible, place => ({ place, gapM: haversineMeters(location, place) })).filter(c => c.gapM <= radiusM)
+  const nearby = Array.from(possible, place => ({ place, gapM: haversineMeters(location, place) }))
+    .filter(c => c.gapM <= radiusM)
+    .sort((a, b) => a.gapM - b.gapM || a.place.id.localeCompare(b.place.id))
+    .slice(0, MAX_SECTION_POINTS_PER_SIDE)
   // Keep the explicitly selected entrance/path as the door-to-door anchor,
   // but also retain nearby service calls as separate *section-only* candidates.
   // Their straight-line gaps are never converted into walking legs or proof.
