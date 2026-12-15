@@ -15,6 +15,7 @@ import type { Leg } from '../routing/model'
 import type { DakarOutcome } from '../routing/dakar'
 import { criterionLabels, dakarClock, dakarClockAtSecond } from '../routing/presentation'
 import { MobilityBadge } from './MobilityBadge'
+import type { RouteResult } from '../routing/routeResults'
 import './VerifiedJourneys.css'
 
 const walkLabel = { access: 'Accès à pied', egress: 'Marche finale', direct: 'Marche', transfer: 'Correspondance à pied' }
@@ -147,7 +148,9 @@ export function VerifiedJourneys({ result, selectedId, onSelect, onChooseSection
   result: DakarOutcome; onChooseSection: ChooseSection; selectedId?: string; onSelect: (id: string) => void; preferences: Preferences
 }) {
   const now = usePassageClock(result.ok && Boolean(selectedId))
-  return <section className="verified-journeys" aria-label="Itinéraires sur tracés vérifiés" aria-live="polite">
+  const resultKind: RouteResult['kind'] = result.ok ? 'verified' : 'unavailable'
+  const resultCount = result.ok ? result.options.length : 1
+  return <section className="verified-journeys" aria-label="Itinéraires sur tracés vérifiés" aria-live="polite" data-result-kind={resultKind} data-result-count={resultCount}>
     <header><ShieldCheck size={18} /><div><span className="eyebrow">CALCUL SUR TRACÉS VÉRIFIÉS</span><h3>{result.ok ? 'Votre trajet' : result.code === 'DOCUMENTED_SECTION_ONLY' ? 'Tracé disponible, passage non confirmé' : 'Pas d’itinéraire vérifié'}</h3></div></header>
     {!result.ok ? <><p role="status">{result.message}</p>
       {!!result.mapSections?.length && <div className="connection-details"><h4>Portion cartographiée · sans horaire</h4>

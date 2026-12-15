@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import { groupCandidateBusLegs, type CandidateBusPlan } from '../routing/candidateBusTopology'
+import { candidateRouteResults, type RouteResult } from '../routing/routeResults'
 
-type Endpoint = { stopId?: string; label?: string }
+export type CandidateEndpoint = { stopId?: string; label?: string }
+
+export function isIdentifiableEndpoint(endpoint: CandidateEndpoint): boolean {
+  if (endpoint.stopId?.trim()) return true
+  const label = endpoint.label?.trim()
+  return Boolean(label && !/^(ma position|point choisi sur la carte|point de départ|destination)$/i.test(label))
+}
 
 type ViewState =
   | { status: 'loading' }
-  | { status: 'ready'; plan: CandidateBusPlan }
+  | { status: 'ready'; plan: CandidateBusPlan; results: RouteResult[] }
   | { status: 'error'; message: string }
 
-function endpointFor(graph: RemoteMobilityGraph, endpoint: Endpoint) {
+function endpointFor(graph: RemoteMobilityGraph, endpoint: CandidateEndpoint) {
   if (endpoint.stopId && graph.reference_stops.some((stop) => stop.id === endpoint.stopId)) {
     return { stopId: endpoint.stopId }
   }
@@ -22,7 +29,7 @@ function networkLabel(code: string): string {
   return code === 'aftu' || code === 'tata' ? 'AFTU / TATA' : 'DDD'
 }
 
-function servicePatternLabel(pattern: {
+export function servicePatternLabel(pattern: {
   periodLabel: string | null
   serviceStart: string | null
   serviceStartEarliest: string | null
@@ -46,19 +53,19 @@ function servicePatternLabel(pattern: {
   } else if (pattern.headwayMaxMinutes !== null) {
     parts.push(`intervalle maximal ${pattern.headwayMaxMinutes} min`)
   }
-  if (pattern.expectedWaitMinutes !== null) parts.push(`attente moyenne annoncée ${pattern.expectedWaitMinutes} min`)
+  if (pattern.expectedWaitMinutes !== null) parts.push(`attente moyenne théorique ${pattern.expectedWaitMinutes} min`)
   const start = pattern.serviceStart
-    ?? (pattern.serviceStartEarliest && pattern.serviceStartLatest ? `entre ${pattern.serviceStartEarliest} et ${pattern.serviceStartLatest}` : pattern.serviceStartEarliest ? `à partir de ${pattern.serviceStartEarliest} (borne indicative)` : pattern.serviceStartLatest ? `au plus tard ${pattern.serviceStartLatest}` : null)
+    ?? (pattern.serviceStartEarliest && pattern.serviceStartLatest ? `entre ${pattern.serviceStartEarliest} et ${pattern.serviceStartLatest}` : pattern.serviceStartEarliest ? `début au plus tôt ${pattern.serviceStartEarliest}` : pattern.serviceStartLatest ? `au plus tard ${pattern.serviceStartLatest}` : null)
   const end = pattern.serviceEnd
-    ?? (pattern.serviceEndEarliest && pattern.serviceEndLatest ? `entre ${pattern.serviceEndEarliest} et ${pattern.serviceEndLatest}` : pattern.serviceEndEarliest ? `à partir de ${pattern.serviceEndEarliest} (borne indicative)` : pattern.serviceEndLatest ? `au plus tard ${pattern.serviceEndLatest}` : null)
+    ?? (pattern.serviceEndEarliest && pattern.serviceEndLatest ? `entre ${pattern.serviceEndEarliest} et ${pattern.serviceEndLatest}` : pattern.serviceEndEarliest ? `fin au plus tôt ${pattern.serviceEndEarliest}` : pattern.serviceEndLatest ? `au plus tard ${pattern.serviceEndLatest}` : null)
   if (start || end) parts.push(`service ${start ?? 'début inconnu'}–${end ?? 'fin inconnue'}`)
   if (!parts.length) return ''
-  return `${pattern.status === 'verified' ? 'Donnée de service documentée' : 'Indication de service candidate'} : ${parts.join(' · ')}.`
+  return `${pattern.status === 'verified' ? 'Donnée de service documentée' : 'Service à confirmer'} : ${parts.join(' · ')}.`
 }
 
-function directionLabel(code: string, status: 'candidate' | 'verified'): string {
+export function directionLabel(code: string, status: 'candidate' | 'verified'): string {
   const value = code.toLowerCase().replace(/[-_]+/g, ' ')
-  const direction = /reverse|derived|candidate/.test(value) ? 'sens inverse candidat'
+  const direction = /reverse|derived/.test(value) ? 'sens inverse candidat'
     : /return|inbound|retour/.test(value) ? 'sens retour'
       : /outbound|aller/.test(value) ? 'sens aller' : 'sens à confirmer'
   return `${direction} · ${status === 'verified' ? 'direction vérifiée' : 'direction candidate à confirmer'}`
@@ -71,8 +78,8 @@ export function CandidateBusPlannerPanel({
   networkCodes,
   enabled,
 }: {
-  origin?: Endpoint
-  destination?: Endpoint
+  origin?: CandidateEndpoint
+  destination?: CandidateEndpoint
   maxChanges: number
   networkCodes: string[]
   enabled: boolean
@@ -85,8 +92,12 @@ export function CandidateBusPlannerPanel({
 
   useEffect(() => {
     let current = true
-    if (!enabled || !origin || !destination) {
-      setView({ status: 'ready', plan: { status: 'unavailable', journeys: [], message: 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.' } })
+    if (!enabled || !origin || !destination || !isIdentifiableEndpoint(origin) || !isIdentifiableEndpoint(destination)) {
+      const message = origin && destination && (!isIdentifiableEndpoint(origin) || !isIdentifiableEndpoint(destination))
+        ? 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.'
+        : 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.'
+      const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message }
+      setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
       return () => { current = false }
     }
     setView({ status: 'loading' })
@@ -104,11 +115,12 @@ export function CandidateBusPlannerPanel({
         const from = endpointFor(graph, origin)
         const to = endpointFor(graph, destination)
         if (!from || !to) {
-          if (current) setView({ status: 'ready', plan: { status: 'unavailable', journeys: [], message: 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.' } })
+          const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.' }
+          if (current) setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
           return
         }
         const plan = planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5, networkCodes })
-        if (current) setView({ status: 'ready', plan })
+        if (current) setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
       } catch {
         if (current) setView({ status: 'error', message: 'Le calcul des parcours bus candidats a échoué. Les trajets confirmés restent indépendants.' })
       }
@@ -116,8 +128,12 @@ export function CandidateBusPlannerPanel({
     return () => { current = false }
   }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, networkCodes.join('|'), enabled])
 
+  const candidateResults = view.status === 'ready'
+    ? view.results.filter((result): result is Extract<RouteResult, { kind: 'candidate' }> => result.kind === 'candidate')
+    : []
+
   return (
-    <section className="candidate-bus-panel" aria-label="Parcours bus candidats">
+    <section className="candidate-bus-panel" aria-label="Parcours bus candidats" data-result-kind={view.status === 'ready' ? view.results.map(result => result.kind).join(' ') : view.status}>
       <div className="candidate-bus-heading">
         <span className="eyebrow">{headingNetworks}</span>
         <strong>Parcours candidats — à vérifier</strong>
@@ -132,7 +148,7 @@ export function CandidateBusPlannerPanel({
         <>
           <p>{view.plan.message}</p>
           <ol className="candidate-bus-journeys">
-            {view.plan.journeys.map((journey, index) => (
+            {candidateResults.map(({ journey }, index) => (
               <li key={journey.legs.map((leg) => leg.kind === 'ride' ? leg.directionRecordId + leg.fromStopId : leg.fromStopId + leg.toStopId).join('|')}>
                 <strong>Parcours candidat {index + 1} · {journey.lineChanges === 0 ? 'sans correspondance' : journey.lineChanges + ' correspondance' + (journey.lineChanges > 1 ? 's' : '')}</strong>
                 <ol>
@@ -162,7 +178,7 @@ export function CandidateBusPlannerPanel({
           </ol>
         </>
       )}
-      <p className="candidate-bus-disclaimer">Ces parcours ne sont pas des horaires confirmés. Une correspondance candidate ne garantit pas un accès physique praticable. Les trajets TER/BRT confirmés sont affichés séparément.</p>
+      <p className="candidate-bus-disclaimer">Ces parcours ne sont pas des horaires confirmés. Une correspondance candidate ne garantit pas un accès physique praticable. Les propositions confirmées et documentaires appartiennent à cette même recherche, avec des niveaux de preuve distincts.</p>
     </section>
   )
 }
