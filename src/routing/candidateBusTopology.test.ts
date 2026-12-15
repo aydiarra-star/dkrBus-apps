@@ -61,7 +61,8 @@ describe('planCandidateBusJourneys', () => {
       {
         id: 'peak-outbound', direction_id: 'direction-0', pattern_type: 'estimated_frequency',
         period_label: 'Pointe', headway_min_minutes: 7, headway_max_minutes: 10,
-        expected_wait_minutes: 4, status: 'candidate',
+        expected_wait_minutes: 4, service_start_earliest: '05:30', service_start_latest: '06:00',
+        service_end_latest: '22:30', status: 'candidate',
       },
       {
         id: 'return-only', direction_id: 'direction-return', pattern_type: 'scheduled',
@@ -81,7 +82,11 @@ describe('planCandidateBusJourneys', () => {
         patternType: 'estimated_frequency',
         periodLabel: 'Pointe',
         serviceStart: null,
+        serviceStartEarliest: '05:30',
+        serviceStartLatest: '06:00',
         serviceEnd: null,
+        serviceEndEarliest: null,
+        serviceEndLatest: '22:30',
         headwayMinMinutes: 7,
         headwayMaxMinutes: 10,
         expectedWaitMinutes: 4,
