@@ -314,6 +314,7 @@ describe('Dakar Bus experience safety', () => {
     const verifiedResults = within(resultGroup).getByRole('region', { name: /itinéraires sur tracés vérifiés/i })
     expect(verifiedResults.getAttribute('data-result-kind')).toBe('unavailable')
     const candidateResults = await within(resultGroup).findByRole('region', { name: /parcours bus candidats/i })
+    await settleLazyScheduleBoard()
     expect(resultGroup.contains(candidateResults)).toBe(true)
     expect(candidateResults.getAttribute('data-result-kind')).toMatch(/candidate|unavailable|ambiguous|error/)
     expect(screen.getAllByText(/aucun jeu de transport publié/i).length).toBeGreaterThan(0)
