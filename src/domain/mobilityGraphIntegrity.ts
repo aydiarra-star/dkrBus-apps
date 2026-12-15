@@ -137,7 +137,7 @@ export function hasCompatibleMobilityGraphOverlaps(graphs: unknown[]): boolean {
 }
 
 
-/** Vérifie les codes agrégés des appartenances après fusion des trois réseaux. */
+/** Vérifie les codes agrégés des appartenances après fusion des cinq réseaux. */
 export function hasValidMergedMobilityMemberships(graph: unknown): boolean {
   if (!isRow(graph)) return false
   const networks = graph.networks
@@ -148,7 +148,14 @@ export function hasValidMergedMobilityMemberships(graph: unknown): boolean {
   if (![networks, lines, directions, stops, memberships].every(Array.isArray)) return false
 
   const networkCodes = new Set((networks as Row[]).map((row) => row.code).filter((code): code is string => typeof code === 'string'))
-  const lineCodes = new Set((lines as Row[]).map((row) => row.code).filter((code): code is string => typeof code === 'string'))
+  const networkById = new Map((networks as Row[]).map((row) => [row.id as string, row.code as string]))
+  const lineCodes = new Set((lines as Row[]).flatMap((row) => {
+    if (typeof row.code !== 'string') return []
+    const networkCode = typeof row.network_id === 'string' ? networkById.get(row.network_id) : undefined
+    // The knowledge endpoint emits qualified values such as "DDD 11".
+    // Accept raw line codes too for older cached snapshots.
+    return networkCode ? [row.code, `${networkCode.toUpperCase()} ${row.code}`] : [row.code]
+  }))
   const directionCodes = new Set((directions as Row[]).map((row) => row.direction_code).filter((code): code is string => typeof code === 'string'))
   const stopById = new Map((stops as Row[]).map((row) => [row.id as string, row]))
 

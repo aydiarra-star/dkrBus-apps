@@ -7,7 +7,7 @@ const DATABASE_NAME = 'dakar-bus-supabase-memory'
 const STORE_NAME = 'snapshots'
 const CACHE_KEY = 'mobility-graph-v2'
 const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000
-const NETWORKS_TO_SYNC = ['ddd', 'aftu', 'tata'] as const
+const NETWORKS_TO_SYNC = ['ddd', 'aftu', 'tata', 'ter', 'brt'] as const
 
 type CachedGraph = {
   savedAt: number
@@ -270,7 +270,7 @@ export async function hydrateSupabaseGraphFromCache(
   }
 }
 
-/** Synchronise les séquences DDD/AFTU, les retours, fréquences et correspondances candidates. */
+/** Synchronise les cinq réseaux ; seuls les segments bus alimentent encore le catalogue de lignes candidates. */
 export async function refreshSupabaseGraph(
   config: { endpoint: string; publishableKey: string },
   fetcher: typeof fetch = fetch,

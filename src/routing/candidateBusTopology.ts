@@ -178,7 +178,7 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
 
   for (const line of graph.lines) {
     const networkCode = networkById.get(line.network_id)
-    if (!networkCode || !['ddd', 'aftu', 'tata'].includes(networkCode) || (allowedNetworkCodes && !allowedNetworkCodes.has(networkCode))) continue
+    if (!networkCode || !['ddd', 'aftu', 'tata', 'ter', 'brt'].includes(networkCode) || (allowedNetworkCodes && !allowedNetworkCodes.has(networkCode))) continue
     if (!['candidate', 'verified'].includes(line.status)) continue
     for (const entry of documentaryDirections(graph, line.id)) {
       if (!['candidate', 'verified'].includes(entry.direction.status)) continue
@@ -241,6 +241,11 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
     if (!['candidate', 'verified'].includes(transfer.status)) continue
     const fromCalls = callsByStop.get(transfer.from_stop_id) ?? []
     const toCalls = callsByStop.get(transfer.to_stop_id) ?? []
+    // A transfer row stores stop IDs but not the network context at either end.
+    // If one endpoint is shared by several networks, applying the row to every
+    // context would fabricate connections (e.g. TER Colobane -> BRT as AFTU).
+    if (new Set(fromCalls.map(call => call.networkCode)).size !== 1
+      || new Set(toCalls.map(call => call.networkCode)).size !== 1) continue
     for (const from of fromCalls) for (const to of toCalls) {
       const fromContext = [from.networkCode, from.lineRecordId, from.directionRecordId].join(':')
       const toContext = [to.networkCode, to.lineRecordId, to.directionRecordId].join(':')
@@ -365,7 +370,7 @@ export function planCandidateBusJourneys(
 
   const maxChanges = Math.max(0, Math.min(4, options.maxChanges ?? 2))
   const maxJourneys = Math.max(1, Math.min(10, options.maxJourneys ?? 5))
-  const allowedNetworkCodes = options.networkCodes ? new Set(options.networkCodes.filter(code => ['ddd', 'aftu', 'tata'].includes(code))) : undefined
+  const allowedNetworkCodes = options.networkCodes ? new Set(options.networkCodes.filter(code => ['ddd', 'aftu', 'tata', 'ter', 'brt'].includes(code))) : undefined
   const edges = buildEdges(graph, allowedNetworkCodes)
   const adjacency = new Map<string, Edge[]>()
   for (const edge of edges) {

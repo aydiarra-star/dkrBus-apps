@@ -3025,6 +3025,8 @@ function RoutePanel({
                             networkCodes={[
                               ...(preferences.mobility.networks.ddd ? ['ddd'] : []),
                               ...(preferences.mobility.networks.aftu_tata ? ['aftu', 'tata'] : []),
+                              ...(preferences.mobility.networks.ter ? ['ter'] : []),
+                              ...(preferences.mobility.networks.brt ? ['brt'] : []),
                             ]}
                             enabled
                           />
