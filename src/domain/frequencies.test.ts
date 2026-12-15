@@ -40,7 +40,7 @@ describe('références officielles de fréquence', () => {
 
   it('applique la grille TER officielle Dakar–Diamniadio et conserve la référence AIBD distincte', () => {
     const [weekdayTrunk, weekdayAirport, sundayTrunk, sundayAirport] = OFFICIAL_REFERENCE_FREQUENCIES.ter
-    expect([weekdayTrunk.headwayMinutes, weekdayAirport.headwayMinutes, sundayTrunk.headwayMinutes, sundayAirport.headwayMinutes]).toEqual([8, 24, 20, 24])
+    expect([weekdayTrunk.headwayMinutes, weekdayAirport.headwayMinutes, sundayTrunk.headwayMinutes, sundayAirport.headwayMinutes]).toEqual([8, 24, 20, 30])
     expect([weekdayTrunk.serviceStart, weekdayTrunk.serviceEnd]).toEqual(['05:30', '22:00'])
     expect([weekdayAirport.serviceStart, weekdayAirport.serviceEnd]).toEqual(['05:35', '22:00'])
     expect([sundayTrunk.serviceStart, sundayTrunk.serviceEnd]).toEqual(['06:30', '22:00'])
@@ -66,7 +66,7 @@ describe('références officielles de fréquence', () => {
     expect(NETWORK_REFERENCE_DATA.ter).toMatchObject({
       coverage: 'Dakar ↔ AIBD via Diamniadio',
       stationCount: 14,
-      frequencyLabel: '8 min Dakar–Diamniadio (05:30–22:00, lun.–sam.) · 20 min dimanches et jours fériés · 24 min Diamniadio–AIBD',
+      frequencyLabel: '8 min Dakar–Diamniadio (05:30–22:00, lun.–sam.) · 20 min dimanches et jours fériés · 24 min Diamniadio–AIBD lun.–sam. · 30 min dimanches et jours fériés',
     })
   })
 
