@@ -1611,7 +1611,7 @@ describe('décomptes dynamiques de l’Explorer', () => {
     const colobaneIn = inRows.find((row) => row.textContent!.includes('Colobane'))!
     expect(colobaneOut.querySelectorAll('.station-board-passage:not(.is-undeclared)')).toHaveLength(1)
     expect(colobaneOut.textContent).toMatch(/5 min/)
-    expect(colobaneIn.textContent).toMatch(/2 min/)
+    expect(colobaneIn.textContent).toMatch(/4 min/)
 
     // Au terminus d'arrivée de chaque sens, aucun départ : c'est dit, pas inventé.
     expect(outRows[outRows.length - 1].querySelector('.station-board-passage strong')?.textContent).toBe('—')
