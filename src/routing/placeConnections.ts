@@ -100,7 +100,7 @@ function choices(net: Network, point: DakarEndpoint, side: 'board' | 'alight', s
   const limited = candidates.length > nearby.length
   const effectiveRadiusM = nearby.length >= MAX_SECTION_POINTS_PER_SIDE
     ? Math.max(walkBudgetM, nearby[MAX_SECTION_POINTS_PER_SIDE - 1].gapM)
-    : ceilingM
+    : searchRadiusM
 
   // Keep the explicitly selected entrance/path as the door-to-door anchor,
   // but also retain nearby calls as section-only candidates. A separate
