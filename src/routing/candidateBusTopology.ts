@@ -5,7 +5,22 @@ export type CandidateEndpoint =
   | { stopId: string }
   | { name: string }
 
-export type CandidateTransferKind = 'same-stop-identity' | 'same-name-unverified'
+export type CandidateTransferKind = 'same-stop-identity' | 'same-name-unverified' | 'documented-transfer'
+
+export interface CandidateBusServicePattern {
+  patternType: string
+  periodLabel: string | null
+  serviceStart: string | null
+  serviceStartEarliest: string | null
+  serviceStartLatest: string | null
+  serviceEnd: string | null
+  serviceEndEarliest: string | null
+  serviceEndLatest: string | null
+  headwayMinMinutes: number | null
+  headwayMaxMinutes: number | null
+  expectedWaitMinutes: number | null
+  status: 'candidate' | 'verified'
+}
 
 export interface CandidateBusRide {
   kind: 'ride'
@@ -22,6 +37,8 @@ export interface CandidateBusRide {
   /** A known adjacent pair in one uninterrupted documentary segment. */
   sequenceStatus: 'documented-contiguous'
   sourceStatus: 'candidate' | 'verified'
+  /** Explicit service evidence attached to this direction; never inferred from another line or direction. */
+  servicePatterns: CandidateBusServicePattern[]
 }
 
 export interface CandidateBusTransfer {
@@ -31,14 +48,40 @@ export interface CandidateBusTransfer {
   fromStopName: string
   toStopId: string
   toStopName: string
-  status: 'candidate'
-  /** Deliberately null: no walking path, distance or duration is inferred. */
-  walkingMeters: null
-  walkingSeconds: null
+  status: 'candidate' | 'verified'
+  /** Null means the source did not provide a defensible value. */
+  walkingMeters: number | null
+  walkingSeconds: number | null
   explanation: string
 }
 
 export type CandidateBusLeg = CandidateBusRide | CandidateBusTransfer
+
+export type CandidateBusDisplayLeg =
+  | { kind: 'ride'; rides: CandidateBusRide[] }
+  | { kind: 'transfer'; transfer: CandidateBusTransfer }
+
+/** Regroupe les tronçons contigus d'un même sens sans traverser une correspondance. */
+export function groupCandidateBusLegs(legs: CandidateBusLeg[]): CandidateBusDisplayLeg[] {
+  const displayed: CandidateBusDisplayLeg[] = []
+  for (const leg of legs) {
+    const previous = displayed.at(-1)
+    if (leg.kind === 'ride') {
+      if (previous?.kind === 'ride') {
+        const lastRide = previous.rides.at(-1)
+        if (lastRide && lastRide.directionRecordId === leg.directionRecordId &&
+          lastRide.lineRecordId === leg.lineRecordId && lastRide.toStopId === leg.fromStopId) {
+          previous.rides.push(leg)
+          continue
+        }
+      }
+      displayed.push({ kind: 'ride', rides: [leg] })
+    } else {
+      displayed.push({ kind: 'transfer', transfer: leg })
+    }
+  }
+  return displayed
+}
 
 export interface CandidateBusJourney {
   status: 'candidate'
@@ -102,6 +145,32 @@ function endpointIds(graph: RemoteMobilityGraph, endpoint: CandidateEndpoint): s
   ).map(stop => stop.id)
 }
 
+function servicePatternsForDirection(graph: RemoteMobilityGraph, directionId: string): CandidateBusServicePattern[] {
+  return graph.service_patterns
+    .filter(pattern => pattern.direction_id === directionId && (pattern.status === 'candidate' || pattern.status === 'verified'))
+    .map(pattern => ({
+      patternType: pattern.pattern_type,
+      periodLabel: pattern.period_label ?? null,
+      serviceStart: pattern.service_start ?? null,
+      serviceStartEarliest: pattern.service_start_earliest ?? null,
+      serviceStartLatest: pattern.service_start_latest ?? null,
+      serviceEnd: pattern.service_end ?? null,
+      serviceEndEarliest: pattern.service_end_earliest ?? null,
+      serviceEndLatest: pattern.service_end_latest ?? null,
+      headwayMinMinutes: Number.isFinite(pattern.headway_min_minutes) && (pattern.headway_min_minutes ?? 0) > 0
+        ? pattern.headway_min_minutes! : Number.isFinite(pattern.headway_minutes) && (pattern.headway_minutes ?? 0) > 0
+          ? pattern.headway_minutes! : null,
+      headwayMaxMinutes: Number.isFinite(pattern.headway_max_minutes) && (pattern.headway_max_minutes ?? 0) > 0
+        ? pattern.headway_max_minutes! : Number.isFinite(pattern.headway_minutes) && (pattern.headway_minutes ?? 0) > 0
+          ? pattern.headway_minutes! : null,
+      expectedWaitMinutes: Number.isFinite(pattern.expected_wait_minutes) && (pattern.expected_wait_minutes ?? -1) >= 0
+        ? pattern.expected_wait_minutes! : null,
+      status: pattern.status as 'candidate' | 'verified',
+    }))
+    .filter(pattern => pattern.headwayMinMinutes !== null || pattern.headwayMaxMinutes !== null || pattern.expectedWaitMinutes !== null || pattern.serviceStart !== null || pattern.serviceStartEarliest !== null || pattern.serviceStartLatest !== null || pattern.serviceEnd !== null || pattern.serviceEndEarliest !== null || pattern.serviceEndLatest !== null)
+    .sort((a, b) => Number(a.status !== 'verified') - Number(b.status !== 'verified'))
+}
+
 function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySet<string>): Edge[] {
   const edges: Edge[] = []
   const networkById = new Map(graph.networks.map(n => [n.id, n.code]))
@@ -141,6 +210,7 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
               toStopName,
               sequenceStatus: 'documented-contiguous',
               sourceStatus: entry.direction.status as 'candidate' | 'verified',
+              servicePatterns: servicePatternsForDirection(graph, entry.direction.id),
             },
           })
         }
@@ -164,6 +234,38 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
       callsByStop.set(id, list)
     }
   }
+  // Explicit transfer records are stronger than name matching. They are
+  // directional: never synthesize the reverse edge unless the source contains it.
+  // Keep their source status and any supplied walking metrics intact.
+  for (const transfer of graph.transfers) {
+    if (!['candidate', 'verified'].includes(transfer.status)) continue
+    const fromCalls = callsByStop.get(transfer.from_stop_id) ?? []
+    const toCalls = callsByStop.get(transfer.to_stop_id) ?? []
+    for (const from of fromCalls) for (const to of toCalls) {
+      const fromContext = [from.networkCode, from.lineRecordId, from.directionRecordId].join(':')
+      const toContext = [to.networkCode, to.lineRecordId, to.directionRecordId].join(':')
+      if (fromContext === toContext || samePublicLine(from, to)) continue
+      edges.push({
+        from: transfer.from_stop_id,
+        to: transfer.to_stop_id,
+        fromContext,
+        toContext,
+        leg: {
+          kind: 'transfer',
+          transferKind: 'documented-transfer',
+          fromStopId: transfer.from_stop_id,
+          fromStopName: stopNames.get(transfer.from_stop_id) ?? transfer.from_stop?.canonical_name ?? from.name,
+          toStopId: transfer.to_stop_id,
+          toStopName: stopNames.get(transfer.to_stop_id) ?? transfer.to_stop?.canonical_name ?? to.name,
+          status: transfer.status as 'candidate' | 'verified',
+          walkingMeters: transfer.status === 'verified' && Number.isFinite(transfer.walking_distance_m) && (transfer.walking_distance_m ?? -1) >= 0 ? transfer.walking_distance_m! : null,
+          walkingSeconds: transfer.status === 'verified' && Number.isFinite(transfer.walking_duration_seconds) && (transfer.walking_duration_seconds ?? -1) >= 0 ? transfer.walking_duration_seconds! : null,
+          explanation: transfer.label?.trim() || 'Correspondance issue du référentiel ; conditions d’accès à vérifier selon son statut.',
+        },
+      })
+    }
+  }
+
   for (const [stopId, calls] of callsByStop) {
     const names = new Set(calls.map(c => c.name))
     if (calls.length < 2 || names.size !== 1) continue
@@ -297,7 +399,9 @@ export function planCandidateBusJourneys(
           warnings: [
             'Parcours topologique candidat, pas un service horaire confirmé.',
             'Départs, attentes et durées à bord non calculés faute de données suffisantes.',
-            'Toute correspondance exige une vérification de l’accès physique.',
+            state.legs.some(leg => leg.kind === 'transfer' && leg.status === 'candidate')
+              ? 'Les correspondances candidates et leurs accès physiques restent à vérifier.'
+              : 'Vérifier les conditions d’accès et d’accessibilité propres aux correspondances documentées.',
           ],
         })
       }
@@ -319,6 +423,6 @@ export function planCandidateBusJourneys(
   }
 
   return found.length
-    ? { status: 'candidate', journeys: found, message: 'Parcours candidats trouvés à partir des segments documentés ; aucune durée ni correspondance physique n’est supposée.' }
-    : { status: 'unavailable', journeys: [], message: 'Aucun chemin topologique candidat trouvé dans les segments actuellement documentés.' }
+    ? { status: 'candidate', journeys: found, message: 'Parcours calculés à partir des segments et correspondances documentés ; les horaires ou durées absents restent inconnus.' }
+    : { status: 'unavailable', journeys: [], message: 'Aucun chemin topologique candidat trouvé dans les segments actuellement documentés et les correspondances publiées.' }
 }
