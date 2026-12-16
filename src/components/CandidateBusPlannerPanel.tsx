@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
-import { groupCandidateBusLegs, type CandidateBusPlan } from '../routing/candidateBusTopology'
+import type { CandidateBusPlan } from '../routing/candidateBusTopology'
+import { groupCandidateBusLegs } from '../routing/candidateBusPresentation'
 import { candidateRouteResults, type RouteResult } from '../routing/routeResults'
 
 export type CandidateEndpoint = { stopId?: string; label?: string }
