@@ -21,7 +21,7 @@ export function toDakarEndpoint(endpoint: ResolvedRouteEndpoint): DakarEndpoint 
       ? { ...base, kind: 'stop', snapshotId: endpoint.snapshotId, stopId: endpoint.stopId }
       : { ...base, kind: 'map' }
   }
-  if (endpoint.kind === 'landmark' && endpoint.id.startsWith('landmark:')) {
+  if (endpoint.kind === 'landmark') {
     return { ...base, kind: 'map', landmarkId: endpoint.id }
   }
   if (endpoint.stopId) return { ...base, stopId: endpoint.stopId }
