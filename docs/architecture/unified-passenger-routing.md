@@ -1,6 +1,6 @@
 # Unified passenger-routing contract
 
-Status: architecture proposal for issue #442. This document is a design constraint, not a claim that the unified router is implemented.
+Status: implementation in progress for issue #442. Endpoint resolution is integrated into the route form; the three routing engines and their results are still separate. This document is a design constraint, not a claim that a unified router is implemented.
 
 ## 1. Product contract
 
@@ -18,7 +18,7 @@ The current app has separate result paths: local `planDakarJourney`, the `/api/j
 
 The confirmed passenger router already has a stronger typed network model (`Place`, `PatternInput`, `FootwayInput`, platform bindings, directed same-platform changes and dated timetable/frequency services). Extend and adapt this model rather than creating another parallel graph or weakening its admission checks.
 
-A first pure endpoint-resolution contract now exists in `src/routing/endpointResolution.ts`: it distinguishes resolved, ambiguous and unresolved catalogue matches, preserves stable option IDs and published snapshot identity, and adapts a resolved option to the existing router endpoint shape. Its tests cover duplicate names, non-selectable network labels, invalid coordinates, map landmarks and snapshotless published stops. This is a foundation only: the route form does not yet use this resolver, and it does not claim that a GPS coordinate has a verified pedestrian access path.
+The endpoint-resolution contract in `src/routing/endpointResolution.ts` is now used by the route form's `selectRoutePoint` boundary. It distinguishes resolved, ambiguous and unresolved catalogue matches, preserves stable option IDs and published snapshot identity, and adapts a resolved option to the existing router endpoint shape. Tests cover duplicate names, non-selectable network labels, invalid coordinates, map landmarks (including non-prefixed IDs) and snapshotless published stops. A snapshotless published stop is kept as a coordinate/map endpoint rather than being promoted to a confirmed GTFS stop identity. This does not claim that a GPS coordinate has a verified pedestrian access path. The endpoint contract is integrated; the routing engines and their result presentation are not yet unified.
 
 ## 3. Canonical request and response
 
