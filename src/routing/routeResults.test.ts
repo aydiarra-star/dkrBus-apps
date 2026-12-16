@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { DakarOutcome } from './dakar'
 import type { CandidateBusJourney, CandidateBusPlan } from './candidateBusTopology'
 import type { JourneySearch } from '../domain/journeys'
+import { candidateBusRequestIdentity } from './candidateBusPresentation'
 import {
   candidateRouteResults,
   collectRouteResultGroups,
@@ -195,6 +196,29 @@ describe('contrat commun des résultats de trajet', () => {
     expect(groups.candidates[0]).toMatchObject({
       journey: { departureAt: null, waitingSeconds: null, rideSeconds: null, walkingSeconds: null, totalSeconds: null },
     })
+  })
+
+
+  it('isole les résultats candidats par identité de recherche et ignore l’ordre des réseaux', () => {
+    const base = {
+      origin: { kind: 'stop', stopId: 'origin-1', snapshotId: 'snapshot-a', lat: 14.7, lng: -17.4, label: 'Gare' },
+      destination: { kind: 'map', lat: 14.72, lng: -17.43, label: 'Marché' },
+      maxChanges: 3,
+      networkCodes: ['ddd', 'aftu', 'tata'],
+    }
+    const key = candidateBusRequestIdentity(base)
+
+    expect(candidateBusRequestIdentity({ ...base, networkCodes: ['tata', 'ddd', 'aftu'] })).toBe(key)
+    expect(candidateBusRequestIdentity({ ...base, maxChanges: 2 })).not.toBe(key)
+    expect(candidateBusRequestIdentity({ ...base, networkCodes: ['ddd', 'aftu'] })).not.toBe(key)
+    expect(candidateBusRequestIdentity({
+      ...base,
+      destination: { ...base.destination, lat: 14.73 },
+    })).not.toBe(key)
+    expect(candidateBusRequestIdentity({
+      ...base,
+      origin: { ...base.origin, snapshotId: 'snapshot-b' },
+    })).not.toBe(key)
   })
 
   it('retourne des groupes vides pour les sources non sollicitées, sans inventer une indisponibilité', () => {
