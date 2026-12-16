@@ -172,6 +172,14 @@ it('keeps a verified door-to-door journey and also reports a separate dated serv
     expect.objectContaining({ to: expect.objectContaining({ id: e.id }), toGapM: expect.any(Number) }),
   ]))
   expect(result.connections?.sections.every(section => section.to.id !== end.id && section.from.kind !== 'entrance' && section.from.kind !== 'path')).toBe(true)
+  // The farther boarding point C must not make the destination-nearer D
+  // lose to E merely because E's boarding point A is closer to the origin.
+  const ranked = result.connections?.sections ?? []
+  const dIndex = ranked.findIndex(section => section.to.id === d.id)
+  const eIndex = ranked.findIndex(section => section.to.id === e.id)
+  expect(dIndex).toBeGreaterThanOrEqual(0)
+  expect(eIndex).toBeGreaterThanOrEqual(0)
+  expect(dIndex).toBeLessThan(eIndex)
 })
 
 it('a single multi-target section scan reproduces the selected per-destination journey, even through another target', () => {
