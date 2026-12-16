@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { StopOption } from '../domain/stops'
-import { resolveEndpointCandidates } from './endpointResolution'
+import { resolveEndpointCandidates, toDakarEndpoint } from './endpointResolution'
 
 function option(overrides: Partial<StopOption> = {}): StopOption {
   return {
@@ -72,6 +72,28 @@ describe('résolution explicite des extrémités multimodales', () => {
 
   it('retourne aucun résultat sans fabriquer de point à partir d’une liste vide', () => {
     expect(resolveEndpointCandidates([])).toEqual({ status: 'unresolved', reason: 'no-match' })
+  })
+
+  it('préserve le namespace et le snapshot GTFS dans l’adaptateur du routeur', () => {
+    const result = resolveEndpointCandidates([option({
+      value: 'published:stop-42', kind: 'published', networkId: null, stopId: 'stop-42',
+      snapshotId: 'snapshot-2026-12-16',
+    })])
+    expect(result.status).toBe('resolved')
+    if (result.status === 'resolved') expect(toDakarEndpoint(result.endpoint)).toEqual({
+      label: 'Dakar', lat: 14.6708, lng: -17.4367, kind: 'stop',
+      snapshotId: 'snapshot-2026-12-16', stopId: 'stop-42',
+    })
+  })
+
+  it('ne transforme pas un repère de carte en quai identifié', () => {
+    const result = resolveEndpointCandidates([option({
+      value: 'landmark:market', kind: 'landmark', stopId: null, networkId: null,
+    })])
+    expect(result.status).toBe('resolved')
+    if (result.status === 'resolved') expect(toDakarEndpoint(result.endpoint)).toEqual({
+      label: 'Dakar', lat: 14.6708, lng: -17.4367, kind: 'map', landmarkId: 'landmark:market',
+    })
   })
 
   it('conserve le snapshot d’un arrêt publié pour éviter les identités GTFS périmées', () => {
