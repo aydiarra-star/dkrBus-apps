@@ -168,8 +168,8 @@ export function CandidateBusPlannerPanel({
         <>
           <p>{view.plan.message}</p>
           <ol className="candidate-bus-journeys">
-            {candidateResults.map(({ journey }, index) => (
-              <li key={journey.legs.map((leg) => leg.kind === 'ride' ? leg.directionRecordId + leg.fromStopId : leg.fromStopId + leg.toStopId).join('|')}>
+            {candidateResults.map(({ journey, id }, index) => (
+              <li key={id}>
                 <strong>Parcours candidat {index + 1} · {journey.lineChanges === 0 ? 'sans correspondance' : journey.lineChanges + ' correspondance' + (journey.lineChanges > 1 ? 's' : '')}</strong>
                 <ol>
                   {groupCandidateBusLegs(journey.legs).map((displayLeg, legIndex) => displayLeg.kind === 'ride' ? (() => {
