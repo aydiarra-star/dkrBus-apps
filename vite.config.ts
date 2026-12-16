@@ -73,6 +73,14 @@ export default defineConfig({
               test: /bidirectionalBusLines|publicBusLineCatalog|dddPublishedRoutes/,
             },
             {
+              name: 'candidate-bus-presentation',
+              priority: 16,
+              // Le contrat candidat est partagé entre l'agrégateur principal et
+              // le panneau chargé à la demande : un chunk dédié évite que le
+              // panneau ou la topologie documentaire importent le chunk d'entrée.
+              test: /[\\/]src[\\/]routing[\\/]candidateBusPresentation\\.ts$/,
+            },
+            {
               name: 'bus-geography',
               priority: 15,
               test: /[\\/]src[\\/](?:data[\\/](?:busSection(?:Review|Ways)|reviewedPassengerLinks)|routing[\\/](?:geometry|busGeography)|domain[\\/](?:roadNetworkRouting|routeGeometrySlice))\.ts$/,
