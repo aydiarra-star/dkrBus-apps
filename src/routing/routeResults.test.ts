@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { DakarOutcome } from './dakar'
 import type { CandidateBusJourney, CandidateBusPlan } from './candidateBusTopology'
-import { candidateRouteResults, verifiedRouteResultKind, verifiedRouteResults } from './routeResults'
+import type { JourneySearch } from '../domain/journeys'
+import {
+  candidateRouteResults,
+  collectRouteResultGroups,
+  publishedDirectRouteResults,
+  verifiedRouteResultKind,
+  verifiedRouteResults,
+} from './routeResults'
 
 const journey: CandidateBusJourney = {
   status: 'candidate',
@@ -14,6 +21,15 @@ const journey: CandidateBusJourney = {
   totalSeconds: null,
   warnings: ['Durées inconnues.'],
 }
+
+const directSearch = {
+  results: [{
+    tripId: 'trip-7',
+    routeId: 'route-2',
+    date: '2026-12-16',
+    departure: { declaredTime: '08:15' },
+  }],
+} as JourneySearch
 
 describe('contrat commun des résultats de trajet', () => {
   it('conserve un parcours documentaire dans la branche candidate sans lui attribuer de durée', () => {
@@ -82,5 +98,41 @@ describe('contrat commun des résultats de trajet', () => {
       message: 'Aucun trajet vérifié.',
     }])
     expect(verifiedRouteResultKind(outcome)).toBe('unavailable')
+  })
+
+  it('normalise les courses publiées comme courses directes, sans les qualifier de parcours vérifiés', () => {
+    const results = publishedDirectRouteResults(directSearch)
+    expect(results).toHaveLength(1)
+    expect(results[0]).toMatchObject({
+      kind: 'published-direct',
+      id: 'published-direct:trip-7:2026-12-16:08:15',
+      journey: directSearch.results[0],
+    })
+    expect(results[0]).not.toHaveProperty('legs')
+  })
+
+  it('conserve les trois moteurs dans des groupes séparés et ne les trie pas ensemble', () => {
+    const verifiedJourney = { id: 'verified-trip' } as Extract<DakarOutcome, { ok: true }>['options'][number]
+    const candidatePlan: CandidateBusPlan = { status: 'candidate', journeys: [journey], message: 'Candidat.' }
+    const groups = collectRouteResultGroups({
+      verified: { ok: true, options: [verifiedJourney] },
+      published: directSearch,
+      candidates: candidatePlan,
+    })
+
+    expect(groups.verified.map(result => result.kind)).toEqual(['verified'])
+    expect(groups.publishedDirect.map(result => result.kind)).toEqual(['published-direct'])
+    expect(groups.candidates.map(result => result.kind)).toEqual(['candidate'])
+    expect(groups.candidates[0]).toMatchObject({
+      journey: { departureAt: null, waitingSeconds: null, rideSeconds: null, walkingSeconds: null, totalSeconds: null },
+    })
+  })
+
+  it('retourne des groupes vides pour les sources non sollicitées, sans inventer une indisponibilité', () => {
+    expect(collectRouteResultGroups({ verified: null, published: null, candidates: null })).toEqual({
+      verified: [],
+      publishedDirect: [],
+      candidates: [],
+    })
   })
 })
