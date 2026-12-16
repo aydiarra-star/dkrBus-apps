@@ -1,18 +1,29 @@
+import type { Journey, JourneySearch } from '../domain/journeys'
 import type { DakarOutcome } from './dakar'
 import type { CandidateBusJourney, CandidateBusPlan } from './candidateBusTopology'
 
 type VerifiedJourney = Extract<DakarOutcome, { ok: true }>['options'][number]
 
 /**
- * Common presentation contract for the main journey calculator and documentary
- * bus topology. Candidate journeys deliberately remain a separate payload:
- * they are never coerced into the timed/verified Itinerary model.
+ * Normalized result records. Their discriminants preserve the source contract:
+ * a published direct course is not a verified street-to-street itinerary, and
+ * a documentary candidate is never coerced into a timed journey.
  */
 export type RouteResult =
   | { kind: 'verified'; id: string; journey: VerifiedJourney }
+  | { kind: 'published-direct'; id: string; journey: Journey }
   | { kind: 'candidate'; id: string; journey: CandidateBusJourney }
   | { kind: 'unavailable'; id: string; message: string }
   | { kind: 'ambiguous'; id: string; message: string; endpointIds: string[] }
+
+export interface RouteResultGroups {
+  /** Passenger graph with admitted geometry, access and service evidence. */
+  verified: RouteResult[]
+  /** Published timetable snapshot: direct rides only, with no transfer claim. */
+  publishedDirect: RouteResult[]
+  /** Documentary topology; timings remain unknown unless explicitly supplied. */
+  candidates: RouteResult[]
+}
 
 export function verifiedRouteResults(outcome: DakarOutcome): RouteResult[] {
   if (!outcome.ok) {
@@ -23,6 +34,15 @@ export function verifiedRouteResults(outcome: DakarOutcome): RouteResult[] {
 
 export function verifiedRouteResultKind(outcome: DakarOutcome): RouteResult['kind'] {
   return verifiedRouteResults(outcome)[0]?.kind ?? 'unavailable'
+}
+
+export function publishedDirectRouteResults(search: JourneySearch | null): RouteResult[] {
+  if (!search) return []
+  return search.results.map(journey => ({
+    kind: 'published-direct' as const,
+    id: `published-direct:${journey.tripId ?? journey.routeId}:${journey.date}:${journey.departure.declaredTime}`,
+    journey,
+  }))
 }
 
 export function candidateRouteResults(plan: CandidateBusPlan): RouteResult[] {
@@ -42,4 +62,21 @@ export function candidateRouteResults(plan: CandidateBusPlan): RouteResult[] {
     id: `bus-candidate-${index + 1}`,
     journey,
   }))
+}
+
+/**
+ * Collects independent engines without globally sorting unlike evidence.
+ * Callers render the three groups separately and may rank only within a group
+ * whose metrics and semantics are comparable.
+ */
+export function collectRouteResultGroups(input: {
+  verified: DakarOutcome | null
+  published: JourneySearch | null
+  candidates: CandidateBusPlan | null
+}): RouteResultGroups {
+  return {
+    verified: input.verified ? verifiedRouteResults(input.verified) : [],
+    publishedDirect: publishedDirectRouteResults(input.published),
+    candidates: input.candidates ? candidateRouteResults(input.candidates) : [],
+  }
 }
