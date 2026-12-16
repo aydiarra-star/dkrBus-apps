@@ -875,6 +875,7 @@ describe('published snapshot in the app', () => {
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
 
     const results = await screen.findByRole('region', { name: /courses directes proposées/i })
+    expect(results.closest('[data-testid="route-results"]')?.getAttribute('data-published-direct-results')).toBe('1')
     expect(results.textContent).toContain('TER')
     expect(results.textContent).not.toContain('Dakar Dem Dikk')
     const journeyCall = fetchMock.mock.calls.map((call) => String(call[0])).find((url) => url.startsWith('/api/journeys'))
