@@ -1,4 +1,5 @@
 import type { StopOption } from '../domain/stops'
+import type { DakarEndpoint } from './placeConnections'
 
 export interface ResolvedRouteEndpoint {
   /** Stable catalogue identity; never a display name alone. */
@@ -10,6 +11,19 @@ export interface ResolvedRouteEndpoint {
   snapshotId?: string
   lat: number
   lon: number
+}
+
+/** Convert a resolved catalogue identity to the existing router's endpoint contract. */
+export function toDakarEndpoint(endpoint: ResolvedRouteEndpoint): DakarEndpoint & { label: string } {
+  const base = { label: endpoint.label, lat: endpoint.lat, lng: endpoint.lon }
+  if (endpoint.kind === 'published' && endpoint.snapshotId && endpoint.stopId) {
+    return { ...base, kind: 'stop', snapshotId: endpoint.snapshotId, stopId: endpoint.stopId }
+  }
+  if (endpoint.kind === 'landmark' && endpoint.id.startsWith('landmark:')) {
+    return { ...base, kind: 'map', landmarkId: endpoint.id }
+  }
+  if (endpoint.stopId) return { ...base, stopId: endpoint.stopId }
+  return { ...base, kind: 'map' }
 }
 
 export type EndpointResolution =
