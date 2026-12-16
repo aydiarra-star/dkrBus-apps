@@ -64,6 +64,7 @@ import { SettingsPreferences } from './components/SettingsPreferences'
 import { passengerLookup } from './routing/answers'
 import { usePassengerNetwork } from './components/usePassengerNetwork'
 import { planDakarJourney, type DakarEndpoint, type DakarOutcome } from './routing/dakar'
+import { publishedDirectRouteResults } from './routing/routeResults'
 import { mapBusSection, mapItinerary, tripSummary } from './routing/presentation'
 import { endpointOf } from './routing/placeConnections'
 import { accessRadiusOf, walkSpeedOf } from './domain/assumptions'
@@ -3135,8 +3136,8 @@ function RouteOutcome({ journey }: {
       )}
 
       <ul className="journey-list">
-        {search.results.map((item) => (
-          <JourneyCard key={`${item.tripId ?? item.routeId}-${item.departure.declaredTime}-${item.date}`} journey={item} localDay={search.localDay} now={now} />
+        {publishedDirectRouteResults(search).map(({ journey: item, id }) => (
+          <JourneyCard key={id} journey={item} localDay={search.localDay} now={now} />
         ))}
       </ul>
 
