@@ -16,8 +16,10 @@ export interface ResolvedRouteEndpoint {
 /** Convert a resolved catalogue identity to the existing router's endpoint contract. */
 export function toDakarEndpoint(endpoint: ResolvedRouteEndpoint): DakarEndpoint & { label: string } {
   const base = { label: endpoint.label, lat: endpoint.lat, lng: endpoint.lon }
-  if (endpoint.kind === 'published' && endpoint.snapshotId && endpoint.stopId) {
-    return { ...base, kind: 'stop', snapshotId: endpoint.snapshotId, stopId: endpoint.stopId }
+  if (endpoint.kind === 'published') {
+    return endpoint.snapshotId && endpoint.stopId
+      ? { ...base, kind: 'stop', snapshotId: endpoint.snapshotId, stopId: endpoint.stopId }
+      : { ...base, kind: 'map' }
   }
   if (endpoint.kind === 'landmark' && endpoint.id.startsWith('landmark:')) {
     return { ...base, kind: 'map', landmarkId: endpoint.id }
