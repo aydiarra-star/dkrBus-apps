@@ -80,7 +80,7 @@ it('finds real B1 sections for a locality with no certified walk, but only betwe
   const r = planDakarJourney(from, to, settings)
   if (r.ok) throw Error('Missing first mile')
   expect(r.message).not.toContain('Marche finale')
-  expect(r.connections?.sections.map(s => [s.from.id, s.to.id])).toEqual([['brt-prefecture-guediawaye', to.stopId], ['brt-gueule-tapee', to.stopId], ['brt-golf-nord', to.stopId]])
+  expect(r.connections?.sections.map(s => [s.from.id, s.to.id])).toEqual([['brt-prefecture-guediawaye', to.stopId], ['brt-gueule-tapee', to.stopId], ['brt-golf-nord', to.stopId], ['brt-fith-mith', to.stopId], ['brt-dalal-jam', to.stopId]])
   const first = r.connections!.sections[0]
   expect(first).toMatchObject({ lines: ['B1'], toGapM: null, changes: 0, boardAt: at('19:00'), arriveAt: at('19:52') + 43 })
   expect(first.fromGapM).toBeCloseTo(115.3, 0)
