@@ -12,6 +12,8 @@ export type JourneySettings = Omit<Query, 'origin' | 'destination'>
 // Bound the number of per-origin graph scans on mobile. The result list is
 // separately capped; this limit protects computation, not the number displayed.
 const MAX_SECTION_POINTS_PER_SIDE = 12
+// Keep more distinct destination-side choices visible without increasing graph scans.
+const MAX_DISPLAYED_SECTIONS = 5
 
 /** Bind an explicit selection to a reviewed vertex, never to a neighbour.
  * A reviewed entrance/path with the landmark's ID can use all its directed
@@ -159,8 +161,11 @@ export function compareStopSections(net: Network, from: DakarEndpoint, to: Dakar
     sections.push({ tripId: trip.id, from: a.place, to: b.place, fromGapM: a.gapM, toGapM: b.gapM,
       boardAt: rides[0].start, arriveAt: trip.end, lines: rides.map(l => l.mode === 'aftu' || l.mode === 'tata' ? `${l.mode.toUpperCase()} ${l.lineName}` : l.lineName), changes: trip.changes })
   }
-  const gap = (s: StopSection) => (s.fromGapM ?? 0) + (s.toGapM ?? 0)
-  sections.sort((a, b) => gap(a) - gap(b) || a.arriveAt - b.arriveAt || a.changes - b.changes || a.from.id.localeCompare(b.from.id) || a.to.id.localeCompare(b.to.id))
+  const destinationGap = (s: StopSection) => s.toGapM ?? 0
+  const totalGap = (s: StopSection) => (s.fromGapM ?? 0) + destinationGap(s)
+  // The destination is the user's goal: rank its closest usable calls first,
+  // then retain the existing geographic/arrival/change tie-breakers.
+  sections.sort((a, b) => destinationGap(a) - destinationGap(b) || totalGap(a) - totalGap(b) || a.arriveAt - b.arriveAt || a.changes - b.changes || a.from.id.localeCompare(b.from.id) || a.to.id.localeCompare(b.to.id))
   // Count only nearby calls whose directed access/egress is not verified.
   // Null means the selected point or all nearby candidates are walk-connected;
   // zero means no eligible service call was found.
@@ -170,7 +175,7 @@ export function compareStopSections(net: Network, from: DakarEndpoint, to: Dakar
   }
   // Bound the displayed sections after evaluating the eligible nearby stops.
   return { radiusM, candidateLimit: MAX_SECTION_POINTS_PER_SIDE, searchLimited: starts.limited || ends.limited,
-    boardingCount: countCandidates(starts.items), alightingCount: countCandidates(ends.items), sections: sections.slice(0, 3) }
+    boardingCount: countCandidates(starts.items), alightingCount: countCandidates(ends.items), sections: sections.slice(0, MAX_DISPLAYED_SECTIONS) }
 }
 
 export type PlaceJourneyOutcome = (Extract<Outcome, { ok: true }> & { connections?: ConnectionReport }) | (Extract<Outcome, { ok: false }> & { connections?: ConnectionReport })
