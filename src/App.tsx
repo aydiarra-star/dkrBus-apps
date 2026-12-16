@@ -64,7 +64,8 @@ import { SettingsPreferences } from './components/SettingsPreferences'
 import { passengerLookup } from './routing/answers'
 import { usePassengerNetwork } from './components/usePassengerNetwork'
 import { planDakarJourney, type DakarEndpoint, type DakarOutcome } from './routing/dakar'
-import { publishedDirectRouteResults } from './routing/publishedDirectResults'
+import { collectRouteResultGroups } from './routing/routeResults'
+import { candidateBusRequestIdentity } from './routing/candidateBusPresentation'
 import type { CandidateBusPlan } from './routing/candidateBusTopology'
 import { mapBusSection, mapItinerary, tripSummary } from './routing/presentation'
 import { endpointOf } from './routing/placeConnections'
@@ -566,8 +567,8 @@ function App() {
   const [pickReturnTab, setPickReturnTab] = useState<TabId | null>(null)
   const [routeAttempted, setRouteAttempted] = useState(false)
   const [journey, setJourney] = useState<JourneyState>(IDLE_JOURNEY)
-  const [candidateBusPlan, setCandidateBusPlan] = useState<CandidateBusPlan | null>(null)
-  const reportCandidateBusPlan = useCallback((plan: CandidateBusPlan | null) => setCandidateBusPlan(plan), [])
+  const [candidateBusPlanState, setCandidateBusPlanState] = useState<{ requestKey: string; plan: CandidateBusPlan | null } | null>(null)
+  const reportCandidateBusPlan = useCallback((plan: CandidateBusPlan | null, requestKey: string) => setCandidateBusPlanState({ requestKey, plan }), [])
   const [countdownNow, setCountdownNow] = useState(() => Date.now())
   /** Vue de l’onglet Alertes : informations officielles, ou « Direct rue ». */
   const [alertsView, setAlertsView] = useState<'official' | 'street'>('official')
@@ -1712,12 +1713,32 @@ function App() {
   // The selected itinerary is the single canonical input for the list, speech and map.
   const journeyPlan = useMemo(() => !hoursOnly && routePoints.origin && routePoints.destination && !searchRoute
     ? planDakarJourney(routePoints.origin, routePoints.destination, routingOptions, edition.network) : null, [hoursOnly, routePoints, routingOptions, searchRoute, edition.network])
+  const candidateNetworkCodes = useMemo(() => [
+    ...(preferences.mobility.networks.ddd ? ['ddd'] : []),
+    ...(preferences.mobility.networks.aftu_tata ? ['aftu', 'tata'] : []),
+    ...(preferences.mobility.networks.ter ? ['ter'] : []),
+    ...(preferences.mobility.networks.brt ? ['brt'] : []),
+  ], [preferences.mobility.networks.ddd, preferences.mobility.networks.aftu_tata, preferences.mobility.networks.ter, preferences.mobility.networks.brt])
+  const candidateRequestKey = useMemo(() => candidateBusRequestIdentity({
+    origin: routePoints.origin,
+    destination: routePoints.destination,
+    maxChanges,
+    networkCodes: candidateNetworkCodes,
+  }), [routePoints.origin, routePoints.destination, maxChanges, candidateNetworkCodes])
+  // Discard candidate data as soon as its endpoint/network/change-limit identity no longer matches.
+  const currentCandidateBusPlan = routeAttempted && !stepFreeOnly && candidateBusPlanState?.requestKey === candidateRequestKey
+    ? candidateBusPlanState.plan : null
   // One evidence-aware collection for all three engines; groups are never globally ranked together.
+  const routeResultGroups = useMemo(() => collectRouteResultGroups({
+    verified: journeyPlan,
+    published: routeAttempted && journey.status === 'ready' ? journey.search : null,
+    candidates: currentCandidateBusPlan,
+  }), [journeyPlan, routeAttempted, journey.status, journey.search, currentCandidateBusPlan])
   const routeResultCounts = useMemo(() => ({
-    verified: journeyPlan?.ok ? journeyPlan.options.length : 0,
-    publishedDirect: journey.status === 'ready' ? publishedDirectRouteResults(journey.search).length : 0,
-    candidates: candidateBusPlan?.status === 'candidate' ? candidateBusPlan.journeys.length : 0,
-  }), [journeyPlan, journey.status, journey.search, candidateBusPlan])
+    verified: routeResultGroups.verified.filter(result => result.kind === 'verified').length,
+    publishedDirect: routeResultGroups.publishedDirect.length,
+    candidates: routeResultGroups.candidates.filter(result => result.kind === 'candidate').length,
+  }), [routeResultGroups])
   const selectedTrip = journeyPlan?.ok ? (selectedTripId ? journeyPlan.options.find(t => t.id === selectedTripId) : journeyPlan.options[0]) : undefined
   const journeyFocus = activeTab === 'route' && !hoursOnly && !pickingPoint && Boolean(routePoints.origin && routePoints.destination)
   const mapPortion = journeyPlan && !journeyPlan.ok && portionChoice?.result === journeyPlan
@@ -2038,6 +2059,7 @@ function App() {
                 journey={journey}
                 routeResultCounts={routeResultCounts}
                 onCandidateBusPlan={reportCandidateBusPlan}
+                candidateRequestKey={candidateRequestKey}
                 preferences={preferences}
                 onChooseSection={({ from, to, tripId }) => {
                   setRoutePoints({ origin: endpointOf(from, snapshotId), destination: endpointOf(to, snapshotId) })
@@ -2896,6 +2918,7 @@ function RoutePanel({
   journey,
   routeResultCounts,
   onCandidateBusPlan,
+  candidateRequestKey,
   preferences,
   maxChanges, onMaxChanges, editionNotice, journeyPlan, shownPortion, onShowPortion, departureInput, onDepartureChange, selectedId, onSelectTrip, stepFreeOnly, onStepFreeChange, onChooseSection,
 }: {
@@ -2920,7 +2943,8 @@ function RoutePanel({
   onToggleNetwork: (id: MobilityId) => void
   journey: JourneyState
   routeResultCounts: { verified: number; publishedDirect: number; candidates: number }
-  onCandidateBusPlan: (plan: CandidateBusPlan | null) => void
+  onCandidateBusPlan: (plan: CandidateBusPlan | null, requestKey: string) => void
+  candidateRequestKey: string
   preferences: Preferences
   onChooseSection: ChooseSection
   maxChanges: number
@@ -3043,6 +3067,7 @@ function RoutePanel({
                         <Suspense fallback={<p className="verified-hint" role="status">Préparation du calcul bus candidat…</p>}>
                           <CandidateBusPlannerPanel
                             onPlan={onCandidateBusPlan}
+                            requestKey={candidateRequestKey}
                             origin={routePoints.origin}
                             destination={routePoints.destination}
                             maxChanges={maxChanges}
