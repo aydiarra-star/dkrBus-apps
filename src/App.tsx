@@ -1389,7 +1389,7 @@ function App() {
   function selectRoutePoint(key: RoutePointKey, option: StopOption) {
     const resolution = resolveEndpointCandidates([option])
     if (resolution.status !== 'resolved') {
-      announce(`${option.label} : ${option.hint}. Ce choix ne fournit pas un point de départ ou d’arrivée exploitable.`)
+      announce(`${option.label} : ${option.hint}. Aucun arrêt n’est inventé : ce choix ne fournit pas un point de départ ou d’arrivée exploitable.`)
       return
     }
     // The same stable endpoint contract is used before a selection enters the
