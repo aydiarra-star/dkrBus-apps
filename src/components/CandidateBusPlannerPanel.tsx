@@ -123,7 +123,7 @@ export function CandidateBusPlannerPanel({
       const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message }
       onPlan?.(plan)
       setView({ status: 'ready', plan, results: candidateBusRouteResults(plan) })
-      return () => { current = false }
+      return () => { current = false; onPlan?.(null) }
     }
     setView({ status: 'loading' })
     void (async () => {
@@ -150,7 +150,7 @@ export function CandidateBusPlannerPanel({
         if (current) { onPlan?.(null); setView({ status: 'error', message: 'Le calcul des parcours bus candidats a échoué. Les trajets confirmés restent indépendants.' }) }
       }
     })()
-    return () => { current = false }
+    return () => { current = false; onPlan?.(null) }
   }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, networkCodes.join('|'), enabled, onPlan])
 
   const candidateResults = view.status === 'ready'
