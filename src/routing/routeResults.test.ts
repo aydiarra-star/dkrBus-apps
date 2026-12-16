@@ -111,6 +111,32 @@ describe('contrat commun des résultats de trajet', () => {
     expect(results[0]).not.toHaveProperty('legs')
   })
 
+  it('génère des identifiants distincts lorsque le snapshot ne fournit pas de trip_id', () => {
+    const noTripIds = {
+      ...directSearch,
+      results: [
+        {
+          ...directSearch.results[0],
+          tripId: null,
+          serviceId: 'service-1',
+          departure: { ...directSearch.results[0].departure, stopId: 'origin' },
+          arrival: { stopId: 'destination-a', declaredTime: '09:00' },
+        },
+        {
+          ...directSearch.results[0],
+          tripId: null,
+          serviceId: 'service-1',
+          departure: { ...directSearch.results[0].departure, stopId: 'origin' },
+          arrival: { stopId: 'destination-b', declaredTime: '09:05' },
+        },
+      ],
+    } as JourneySearch
+
+    const results = publishedDirectRouteResults(noTripIds)
+    expect(results).toHaveLength(2)
+    expect(new Set(results.map(result => result.id)).size).toBe(2)
+  })
+
   it('conserve les trois moteurs dans des groupes séparés et ne les trie pas ensemble', () => {
     const verifiedJourney = { id: 'verified-trip' } as Extract<DakarOutcome, { ok: true }>['options'][number]
     const candidatePlan: CandidateBusPlan = { status: 'candidate', journeys: [journey], message: 'Candidat.' }
