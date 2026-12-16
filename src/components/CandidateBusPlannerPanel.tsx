@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import type { CandidateBusPlan } from '../routing/candidateBusTopology'
 import { groupCandidateBusLegs } from '../routing/candidateBusPresentation'
-import { candidateRouteResults, type RouteResult } from '../routing/routeResults'
+import type { RouteResult } from '../routing/routeResults'
 
 export type CandidateEndpoint = { stopId?: string; label?: string }
 
@@ -10,6 +10,25 @@ export function isIdentifiableEndpoint(endpoint: CandidateEndpoint): boolean {
   if (endpoint.stopId?.trim()) return true
   const label = endpoint.label?.trim()
   return Boolean(label && !/^(ma position|point choisi sur la carte|point de départ|destination)$/i.test(label))
+}
+
+function candidateResultsFor(plan: CandidateBusPlan): RouteResult[] {
+  if (plan.status === 'ambiguous') {
+    return [{
+      kind: 'ambiguous',
+      id: 'bus-candidate-ambiguous',
+      message: plan.message,
+      endpointIds: plan.unresolvedEndpointIds ?? [],
+    }]
+  }
+  if (plan.status === 'unavailable') {
+    return [{ kind: 'unavailable', id: 'bus-candidate-unavailable', message: plan.message }]
+  }
+  return plan.journeys.map((journey, index) => ({
+    kind: 'candidate' as const,
+    id: `bus-candidate-${index + 1}`,
+    journey,
+  }))
 }
 
 type ViewState =
@@ -118,7 +137,7 @@ export function CandidateBusPlannerPanel({
         ? 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.'
         : 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.'
       const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message }
-      setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
+      setView({ status: 'ready', plan, results: candidateResultsFor(plan) })
       return () => { current = false }
     }
     setView({ status: 'loading' })
