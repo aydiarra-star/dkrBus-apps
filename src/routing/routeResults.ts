@@ -2,6 +2,8 @@ import type { Journey, JourneySearch } from '../domain/journeys'
 import type { DakarOutcome } from './dakar'
 import type { CandidateBusJourney, CandidateBusPlan } from './candidateBusTopology'
 import { candidateBusRouteResults } from './candidateBusPresentation'
+import { publishedDirectRouteResults, type PublishedDirectRouteResult } from './publishedDirectResults'
+export { publishedDirectRouteResults } from './publishedDirectResults'
 
 type VerifiedJourney = Extract<DakarOutcome, { ok: true }>['options'][number]
 
@@ -18,7 +20,6 @@ export type RouteResult =
   | { kind: 'ambiguous'; id: string; message: string; endpointIds: string[] }
 
 type VerifiedRouteResult = Extract<RouteResult, { kind: 'verified' | 'unavailable' }>
-type PublishedDirectRouteResult = Extract<RouteResult, { kind: 'published-direct' }>
 type CandidateRouteResult = Extract<RouteResult, { kind: 'candidate' | 'ambiguous' | 'unavailable' }>
 
 export interface RouteResultGroups {
@@ -41,26 +42,6 @@ export function verifiedRouteResultKind(outcome: DakarOutcome): RouteResult['kin
   return verifiedRouteResults(outcome)[0]?.kind ?? 'unavailable'
 }
 
-export function publishedDirectRouteResults(search: JourneySearch | null): PublishedDirectRouteResult[] {
-  if (!search) return []
-  return search.results.map((journey, index) => {
-    // trip_id is preferred; the declared endpoint/time tuple is a fallback.
-    // The result ordinal guarantees unique render keys even for duplicate or
-    // incomplete feed identities, without pretending those records differ.
-    const identity = journey.tripId ?? [
-      journey.serviceId ?? 'no-service',
-      journey.routeId,
-      journey.departure.stopId,
-      journey.arrival.stopId,
-      journey.arrival.declaredTime,
-    ].join(':')
-    return {
-      kind: 'published-direct' as const,
-      id: `published-direct:${search.snapshotId ?? 'snapshot'}:${identity}:${journey.date}:${journey.departure.declaredTime}:${index}`,
-      journey,
-    }
-  })
-}
 
 export function candidateRouteResults(plan: CandidateBusPlan): CandidateRouteResult[] {
   return candidateBusRouteResults(plan)
