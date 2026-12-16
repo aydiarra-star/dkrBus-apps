@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import type { CandidateBusPlan } from '../routing/candidateBusTopology'
-import { groupCandidateBusLegs } from '../routing/candidateBusPresentation'
+import { candidateBusJourneyIdentity, groupCandidateBusLegs } from '../routing/candidateBusPresentation'
 import type { RouteResult } from '../routing/routeResults'
 
 export type CandidateEndpoint = { stopId?: string; label?: string }
@@ -24,11 +24,13 @@ function candidateResultsFor(plan: CandidateBusPlan): RouteResult[] {
   if (plan.status === 'unavailable') {
     return [{ kind: 'unavailable', id: 'bus-candidate-unavailable', message: plan.message }]
   }
-  return plan.journeys.map((journey, index) => ({
-    kind: 'candidate' as const,
-    id: `bus-candidate-${index + 1}`,
-    journey,
-  }))
+  const occurrences = new Map<string, number>()
+  return plan.journeys.map(journey => {
+    const identity = candidateBusJourneyIdentity(journey)
+    const occurrence = (occurrences.get(identity) ?? 0) + 1
+    occurrences.set(identity, occurrence)
+    return { kind: 'candidate' as const, id: `${identity}:${occurrence}`, journey }
+  })
 }
 
 type ViewState =
