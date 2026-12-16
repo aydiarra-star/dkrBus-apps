@@ -61,6 +61,16 @@ export function publishedDirectRouteResults(search: JourneySearch | null): Publi
   })
 }
 
+function candidateJourneyIdentity(journey: CandidateBusJourney): string {
+  const legs = journey.legs.map(leg => leg.kind === 'ride'
+    ? ['ride', leg.networkCode, leg.lineRecordId, leg.directionRecordId, leg.fromStopId, leg.toStopId]
+    : ['transfer', leg.transferKind, leg.fromStopId, leg.toStopId, leg.status])
+  // A candidate's identity is its ordered documentary topology, not its
+  // current position in a ranked list. Metrics remain excluded because they
+  // are intentionally unknown for this result class.
+  return `bus-candidate:${encodeURIComponent(JSON.stringify(legs))}`
+}
+
 export function candidateRouteResults(plan: CandidateBusPlan): CandidateRouteResult[] {
   if (plan.status === 'ambiguous') {
     return [{
@@ -73,11 +83,17 @@ export function candidateRouteResults(plan: CandidateBusPlan): CandidateRouteRes
   if (plan.status === 'unavailable') {
     return [{ kind: 'unavailable', id: 'bus-candidate-unavailable', message: plan.message }]
   }
-  return plan.journeys.map((journey, index) => ({
-    kind: 'candidate' as const,
-    id: `bus-candidate-${index + 1}`,
-    journey,
-  }))
+  const occurrences = new Map<string, number>()
+  return plan.journeys.map(journey => {
+    const identity = candidateJourneyIdentity(journey)
+    const occurrence = (occurrences.get(identity) ?? 0) + 1
+    occurrences.set(identity, occurrence)
+    return {
+      kind: 'candidate' as const,
+      id: `${identity}:${occurrence}`,
+      journey,
+    }
+  })
 }
 
 /**
