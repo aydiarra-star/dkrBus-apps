@@ -63,3 +63,37 @@ export function candidateBusRouteResults(plan: CandidateBusPlan): CandidateBusRe
     return { kind: 'candidate' as const, id: `${identity}:${occurrence}`, journey }
   })
 }
+
+
+export interface CandidateBusRequestEndpoint {
+  kind?: string
+  stopId?: string
+  snapshotId?: string
+  lat?: number
+  lng?: number
+  label?: string
+}
+
+/** Stable request identity prevents a late documentary result from leaking into a newer search. */
+export function candidateBusRequestIdentity(input: {
+  origin?: CandidateBusRequestEndpoint | null
+  destination?: CandidateBusRequestEndpoint | null
+  maxChanges: number
+  networkCodes: string[]
+}): string {
+  const endpointIdentity = (endpoint?: CandidateBusRequestEndpoint | null) => endpoint ? [
+    endpoint.kind ?? null,
+    endpoint.stopId ?? null,
+    endpoint.snapshotId ?? null,
+    Number.isFinite(endpoint.lat) ? endpoint.lat : null,
+    Number.isFinite(endpoint.lng) ? endpoint.lng : null,
+    endpoint.label?.trim() || null,
+  ] : null
+  const request = {
+    origin: endpointIdentity(input.origin),
+    destination: endpointIdentity(input.destination),
+    maxChanges: input.maxChanges,
+    networkCodes: [...input.networkCodes].sort(),
+  }
+  return `bus-request:${encodeURIComponent(JSON.stringify(request))}`
+}
