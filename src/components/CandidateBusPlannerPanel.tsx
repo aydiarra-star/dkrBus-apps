@@ -156,11 +156,11 @@ export function CandidateBusPlannerPanel({
         const to = endpointFor(graph, destination)
         if (!from || !to) {
           const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.' }
-          if (current) setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
+          if (current) setView({ status: 'ready', plan, results: candidateResultsFor(plan) })
           return
         }
         const plan = keepBusLinkedCandidatePlan(planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5, networkCodes }))
-        if (current) setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
+        if (current) setView({ status: 'ready', plan, results: candidateResultsFor(plan) })
       } catch {
         if (current) setView({ status: 'error', message: 'Le calcul des parcours bus candidats a échoué. Les trajets confirmés restent indépendants.' })
       }
