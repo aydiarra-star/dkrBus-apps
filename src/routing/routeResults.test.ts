@@ -41,7 +41,7 @@ describe('contrat commun des résultats de trajet', () => {
 
     expect(candidateRouteResults(plan)).toEqual([{
       kind: 'candidate',
-      id: 'bus-candidate-1',
+      id: 'bus-candidate:%5B%5D:1',
       journey,
     }])
     expect(candidateRouteResults(plan)[0]).toMatchObject({
