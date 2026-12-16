@@ -3027,6 +3027,11 @@ function RoutePanel({
               data-verified-results={routeResultGroups.verified.filter(result => result.kind === 'verified').length}
               data-published-direct-results={routeResultGroups.publishedDirect.length}
               data-candidate-results={routeResultGroups.candidates.filter(result => result.kind === 'candidate').length}>
+              {(routeResultGroups.verified.some(result => result.kind === 'verified') || routeResultGroups.publishedDirect.length > 0 || routeResultGroups.candidates.some(result => result.kind === 'candidate')) && (
+                <p className="verified-hint" aria-live="polite">
+                  {routeResultGroups.verified.filter(result => result.kind === 'verified').length} itinéraires vérifiés · {routeResultGroups.publishedDirect.length} courses directes publiées · {routeResultGroups.candidates.filter(result => result.kind === 'candidate').length} parcours candidats à vérifier.
+                </p>
+              )}
               {editionNotice && <p className="verified-hint" role="status">{editionNotice}</p>}
               {journeyPlan && <VerifiedJourneys result={journeyPlan} shownPortion={shownPortion} onShowPortion={onShowPortion} selectedId={selectedId} onSelect={onSelectTrip} onChooseSection={onChooseSection} preferences={preferences} />}
               {routeAttempted ? (
