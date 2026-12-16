@@ -97,13 +97,15 @@ export function CandidateBusPlannerPanel({
   networkCodes,
   enabled,
   onPlan,
+  requestKey,
 }: {
   origin?: CandidateEndpoint
   destination?: CandidateEndpoint
   maxChanges: number
   networkCodes: string[]
   enabled: boolean
-  onPlan?: (plan: CandidateBusPlan | null) => void
+  onPlan?: (plan: CandidateBusPlan | null, requestKey: string) => void
+  requestKey: string
 }) {
   const [view, setView] = useState<ViewState>({ status: 'loading' })
   const headingNetworks = [
@@ -115,15 +117,15 @@ export function CandidateBusPlannerPanel({
 
   useEffect(() => {
     let current = true
-    onPlan?.(null)
+    onPlan?.(null, requestKey)
     if (!enabled || !origin || !destination || !isIdentifiableEndpoint(origin) || !isIdentifiableEndpoint(destination)) {
       const message = origin && destination && (!isIdentifiableEndpoint(origin) || !isIdentifiableEndpoint(destination))
         ? 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.'
         : 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.'
       const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message }
-      onPlan?.(plan)
+      onPlan?.(plan, requestKey)
       setView({ status: 'ready', plan, results: candidateBusRouteResults(plan) })
-      return () => { current = false; onPlan?.(null) }
+      return () => { current = false; onPlan?.(null, requestKey) }
     }
     setView({ status: 'loading' })
     void (async () => {
@@ -134,24 +136,24 @@ export function CandidateBusPlannerPanel({
         const { planCandidateBusJourneys } = await import('../routing/candidateBusTopology')
         const graph = getRemoteMobilityGraph()
         if (!graph) {
-          if (current) { onPlan?.(null); setView({ status: 'error', message: 'Le graphe documentaire multimodal est indisponible. Aucun parcours candidat ne peut être calculé.' }) }
+          if (current) { onPlan?.(null, requestKey); setView({ status: 'error', message: 'Le graphe documentaire multimodal est indisponible. Aucun parcours candidat ne peut être calculé.' }) }
           return
         }
         const from = endpointFor(graph, origin)
         const to = endpointFor(graph, destination)
         if (!from || !to) {
           const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.' }
-          if (current) { onPlan?.(plan); setView({ status: 'ready', plan, results: candidateBusRouteResults(plan) }) }
+          if (current) { onPlan?.(plan, requestKey); setView({ status: 'ready', plan, results: candidateBusRouteResults(plan) }) }
           return
         }
         const plan = keepBusLinkedCandidatePlan(planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5, networkCodes }))
-        if (current) { onPlan?.(plan); setView({ status: 'ready', plan, results: candidateBusRouteResults(plan) }) }
+        if (current) { onPlan?.(plan, requestKey); setView({ status: 'ready', plan, results: candidateBusRouteResults(plan) }) }
       } catch {
-        if (current) { onPlan?.(null); setView({ status: 'error', message: 'Le calcul des parcours bus candidats a échoué. Les trajets confirmés restent indépendants.' }) }
+        if (current) { onPlan?.(null, requestKey); setView({ status: 'error', message: 'Le calcul des parcours bus candidats a échoué. Les trajets confirmés restent indépendants.' }) }
       }
     })()
-    return () => { current = false; onPlan?.(null) }
-  }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, networkCodes.join('|'), enabled, onPlan])
+    return () => { current = false; onPlan?.(null, requestKey) }
+  }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, networkCodes.join('|'), enabled, onPlan, requestKey])
 
   const candidateResults = view.status === 'ready'
     ? view.results.filter((result): result is Extract<RouteResult, { kind: 'candidate' }> => result.kind === 'candidate')
