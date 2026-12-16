@@ -18,6 +18,8 @@ The current app has separate result paths: local `planDakarJourney`, the `/api/j
 
 The confirmed passenger router already has a stronger typed network model (`Place`, `PatternInput`, `FootwayInput`, platform bindings, directed same-platform changes and dated timetable/frequency services). Extend and adapt this model rather than creating another parallel graph or weakening its admission checks.
 
+A first pure endpoint-resolution contract now exists in `src/routing/endpointResolution.ts`: it distinguishes resolved, ambiguous and unresolved catalogue matches, preserves stable option IDs and published snapshot identity, and adapts a resolved option to the existing router endpoint shape. Its tests cover duplicate names, non-selectable network labels, invalid coordinates, map landmarks and snapshotless published stops. This is a foundation only: the route form does not yet use this resolver, and it does not claim that a GPS coordinate has a verified pedestrian access path.
+
 ## 3. Canonical request and response
 
 ### Request
