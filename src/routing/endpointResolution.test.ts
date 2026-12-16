@@ -91,9 +91,12 @@ describe('résolution explicite des extrémités multimodales', () => {
       value: 'published:stop-without-snapshot', kind: 'published', stopId: 'stop-without-snapshot', networkId: null,
     })])
     expect(result.status).toBe('resolved')
-    if (result.status === 'resolved') expect(toDakarEndpoint(result.endpoint)).toMatchObject({
-      kind: 'map', stopId: undefined, snapshotId: undefined,
-    })
+    if (result.status === 'resolved') {
+      const endpoint = toDakarEndpoint(result.endpoint)
+      expect(endpoint.kind).toBe('map')
+      expect(endpoint).not.toHaveProperty('stopId')
+      expect(endpoint).not.toHaveProperty('snapshotId')
+    }
   })
 
   it('ne transforme pas un repère de carte en quai identifié', () => {
