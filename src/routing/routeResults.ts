@@ -1,6 +1,6 @@
 import type { Journey, JourneySearch } from '../domain/journeys'
 import type { DakarOutcome } from './dakar'
-import type { CandidateBusPlan } from './candidateBusTopology'
+import type { CandidateBusJourney, CandidateBusPlan } from './candidateBusTopology'
 import { candidateBusJourneyIdentity } from './candidateBusPresentation'
 
 type VerifiedJourney = Extract<DakarOutcome, { ok: true }>['options'][number]
