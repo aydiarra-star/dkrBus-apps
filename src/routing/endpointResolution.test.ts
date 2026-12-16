@@ -86,6 +86,16 @@ describe('résolution explicite des extrémités multimodales', () => {
     })
   })
 
+  it('n’injecte pas un arrêt publié sans snapshot dans le graphe local', () => {
+    const result = resolveEndpointCandidates([option({
+      value: 'published:stop-without-snapshot', kind: 'published', stopId: 'stop-without-snapshot', networkId: null,
+    })])
+    expect(result.status).toBe('resolved')
+    if (result.status === 'resolved') expect(toDakarEndpoint(result.endpoint)).toMatchObject({
+      kind: 'map', stopId: undefined, snapshotId: undefined,
+    })
+  })
+
   it('ne transforme pas un repère de carte en quai identifié', () => {
     const result = resolveEndpointCandidates([option({
       value: 'landmark:market', kind: 'landmark', stopId: null, networkId: null,
