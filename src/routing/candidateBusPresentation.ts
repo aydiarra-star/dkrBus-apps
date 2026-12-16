@@ -26,3 +26,11 @@ export function groupCandidateBusLegs(legs: CandidateBusLeg[]): CandidateBusDisp
   return displayed
 }
 
+
+/** Stable key for a documentary candidate, independent of its ranking position. */
+export function candidateBusJourneyIdentity(journey: import('./candidateBusTopology').CandidateBusJourney): string {
+  const legs = journey.legs.map(leg => leg.kind === 'ride'
+    ? ['ride', leg.networkCode, leg.lineRecordId, leg.directionRecordId, leg.fromStopId, leg.toStopId]
+    : ['transfer', leg.transferKind, leg.fromStopId, leg.toStopId, leg.status])
+  return `bus-candidate:${encodeURIComponent(JSON.stringify(legs))}`
+}
