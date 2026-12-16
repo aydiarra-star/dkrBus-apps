@@ -1,4 +1,4 @@
-import type { CandidateBusLeg, CandidateBusRide, CandidateBusTransfer } from './candidateBusTopology'
+import type { CandidateBusJourney, CandidateBusLeg, CandidateBusPlan, CandidateBusRide, CandidateBusTransfer } from './candidateBusTopology'
 
 export type CandidateBusDisplayLeg =
   | { kind: 'ride'; rides: CandidateBusRide[] }
@@ -33,4 +33,33 @@ export function candidateBusJourneyIdentity(journey: import('./candidateBusTopol
     ? ['ride', leg.networkCode, leg.lineRecordId, leg.directionRecordId, leg.fromStopId, leg.toStopId]
     : ['transfer', leg.transferKind, leg.fromStopId, leg.toStopId, leg.status])
   return `bus-candidate:${encodeURIComponent(JSON.stringify(legs))}`
+}
+
+
+/** Candidate result contract shared by the routing adapter and its lazy UI panel. */
+export type CandidateBusResult =
+  | { kind: 'candidate'; id: string; journey: CandidateBusJourney }
+  | { kind: 'unavailable'; id: string; message: string }
+  | { kind: 'ambiguous'; id: string; message: string; endpointIds: string[] }
+
+/** Normalize documentary results once so IDs and evidence labels cannot drift between consumers. */
+export function candidateBusRouteResults(plan: CandidateBusPlan): CandidateBusResult[] {
+  if (plan.status === 'ambiguous') {
+    return [{
+      kind: 'ambiguous',
+      id: 'bus-candidate-ambiguous',
+      message: plan.message,
+      endpointIds: plan.unresolvedEndpointIds ?? [],
+    }]
+  }
+  if (plan.status === 'unavailable') {
+    return [{ kind: 'unavailable', id: 'bus-candidate-unavailable', message: plan.message }]
+  }
+  const occurrences = new Map<string, number>()
+  return plan.journeys.map(journey => {
+    const identity = candidateBusJourneyIdentity(journey)
+    const occurrence = (occurrences.get(identity) ?? 0) + 1
+    occurrences.set(identity, occurrence)
+    return { kind: 'candidate' as const, id: `${identity}:${occurrence}`, journey }
+  })
 }
