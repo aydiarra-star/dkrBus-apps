@@ -50,6 +50,36 @@ describe('contrat commun des résultats de trajet', () => {
     })
   })
 
+  it('conserve les identifiants des candidats lorsque leur ordre change et distingue les doublons', () => {
+    const ride = (lineRecordId: string, fromStopId: string, toStopId: string) => ({
+      kind: 'ride' as const,
+      networkCode: 'ddd',
+      lineCode: lineRecordId,
+      lineRecordId,
+      directionCode: 'outbound',
+      directionRecordId: `direction-${lineRecordId}`,
+      directionStatus: 'candidate' as const,
+      fromStopId,
+      fromStopName: fromStopId,
+      toStopId,
+      toStopName: toStopId,
+      sequenceStatus: 'documented-contiguous' as const,
+      sourceStatus: 'candidate' as const,
+      servicePatterns: [],
+    })
+    const first = { ...journey, legs: [ride('line-a', 'stop-1', 'stop-2')] }
+    const second = { ...journey, legs: [ride('line-b', 'stop-3', 'stop-4')] }
+    const ids = (journeys: CandidateBusJourney[]) => candidateRouteResults({
+      status: 'candidate', journeys, message: 'Candidats.',
+    }).map(result => result.id)
+
+    const original = ids([first, second])
+    expect(ids([second, first])).toEqual([original[1], original[0]])
+    const duplicates = ids([first, first])
+    expect(new Set(duplicates).size).toBe(2)
+    expect(duplicates[0]).not.toBe(duplicates[1])
+  })
+
   it('distingue un arrêt ambigu et conserve ses identifiants non résolus', () => {
     const plan: CandidateBusPlan = {
       status: 'ambiguous',
