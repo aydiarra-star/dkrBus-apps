@@ -64,7 +64,7 @@ import { SettingsPreferences } from './components/SettingsPreferences'
 import { passengerLookup } from './routing/answers'
 import { usePassengerNetwork } from './components/usePassengerNetwork'
 import { planDakarJourney, type DakarEndpoint, type DakarOutcome } from './routing/dakar'
-import { collectRouteResultGroups, publishedDirectRouteResults, type RouteResultGroups } from './routing/routeResults'
+import { publishedDirectRouteResults } from './routing/publishedDirectResults'
 import type { CandidateBusPlan } from './routing/candidateBusTopology'
 import { mapBusSection, mapItinerary, tripSummary } from './routing/presentation'
 import { endpointOf } from './routing/placeConnections'
@@ -1713,10 +1713,10 @@ function App() {
   const journeyPlan = useMemo(() => !hoursOnly && routePoints.origin && routePoints.destination && !searchRoute
     ? planDakarJourney(routePoints.origin, routePoints.destination, routingOptions, edition.network) : null, [hoursOnly, routePoints, routingOptions, searchRoute, edition.network])
   // One evidence-aware collection for all three engines; groups are never globally ranked together.
-  const routeResultGroups = useMemo(() => collectRouteResultGroups({
-    verified: journeyPlan,
-    published: journey.status === 'ready' ? journey.search : null,
-    candidates: candidateBusPlan,
+  const routeResultCounts = useMemo(() => ({
+    verified: journeyPlan?.ok ? journeyPlan.options.length : 0,
+    publishedDirect: journey.status === 'ready' ? publishedDirectRouteResults(journey.search).length : 0,
+    candidates: candidateBusPlan?.status === 'candidate' ? candidateBusPlan.journeys.length : 0,
   }), [journeyPlan, journey.status, journey.search, candidateBusPlan])
   const selectedTrip = journeyPlan?.ok ? (selectedTripId ? journeyPlan.options.find(t => t.id === selectedTripId) : journeyPlan.options[0]) : undefined
   const journeyFocus = activeTab === 'route' && !hoursOnly && !pickingPoint && Boolean(routePoints.origin && routePoints.destination)
@@ -2036,7 +2036,7 @@ function App() {
                   }
                 }}
                 journey={journey}
-                routeResultGroups={routeResultGroups}
+                routeResultCounts={routeResultCounts}
                 onCandidateBusPlan={reportCandidateBusPlan}
                 preferences={preferences}
                 onChooseSection={({ from, to, tripId }) => {
@@ -2894,7 +2894,7 @@ function RoutePanel({
   onSubmit,
   onToggleNetwork,
   journey,
-  routeResultGroups,
+  routeResultCounts,
   onCandidateBusPlan,
   preferences,
   maxChanges, onMaxChanges, editionNotice, journeyPlan, shownPortion, onShowPortion, departureInput, onDepartureChange, selectedId, onSelectTrip, stepFreeOnly, onStepFreeChange, onChooseSection,
@@ -2919,7 +2919,7 @@ function RoutePanel({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
   onToggleNetwork: (id: MobilityId) => void
   journey: JourneyState
-  routeResultGroups: RouteResultGroups
+  routeResultCounts: { verified: number; publishedDirect: number; candidates: number }
   onCandidateBusPlan: (plan: CandidateBusPlan | null) => void
   preferences: Preferences
   onChooseSection: ChooseSection
@@ -3024,12 +3024,12 @@ function RoutePanel({
 
           {(journeyPlan || routeAttempted) ? (
             <section className="route-results" aria-label="Résultats de la recherche d’itinéraire" data-testid="route-results"
-              data-verified-results={routeResultGroups.verified.filter(result => result.kind === 'verified').length}
-              data-published-direct-results={routeResultGroups.publishedDirect.length}
-              data-candidate-results={routeResultGroups.candidates.filter(result => result.kind === 'candidate').length}>
-              {(routeResultGroups.verified.some(result => result.kind === 'verified') || routeResultGroups.publishedDirect.length > 0 || routeResultGroups.candidates.some(result => result.kind === 'candidate')) && (
+              data-verified-results={routeResultCounts.verified}
+              data-published-direct-results={routeResultCounts.publishedDirect}
+              data-candidate-results={routeResultCounts.candidates}>
+              {(routeResultCounts.verified > 0 || routeResultCounts.publishedDirect > 0 || routeResultCounts.candidates > 0) && (
                 <p className="verified-hint" aria-live="polite">
-                  {routeResultGroups.verified.filter(result => result.kind === 'verified').length} itinéraires vérifiés · {routeResultGroups.publishedDirect.length} courses directes publiées · {routeResultGroups.candidates.filter(result => result.kind === 'candidate').length} parcours candidats à vérifier.
+                  {routeResultCounts.verified} itinéraires vérifiés · {routeResultCounts.publishedDirect} courses directes publiées · {routeResultCounts.candidates} parcours candidats à vérifier.
                 </p>
               )}
               {editionNotice && <p className="verified-hint" role="status">{editionNotice}</p>}
