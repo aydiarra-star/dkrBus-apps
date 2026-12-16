@@ -16,16 +16,20 @@ export type RouteResult =
   | { kind: 'unavailable'; id: string; message: string }
   | { kind: 'ambiguous'; id: string; message: string; endpointIds: string[] }
 
+type VerifiedRouteResult = Extract<RouteResult, { kind: 'verified' | 'unavailable' }>
+type PublishedDirectRouteResult = Extract<RouteResult, { kind: 'published-direct' }>
+type CandidateRouteResult = Extract<RouteResult, { kind: 'candidate' | 'ambiguous' | 'unavailable' }>
+
 export interface RouteResultGroups {
   /** Passenger graph with admitted geometry, access and service evidence. */
-  verified: RouteResult[]
+  verified: VerifiedRouteResult[]
   /** Published timetable snapshot: direct rides only, with no transfer claim. */
-  publishedDirect: RouteResult[]
+  publishedDirect: PublishedDirectRouteResult[]
   /** Documentary topology; timings remain unknown unless explicitly supplied. */
-  candidates: RouteResult[]
+  candidates: CandidateRouteResult[]
 }
 
-export function verifiedRouteResults(outcome: DakarOutcome): RouteResult[] {
+export function verifiedRouteResults(outcome: DakarOutcome): VerifiedRouteResult[] {
   if (!outcome.ok) {
     return [{ kind: 'unavailable', id: 'verified-unavailable', message: outcome.message }]
   }
@@ -36,16 +40,27 @@ export function verifiedRouteResultKind(outcome: DakarOutcome): RouteResult['kin
   return verifiedRouteResults(outcome)[0]?.kind ?? 'unavailable'
 }
 
-export function publishedDirectRouteResults(search: JourneySearch | null): RouteResult[] {
+export function publishedDirectRouteResults(search: JourneySearch | null): PublishedDirectRouteResult[] {
   if (!search) return []
-  return search.results.map(journey => ({
-    kind: 'published-direct' as const,
-    id: `published-direct:${journey.tripId ?? journey.routeId}:${journey.date}:${journey.departure.declaredTime}`,
-    journey,
-  }))
+  return search.results.map(journey => {
+    // trip_id is preferred; the full declared endpoint/time tuple avoids
+    // collisions when a feed omits trip_id and repeats a route departure.
+    const identity = journey.tripId ?? [
+      journey.serviceId ?? 'no-service',
+      journey.routeId,
+      journey.departure.stopId,
+      journey.arrival.stopId,
+      journey.arrival.declaredTime,
+    ].join(':')
+    return {
+      kind: 'published-direct' as const,
+      id: `published-direct:${identity}:${journey.date}:${journey.departure.declaredTime}`,
+      journey,
+    }
+  })
 }
 
-export function candidateRouteResults(plan: CandidateBusPlan): RouteResult[] {
+export function candidateRouteResults(plan: CandidateBusPlan): CandidateRouteResult[] {
   if (plan.status === 'ambiguous') {
     return [{
       kind: 'ambiguous',
