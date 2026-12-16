@@ -64,7 +64,8 @@ import { SettingsPreferences } from './components/SettingsPreferences'
 import { passengerLookup } from './routing/answers'
 import { usePassengerNetwork } from './components/usePassengerNetwork'
 import { planDakarJourney, type DakarEndpoint, type DakarOutcome } from './routing/dakar'
-import { publishedDirectRouteResults } from './routing/routeResults'
+import { collectRouteResultGroups, publishedDirectRouteResults, type RouteResultGroups } from './routing/routeResults'
+import type { CandidateBusPlan } from './routing/candidateBusTopology'
 import { mapBusSection, mapItinerary, tripSummary } from './routing/presentation'
 import { endpointOf } from './routing/placeConnections'
 import { resolveEndpointCandidates, toDakarEndpoint } from './routing/endpointResolution'
@@ -565,6 +566,8 @@ function App() {
   const [pickReturnTab, setPickReturnTab] = useState<TabId | null>(null)
   const [routeAttempted, setRouteAttempted] = useState(false)
   const [journey, setJourney] = useState<JourneyState>(IDLE_JOURNEY)
+  const [candidateBusPlan, setCandidateBusPlan] = useState<CandidateBusPlan | null>(null)
+  const reportCandidateBusPlan = useCallback((plan: CandidateBusPlan | null) => setCandidateBusPlan(plan), [])
   const [countdownNow, setCountdownNow] = useState(() => Date.now())
   /** Vue de l’onglet Alertes : informations officielles, ou « Direct rue ». */
   const [alertsView, setAlertsView] = useState<'official' | 'street'>('official')
@@ -1709,6 +1712,12 @@ function App() {
   // The selected itinerary is the single canonical input for the list, speech and map.
   const journeyPlan = useMemo(() => !hoursOnly && routePoints.origin && routePoints.destination && !searchRoute
     ? planDakarJourney(routePoints.origin, routePoints.destination, routingOptions, edition.network) : null, [hoursOnly, routePoints, routingOptions, searchRoute, edition.network])
+  // One evidence-aware collection for all three engines; groups are never globally ranked together.
+  const routeResultGroups = useMemo(() => collectRouteResultGroups({
+    verified: journeyPlan,
+    published: journey.status === 'ready' ? journey.search : null,
+    candidates: candidateBusPlan,
+  }), [journeyPlan, journey.status, journey.search, candidateBusPlan])
   const selectedTrip = journeyPlan?.ok ? (selectedTripId ? journeyPlan.options.find(t => t.id === selectedTripId) : journeyPlan.options[0]) : undefined
   const journeyFocus = activeTab === 'route' && !hoursOnly && !pickingPoint && Boolean(routePoints.origin && routePoints.destination)
   const mapPortion = journeyPlan && !journeyPlan.ok && portionChoice?.result === journeyPlan
@@ -2027,6 +2036,8 @@ function App() {
                   }
                 }}
                 journey={journey}
+                routeResultGroups={routeResultGroups}
+                onCandidateBusPlan={reportCandidateBusPlan}
                 preferences={preferences}
                 onChooseSection={({ from, to, tripId }) => {
                   setRoutePoints({ origin: endpointOf(from, snapshotId), destination: endpointOf(to, snapshotId) })
@@ -2883,6 +2894,8 @@ function RoutePanel({
   onSubmit,
   onToggleNetwork,
   journey,
+  routeResultGroups,
+  onCandidateBusPlan,
   preferences,
   maxChanges, onMaxChanges, editionNotice, journeyPlan, shownPortion, onShowPortion, departureInput, onDepartureChange, selectedId, onSelectTrip, stepFreeOnly, onStepFreeChange, onChooseSection,
 }: {
@@ -2906,6 +2919,8 @@ function RoutePanel({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
   onToggleNetwork: (id: MobilityId) => void
   journey: JourneyState
+  routeResultGroups: RouteResultGroups
+  onCandidateBusPlan: (plan: CandidateBusPlan | null) => void
   preferences: Preferences
   onChooseSection: ChooseSection
   maxChanges: number
@@ -3008,7 +3023,10 @@ function RoutePanel({
           </form>
 
           {(journeyPlan || routeAttempted) ? (
-            <section className="route-results" aria-label="Résultats de la recherche d’itinéraire" data-testid="route-results">
+            <section className="route-results" aria-label="Résultats de la recherche d’itinéraire" data-testid="route-results"
+              data-verified-results={routeResultGroups.verified.filter(result => result.kind === 'verified').length}
+              data-published-direct-results={routeResultGroups.publishedDirect.length}
+              data-candidate-results={routeResultGroups.candidates.filter(result => result.kind === 'candidate').length}>
               {editionNotice && <p className="verified-hint" role="status">{editionNotice}</p>}
               {journeyPlan && <VerifiedJourneys result={journeyPlan} shownPortion={shownPortion} onShowPortion={onShowPortion} selectedId={selectedId} onSelect={onSelectTrip} onChooseSection={onChooseSection} preferences={preferences} />}
               {routeAttempted ? (
@@ -3019,6 +3037,7 @@ function RoutePanel({
                       {(preferences.mobility.networks.ddd || preferences.mobility.networks.aftu_tata) ? (
                         <Suspense fallback={<p className="verified-hint" role="status">Préparation du calcul bus candidat…</p>}>
                           <CandidateBusPlannerPanel
+                            onPlan={onCandidateBusPlan}
                             origin={routePoints.origin}
                             destination={routePoints.destination}
                             maxChanges={maxChanges}
