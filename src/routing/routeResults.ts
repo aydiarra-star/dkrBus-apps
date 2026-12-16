@@ -42,9 +42,10 @@ export function verifiedRouteResultKind(outcome: DakarOutcome): RouteResult['kin
 
 export function publishedDirectRouteResults(search: JourneySearch | null): PublishedDirectRouteResult[] {
   if (!search) return []
-  return search.results.map(journey => {
-    // trip_id is preferred; the full declared endpoint/time tuple avoids
-    // collisions when a feed omits trip_id and repeats a route departure.
+  return search.results.map((journey, index) => {
+    // trip_id is preferred; the declared endpoint/time tuple is a fallback.
+    // The result ordinal guarantees unique render keys even for duplicate or
+    // incomplete feed identities, without pretending those records differ.
     const identity = journey.tripId ?? [
       journey.serviceId ?? 'no-service',
       journey.routeId,
@@ -54,7 +55,7 @@ export function publishedDirectRouteResults(search: JourneySearch | null): Publi
     ].join(':')
     return {
       kind: 'published-direct' as const,
-      id: `published-direct:${identity}:${journey.date}:${journey.departure.declaredTime}`,
+      id: `published-direct:${search.snapshotId ?? 'snapshot'}:${identity}:${journey.date}:${journey.departure.declaredTime}:${index}`,
       journey,
     }
   })
