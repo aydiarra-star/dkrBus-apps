@@ -1,4 +1,4 @@
-import type { CandidateBusLeg } from './candidateBusTopology'
+import type { CandidateBusLeg, CandidateBusRide, CandidateBusTransfer } from './candidateBusTopology'
 
 export type CandidateBusDisplayLeg =
   | { kind: 'ride'; rides: CandidateBusRide[] }
