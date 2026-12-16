@@ -1,7 +1,7 @@
 import type { Journey, JourneySearch } from '../domain/journeys'
 import type { DakarOutcome } from './dakar'
 import type { CandidateBusJourney, CandidateBusPlan } from './candidateBusTopology'
-import { candidateBusJourneyIdentity } from './candidateBusPresentation'
+import { candidateBusRouteResults } from './candidateBusPresentation'
 
 type VerifiedJourney = Extract<DakarOutcome, { ok: true }>['options'][number]
 
@@ -63,28 +63,7 @@ export function publishedDirectRouteResults(search: JourneySearch | null): Publi
 }
 
 export function candidateRouteResults(plan: CandidateBusPlan): CandidateRouteResult[] {
-  if (plan.status === 'ambiguous') {
-    return [{
-      kind: 'ambiguous',
-      id: 'bus-candidate-ambiguous',
-      message: plan.message,
-      endpointIds: plan.unresolvedEndpointIds ?? [],
-    }]
-  }
-  if (plan.status === 'unavailable') {
-    return [{ kind: 'unavailable', id: 'bus-candidate-unavailable', message: plan.message }]
-  }
-  const occurrences = new Map<string, number>()
-  return plan.journeys.map(journey => {
-    const identity = candidateBusJourneyIdentity(journey)
-    const occurrence = (occurrences.get(identity) ?? 0) + 1
-    occurrences.set(identity, occurrence)
-    return {
-      kind: 'candidate' as const,
-      id: `${identity}:${occurrence}`,
-      journey,
-    }
-  })
+  return candidateBusRouteResults(plan)
 }
 
 /**
