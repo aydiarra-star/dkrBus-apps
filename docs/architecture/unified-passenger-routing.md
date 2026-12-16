@@ -7,14 +7,14 @@ Status: architecture proposal for issue #442. This document is a design constrai
 A passenger enters an origin and destination once. The application must return one of three honest outcomes:
 
 1. **Confirmed itinerary** — every ride segment, direction, service-time input and required transfer is admitted by the confirmed passenger network. Any displayed duration is computed from admitted time data.
-2. **Documented candidate** — the ordered ride topology is supported by documentary evidence, but one or more service-time or physical-transfer facts are missing. Show it separately, identify exactly what is unknown, and never rank it as faster than a timed itinerary.
+2. **Documented candidate** — the ordered ride topology is supported by documentary evidence, but one or more service-time or physical-transfer facts are missing. Show it separately, identify exactly what is unknown, and never rank it as faster than a timed itinerary. A candidate may contain a topology-only transfer based on shared stop identity; it must be labelled as an unverified physical change, not as a walkable interchange.
 3. **No reliable itinerary** — no admissible path exists, endpoints are ambiguous, or the remaining path would require an invented stop, transfer, walk or duration. Explain the limiting reason and offer a useful retry.
 
 Never silently promote a candidate to confirmed. Never fabricate a fallback duration.
 
 ## 2. Current integration boundary
 
-The current app has separate result paths: local `planDakarJourney`, the `/api/journeys` direct-service lookup, and `CandidateBusPlannerPanel` backed by the documentary graph. The candidate planner intentionally leaves departure, waiting, ride, walking and total seconds null. It resolves documentary endpoints by exact canonical name/alias or stop ID. These paths must not be presented as if they were one ranked door-to-door search.
+The current app has separate result paths: local `planDakarJourney`, the `/api/journeys` direct-service lookup, and `CandidateBusPlannerPanel` backed by the documentary graph. The candidate planner intentionally leaves departure, waiting, ride, walking and total seconds null. It resolves documentary endpoints by exact canonical name/alias or stop ID; it explicitly rejects generic GPS/map-pin labels. Separately, `planPlaceJourney` can discover nearby calls around a coordinate, but straight-line proximity is not an access/egress walk and those stop-to-stop sections remain separate from a confirmed door-to-door trip. Thus GPS/map selection is not wholly unsupported: the local router can explore nearby calls, but the documentary candidate planner cannot yet use those coordinates and the two results are not unified. The `/api/journeys` lookup is another independent direct-service result path. These paths must not be presented as one ranked door-to-door search.
 
 The confirmed passenger router already has a stronger typed network model (`Place`, `PatternInput`, `FootwayInput`, platform bindings, directed same-platform changes and dated timetable/frequency services). Extend and adapt this model rather than creating another parallel graph or weakening its admission checks.
 
