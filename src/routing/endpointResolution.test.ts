@@ -106,6 +106,16 @@ describe('résolution explicite des extrémités multimodales', () => {
     })
   })
 
+  it('préserve les identifiants de repères cartographiques hors namespace landmark', () => {
+    const result = resolveEndpointCandidates([option({
+      value: 'bus-map:section-17', kind: 'landmark', stopId: null, networkId: null,
+    })])
+    expect(result.status).toBe('resolved')
+    if (result.status === 'resolved') expect(toDakarEndpoint(result.endpoint)).toMatchObject({
+      kind: 'map', landmarkId: 'bus-map:section-17',
+    })
+  })
+
   it('conserve le snapshot d’un arrêt publié pour éviter les identités GTFS périmées', () => {
     expect(resolveEndpointCandidates([
       option({
