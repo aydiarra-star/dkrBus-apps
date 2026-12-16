@@ -67,6 +67,7 @@ import { planDakarJourney, type DakarEndpoint, type DakarOutcome } from './routi
 import { publishedDirectRouteResults } from './routing/routeResults'
 import { mapBusSection, mapItinerary, tripSummary } from './routing/presentation'
 import { endpointOf } from './routing/placeConnections'
+import { resolveEndpointCandidates, toDakarEndpoint } from './routing/endpointResolution'
 import { accessRadiusOf, walkSpeedOf } from './domain/assumptions'
 import { accessibilityStyle, getPreferences, updatePreferences, usePreferences, type Preferences } from './domain/preferences'
 import { speak, speechSynthesisSupported } from './domain/speech'
@@ -1386,17 +1387,15 @@ function App() {
 
   /** Pose un point choisi dans l’index, ou explique pourquoi il est inutilisable. */
   function selectRoutePoint(key: RoutePointKey, option: StopOption) {
-    if (!option.selectable || option.lat === null || option.lon === null) {
-      announce(`${option.label} : ${option.hint}. Aucun arrêt n’est inventé : choisissez un arrêt publié, un arrêt de référence ou un point sur la carte.`)
+    const resolution = resolveEndpointCandidates([option])
+    if (resolution.status !== 'resolved') {
+      announce(`${option.label} : ${option.hint}. Ce choix ne fournit pas un point de départ ou d’arrivée exploitable.`)
       return
     }
-    const next: MapPoint = {
-      lat: option.lat,
-      lng: option.lon,
-      label: option.label,
-      ...(option.kind === 'landmark' ? { kind: 'map' as const, landmarkId: option.value }
-        : option.kind === 'published' ? { kind: 'stop' as const, stopId: option.stopId ?? undefined, snapshotId: option.snapshotId } : { stopId: option.stopId ?? undefined }),
-    }
+    // The same stable endpoint contract is used before a selection enters the
+    // local router. A map landmark remains a landmark; a published stop keeps
+    // its snapshot namespace. Coordinates alone never become a stop ID.
+    const next: MapPoint = toDakarEndpoint(resolution.endpoint)
     setRoutePoints((current) => ({ ...current, [key]: next }))
     setRouteAttempted(false)
     setJourney(IDLE_JOURNEY)
