@@ -105,7 +105,7 @@ describe('contrat commun des résultats de trajet', () => {
     expect(results).toHaveLength(1)
     expect(results[0]).toMatchObject({
       kind: 'published-direct',
-      id: 'published-direct:trip-7:2026-12-16:08:15',
+      id: 'published-direct:snapshot:trip-7:2026-12-16:08:15:0',
       journey: directSearch.results[0],
     })
     expect(results[0]).not.toHaveProperty('legs')
@@ -135,6 +135,19 @@ describe('contrat commun des résultats de trajet', () => {
     const results = publishedDirectRouteResults(noTripIds)
     expect(results).toHaveLength(2)
     expect(new Set(results.map(result => result.id)).size).toBe(2)
+  })
+
+  it('garantit des clés uniques même pour deux enregistrements publiés identiques', () => {
+    const duplicated = {
+      ...directSearch,
+      results: [directSearch.results[0], directSearch.results[0]],
+    } as JourneySearch
+
+    const results = publishedDirectRouteResults(duplicated)
+    expect(results.map(result => result.id)).toEqual([
+      'published-direct:snapshot:trip-7:2026-12-16:08:15:0',
+      'published-direct:snapshot:trip-7:2026-12-16:08:15:1',
+    ])
   })
 
   it('conserve les trois moteurs dans des groupes séparés et ne les trie pas ensemble', () => {
