@@ -1314,6 +1314,7 @@ function App() {
           // The user may have selected another stop or switched to timetable sheets.
           if (!isLatestRequest('journey', requestedJourney)) return
           const origin: MapPoint = { ...coords, label: 'Ma position' }
+          setDocumentaryEndpoints((current) => { const next = { ...current }; delete next.origin; return next })
           setRoutePoints((current) => ({ ...current, origin }))
           setActiveTab('route')
           setRouteAttempted(false)
@@ -1432,6 +1433,7 @@ function App() {
       setSelectedTripId(undefined)
       storeRoutePoints((current) => { const next = { ...current }; delete next[key]; return next })
       setDocumentaryEndpoints((current) => ({ ...current, [key]: { kind: 'documentary', stopId: option.stopId!, label: option.label } }))
+      setHoursOnly(false)
       setRouteAttempted(false)
       setJourney(IDLE_JOURNEY)
       setSearchRoute(null)
