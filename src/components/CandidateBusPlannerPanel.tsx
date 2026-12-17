@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { CandidateBusPlan } from '../routing/candidateBusTopology'
-import { resolveDocumentaryStopId } from '../routing/documentaryStops'
+import { resolveDocumentaryStopId } from '../routing/documentaryEndpoint'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import { candidateBusRouteResults, groupCandidateBusLegs } from '../routing/candidateBusPresentation'
 import type { RouteResult } from '../routing/routeResults'

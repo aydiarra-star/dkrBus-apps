@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
-import { buildDocumentaryStopOptions, resolveDocumentaryStopId } from './documentaryStops'
+import { buildDocumentaryStopOptions } from './documentaryStops'
+import { resolveDocumentaryStopId } from './documentaryEndpoint'
 import { resolveEndpointCandidates } from './endpointResolution'
 import { searchStopIndex, GROUP_DOCUMENTARY } from '../domain/stops'
 
