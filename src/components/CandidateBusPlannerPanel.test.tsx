@@ -171,6 +171,25 @@ describe('CandidateBusPlannerPanel — intégration des candidats multimodaux', 
     setRemoteMobilityGraph(null)
   })
 
+  it('signale le rapprochement par nom exact entre catalogue géographique et graphe documentaire', async () => {
+    setRemoteMobilityGraph(keurMassarCandidateGraph())
+    render(
+      <CandidateBusPlannerPanel
+        origin={{ kind: 'reference', stopId: 'published-ter-dakar', label: 'Dakar' }}
+        destination={{ kind: 'documentary', stopId: 'croisement-keur-massar', label: 'Croisement Keur Massar' }}
+        maxChanges={1}
+        networkCodes={['ter', 'aftu']}
+        enabled
+        requestKey="cross-catalogue-name-crosswalk"
+      />,
+    )
+    const panel = screen.getByRole('region', { name: /parcours bus candidats/i })
+    await waitFor(() => expect(panel.getAttribute('data-result-kind')).toBe('candidate candidate'))
+    expect(panel.textContent).toContain('Rapprochement par nom exact du catalogue géographique vers le graphe documentaire')
+    expect(panel.textContent).toContain('identité candidate uniquement')
+    expect(panel.textContent).toContain('accès et quai non confirmés')
+  })
+
   it('affiche TER → AFTU 55 jusqu’à Croisement Keur Massar comme candidat, sans inventer la liaison finale', async () => {
     setRemoteMobilityGraph(keurMassarCandidateGraph())
     const onPlan = vi.fn()
