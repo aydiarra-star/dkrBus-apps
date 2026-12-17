@@ -120,6 +120,7 @@ import { isSenegalPublicHoliday } from './domain/senegalPublicHolidays'
 import { estimatedFrequencyReference, estimatedWaitMinutes } from './domain/estimatedWaits'
 import { boardLinesForNetwork, buildStationBoard, type StationBoard } from './domain/stationBoard'
 import { buildStopIndex, type StopOption } from './domain/stops'
+import { buildDocumentaryStopOptions } from './routing/documentaryStops'
 import {
   createStreetReport,
   isReportExpired,
@@ -546,6 +547,9 @@ function App() {
   const [zoomAction, setZoomAction] = useState<{ delta: number; nonce: number } | null>(null)
   const [nextZoomNonce, setNextZoomNonce] = useState(0)
   const [routePoints, storeRoutePoints] = useState<Partial<Record<RoutePointKey, MapPoint>>>({})
+  const [documentaryEndpoints, setDocumentaryEndpoints] = useState<Partial<Record<RoutePointKey, { kind: 'documentary'; stopId: string; label: string }>>>({})
+  const [documentaryStopOptions, setDocumentaryStopOptions] = useState<StopOption[]>([])
+  const [documentaryGraphStatus, setDocumentaryGraphStatus] = useState<'idle' | 'loading' | 'ready' | 'unavailable'>('idle')
   const [roadResult, setSearchRoute] = useState<{ origin: MapPoint; destination: MapPoint; geometry: Coordinates[] } | null>(null)
   const searchRoute = roadResult && roadResult.origin === routePoints.origin && roadResult.destination === routePoints.destination ? roadResult.geometry : null
   const [departureInput, setDepartureInput] = useState(() => new Date().toISOString().slice(0, 16))
@@ -1181,6 +1185,7 @@ function App() {
   }
 
   function chooseRouteFavorite(point: MapPoint, key: RoutePointKey) {
+    setDocumentaryEndpoints((current) => { const next = { ...current }; delete next[key]; return next })
     setRoutePoints((current) => ({ ...current, [key]: point }))
     setRouteAttempted(false)
     setJourney(IDLE_JOURNEY)
@@ -1192,6 +1197,7 @@ function App() {
 
   function chooseRouteHistory(item: RouteHistoryItem) {
     setRouteSearchOpen(true)
+    setDocumentaryEndpoints({})
     setRoutePoints({ origin: item.origin, destination: item.destination })
     setRouteAttempted(false)
     setJourney(IDLE_JOURNEY)
@@ -1248,6 +1254,7 @@ function App() {
     const nextPoint: MapPoint = shortcut
       ? { kind: 'map', lat: point.lat, lng: point.lng, label: shortcut.label }
       : { ...point, label: point.label ?? 'Point choisi sur la carte' }
+    setDocumentaryEndpoints((current) => { const next = { ...current }; delete next[picked]; return next })
     setRoutePoints((current) => ({ ...current, [picked]: nextPoint }))
     if (pendingShortcut) {
       const savedId = pendingShortcut
@@ -1382,15 +1389,56 @@ function App() {
     setNetworkLayers((current) => ({ ...current, [id]: !current[id] }))
   }
 
-  /** Base locale du sélecteur. La recherche du champ peut aussi interroger le
-   * snapshot courant par nom, indépendamment de la liste autour du GPS. */
+  /** Le graphe documentaire est chargé à l'ouverture de Trajet, pas au démarrage de l'application. */
+  useEffect(() => {
+    if (activeTab !== 'route' || !routeSearchOpen) return
+    let current = true
+    setDocumentaryGraphStatus('loading')
+    void (async () => {
+      try {
+        const { ensureMobilityGraphLoaded } = await import('./domain/lazyMobilityGraph')
+        await ensureMobilityGraphLoaded()
+        const { getRemoteMobilityGraph } = await import('./domain/mobilityKnowledge')
+        const graph = getRemoteMobilityGraph()
+        if (!current) return
+        if (!graph) {
+          setDocumentaryStopOptions([])
+          setDocumentaryGraphStatus('unavailable')
+          return
+        }
+        setDocumentaryStopOptions(buildDocumentaryStopOptions(graph))
+        setDocumentaryGraphStatus('ready')
+      } catch {
+        if (current) { setDocumentaryStopOptions([]); setDocumentaryGraphStatus('unavailable') }
+      }
+    })()
+    return () => { current = false }
+  }, [activeTab, routeSearchOpen])
+
+  /** Base géographique + groupe documentaire séparé, sans conversion de coordonnées. */
   const routeStopOptions = useMemo<StopOption[]>(
-    () => buildStopIndex(dataAvailable ? [...nearby.stops, ...stopSearch.stops].filter(s => !s.snapshotId || s.snapshotId === snapshotId) : [], edition.network.places.values(), snapshotId),
-    [dataAvailable, nearby.stops, stopSearch.stops, edition.network, snapshotId],
+    () => [
+      ...buildStopIndex(dataAvailable ? [...nearby.stops, ...stopSearch.stops].filter(s => !s.snapshotId || s.snapshotId === snapshotId) : [], edition.network.places.values(), snapshotId),
+      ...documentaryStopOptions,
+    ],
+    [dataAvailable, nearby.stops, stopSearch.stops, edition.network, snapshotId, documentaryStopOptions],
   )
 
   /** Pose un point choisi dans l’index, ou explique pourquoi il est inutilisable. */
   function selectRoutePoint(key: RoutePointKey, option: StopOption) {
+    if (option.kind === 'documentary' && option.stopId) {
+      roadRouteRequestId.current += 1
+      requestIds.current.journey += 1
+      setSelectedTripId(undefined)
+      storeRoutePoints((current) => { const next = { ...current }; delete next[key]; return next })
+      setDocumentaryEndpoints((current) => ({ ...current, [key]: { kind: 'documentary', stopId: option.stopId!, label: option.label } }))
+      setRouteAttempted(false)
+      setJourney(IDLE_JOURNEY)
+      setSearchRoute(null)
+      announce(key === 'origin' ? `${option.label} choisi comme départ documentaire. Position et quai à confirmer.` : `${option.label} choisi comme destination documentaire. Position et quai à confirmer.`)
+      return
+    }
+    setDocumentaryEndpoints((current) => { const next = { ...current }; delete next[key]; return next })
     const resolution = resolveEndpointCandidates([option])
     if (resolution.status !== 'resolved') {
       announce(`${option.label} : ${option.hint}. Aucun arrêt n’est inventé : ce choix ne fournit pas un point de départ ou d’arrivée exploitable.`)
@@ -1407,6 +1455,7 @@ function App() {
   }
 
   function clearRoutePoint(key: RoutePointKey) {
+    setDocumentaryEndpoints((current) => { const next = { ...current }; delete next[key]; return next })
     setRoutePoints((current) => {
       const next = { ...current }
       delete next[key]
@@ -1419,12 +1468,14 @@ function App() {
   function swapRoutePoints() {
     const origin = routePoints.origin
     const destination = routePoints.destination
+    const documentaryOrigin = documentaryEndpoints.origin
+    const documentaryDestination = documentaryEndpoints.destination
     setRoutePoints({ origin: destination, destination: origin })
+    setDocumentaryEndpoints({ origin: documentaryDestination, destination: documentaryOrigin })
     setRouteAttempted(false)
     setJourney(IDLE_JOURNEY)
-    // L’inversion est une action complète : si les deux points existent, le
-    // trajet est recalculé aussitôt.
-    if (origin && destination) void runJourneySearch(destination, origin)
+    if (origin && destination && !documentaryOrigin && !documentaryDestination) void runJourneySearch(destination, origin)
+    else if ((origin || documentaryOrigin) && (destination || documentaryDestination)) setRouteAttempted(true)
   }
 
   /** Lance le calcul pour deux points explicites. Partagé par le formulaire et
@@ -1554,11 +1605,26 @@ function App() {
     event.preventDefault()
     const origin = routePoints.origin
     const destination = routePoints.destination
-    if (!origin || !destination) {
+    const hasOrigin = Boolean(origin || documentaryEndpoints.origin)
+    const hasDestination = Boolean(destination || documentaryEndpoints.destination)
+    if (!hasOrigin || !hasDestination) {
       announce('Choisissez un départ et une destination avant de continuer.')
       return
     }
-    await runJourneySearch(origin, destination)
+    if (origin && destination && !documentaryEndpoints.origin && !documentaryEndpoints.destination) {
+      await runJourneySearch(origin, destination)
+      return
+    }
+    if (!(preferences.mobility.networks.ddd || preferences.mobility.networks.aftu_tata)) {
+      announce('Activez DDD ou AFTU / TATA pour rechercher un parcours bus documentaire.')
+      return
+    }
+    beginRequest('journey')
+    setJourney(IDLE_JOURNEY)
+    setRouteAttempted(true)
+    setSelectedTripId(undefined)
+    setSearchRoute(null)
+    announce('Recherche des parcours bus documentaires. Les résultats restent à vérifier.')
   }
 
 
@@ -1719,12 +1785,14 @@ function App() {
     ...(preferences.mobility.networks.ter ? ['ter'] : []),
     ...(preferences.mobility.networks.brt ? ['brt'] : []),
   ], [preferences.mobility.networks.ddd, preferences.mobility.networks.aftu_tata, preferences.mobility.networks.ter, preferences.mobility.networks.brt])
+  const candidateOrigin = documentaryEndpoints.origin ?? routePoints.origin
+  const candidateDestination = documentaryEndpoints.destination ?? routePoints.destination
   const candidateRequestKey = useMemo(() => candidateBusRequestIdentity({
-    origin: routePoints.origin,
-    destination: routePoints.destination,
+    origin: candidateOrigin,
+    destination: candidateDestination,
     maxChanges,
     networkCodes: candidateNetworkCodes,
-  }), [routePoints.origin, routePoints.destination, maxChanges, candidateNetworkCodes])
+  }), [candidateOrigin, candidateDestination, maxChanges, candidateNetworkCodes])
   // Discard candidate data as soon as its endpoint/network/change-limit identity no longer matches.
   const currentCandidateBusPlan = routeAttempted && !stepFreeOnly && candidateBusPlanState?.requestKey === candidateRequestKey
     ? candidateBusPlanState.plan : null
@@ -2038,6 +2106,8 @@ function App() {
                 onRemoveFavorite={removeRouteFavorite} onChooseHistory={chooseRouteHistory}
                 historyEnabled={preferences.privacy.keepPlaceHistory}
                 routePoints={routePoints}
+                documentaryPoints={documentaryEndpoints}
+                documentaryGraphNotice={documentaryGraphStatus === 'loading' ? 'Chargement des arrêts documentaires…' : documentaryGraphStatus === 'unavailable' ? 'Référentiel documentaire indisponible. Les arrêts non chargés ne sont pas supposés absents.' : ''}
                 pickingPoint={pickingPoint}
                 routeAttempted={routeAttempted}
                 stopOptions={routeStopOptions}
@@ -2872,6 +2942,7 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
 function PointComboboxField({
   title,
   point,
+  documentaryPoint,
   pointKey,
   isPicking,
   stopOptions, snapshotId,
@@ -2881,6 +2952,7 @@ function PointComboboxField({
 }: {
   title: string
   point?: MapPoint
+  documentaryPoint?: { kind: 'documentary'; stopId: string; label: string }
   pointKey: RoutePointKey
   isPicking: boolean
   stopOptions: readonly StopOption[]
@@ -2892,7 +2964,7 @@ function PointComboboxField({
   return (
     <StopCombobox
       title={title}
-      point={point ? { label: point.label, detail: pickedPointDetail(point) } : null}
+      point={point ? { label: point.label, detail: pickedPointDetail(point) } : documentaryPoint ? { label: documentaryPoint.label, detail: 'Arrêt documentaire · position/quai à confirmer' } : null}
       options={stopOptions} snapshotId={snapshotId}
       isPicking={isPicking}
       onPick={(option) => onPick(pointKey, option)}
@@ -2905,6 +2977,8 @@ function PointComboboxField({
 function RoutePanel({
     searchOpen, onOpenSearch,
   routePoints,
+  documentaryPoints,
+  documentaryGraphNotice,
   pickingPoint,
   routeAttempted,
   onSelectPoint,
@@ -2930,6 +3004,8 @@ function RoutePanel({
   onChooseHistory: (item: RouteHistoryItem) => void
   historyEnabled: boolean
   routePoints: Partial<Record<RoutePointKey, MapPoint>>
+  documentaryPoints: Partial<Record<RoutePointKey, { kind: 'documentary'; stopId: string; label: string }>>
+  documentaryGraphNotice: string
   pickingPoint: RoutePointKey | null
   routeAttempted: boolean
   onSelectPoint: (key: RoutePointKey) => void
@@ -3015,11 +3091,12 @@ function RoutePanel({
           </div>
 
           <form onSubmit={onSubmit}>
+            {documentaryGraphNotice && <p className="verified-hint" role="status">{documentaryGraphNotice}</p>}
             <div className="route-fields-wrap">
               <div className="route-fields-card">
                 <div className="route-origin-group">
                   <PointComboboxField
-                    title="Départ" point={routePoints.origin} pointKey="origin" isPicking={pickingPoint === 'origin'}
+                    title="Départ" point={routePoints.origin} documentaryPoint={documentaryPoints.origin} pointKey="origin" isPicking={pickingPoint === 'origin'}
                     stopOptions={stopOptions} snapshotId={snapshotId} onPick={onSelectStop}
                     onClear={() => onClearPoint('origin')} onPickOnMap={onSelectPoint}
                   />
@@ -3032,7 +3109,7 @@ function RoutePanel({
                 </button>
                 <div className="route-destination-group">
                   <PointComboboxField
-                    title="Destination" point={routePoints.destination} pointKey="destination" isPicking={pickingPoint === 'destination'}
+                    title="Destination" point={routePoints.destination} documentaryPoint={documentaryPoints.destination} pointKey="destination" isPicking={pickingPoint === 'destination'}
                     stopOptions={stopOptions} snapshotId={snapshotId} onPick={onSelectStop}
                     onClear={() => onClearPoint('destination')} onPickOnMap={onSelectPoint}
                   />
@@ -3041,7 +3118,7 @@ function RoutePanel({
             </div>
 
             {controls}
-            <button className="primary-action route-submit" type="submit" aria-label="Rechercher mon itinéraire" disabled={!routePoints.origin || !routePoints.destination}>
+            <button className="primary-action route-submit" type="submit" aria-label="Rechercher mon itinéraire" disabled={!(routePoints.origin || documentaryPoints.origin) || !(routePoints.destination || documentaryPoints.destination)}>
               <Search size={18} /><span>Rechercher un itinéraire</span><ArrowRight size={19} />
             </button>
           </form>
@@ -3062,14 +3139,16 @@ function RoutePanel({
                 stepFreeOnly ? <p className="verified-hint">Les horaires directs sans preuve d’accessibilité ne sont pas proposés avec le filtre sans marches.</p>
                   : (
                     <>
-                      <RouteOutcome journey={journey} />
+                      {routePoints.origin && routePoints.destination && !documentaryPoints.origin && !documentaryPoints.destination
+                        ? <RouteOutcome journey={journey} />
+                        : <p className="verified-hint">Arrêts documentaires sélectionnés : aucun calcul géographique ni horaire direct n’est déduit. Seules les propositions bus du graphe documentaire sont recherchées.</p>}
                       {(preferences.mobility.networks.ddd || preferences.mobility.networks.aftu_tata) ? (
                         <Suspense fallback={<p className="verified-hint" role="status">Préparation du calcul bus candidat…</p>}>
                           <CandidateBusPlannerPanel
                             onPlan={onCandidateBusPlan}
                             requestKey={candidateRequestKey}
-                            origin={routePoints.origin}
-                            destination={routePoints.destination}
+                            origin={documentaryPoints.origin ?? routePoints.origin}
+                            destination={documentaryPoints.destination ?? routePoints.destination}
                             maxChanges={maxChanges}
                             networkCodes={[
                               ...(preferences.mobility.networks.ddd ? ['ddd'] : []),
