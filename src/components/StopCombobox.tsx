@@ -29,7 +29,7 @@ export function StopCombobox({
   onPickOnMap,
 }: {
   title: string
-  point: { label: string; detail?: string | null } | null
+  point: { label: string; detail?: string | null; referenceId?: string | null } | null
   options: readonly StopOption[]
   snapshotId?: string
   isPicking: boolean
@@ -107,6 +107,7 @@ export function StopCombobox({
         {point ? (
           <div className="combobox-picked">
             <span className="combobox-picked-label" title={point.label}>{point.label}</span>
+            {point.referenceId && <small className="combobox-picked-reference">Réf. {point.referenceId}</small>}
             {point.detail && <small>{point.detail}</small>}
           </div>
         ) : (

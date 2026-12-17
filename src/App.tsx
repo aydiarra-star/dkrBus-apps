@@ -2986,7 +2986,7 @@ function PointComboboxField({
   return (
     <StopCombobox
       title={title}
-      point={point ? { label: point.label, detail: pickedPointDetail(point) } : documentaryPoint ? { label: documentaryPoint.label, detail: documentaryPoint.detail } : null}
+      point={point ? { label: point.label, detail: pickedPointDetail(point) } : documentaryPoint ? { label: documentaryPoint.label, referenceId: documentaryPoint.stopId.slice(0, 8), detail: documentaryPoint.detail.replace(/^Réf\\.\\s+\\S+\\s+·\\s*/, '') } : null}
       options={stopOptions} snapshotId={snapshotId}
       isPicking={isPicking}
       onPick={(option) => onPick(pointKey, option)}
