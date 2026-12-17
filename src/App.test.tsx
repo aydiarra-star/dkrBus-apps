@@ -636,12 +636,13 @@ describe('isolation de la vue carte', () => {
     fireEvent.click(await within(destinationList).findByRole('option', { name: /Gare documentaire B.*Arrêts documentaires/i }))
 
     fireEvent.click(screen.getByRole('button', { name: /inverser départ et destination/i }))
-    expect(screen.getByText(/Réf\. stop-b-8/)).toBeTruthy()
-    expect(screen.getByText(/Réf\. stop-a-1/)).toBeTruthy()
+    const selectedReferences = screen.getAllByText(/Réf\. stop-[ab]-[18]/)
+    expect(selectedReferences[0].textContent).toContain('stop-b-8')
+    expect(selectedReferences[1].textContent).toContain('stop-a-1')
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
     const candidatePanel = await screen.findByRole('region', { name: /parcours bus candidats/i })
     await waitFor(() => expect(candidatePanel.getAttribute('data-result-kind')).toBe('unavailable'))
-    expect(candidatePanel.textContent).toContain('Aucun parcours candidat')
+    expect(candidatePanel.textContent).toContain('Aucun chemin topologique candidat')
     expect(fetch.mock.calls.some(([url]) => String(url).startsWith('/api/journeys'))).toBe(false)
   })
 
