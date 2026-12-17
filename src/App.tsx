@@ -1437,7 +1437,7 @@ function App() {
       requestIds.current.journey += 1
       setSelectedTripId(undefined)
       storeRoutePoints((current) => { const next = { ...current }; delete next[key]; return next })
-      setDocumentaryEndpoints((current) => ({ ...current, [key]: { kind: 'documentary', stopId: option.stopId!, label: `${option.label} · Réf. ${option.stopId!.slice(0, 8)}`, detail: option.hint.replace(/^Réf\.\s+\S+\s+·\s*/, '') } }))
+      setDocumentaryEndpoints((current) => ({ ...current, [key]: { kind: 'documentary', stopId: option.stopId!, label: option.label, detail: option.hint } }))
       setHoursOnly(false)
       setRouteAttempted(false)
       setJourney(IDLE_JOURNEY)
