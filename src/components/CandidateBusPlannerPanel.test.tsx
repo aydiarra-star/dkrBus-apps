@@ -165,7 +165,8 @@ describe('CandidateBusPlannerPanel — intégration des candidats multimodaux', 
     )
 
     const panel = screen.getByRole('region', { name: /parcours bus candidats/i })
-    await waitFor(() => expect(panel.getAttribute('data-result-kind')).toBe('candidate'))
+    await waitFor(() => expect(panel.getAttribute('data-result-kind')).toBe('candidate candidate'))
+    expect(panel.querySelectorAll('.candidate-bus-journeys > li')).toHaveLength(2)
     expect(panel.textContent).toContain('TER')
     expect(panel.textContent).toContain('AFTU / TATA 55')
     expect(panel.textContent).toContain('AFTU / TATA 57')
