@@ -154,6 +154,8 @@ export function CandidateBusPlannerPanel({
     return () => { current = false; onPlan?.(null, requestKey) }
   }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, networkCodes.join('|'), enabled, onPlan, requestKey])
 
+  const usesExactNameCrosswalk = [origin, destination].some(endpoint => endpoint?.kind === 'reference' || endpoint?.kind === 'published')
+
   const candidateResults = view.status === 'ready'
     ? view.results.filter((result): result is Extract<RouteResult, { kind: 'candidate' }> => result.kind === 'candidate')
     : []
@@ -164,6 +166,9 @@ export function CandidateBusPlannerPanel({
         <span className="eyebrow">{headingNetworks}</span>
         <strong>Parcours candidats — à vérifier</strong>
       </div>
+      {usesExactNameCrosswalk && view.status !== 'loading' && (
+        <p role="status">Rapprochement par nom exact du catalogue géographique vers le graphe documentaire : identité candidate uniquement ; accès et quai non confirmés.</p>
+      )}
       {view.status === 'loading' ? (
         <p role="status">Recherche des segments documentaires…</p>
       ) : view.status === 'error' ? (
