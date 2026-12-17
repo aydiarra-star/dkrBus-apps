@@ -6,6 +6,8 @@ import type { RouteResult } from '../routing/routeResults'
 
 export type CandidateEndpoint = { stopId?: string; label?: string }
 
+const UNRESOLVED_CANDIDATE_ENDPOINT_MESSAGE = 'Pour les propositions bus documentaires, choisissez un arrêt nommé ou publié : les points GPS ne sont pas encore reliés à des quais vérifiés.'
+
 export function isIdentifiableEndpoint(endpoint: CandidateEndpoint): boolean {
   if (endpoint.stopId?.trim()) return true
   const label = endpoint.label?.trim()
@@ -120,7 +122,7 @@ export function CandidateBusPlannerPanel({
     onPlan?.(null, requestKey)
     if (!enabled || !origin || !destination || !isIdentifiableEndpoint(origin) || !isIdentifiableEndpoint(destination)) {
       const message = origin && destination && (!isIdentifiableEndpoint(origin) || !isIdentifiableEndpoint(destination))
-        ? 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.'
+        ? '${UNRESOLVED_CANDIDATE_ENDPOINT_MESSAGE}'
         : 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.'
       const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message }
       onPlan?.(plan, requestKey)
@@ -142,7 +144,7 @@ export function CandidateBusPlannerPanel({
         const from = endpointFor(graph, origin)
         const to = endpointFor(graph, destination)
         if (!from || !to) {
-          const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.' }
+          const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: '${UNRESOLVED_CANDIDATE_ENDPOINT_MESSAGE}' }
           if (current) { onPlan?.(plan, requestKey); setView({ status: 'ready', plan, results: candidateBusRouteResults(plan) }) }
           return
         }
