@@ -3028,8 +3028,8 @@ function RoutePanel({
   historyEnabled: boolean
   routePoints: Partial<Record<RoutePointKey, MapPoint>>
   documentaryPoints: Partial<Record<RoutePointKey, { kind: 'documentary'; stopId: string; label: string }>>
-  candidateOrigin?: { kind?: string; stopId?: string; label?: string; lat?: number; lng?: number }
-  candidateDestination?: { kind?: string; stopId?: string; label?: string; lat?: number; lng?: number }
+  candidateOrigin?: { kind?: 'documentary' | 'reference' | 'published' | 'map'; stopId?: string; label?: string; lat?: number; lng?: number }
+  candidateDestination?: { kind?: 'documentary' | 'reference' | 'published' | 'map'; stopId?: string; label?: string; lat?: number; lng?: number }
   documentaryGraphNotice: string
   pickingPoint: RoutePointKey | null
   routeAttempted: boolean

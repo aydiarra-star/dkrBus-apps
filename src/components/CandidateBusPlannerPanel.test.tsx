@@ -38,6 +38,7 @@ describe('isIdentifiableEndpoint', () => {
     expect(isIdentifiableEndpoint({ label: 'Point choisi sur la carte' })).toBe(false)
     expect(isIdentifiableEndpoint({ label: 'Ma position' })).toBe(false)
     expect(isIdentifiableEndpoint({ label: 'Destination' })).toBe(false)
+    expect(isIdentifiableEndpoint({ kind: 'map', label: 'Petersen' })).toBe(false)
   })
 
   it('accepts a stop identity or a named published stop', () => {
