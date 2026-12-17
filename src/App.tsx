@@ -1020,6 +1020,7 @@ function App() {
   /** Injecte uniquement les lieux reconnus et explicitement nommés dans Trajet. */
   function openAssistantJourney(origin: PlannerEndpoint, destination: PlannerEndpoint, tripId?: string) {
     setRouteSearchOpen(true)
+    setDocumentaryEndpoints({})
     setRoutePoints({
       origin: { label: origin.label, lat: origin.lat, lng: origin.lon, stopId: origin.stopId, landmarkId: origin.landmarkId },
       destination: { label: destination.label, lat: destination.lat, lng: destination.lon, stopId: destination.stopId, landmarkId: destination.landmarkId },
@@ -1059,6 +1060,7 @@ function App() {
         if (requestId !== roadRouteRequestId.current) return
         const origin: MapPoint = { ...result.origin }
         const destination: MapPoint = { ...result.destination }
+        setDocumentaryEndpoints({})
         setRoutePoints({ origin, destination })
         setSearchRoute({ origin, destination, geometry: result.coordinates.map(({ lat, lng }) => ({ lat, lng })) })
         setRouteAttempted(false)
@@ -1108,6 +1110,7 @@ function App() {
     }
     const point: MapPoint = { lat, lng: lon, label: stop.stopName, kind: 'stop', stopId: stop.stopId, snapshotId: stop.snapshotId }
     const other = key === 'origin' ? routePoints.destination : routePoints.origin
+    setDocumentaryEndpoints((current) => { const next = { ...current }; delete next[key]; return next })
     setRoutePoints((current) => ({ ...current, [key]: point }))
     setRouteAttempted(false)
     setJourney(IDLE_JOURNEY)
@@ -1227,6 +1230,7 @@ function App() {
       // courante sert de départ lorsqu’elle est connue, sinon le départ déjà
       // choisi dans l’onglet Trajet.
       const origin = location ? { lat: location.lat, lng: location.lng, label: 'Ma position' } : routePoints.origin
+      setDocumentaryEndpoints((current) => { const next = { ...current }; delete next.destination; if (location) delete next.origin; return next })
       setRoutePoints((current) => ({ ...current, ...(origin ? { origin } : {}), destination: saved }))
       setRouteAttempted(false)
       setJourney(IDLE_JOURNEY)
@@ -2138,6 +2142,7 @@ function App() {
                 candidateRequestKey={candidateRequestKey}
                 preferences={preferences}
                 onChooseSection={({ from, to, tripId }) => {
+                  setDocumentaryEndpoints({})
                   setRoutePoints({ origin: endpointOf(from, snapshotId), destination: endpointOf(to, snapshotId) })
                   setSelectedTripId(tripId)
                   setPickingPoint(null); setRouteAttempted(false); setJourney(IDLE_JOURNEY)
