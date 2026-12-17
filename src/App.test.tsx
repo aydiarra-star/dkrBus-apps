@@ -256,20 +256,29 @@ function documentaryCandidateGraph(): RemoteMobilityGraph {
   return {
     generated_at: '2026-12-17T00:00:00Z',
     graph_only: true,
-    networks: [{ id: 'network-aftu', code: 'aftu' }],
+    networks: [{ id: 'network-aftu', code: 'aftu' }, { id: 'network-ter', code: 'ter' }],
     lines: [{ id: 'line-aftu-55', network_id: 'network-aftu', code: '55', status: 'candidate' }],
-    directions: [{ id: 'direction-aftu-55', line_id: 'line-aftu-55', direction_code: 'outbound_candidate', status: 'candidate', direction_method: 'source_documented' }],
+    directions: [
+      { id: 'direction-aftu-doc', line_id: 'line-aftu-55', direction_code: 'outbound_candidate', status: 'candidate', direction_method: 'source_documented' },
+      { id: 'direction-aftu-ter', line_id: 'line-aftu-55', direction_code: 'outbound_candidate', status: 'candidate', direction_method: 'source_documented' },
+    ],
     ordered_line_stops: [
-      { id: 'call-a', direction_id: 'direction-aftu-55', stop_id: 'stop-a', stop_sequence: 1, stop: { id: 'stop-a', canonical_name: 'Gare documentaire A', aliases: [] } },
-      { id: 'call-b', direction_id: 'direction-aftu-55', stop_id: 'stop-b', stop_sequence: 2, stop: { id: 'stop-b', canonical_name: 'Gare documentaire B', aliases: [] } },
+      { id: 'call-a', direction_id: 'direction-aftu-doc', stop_id: 'stop-a', stop_sequence: 1, stop: { id: 'stop-a', canonical_name: 'Gare documentaire A', aliases: [] } },
+      { id: 'call-b', direction_id: 'direction-aftu-doc', stop_id: 'stop-b', stop_sequence: 2, stop: { id: 'stop-b', canonical_name: 'Gare documentaire B', aliases: [] } },
+      { id: 'call-ter', direction_id: 'direction-aftu-ter', stop_id: 'stop-ter', stop_sequence: 1, stop: { id: 'stop-ter', canonical_name: 'Gare de Dakar', aliases: ['Dakar'] } },
+      { id: 'call-ter-b', direction_id: 'direction-aftu-ter', stop_id: 'stop-b', stop_sequence: 2, stop: { id: 'stop-b', canonical_name: 'Gare documentaire B', aliases: [] } },
     ],
     reference_stops: [
       { id: 'stop-a', canonical_name: 'Gare documentaire A', aliases: ['Doc A'] },
       { id: 'stop-b', canonical_name: 'Gare documentaire B', aliases: ['Doc B'] },
+      { id: 'stop-ter', canonical_name: 'Gare de Dakar', aliases: ['Dakar'] },
     ],
-    stop_network_memberships: ['stop-a', 'stop-b'].map((stop_id) => ({
-      stop_id, canonical_name: stop_id === 'stop-a' ? 'Gare documentaire A' : 'Gare documentaire B',
-      network_codes: ['aftu'], line_codes: ['55'], direction_codes: ['outbound_candidate'],
+    stop_network_memberships: ['stop-a', 'stop-b', 'stop-ter'].map((stop_id) => ({
+      stop_id,
+      canonical_name: stop_id === 'stop-a' ? 'Gare documentaire A' : stop_id === 'stop-b' ? 'Gare documentaire B' : 'Gare de Dakar',
+      network_codes: stop_id === 'stop-ter' ? ['ter', 'aftu'] : ['aftu'],
+      line_codes: stop_id === 'stop-ter' ? ['TER', '55'] : ['55'],
+      direction_codes: ['outbound_candidate'],
       has_geolocation: false, interchange_status: 'unknown', physical_interchange_verified: false,
     })),
     service_patterns: [], transfers: [], data_assertions: [], mobility_sources: [],
@@ -594,6 +603,38 @@ describe('isolation de la vue carte', () => {
     expect(candidatePanel.textContent).toContain('Gare documentaire A')
     expect(candidatePanel.textContent).toContain('Gare documentaire B')
     expect(candidatePanel.textContent).toContain('à vérifier')
+    expect(fetch.mock.calls.some(([url]) => String(url).startsWith('/api/journeys'))).toBe(false)
+    expect(screen.getByTestId('highlighted-lines').textContent).toBe('')
+  })
+
+  it('relie un point de référence TER à un arrêt documentaire par correspondance de nom exacte et unique', async () => {
+    setRemoteMobilityGraph(documentaryCandidateGraph())
+    updatePreferences('mobility', { networks: { ...getPreferences().mobility.networks, aftu_tata: true, ter: true } })
+    const fetch = stubApi([
+      { match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) },
+      { match: '/api/journeys', respond: () => errorResponse(404, 'NOT_PUBLISHED') },
+    ])
+    render(<App />)
+    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+
+    const originInput = screen.getByLabelText(/^Départ du trajet$/i)
+    fireEvent.focus(originInput)
+    fireEvent.change(originInput, { target: { value: 'Gare de Dakar' } })
+    const originList = await screen.findByRole('listbox', { name: /Départ : arrêts et mobilités/i })
+    fireEvent.click(await within(originList).findByRole('option', { name: /^Dakar.*TER/i }))
+
+    const destinationInput = screen.getByLabelText(/^Destination du trajet$/i)
+    fireEvent.focus(destinationInput)
+    fireEvent.change(destinationInput, { target: { value: 'Gare documentaire B' } })
+    const destinationList = await screen.findByRole('listbox', { name: /Destination : arrêts et mobilités/i })
+    fireEvent.click(await within(destinationList).findByRole('option', { name: /Gare documentaire B.*Arrêts documentaires/i }))
+
+    fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
+    const candidatePanel = await screen.findByRole('region', { name: /parcours bus candidats/i })
+    await waitFor(() => expect(candidatePanel.getAttribute('data-result-kind')).toBe('candidate'))
+    expect(candidatePanel.textContent).toContain('AFTU / TATA 55')
+    expect(candidatePanel.textContent).toContain('Gare de Dakar')
+    expect(candidatePanel.textContent).toContain('Gare documentaire B')
     expect(fetch.mock.calls.some(([url]) => String(url).startsWith('/api/journeys'))).toBe(false)
     expect(screen.getByTestId('highlighted-lines').textContent).toBe('')
   })
