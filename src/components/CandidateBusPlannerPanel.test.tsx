@@ -78,3 +78,102 @@ describe('keepBusLinkedCandidatePlan', () => {
     expect(keepBusLinkedCandidatePlan(busAndRail).journeys).toHaveLength(1)
   })
 })
+
+
+import { afterEach, vi } from 'vitest'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { CandidateBusPlannerPanel } from './CandidateBusPlannerPanel'
+import { setRemoteMobilityGraph, type RemoteMobilityGraph } from '../domain/mobilityKnowledge'
+
+vi.mock('../domain/lazyMobilityGraph', () => ({
+  ensureMobilityGraphLoaded: vi.fn().mockResolvedValue(undefined),
+}))
+
+function keurMassarCandidateGraph(): RemoteMobilityGraph {
+  const networks = [{ id: 'net-ter', code: 'ter' }, { id: 'net-aftu', code: 'aftu' }]
+  const lines = [
+    { id: 'line-ter', network_id: 'net-ter', code: 'TER', status: 'candidate' },
+    { id: 'line-aftu-55', network_id: 'net-aftu', code: '55', status: 'candidate' },
+  ]
+  const directions = [
+    { id: 'direction-ter', line_id: 'line-ter', direction_code: 'Dakar → Diamniadio', status: 'candidate', direction_method: 'source_documented' },
+    { id: 'direction-aftu-55', line_id: 'line-aftu-55', direction_code: 'outbound_candidate', status: 'candidate', direction_method: 'source_documented' },
+  ]
+  const reference_stops = [
+    { id: 'ter-dakar', canonical_name: 'Dakar', aliases: [] },
+    { id: 'keur-mbaye-fall', canonical_name: 'Keur Mbaye Fall', aliases: [] },
+    { id: 'croisement-keur-massar', canonical_name: 'Croisement Keur Massar', aliases: [] },
+  ]
+  const ordered_line_stops = [
+    { id: 'ter-call-1', direction_id: 'direction-ter', stop_id: 'ter-dakar', stop_sequence: 1 },
+    { id: 'ter-call-2', direction_id: 'direction-ter', stop_id: 'keur-mbaye-fall', stop_sequence: 2 },
+    { id: 'aftu-call-1', direction_id: 'direction-aftu-55', stop_id: 'keur-mbaye-fall', stop_sequence: 1 },
+    { id: 'aftu-call-2', direction_id: 'direction-aftu-55', stop_id: 'croisement-keur-massar', stop_sequence: 2 },
+  ]
+  const stop_network_memberships = reference_stops.map(stop => {
+    const network_codes = stop.id === 'ter-dakar' ? ['ter']
+      : stop.id === 'keur-mbaye-fall' ? ['ter', 'aftu'] : ['aftu']
+    return {
+      stop_id: stop.id,
+      canonical_name: stop.canonical_name,
+      network_codes,
+      line_codes: network_codes.map(code => code === 'ter' ? 'TER' : 'AFTU 55'),
+      direction_codes: network_codes.map(code => code === 'ter' ? 'Dakar → Diamniadio' : 'outbound_candidate'),
+      has_geolocation: false,
+      interchange_status: network_codes.length > 1 ? 'shared_name_reference_only' : 'single_network_reference',
+      physical_interchange_verified: false,
+    }
+  })
+  return {
+    generated_at: '2026-12-17T00:00:00Z',
+    graph_only: true,
+    networks,
+    lines,
+    directions,
+    ordered_line_stops,
+    reference_stops,
+    stop_network_memberships,
+    service_patterns: [],
+    transfers: [],
+    data_assertions: [],
+    mobility_sources: [],
+  }
+}
+
+describe('CandidateBusPlannerPanel — intégration des candidats multimodaux', () => {
+  afterEach(() => {
+    cleanup()
+    setRemoteMobilityGraph(null)
+  })
+
+  it('affiche TER → AFTU 55 jusqu’à Croisement Keur Massar comme candidat, sans inventer la liaison finale', async () => {
+    setRemoteMobilityGraph(keurMassarCandidateGraph())
+    const onPlan = vi.fn()
+    render(
+      <CandidateBusPlannerPanel
+        origin={{ stopId: 'ter-dakar', label: 'Dakar' }}
+        destination={{ stopId: 'croisement-keur-massar', label: 'Croisement Keur Massar' }}
+        maxChanges={1}
+        networkCodes={['ter', 'aftu']}
+        enabled
+        onPlan={onPlan}
+        requestKey="keur-massar-candidate-search"
+      />,
+    )
+
+    const panel = screen.getByRole('region', { name: /parcours bus candidats/i })
+    await waitFor(() => expect(panel.getAttribute('data-result-kind')).toBe('candidate'))
+    expect(panel.textContent).toContain('TER')
+    expect(panel.textContent).toContain('AFTU / TATA 55')
+    expect(panel.textContent).toContain('Keur Mbaye Fall')
+    expect(panel.textContent).toContain('Croisement Keur Massar')
+    expect(panel.textContent).toContain('Correspondance candidate')
+    expect(panel.textContent).toContain('Durée et distance de marche non confirmées')
+    expect(panel.textContent).toContain('Départ, attente, durée totale et marche : non calculés')
+    expect(panel.textContent).not.toContain('Keur Massar ·')
+    expect(onPlan).toHaveBeenLastCalledWith(expect.objectContaining({
+      status: 'candidate',
+      journeys: [expect.objectContaining({ lineChanges: 1, totalSeconds: null })],
+    }), 'keur-massar-candidate-search')
+  })
+})
