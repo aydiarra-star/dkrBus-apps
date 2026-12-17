@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import type { CandidateBusPlan } from '../routing/candidateBusTopology'
 import { resolveDocumentaryStopId } from '../routing/documentaryStops'
 import { candidateBusRouteResults, groupCandidateBusLegs } from '../routing/candidateBusPresentation'
