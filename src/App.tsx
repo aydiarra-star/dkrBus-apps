@@ -2957,7 +2957,7 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
  *  transformer en point inventé. */
 function candidateEndpointForPoint(point?: MapPoint): CandidateEndpointSelection | undefined {
   if (!point) return undefined
-  const kind = point.kind === 'map' ? 'map' : point.kind === 'stop' ? 'published' : point.stopId ? 'reference' : 'map'
+  const kind: CandidateEndpointSelection['kind'] = point.kind === 'map' ? 'map' : point.kind === 'stop' ? 'published' : point.stopId ? 'reference' : 'map'
   return { kind, ...(point.stopId ? { stopId: point.stopId } : {}), label: point.label, lat: point.lat, lng: point.lng }
 }
 
