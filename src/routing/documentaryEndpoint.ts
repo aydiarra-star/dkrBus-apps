@@ -24,7 +24,9 @@ export function resolveCandidateEndpoint(
   if (endpoint.kind === 'map') return null
   if (endpoint.kind === 'documentary') return resolveDocumentaryStopId(graph, endpoint)
   if (endpoint.kind === 'reference' || endpoint.kind === 'published') {
-    if (endpoint.stopId && graph.reference_stops.some((stop) => stop.id === endpoint.stopId)) return { stopId: endpoint.stopId }
+    // These IDs belong to the geographic catalogue/snapshot, not necessarily
+    // to reference_stops. Use an exact canonical name/declared alias; duplicate
+    // matches remain ambiguous in the candidate topology planner.
     return resolveDocumentaryStopId(graph, { label: endpoint.label })
   }
   if (endpoint.stopId) return resolveDocumentaryStopId(graph, endpoint)
