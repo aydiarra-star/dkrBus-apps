@@ -228,7 +228,7 @@ const IDLE_JOURNEY: JourneyState = { status: 'idle', search: null, error: null, 
 type GpsState = 'idle' | 'loading' | 'ready' | 'denied' | 'error'
 type ThemeMode = 'light' | 'dark'
 type MapPoint = DakarEndpoint & { label: string }
-type CandidateEndpointSelection = { kind?: 'documentary' | 'reference' | 'published' | 'map'; stopId?: string; label?: string; lat?: number; lng?: number }
+type CandidateEndpointSelection = { kind?: 'documentary' | 'reference' | 'published' | 'map'; stopId?: string; label?: string; detail?: string; lat?: number; lng?: number }
 type RouteFavorite = { id: string; point: MapPoint; savedAt: number }
 type RouteHistoryItem = { id: string; origin: MapPoint; destination: MapPoint; searchedAt: number }
 
@@ -548,7 +548,7 @@ function App() {
   const [zoomAction, setZoomAction] = useState<{ delta: number; nonce: number } | null>(null)
   const [nextZoomNonce, setNextZoomNonce] = useState(0)
   const [routePoints, storeRoutePoints] = useState<Partial<Record<RoutePointKey, MapPoint>>>({})
-  const [documentaryEndpoints, setDocumentaryEndpoints] = useState<Partial<Record<RoutePointKey, { kind: 'documentary'; stopId: string; label: string }>>>({})
+  const [documentaryEndpoints, setDocumentaryEndpoints] = useState<Partial<Record<RoutePointKey, { kind: 'documentary'; stopId: string; label: string; detail: string }>>>({})
   const [documentaryStopOptions, setDocumentaryStopOptions] = useState<StopOption[]>([])
   const [documentaryGraphStatus, setDocumentaryGraphStatus] = useState<'idle' | 'loading' | 'ready' | 'unavailable'>('idle')
   const [roadResult, setSearchRoute] = useState<{ origin: MapPoint; destination: MapPoint; geometry: Coordinates[] } | null>(null)
@@ -1437,7 +1437,7 @@ function App() {
       requestIds.current.journey += 1
       setSelectedTripId(undefined)
       storeRoutePoints((current) => { const next = { ...current }; delete next[key]; return next })
-      setDocumentaryEndpoints((current) => ({ ...current, [key]: { kind: 'documentary', stopId: option.stopId!, label: option.label } }))
+      setDocumentaryEndpoints((current) => ({ ...current, [key]: { kind: 'documentary', stopId: option.stopId!, label: option.label, detail: option.hint } }))
       setHoursOnly(false)
       setRouteAttempted(false)
       setJourney(IDLE_JOURNEY)
@@ -2974,7 +2974,7 @@ function PointComboboxField({
 }: {
   title: string
   point?: MapPoint
-  documentaryPoint?: { kind: 'documentary'; stopId: string; label: string }
+  documentaryPoint?: { kind: 'documentary'; stopId: string; label: string; detail: string }
   pointKey: RoutePointKey
   isPicking: boolean
   stopOptions: readonly StopOption[]
@@ -2986,7 +2986,7 @@ function PointComboboxField({
   return (
     <StopCombobox
       title={title}
-      point={point ? { label: point.label, detail: pickedPointDetail(point) } : documentaryPoint ? { label: documentaryPoint.label, detail: 'Arrêt documentaire · position/quai à confirmer' } : null}
+      point={point ? { label: point.label, detail: pickedPointDetail(point) } : documentaryPoint ? { label: documentaryPoint.label, detail: documentaryPoint.detail } : null}
       options={stopOptions} snapshotId={snapshotId}
       isPicking={isPicking}
       onPick={(option) => onPick(pointKey, option)}
