@@ -144,6 +144,27 @@ function keurMassarCandidateGraph(): RemoteMobilityGraph {
 }
 
 describe('CandidateBusPlannerPanel — intégration des candidats multimodaux', () => {
+
+  it('explains why a GPS point cannot yet seed a documentary bus candidate', async () => {
+    const onPlan = vi.fn()
+    render(
+      <CandidateBusPlannerPanel
+        origin={{ label: 'Ma position' }}
+        destination={{ stopId: 'croisement-keur-massar', label: 'Croisement Keur Massar' }}
+        maxChanges={1}
+        networkCodes={['ddd', 'aftu']}
+        enabled
+        onPlan={onPlan}
+        requestKey="gps-origin-candidate-search"
+      />,
+    )
+
+    const panel = screen.getByRole('region', { name: /parcours bus candidats/i })
+    await waitFor(() => expect(panel.getAttribute('data-result-kind')).toBe('unavailable'))
+    expect(panel.textContent).toContain('Pour les propositions bus documentaires, choisissez un arrêt nommé ou publié')
+    expect(panel.textContent).toContain('les points GPS ne sont pas encore reliés à des quais vérifiés')
+    expect(onPlan).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'unavailable' }), 'gps-origin-candidate-search')
+  })
   afterEach(() => {
     cleanup()
     setRemoteMobilityGraph(null)
