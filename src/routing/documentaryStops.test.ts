@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import { buildDocumentaryStopOptions, resolveDocumentaryStopId } from './documentaryStops'
 import { resolveEndpointCandidates } from './endpointResolution'
+import { searchStopIndex, GROUP_DOCUMENTARY } from '../domain/stops'
 
 const graph = {
   reference_stops: [
@@ -22,6 +23,13 @@ describe('documentary route endpoints', () => {
       label: 'Gare de Colobane', keywords: ['Colobane gare', 'Gare-Colobane', '30'],
       hint: expect.stringContaining('position/quai à confirmer') })
     expect(options[0].networkId).toBe('aftu_tata')
+  })
+  it('makes documentary stops searchable in their own result group by exact names and declared aliases', () => {
+    const options = buildDocumentaryStopOptions(graph)
+    const exact = searchStopIndex(options, 'Gare de Colobane', 10)
+    const alias = searchStopIndex(options, 'Colobane gare', 10)
+    expect(exact.some((option) => option.kind === 'documentary' && option.group === GROUP_DOCUMENTARY)).toBe(true)
+    expect(alias.map((option) => option.stopId)).toContain('stop-a')
   })
   it('keeps documentary options out of the geographic endpoint resolver', () => {
     const option = buildDocumentaryStopOptions(graph)[0]
