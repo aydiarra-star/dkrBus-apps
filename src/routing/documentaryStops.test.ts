@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest'
+import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
+import { buildDocumentaryStopOptions, resolveDocumentaryStopId } from './documentaryStops'
+
+const graph = {
+  reference_stops: [
+    { id: 'stop-a', canonical_name: 'Gare de Colobane', aliases: ['Colobane gare', 'Gare-Colobane'] },
+    { id: 'stop-b', canonical_name: 'Gare de Colobane', aliases: ['Colobane terminus'] },
+  ],
+  stop_network_memberships: [
+    { stop_id: 'stop-a', network_codes: ['aftu'], line_codes: ['30'], direction_codes: [], has_geolocation: false, interchange_status: 'unknown', physical_interchange_verified: false },
+  ],
+} as unknown as Pick<RemoteMobilityGraph, 'reference_stops' | 'stop_network_memberships'>
+
+describe('documentary route endpoints', () => {
+  it('creates selectable coordinate-free options with stable IDs and declared aliases', () => {
+    const options = buildDocumentaryStopOptions(graph)
+    expect(options).toHaveLength(2)
+    expect(options.map((option) => option.value)).toEqual(['documentary:stop-a', 'documentary:stop-b'])
+    expect(options[0]).toMatchObject({ kind: 'documentary', selectable: true, stopId: 'stop-a', lat: null, lon: null,
+      label: 'Gare de Colobane', keywords: ['Colobane gare', 'Gare-Colobane', '30'],
+      hint: expect.stringContaining('position/quai à confirmer') })
+    expect(options[0].networkId).toBe('aftu_tata')
+  })
+  it('keeps same-name records distinct by stable ID', () => {
+    const options = buildDocumentaryStopOptions(graph)
+    expect(options[0].label).toBe(options[1].label)
+    expect(options[0].stopId).not.toBe(options[1].stopId)
+    expect(new Set(options.map((option) => option.value)).size).toBe(2)
+  })
+  it('resolves exact current IDs and rejects stale IDs without name fallback', () => {
+    expect(resolveDocumentaryStopId(graph, { stopId: 'stop-a', label: 'Gare de Colobane' })).toEqual({ stopId: 'stop-a' })
+    expect(resolveDocumentaryStopId(graph, { stopId: 'deleted-stop', label: 'Gare de Colobane' })).toBeNull()
+  })
+  it('allows legacy name-only endpoints only when no stable ID was supplied', () => {
+    expect(resolveDocumentaryStopId(graph, { label: 'Gare de Colobane' })).toEqual({ name: 'Gare de Colobane' })
+    expect(resolveDocumentaryStopId(graph, { label: 'Ma position' })).toBeNull()
+  })
+})

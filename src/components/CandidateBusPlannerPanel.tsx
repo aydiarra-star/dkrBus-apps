@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import type { CandidateBusPlan } from '../routing/candidateBusTopology'
+import { resolveDocumentaryStopId } from '../routing/documentaryStops'
 import { candidateBusRouteResults, groupCandidateBusLegs } from '../routing/candidateBusPresentation'
 import type { RouteResult } from '../routing/routeResults'
 
@@ -20,12 +21,7 @@ type ViewState =
   | { status: 'error'; message: string }
 
 function endpointFor(graph: RemoteMobilityGraph, endpoint: CandidateEndpoint) {
-  if (endpoint.stopId && graph.reference_stops.some((stop) => stop.id === endpoint.stopId)) {
-    return { stopId: endpoint.stopId }
-  }
-  const label = endpoint.label?.trim()
-  if (!label || /^(ma position|point choisi sur la carte|point de départ|destination)$/i.test(label)) return null
-  return { name: label }
+  return resolveDocumentaryStopId(graph, endpoint)
 }
 
 export function networkLabel(code: string): string {

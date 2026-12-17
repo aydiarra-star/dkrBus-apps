@@ -22,7 +22,7 @@ import { busMapPoints } from '../routing/busGeography'
 import type { Place } from '../routing/model'
 import type { PublishedStop } from './published'
 
-export type StopOptionKind = 'network' | 'reference' | 'published' | 'landmark' | 'sheet'
+export type StopOptionKind = 'network' | 'reference' | 'published' | 'landmark' | 'sheet' | 'documentary'
 
 export interface StopOption {
   snapshotId?: string
@@ -43,6 +43,7 @@ export interface StopOption {
   keywords: readonly string[]
 }
 
+export const GROUP_DOCUMENTARY = 'Arrêts documentaires — position/quai à confirmer'
 export const GROUP_ACCESSES = 'Accès et quais vérifiés'
 export const GROUP_LANDMARKS = 'Lieux et repères'
 export const GROUP_MOBILITY = 'Mobilités'
