@@ -73,12 +73,13 @@ export default defineConfig({
               test: /bidirectionalBusLines|publicBusLineCatalog|dddPublishedRoutes/,
             },
             {
-              name: 'candidate-bus-presentation',
-              priority: 16,
-              // Le contrat candidat est partagé entre l'agrégateur principal et
-              // le panneau chargé à la demande : un chunk dédié évite que le
-              // panneau ou la topologie documentaire importent le chunk d'entrée.
-              test: /[\\/]src[\\/]routing[\\/]candidateBusPresentation\\.ts$/,
+              name: 'candidate-bus-routing',
+              priority: 19,
+              // Ces deux modules forment un contrat commun : la topologie réexporte
+              // le présentateur, utilisé aussi par l'agrégateur principal et le
+              // panneau lazy. Un motif basé sur les noms évite les différences de
+              // séparateurs et de chemins absolus dans les identifiants Rolldown.
+              test: /candidateBus(?:Presentation|Topology)/
             },
             {
               name: 'bus-geography',
