@@ -228,7 +228,7 @@ const IDLE_JOURNEY: JourneyState = { status: 'idle', search: null, error: null, 
 type GpsState = 'idle' | 'loading' | 'ready' | 'denied' | 'error'
 type ThemeMode = 'light' | 'dark'
 type MapPoint = DakarEndpoint & { label: string }
-type CandidateEndpointSelection = { kind?: 'documentary' | 'reference' | 'published' | 'map'; stopId?: string; label?: string; detail?: string; lat?: number; lng?: number }
+type CandidateEndpointSelection = { kind?: 'documentary' | 'reference' | 'published' | 'map'; stopId?: string; label?: string; lat?: number; lng?: number }
 type RouteFavorite = { id: string; point: MapPoint; savedAt: number }
 type RouteHistoryItem = { id: string; origin: MapPoint; destination: MapPoint; searchedAt: number }
 
@@ -1437,7 +1437,7 @@ function App() {
       requestIds.current.journey += 1
       setSelectedTripId(undefined)
       storeRoutePoints((current) => { const next = { ...current }; delete next[key]; return next })
-      setDocumentaryEndpoints((current) => ({ ...current, [key]: { kind: 'documentary', stopId: option.stopId!, label: option.label, detail: option.hint } }))
+      setDocumentaryEndpoints((current) => ({ ...current, [key]: { kind: 'documentary', stopId: option.stopId!, label: `${option.label} · Réf. ${option.stopId!.slice(0, 8)}`, detail: option.hint.replace(/^Réf\.\s+\S+\s+·\s*/, '') } }))
       setHoursOnly(false)
       setRouteAttempted(false)
       setJourney(IDLE_JOURNEY)
@@ -2986,7 +2986,7 @@ function PointComboboxField({
   return (
     <StopCombobox
       title={title}
-      point={point ? { label: point.label, detail: pickedPointDetail(point) } : documentaryPoint ? { label: documentaryPoint.label, referenceId: documentaryPoint.stopId.slice(0, 8), detail: documentaryPoint.detail.replace(/^Réf\.\s+\S+\s+·\s*/, '') } : null}
+      point={point ? { label: point.label, detail: pickedPointDetail(point) } : documentaryPoint ? { label: documentaryPoint.label, detail: documentaryPoint.detail } : null}
       options={stopOptions} snapshotId={snapshotId}
       isPicking={isPicking}
       onPick={(option) => onPick(pointKey, option)}
