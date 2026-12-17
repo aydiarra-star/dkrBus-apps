@@ -627,8 +627,8 @@ describe('isolation de la vue carte', () => {
     chooseStopInField('Destination', 'Gare documentaire B', /Gare documentaire B.*Arrêts documentaires/i)
 
     fireEvent.click(screen.getByRole('button', { name: /inverser départ et destination/i }))
-    expect(screen.getByText(/Réf\\. stop-b-8/)).toBeTruthy()
-    expect(screen.getByText(/Réf\\. stop-a-1/)).toBeTruthy()
+    expect(screen.getByText(/Réf\. stop-b-8/)).toBeTruthy()
+    expect(screen.getByText(/Réf\. stop-a-1/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
     const candidatePanel = await screen.findByRole('region', { name: /parcours bus candidats/i })
     await waitFor(() => expect(candidatePanel.getAttribute('data-result-kind')).toBe('unavailable'))
