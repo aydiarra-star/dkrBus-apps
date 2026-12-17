@@ -2,7 +2,8 @@ import { roadDistanceMeters, type RoadPoint } from '../domain/roadNetworkRouting
 import type { Evidence } from './model'
 
 export function reviewed(proof: Evidence | undefined): boolean {
-  if (proof?.status !== 'reviewed' || !proof.reference?.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(proof.date)) return false
+  if (!proof || proof.status !== 'reviewed' || typeof proof.reference !== 'string' || !proof.reference.trim() ||
+      typeof proof.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(proof.date)) return false
   const date = new Date(`${proof.date}T00:00:00Z`)
   return Number.isFinite(date.getTime()) && date.toISOString().startsWith(proof.date)
 }
