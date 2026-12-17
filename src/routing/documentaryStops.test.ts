@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import { buildDocumentaryStopOptions, resolveDocumentaryStopId } from './documentaryStops'
+import { resolveEndpointCandidates } from './endpointResolution'
 
 const graph = {
   reference_stops: [
@@ -21,6 +22,12 @@ describe('documentary route endpoints', () => {
       label: 'Gare de Colobane', keywords: ['Colobane gare', 'Gare-Colobane', '30'],
       hint: expect.stringContaining('position/quai à confirmer') })
     expect(options[0].networkId).toBe('aftu_tata')
+  })
+  it('keeps documentary options out of the geographic endpoint resolver', () => {
+    const option = buildDocumentaryStopOptions(graph)[0]
+    expect(option.lat).toBeNull()
+    expect(option.lon).toBeNull()
+    expect(resolveEndpointCandidates([option])).toMatchObject({ status: 'unresolved', reason: 'invalid-coordinates' })
   })
   it('keeps same-name records distinct by stable ID', () => {
     const options = buildDocumentaryStopOptions(graph)
