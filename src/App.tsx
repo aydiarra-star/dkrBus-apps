@@ -1795,8 +1795,10 @@ function App() {
     ...(preferences.mobility.networks.ter ? ['ter'] : []),
     ...(preferences.mobility.networks.brt ? ['brt'] : []),
   ], [preferences.mobility.networks.ddd, preferences.mobility.networks.aftu_tata, preferences.mobility.networks.ter, preferences.mobility.networks.brt])
-  const candidateOrigin = documentaryEndpoints.origin ?? routePoints.origin
-  const candidateDestination = documentaryEndpoints.destination ?? routePoints.destination
+  const geographicCandidateOrigin = useMemo(() => candidateEndpointForPoint(routePoints.origin), [routePoints.origin])
+  const geographicCandidateDestination = useMemo(() => candidateEndpointForPoint(routePoints.destination), [routePoints.destination])
+  const candidateOrigin = documentaryEndpoints.origin ?? geographicCandidateOrigin
+  const candidateDestination = documentaryEndpoints.destination ?? geographicCandidateDestination
   const candidateRequestKey = useMemo(() => candidateBusRequestIdentity({
     origin: candidateOrigin,
     destination: candidateDestination,
@@ -2117,6 +2119,8 @@ function App() {
                 historyEnabled={preferences.privacy.keepPlaceHistory}
                 routePoints={routePoints}
                 documentaryPoints={documentaryEndpoints}
+                candidateOrigin={candidateOrigin}
+                candidateDestination={candidateDestination}
                 documentaryGraphNotice={documentaryGraphStatus === 'loading' ? 'Chargement des arrêts documentaires…' : documentaryGraphStatus === 'unavailable' ? 'Référentiel documentaire indisponible. Les arrêts non chargés ne sont pas supposés absents.' : ''}
                 pickingPoint={pickingPoint}
                 routeAttempted={routeAttempted}
@@ -2950,6 +2954,12 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
  *  déclarés de Dakar sont cherchables (gares TER/SETER, stations BRT/SunuBRT,
  *  arrêts publiés) ; un réseau sans arrêt publié s'explique au lieu de se
  *  transformer en point inventé. */
+function candidateEndpointForPoint(point?: MapPoint) {
+  if (!point) return undefined
+  const kind = point.kind === 'map' ? 'map' : point.kind === 'stop' ? 'published' : point.stopId ? 'reference' : 'map'
+  return { kind, ...(point.stopId ? { stopId: point.stopId } : {}), label: point.label, lat: point.lat, lng: point.lng }
+}
+
 function PointComboboxField({
   title,
   point,
@@ -2989,6 +2999,8 @@ function RoutePanel({
     searchOpen, onOpenSearch,
   routePoints,
   documentaryPoints,
+  candidateOrigin,
+  candidateDestination,
   documentaryGraphNotice,
   pickingPoint,
   routeAttempted,
@@ -3016,6 +3028,8 @@ function RoutePanel({
   historyEnabled: boolean
   routePoints: Partial<Record<RoutePointKey, MapPoint>>
   documentaryPoints: Partial<Record<RoutePointKey, { kind: 'documentary'; stopId: string; label: string }>>
+  candidateOrigin?: { kind?: string; stopId?: string; label?: string; lat?: number; lng?: number }
+  candidateDestination?: { kind?: string; stopId?: string; label?: string; lat?: number; lng?: number }
   documentaryGraphNotice: string
   pickingPoint: RoutePointKey | null
   routeAttempted: boolean
@@ -3158,8 +3172,8 @@ function RoutePanel({
                           <CandidateBusPlannerPanel
                             onPlan={onCandidateBusPlan}
                             requestKey={candidateRequestKey}
-                            origin={documentaryPoints.origin ?? routePoints.origin}
-                            destination={documentaryPoints.destination ?? routePoints.destination}
+                            origin={candidateOrigin}
+                            destination={candidateDestination}
                             maxChanges={maxChanges}
                             networkCodes={[
                               ...(preferences.mobility.networks.ddd ? ['ddd'] : []),

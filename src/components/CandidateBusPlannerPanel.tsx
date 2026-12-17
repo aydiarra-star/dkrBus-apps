@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import type { CandidateBusPlan } from '../routing/candidateBusTopology'
-import { resolveDocumentaryStopId } from '../routing/documentaryEndpoint'
+import { resolveCandidateEndpoint } from '../routing/documentaryEndpoint'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import { candidateBusRouteResults, groupCandidateBusLegs } from '../routing/candidateBusPresentation'
 import type { RouteResult } from '../routing/routeResults'
 
-export type CandidateEndpoint = { stopId?: string; label?: string }
+export type CandidateEndpoint = { kind?: 'documentary' | 'reference' | 'published' | 'map'; stopId?: string; label?: string; lat?: number; lng?: number }
 
 const UNRESOLVED_CANDIDATE_ENDPOINT_MESSAGE = 'Pour les propositions bus documentaires, choisissez un arrêt nommé ou publié : les points GPS ne sont pas encore reliés à des quais vérifiés.'
 
 export function isIdentifiableEndpoint(endpoint: CandidateEndpoint): boolean {
+  if (endpoint.kind === 'map') return false
   if (endpoint.stopId?.trim()) return true
   const label = endpoint.label?.trim()
   return Boolean(label && !/^(ma position|point choisi sur la carte|point de départ|destination)$/i.test(label))
@@ -21,7 +22,7 @@ type ViewState =
   | { status: 'error'; message: string }
 
 function endpointFor(graph: RemoteMobilityGraph, endpoint: CandidateEndpoint) {
-  return resolveDocumentaryStopId(graph, endpoint)
+  return resolveCandidateEndpoint(graph, endpoint)
 }
 
 export function networkLabel(code: string): string {

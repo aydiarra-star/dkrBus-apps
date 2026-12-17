@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import { buildDocumentaryStopOptions } from './documentaryStops'
-import { resolveDocumentaryStopId } from './documentaryEndpoint'
+import { resolveCandidateEndpoint, resolveDocumentaryStopId } from './documentaryEndpoint'
 import { resolveEndpointCandidates } from './endpointResolution'
 import { searchStopIndex, GROUP_DOCUMENTARY } from '../domain/stops'
 
@@ -47,6 +47,11 @@ describe('documentary route endpoints', () => {
   it('resolves exact current IDs and rejects stale IDs without name fallback', () => {
     expect(resolveDocumentaryStopId(graph, { stopId: 'stop-a', label: 'Gare de Colobane' })).toEqual({ stopId: 'stop-a' })
     expect(resolveDocumentaryStopId(graph, { stopId: 'deleted-stop', label: 'Gare de Colobane' })).toBeNull()
+  })
+  it('maps a different geographic catalogue namespace only by an exact unique name, never a map point', () => {
+    expect(resolveCandidateEndpoint(graph, { kind: 'reference', stopId: 'local-ter-dakar', label: 'Gare de Colobane' })).toEqual({ name: 'Gare de Colobane' })
+    expect(resolveCandidateEndpoint(graph, { kind: 'map', label: 'Gare de Colobane' })).toBeNull()
+    expect(resolveCandidateEndpoint(graph, { kind: 'documentary', stopId: 'stale-id', label: 'Gare de Colobane' })).toBeNull()
   })
   it('allows legacy name-only endpoints only when no stable ID was supplied', () => {
     expect(resolveDocumentaryStopId(graph, { label: 'Gare de Colobane' })).toEqual({ name: 'Gare de Colobane' })
