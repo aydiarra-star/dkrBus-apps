@@ -612,6 +612,28 @@ describe('isolation de la vue carte', () => {
     expect(candidatePanel.textContent).toContain('à vérifier')
     expect(fetch.mock.calls.some(([url]) => String(url).startsWith('/api/journeys'))).toBe(false)
     expect(screen.getByTestId('highlighted-lines').textContent).toBe('')
+    fireEvent.click(screen.getByRole('button', { name: /retirer le départ/i }))
+    expect(screen.queryByRole('region', { name: /parcours bus candidats/i })).toBeNull()
+  })
+
+
+  it('inverse deux arrêts documentaires en conservant leurs identifiants sans inventer le sens retour', async () => {
+    setRemoteMobilityGraph(documentaryCandidateGraph())
+    updatePreferences('mobility', { networks: { ...getPreferences().mobility.networks, aftu_tata: true } })
+    const fetch = stubApi([{ match: '/api/network', respond: () => jsonResponse(NETWORK_EMPTY) }])
+    render(<App />)
+    fireEvent.click(screen.getByRole('tab', { name: /^trajet$/i }))
+    chooseStopInField('Départ', 'Gare documentaire A', /Gare documentaire A.*Arrêts documentaires/i)
+    chooseStopInField('Destination', 'Gare documentaire B', /Gare documentaire B.*Arrêts documentaires/i)
+
+    fireEvent.click(screen.getByRole('button', { name: /inverser départ et destination/i }))
+    expect(screen.getByText(/Réf\\. stop-b-8/)).toBeTruthy()
+    expect(screen.getByText(/Réf\\. stop-a-1/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
+    const candidatePanel = await screen.findByRole('region', { name: /parcours bus candidats/i })
+    await waitFor(() => expect(candidatePanel.getAttribute('data-result-kind')).toBe('unavailable'))
+    expect(candidatePanel.textContent).toContain('Aucun parcours candidat')
+    expect(fetch.mock.calls.some(([url]) => String(url).startsWith('/api/journeys'))).toBe(false)
   })
 
   it('relie un point de référence TER à un arrêt documentaire par correspondance de nom exacte et unique', async () => {
