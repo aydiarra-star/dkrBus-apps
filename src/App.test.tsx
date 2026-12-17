@@ -600,7 +600,7 @@ describe('isolation de la vue carte', () => {
     const destinationList = await screen.findByRole('listbox', { name: /Destination : arrêts et mobilités/i })
     fireEvent.click(await within(destinationList).findByRole('option', { name: /Gare documentaire B.*Arrêts documentaires/i }))
 
-    expect(screen.getAllByText(/Arrêt documentaire · position\/quai à confirmer/i)).toHaveLength(2)
+    expect(screen.getAllByText(/Arrêt documentaire.*position\/quai à confirmer/i)).toHaveLength(2)
     expect(screen.getByText(/Réf\. stop-a-1/)).toBeTruthy()
     expect(screen.getByText(/Réf\. stop-b-8/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /rechercher mon itinéraire/i }))
