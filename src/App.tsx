@@ -1617,6 +1617,10 @@ function App() {
       await runJourneySearch(origin, destination)
       return
     }
+    if (stepFreeOnly) {
+      announce('Les propositions documentaires ne permettent pas de certifier un parcours sans marches. Désactivez ce filtre pour consulter les candidats à vérifier.')
+      return
+    }
     if (!(preferences.mobility.networks.ddd || preferences.mobility.networks.aftu_tata)) {
       announce('Activez DDD ou AFTU / TATA pour rechercher un parcours bus documentaire.')
       return

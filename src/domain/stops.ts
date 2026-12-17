@@ -262,7 +262,7 @@ function scoreOption(option: StopOption, needle: string): number | null {
   return fuzzyTokenScore(option, needle)
 }
 
-const GROUP_ORDER: readonly string[] = [GROUP_MOBILITY, GROUP_LANDMARKS, 'Portions de bus cartographiées', GROUP_ACCESSES, GROUP_PUBLISHED, GROUP_TER, GROUP_BRT, GROUP_DDD, GROUP_AFTU_TATA, 'Fiches sans coordonnées']
+const GROUP_ORDER: readonly string[] = [GROUP_MOBILITY, GROUP_LANDMARKS, 'Portions de bus cartographiées', GROUP_ACCESSES, GROUP_PUBLISHED, GROUP_TER, GROUP_BRT, GROUP_DDD, GROUP_AFTU_TATA, GROUP_DOCUMENTARY, 'Fiches sans coordonnées']
 
 /**
  * Recherche tolérante (accents, apostrophes, tirets) sur l'index complet.
