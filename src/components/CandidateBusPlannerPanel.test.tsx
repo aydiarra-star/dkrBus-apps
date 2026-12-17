@@ -93,10 +93,12 @@ function keurMassarCandidateGraph(): RemoteMobilityGraph {
   const lines = [
     { id: 'line-ter', network_id: 'net-ter', code: 'TER', status: 'candidate' },
     { id: 'line-aftu-55', network_id: 'net-aftu', code: '55', status: 'candidate' },
+    { id: 'line-aftu-57', network_id: 'net-aftu', code: '57', status: 'candidate' },
   ]
   const directions = [
     { id: 'direction-ter', line_id: 'line-ter', direction_code: 'Dakar → Diamniadio', status: 'candidate', direction_method: 'source_documented' },
     { id: 'direction-aftu-55', line_id: 'line-aftu-55', direction_code: 'outbound_candidate', status: 'candidate', direction_method: 'source_documented' },
+    { id: 'direction-aftu-57', line_id: 'line-aftu-57', direction_code: 'outbound_candidate', status: 'candidate', direction_method: 'source_documented' },
   ]
   const reference_stops = [
     { id: 'ter-dakar', canonical_name: 'Dakar', aliases: [] },
@@ -107,7 +109,9 @@ function keurMassarCandidateGraph(): RemoteMobilityGraph {
     { id: 'ter-call-1', direction_id: 'direction-ter', stop_id: 'ter-dakar', stop_sequence: 1 },
     { id: 'ter-call-2', direction_id: 'direction-ter', stop_id: 'keur-mbaye-fall', stop_sequence: 2 },
     { id: 'aftu-call-1', direction_id: 'direction-aftu-55', stop_id: 'keur-mbaye-fall', stop_sequence: 1 },
-    { id: 'aftu-call-2', direction_id: 'direction-aftu-55', stop_id: 'croisement-keur-massar', stop_sequence: 2 },
+    { id: 'aftu55-call-2', direction_id: 'direction-aftu-55', stop_id: 'croisement-keur-massar', stop_sequence: 2 },
+    { id: 'aftu57-call-1', direction_id: 'direction-aftu-57', stop_id: 'keur-mbaye-fall', stop_sequence: 1 },
+    { id: 'aftu57-call-2', direction_id: 'direction-aftu-57', stop_id: 'croisement-keur-massar', stop_sequence: 2 },
   ]
   const stop_network_memberships = reference_stops.map(stop => {
     const network_codes = stop.id === 'ter-dakar' ? ['ter']
@@ -116,7 +120,7 @@ function keurMassarCandidateGraph(): RemoteMobilityGraph {
       stop_id: stop.id,
       canonical_name: stop.canonical_name,
       network_codes,
-      line_codes: network_codes.map(code => code === 'ter' ? 'TER' : 'AFTU 55'),
+      line_codes: network_codes.flatMap(code => code === 'ter' ? ['TER'] : ['AFTU 55', 'AFTU 57']),
       direction_codes: network_codes.map(code => code === 'ter' ? 'Dakar → Diamniadio' : 'outbound_candidate'),
       has_geolocation: false,
       interchange_status: network_codes.length > 1 ? 'shared_name_reference_only' : 'single_network_reference',
@@ -164,15 +168,20 @@ describe('CandidateBusPlannerPanel — intégration des candidats multimodaux', 
     await waitFor(() => expect(panel.getAttribute('data-result-kind')).toBe('candidate'))
     expect(panel.textContent).toContain('TER')
     expect(panel.textContent).toContain('AFTU / TATA 55')
+    expect(panel.textContent).toContain('AFTU / TATA 57')
     expect(panel.textContent).toContain('Keur Mbaye Fall')
     expect(panel.textContent).toContain('Croisement Keur Massar')
     expect(panel.textContent).toContain('Correspondance candidate')
+    expect(onPlan).toHaveBeenLastCalledWith(expect.objectContaining({ journeys: expect.arrayContaining([
+      expect.objectContaining({ legs: expect.arrayContaining([expect.objectContaining({ kind: 'ride', lineCode: '55' })]) }),
+      expect.objectContaining({ legs: expect.arrayContaining([expect.objectContaining({ kind: 'ride', lineCode: '57' })]) }),
+    ]) }), 'keur-massar-candidate-search')
     expect(panel.textContent).toContain('Durée et distance de marche non confirmées')
     expect(panel.textContent).toContain('Départ, attente, durée totale et marche : non calculés')
     expect(panel.textContent).not.toContain('Keur Massar ·')
     expect(onPlan).toHaveBeenLastCalledWith(expect.objectContaining({
       status: 'candidate',
-      journeys: [expect.objectContaining({ lineChanges: 1, totalSeconds: null })],
+      journeys: expect.arrayContaining([expect.objectContaining({ lineChanges: 1, totalSeconds: null })]),
     }), 'keur-massar-candidate-search')
   })
 })
