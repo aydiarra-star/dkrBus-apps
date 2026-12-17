@@ -122,7 +122,7 @@ export function CandidateBusPlannerPanel({
     onPlan?.(null, requestKey)
     if (!enabled || !origin || !destination || !isIdentifiableEndpoint(origin) || !isIdentifiableEndpoint(destination)) {
       const message = origin && destination && (!isIdentifiableEndpoint(origin) || !isIdentifiableEndpoint(destination))
-        ? '${UNRESOLVED_CANDIDATE_ENDPOINT_MESSAGE}'
+        ? UNRESOLVED_CANDIDATE_ENDPOINT_MESSAGE
         : 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.'
       const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message }
       onPlan?.(plan, requestKey)
@@ -144,7 +144,7 @@ export function CandidateBusPlannerPanel({
         const from = endpointFor(graph, origin)
         const to = endpointFor(graph, destination)
         if (!from || !to) {
-          const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: '${UNRESOLVED_CANDIDATE_ENDPOINT_MESSAGE}' }
+          const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: UNRESOLVED_CANDIDATE_ENDPOINT_MESSAGE }
           if (current) { onPlan?.(plan, requestKey); setView({ status: 'ready', plan, results: candidateBusRouteResults(plan) }) }
           return
         }
