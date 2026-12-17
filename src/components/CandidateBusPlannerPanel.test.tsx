@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest'
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { CandidateBusPlannerPanel } from './CandidateBusPlannerPanel'
+import { setRemoteMobilityGraph, type RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import { directionLabel, isIdentifiableEndpoint, keepBusLinkedCandidatePlan, networkLabel, servicePatternLabel } from './CandidateBusPlannerPanel'
 import type { CandidateBusPlan } from '../routing/candidateBusTopology'
 
@@ -79,11 +83,6 @@ describe('keepBusLinkedCandidatePlan', () => {
   })
 })
 
-
-import { afterEach, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
-import { CandidateBusPlannerPanel } from './CandidateBusPlannerPanel'
-import { setRemoteMobilityGraph, type RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 
 vi.mock('../domain/lazyMobilityGraph', () => ({
   ensureMobilityGraphLoaded: vi.fn().mockResolvedValue(undefined),
