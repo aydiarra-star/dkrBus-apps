@@ -3028,7 +3028,7 @@ function RoutePanel({
   onChooseHistory: (item: RouteHistoryItem) => void
   historyEnabled: boolean
   routePoints: Partial<Record<RoutePointKey, MapPoint>>
-  documentaryPoints: Partial<Record<RoutePointKey, { kind: 'documentary'; stopId: string; label: string }>>
+  documentaryPoints: Partial<Record<RoutePointKey, { kind: 'documentary'; stopId: string; label: string; detail: string }>>
   candidateOrigin?: CandidateEndpointSelection
   candidateDestination?: CandidateEndpointSelection
   documentaryGraphNotice: string
