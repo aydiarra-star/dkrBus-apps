@@ -228,6 +228,7 @@ const IDLE_JOURNEY: JourneyState = { status: 'idle', search: null, error: null, 
 type GpsState = 'idle' | 'loading' | 'ready' | 'denied' | 'error'
 type ThemeMode = 'light' | 'dark'
 type MapPoint = DakarEndpoint & { label: string }
+type CandidateEndpointSelection = { kind?: 'documentary' | 'reference' | 'published' | 'map'; stopId?: string; label?: string; lat?: number; lng?: number }
 type RouteFavorite = { id: string; point: MapPoint; savedAt: number }
 type RouteHistoryItem = { id: string; origin: MapPoint; destination: MapPoint; searchedAt: number }
 
@@ -2954,7 +2955,7 @@ function ReferenceFrequencyCards({ now }: { now: number }) {
  *  déclarés de Dakar sont cherchables (gares TER/SETER, stations BRT/SunuBRT,
  *  arrêts publiés) ; un réseau sans arrêt publié s'explique au lieu de se
  *  transformer en point inventé. */
-function candidateEndpointForPoint(point?: MapPoint) {
+function candidateEndpointForPoint(point?: MapPoint): CandidateEndpointSelection | undefined {
   if (!point) return undefined
   const kind = point.kind === 'map' ? 'map' : point.kind === 'stop' ? 'published' : point.stopId ? 'reference' : 'map'
   return { kind, ...(point.stopId ? { stopId: point.stopId } : {}), label: point.label, lat: point.lat, lng: point.lng }
@@ -3028,8 +3029,8 @@ function RoutePanel({
   historyEnabled: boolean
   routePoints: Partial<Record<RoutePointKey, MapPoint>>
   documentaryPoints: Partial<Record<RoutePointKey, { kind: 'documentary'; stopId: string; label: string }>>
-  candidateOrigin?: { kind?: 'documentary' | 'reference' | 'published' | 'map'; stopId?: string; label?: string; lat?: number; lng?: number }
-  candidateDestination?: { kind?: 'documentary' | 'reference' | 'published' | 'map'; stopId?: string; label?: string; lat?: number; lng?: number }
+  candidateOrigin?: CandidateEndpointSelection
+  candidateDestination?: CandidateEndpointSelection
   documentaryGraphNotice: string
   pickingPoint: RoutePointKey | null
   routeAttempted: boolean
