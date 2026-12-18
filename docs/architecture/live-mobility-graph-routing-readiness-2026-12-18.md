@@ -33,6 +33,19 @@ Therefore, the current graph may support **documentary stop-to-stop candidate pa
 
 The line-record totals include archived copies and must not be interpreted as the number of unique active public lines. AFTU has 72 candidate line records plus 72 archived counterparts; TATA has 62 plus 62; DDD has 38 candidate and 37 archived records.
 
+### Schedule and geometry tables
+
+The live database currently has:
+- `mobility_trips`: 0 rows.
+- `mobility_stop_times`: 0 rows.
+- `mobility_service_calendars`: 0 rows.
+- `mobility_calendar_exceptions`: 0 rows.
+- `mobility_shapes`: 0 rows.
+- `mobility_line_stops`: 4,904 rows.
+- `mobility_stops`: 1,169 rows.
+
+This means the graph has ordered stop sequences but no imported vehicle trips, stop-level departure/arrival times, service calendars, or bus route geometries. Candidate headway patterns are not a substitute for GTFS trips/stop_times. The present system can establish that a candidate route follows an ordered stop sequence; it cannot calculate a reliable bus departure, arrival, ride duration, route geometry, or GPS access path from the current database.
+
 ### Admission status
 
 - Network records: 5/5 candidate.
