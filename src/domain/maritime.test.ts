@@ -16,6 +16,8 @@ describe('maritime departure calculations', () => {
     expect(MARITIME_SCHEDULE_EVIDENCE.F2.status).toBe('UNKNOWN')
     expect(MARITIME_SCHEDULE_EVIDENCE.F3.status).toBe('UNKNOWN')
     expect(MARITIME_SCHEDULE_EVIDENCE.F4.status).toBe('UNKNOWN')
+    expect(MARITIME_SCHEDULE_EVIDENCE.COSAMA.status).toBe('VERIFIED')
+    expect(MARITIME_SCHEDULE_EVIDENCE.COSAMA.authority).toContain('COSAMA')
   })
 
   it('uses COSAMA published weekly departures in both directions and keeps Aguène complementary', () => {
