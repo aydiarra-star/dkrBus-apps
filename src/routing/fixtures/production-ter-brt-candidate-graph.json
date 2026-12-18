@@ -465,7 +465,26 @@
     }
   ],
   "mobility_sources": [],
-  "service_patterns": [],
+  "service_patterns": [
+    {
+      "id": "live-aftu55-network-average-outbound",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "pattern_type": "estimated_frequency",
+      "period_label": "network_average",
+      "service_start": null,
+      "service_end": null,
+      "headway_minutes": 11.6,
+      "headway_min_minutes": 11.6,
+      "headway_max_minutes": 11.6,
+      "expected_wait_minutes": 8,
+      "service_start_earliest": null,
+      "service_start_latest": null,
+      "service_end_earliest": null,
+      "service_end_latest": null,
+      "status": "candidate",
+      "notes": "Moyenne réseau AFTU communiquée par le propriétaire du projet ; utilisée comme repli lorsque la ligne ne possède pas de fréquence propre."
+    }
+  ],
   "ordered_line_stops": [
     {
       "id": "716445b2-91a9-4ca4-a0f4-00ec0c6a9f5f",
