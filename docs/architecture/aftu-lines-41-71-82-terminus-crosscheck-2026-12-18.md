@@ -28,17 +28,27 @@ Cette concordance entre le corridor historique CETUD et les terminus du guide JO
 
 Source : CETUD, « Transports urbains à Dakar : 300 nouveaux minibus et 3 nouvelles lignes pour renforcer le réseau de l’AFTU », 23 mai 2016.
 
-## Contrôle de la ligne 71
+## Fiche détaillée AFTU-Sénégal — ligne 71
 
-Le site AFTU-Sénégal identifie la ligne 71 comme « Keur Massar – Claudel », ce qui recoupe exactement le guide JOJ 2026. La page actuelle de présentation AFTU du CETUD affiche 72 lignes et une plage générale de service annoncée de 6 h à 21 h ; ces statistiques ne sont pas une fiche horaire de la ligne 71.
+La fiche détaillée AFTU-Sénégal, datée du 13 juillet 2026, publie la séquence suivante :
+
+Keur Massar Extension – Station Keur Massar – Croisement Keur Massar – Petit Mbao – Fass Mbao – Poste Thiaroye – Bountou Pikine – Croisement Cambérène – Castors – HLM – Garage Guédiawaye – Bène Tally – Niary Tally – Grand Dakar – Rue 10 – Poste Fann – Université – Terminus Claudel.
+
+Cette séquence apporte un ordre documentaire utile pour un sens de parcours. La fiche ne documente pas ici une séquence retour indépendante, les positions exactes des quais, des coordonnées ni des horaires. Ne pas inverser automatiquement la liste pour produire un retour certifié.
+
+La relation Keur Massar–Claudel recoupe le guide JOJ 2026 et la liste AFTU-Sénégal. Les descriptions tierces de Fann ne doivent pas remplacer la fiche opérateur. La page CETUD affiche une plage générale AFTU de 6 h à 21 h ; ce n'est pas une fiche horaire propre à la ligne 71.
 
 Des fiches de plateformes tierces donnent toutefois des descriptions différentes de l'extrémité ouest (notamment Fann Hock ou un boulevard du secteur Fann/Bel Air) et des listes de 54 à 55 arrêts. Elles ne doivent pas être fusionnées avec le libellé « Claudel » sans preuve de correspondance entre terminus, variante et date de validité. Les horaires et fréquences de ces plateformes ne sont pas repris comme horaires officiels.
 
-## Contrôle de la ligne 41 — divergence non résolue
+## Fiche détaillée AFTU-Sénégal — ligne 41 : trois descriptions à ne pas fusionner
 
-Le guide JOJ 2026 indique « Guédiawaye – Petersen », tandis que la liste publiée par AFTU-Sénégal indique « Gadaye (Guédiawaye) – Ouakam Baye ». La seconde relation ne doit pas être ramenée à la première par simple équivalence du mot « Guédiawaye » : Ouakam Baye et Petersen sont deux extrémités distinctes. En l'absence d'une fiche opérateur datée, d'une explication de variante ou d'un avis de changement de ligne, la relation 41 est classée contradictoire et non résolue.
+Les publications consultées sont contradictoires :
 
-Une fiche tierce décrit une liste de 60 arrêts, mais ne permet pas de confirmer une séquence retour exhaustive ni une fiche horaire officielle. Aucun arrêt générique de cette liste ne doit être géocodé par simple ressemblance de nom.
+- Guide JOJ 2026 : Guédiawaye – Petersen.
+- Liste « Nos lignes sur Dakar » d'AFTU-Sénégal : Gadaye (Guédiawaye) – Ouakam Baye.
+- Fiche détaillée AFTU-Sénégal, datée du 30 juin 2026 : itinéraire Petersen – Allées Papa Guèye Fall – Avenue Malick Sy – Échangeur Cyrnos – Môle 10 – Rond-point Môle 8 – Rond-point SCOA – Boulevard du Centenaire – CAPA – Marché aux Poissons – Bountou Pikine – Tally Boumack – Route des Niayes – Rue 10 prolongée – Police Guédiawaye – Station Touré – Quartier Cheikh Wade – Marché Ndiarème – Baye Laye – Daroukhane – Terminus Étape Madiale.
+
+La fiche détaillée ne correspond exactement ni au couple de terminus de la liste de lignes, ni à celui du guide JOJ. Elle ne permet pas de déterminer s'il s'agit d'une variante, d'une fiche mal classée ou d'une mise à jour non répercutée dans le catalogue. La relation 41 reste donc contradictoire et non résolue. Ne pas géocoder ou raccorder ses repères sur la seule base de cette séquence.
 
 ## État de preuve et règles d'admission
 
@@ -46,9 +56,9 @@ Une fiche tierce décrit une liste de 60 arrêts, mais ne permet pas de confirme
 |---|---|---|---|
 | Relation/terminus dans le guide JOJ 2026 | Oui, mais contredite par AFTU-Sénégal | Oui | Oui |
 | Relation/terminus dans la liste AFTU-Sénégal | Oui, mais contradictoire avec JOJ | Oui | Oui |
+| Fiche détaillée AFTU datée avec séquence d'un sens | Oui, mais contradictoire | Oui, 13/07/2026 | Oui, 14/07/2026 |
 | Recoupement d'un corridor historique CETUD détaillé | Non établi ici | Non établi ici | Oui, article 2016 |
-| Séquence actuelle complète aller vérifiée par source opérateur dans ce dossier | Non | Non | Non |
-| Séquence actuelle complète retour vérifiée par source opérateur dans ce dossier | Non | Non | Non |
+| Séquence retour indépendante publiée dans ce dossier | Non | Non | Non |
 | Horaires officiels complets par sens vérifiés ici | Non | Non | Non |
 | Quais et coordonnées d'arrêts vérifiés | Non | Non | Non |
 | Correspondance piétonne certifiée | Non | Non | Non |
@@ -70,6 +80,9 @@ Les statistiques générales du réseau CETUD (72 lignes, 2 300 bus et plage de 
 - Guide officiel de la mobilité des JOJ Dakar–Diamniadio, page 24 : https://www.vie-publique.sn/docs/270ed4e5-ab8f-47b6-9e77-cfd6ed491f02/guide-mobilite-dakar-joj-2026.pdf
 - CETUD, présentation actuelle du réseau AFTU : https://cetud.sn/reseaux-de-transport/aftu/
 - CETUD, article historique du 23 mai 2016 : https://cetud.sn/transports-urbains-a-dakar-300-nouveaux-minibus-et-3-nouvelles-lignes-pour-renforcer-le-reseau-de-l-aftu/
-- AFTU-Sénégal, informations pratiques (relations 41, 71 et 82) : https://aftu-senegal.org/infos-pratiques/
+- AFTU-Sénégal, informations pratiques (catalogue des lignes) : https://aftu-senegal.org/infos-pratiques/
+- AFTU-Sénégal, fiche détaillée ligne 41 (30 juin 2026) : https://aftu-senegal.org/map/dakar-urbain-ligne-41/
+- AFTU-Sénégal, fiche détaillée ligne 71 (13 juillet 2026) : https://aftu-senegal.org/map/dakar-urbain-ligne-71/
+- AFTU-Sénégal, fiche détaillée ligne 82 (14 juillet 2026) : https://aftu-senegal.org/map/dakar-urbain-ligne-82/
 
 Document de traçabilité uniquement. Aucune activation de ligne, de séquence, d'horaire ou de correspondance n'en découle.
