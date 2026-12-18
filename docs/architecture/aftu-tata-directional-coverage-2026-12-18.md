@@ -19,7 +19,7 @@ Règle stricte : une séquence de noms d'arrêts, même présente dans les deux 
 
 ## Classement automatique AFTU — couverture documentaire, pas priorité opérationnelle
 
-Les 18 lignes ci-dessous ont une séquence aller, une séquence retour et des horaires présents dans les deux sens selon l'artefact. Elles sont classées par nombre croissant de libellés génériques, uniquement comme tri mécanique de l'artefact. Ce classement ne tient pas compte des conflits d'identité et ne fixe pas l'ordre réel des travaux. En particulier, la ligne 58 arrive première par ce seul indicateur, mais doit rester en quarantaine tant que les fiches secondaires Mbao–Gueule Tapée ne sont pas réconciliées avec la liaison officielle SAHM–COMICO.
+Les 18 lignes ci-dessous ont une séquence aller, une séquence retour et des horaires présents dans les deux sens selon l'artefact. Elles sont classées par nombre croissant de libellés génériques, uniquement comme tri mécanique de l'artefact. Ce classement ne tient pas compte des conflits d'identité et ne fixe pas l'ordre réel des travaux. En particulier, l'entrée étiquetée 58 arrive première par ce seul indicateur, mais correspond à des fiches secondaires et ne résout pas l'identité catalogue actuelle de la liaison SAHM–COMICO.
 
 | Ordre de revue | Ligne | Libellés génériques | Séquences aller/retour | Horaires aller/retour |
 |---:|---:|---:|---|---|
@@ -69,7 +69,7 @@ Pour chaque ligne et chaque sens : séquence sourcée, arrêt normalisé, identi
 **Conclusion opérationnelle :** l'audit révèle une base documentaire AFTU plus avancée que TATA sur les deux sens et les horaires, mais aucun arrêt AFTU/TATA n'est géocodé dans cet artefact. Le classement automatique ne suffit pas à choisir la prochaine ligne à activer : chaque fiche doit d'abord être confrontée à l'identité et au corridor officiels. La ligne 58 est explicitement exclue d'une géolocalisation de sa fiche secondaire Mbao–Gueule Tapée tant que le conflit d'identité n'est pas levé.
 
 
-## Dossier détaillé — AFTU 58 (première ligne de revue)
+## Dossier documentaire — fiches secondaires étiquetées 58 (quarantaine)
 
 Sources de travail internes utilisées : inventaire de couverture des panneaux et artefact de rapprochement AFTU/TATA–DDD produits par la CI du 18 décembre 2026. Les listes directionnelles proviennent d'une source secondaire de parcours ; elles restent des pistes documentaires, pas des données publiques certifiées.
 
@@ -99,19 +99,26 @@ Le point « Avenue Bourguiba » apparaît dans le corridor AFTU publié, avec 36
 
 Le crosswalk directionnel généré depuis `src/data/aftu-58-directions.json` compte 19 occurrences « Arrêt De Bus » (8 dans l'aller, 11 dans le retour). L'export de couverture des panneaux contient également deux fiches de 39 et 43 rangs, mais avec 22 occurrences « Arrêt De Bus » (10 dans la fiche `aftu:58/3`, 12 dans `aftu:58/4`) et des libellés de tête/fin différents. Ces deux exports ont le même nombre total de rangs, mais ils ne portent pas les mêmes libellés : ce sont des inventaires de provenance distincte, pas une même séquence que l'on peut aligner rang par rang. L'écart de trois libellés génériques doit donc être traité comme une divergence entre inventaires, et non comme trois arrêts manquants dans le crosswalk. Aucune fusion n'est autorisée sans source de rattachement.
 
-### Conflit d'identité de la ligne 58 — priorité de revue suspendue
+### Conflit de numérotation et de corridor — AFTU 57/58
 
-Les documents déjà présents dans le dépôt établissent que l'index AFTU et le guide officiel de mobilité JOJ identifient la ligne 58 comme la liaison **SAHM ↔ COMICO Yeumbeul**. La séquence complète de **49 arrêts SAHM → COMICO Yeumbeul** a été transmise puis explicitement validée par l'utilisateur le 8 décembre 2026. Pour le sens COMICO → SAHM, 41 arrêts sont annoncés, mais la capture est partielle et la liste complète n'est pas disponible. La fréquence de 9 minutes est une information rapportée par l'utilisateur, non une fréquence indépendamment vérifiée par une grille opérateur complète.
+Le dernier recoupement du dépôt distingue désormais trois pièces qui ne doivent pas être fusionnées :
 
-À l'inverse, les fiches secondaires de la source Moovit nommées « ligne 58 » décrivent Mbao ↔ Gueule Tapée (39 et 43 arrêts), avec des terminus et des horaires distincts. Malgré le recoupement de certains repères du corridor, ces fiches ne doivent pas être substituées à la liaison officielle SAHM–COMICO ni fusionnées avec la séquence utilisateur de 49 arrêts.
+- **Catalogue AFTU actuel :** la ligne 57 est libellée SAHM–COMICO ; la ligne 58 est libellée Diamalaye–Cité Gendarmerie.
+- **Guide JOJ et anciennes pièces du projet :** ils associent encore le numéro 58 à SAHM–COMICO.
+- **Fiche détaillée AFTU 58 :** elle décrit un autre corridor, Mbao–SHAM / Fass Mbao–SHAM.
 
-**Décision :** conserver la séquence utilisateur validée de 49 arrêts dans son statut actuel ; conserver les 41 arrêts opposés comme incomplets ; ne pas géocoder ni injecter les 39/43 arrêts Moovit comme ligne AFTU 58. Ne pas importer les fréquences Moovit ni présenter la fréquence rapportée de 9 minutes comme vérifiée indépendamment. La ligne 58 ne doit donc pas être la première ligne activée sur la seule base de son faible nombre de libellés génériques.
+La séquence de **49 arrêts SAHM → COMICO Yeumbeul**, validée dans le projet le 8 décembre 2026, reste une pièce indépendante. Elle ne permet pas, à elle seule, de trancher entre les numéros 57 et 58. Le sens opposé est annoncé avec 41 arrêts, mais sa capture est partielle. La fréquence de 9 minutes reste une information rapportée au projet, non une grille opérateur vérifiée indépendamment.
+
+Les fiches secondaires étiquetées « 58 » de la source Moovit décrivent pour leur part Mbao ↔ Gueule Tapée (39 et 43 rangs). Elles ne doivent être assimilées ni à la fiche détaillée AFTU 58 Mbao–SHAM, ni à la séquence indépendante SAHM–COMICO.
+
+**Décision d'identité :** ne pas attribuer automatiquement la séquence de 49 arrêts à la ligne 57 ou à la ligne 58. Dans le calculateur documentaire, elle est conservée sous l'identité **« SAHM–COMICO · numéro à confirmer »**, avec un seul sens candidat, sans coordonnées et sans accès physique confirmé. La fréquence rapportée de 9 minutes reste candidate et n'est attachée à aucun numéro de ligne. Les 39/43 rangs Moovit restent en quarantaine ; aucun horaire de cette source n'est importé.
 
 ### Décision pour le calculateur
 
-- La ligne 58 ne doit pas encore être injectée dans le graphe voyageurs, même si les deux séquences et les horaires apparaissent dans l'audit de couverture.
-- Garder les 39 et 43 rangs séparés ; ne pas inverser une séquence ni combler les rangs génériques.
-- Priorité de terrain/documentation : identifier les deux terminus côté Boulevard de la Tapée, puis les arrêts nommés le long de la RN1, SIPS, Pikine, Bourguiba et UCAD. Ce sont des secteurs de recherche, pas des coordonnées ni des correspondances validées.
-- Toute correspondance avec DDD reste bloquée tant que l'identité exacte du point, le côté de voirie, le sens et l'accès piéton ne sont pas vérifiés.
+- La séquence SAHM–COMICO de 49 arrêts est exploitable comme trajet direct documentaire candidat sous un numéro non résolu ; elle n'entre pas dans le graphe voyageurs confirmé.
+- Aucun retour COMICO → SAHM n'est créé à partir de la liste partielle de 41 arrêts.
+- Les lignes 57 et 58 du catalogue gardent leurs identités actuelles ; aucune des séquences contradictoires ne leur est automatiquement attribuée.
+- Les 39 et 43 rangs des fiches Moovit restent séparés ; pas d'inversion, pas de fusion, pas d'horaire ni de géolocalisation inférés.
+- Toute correspondance avec DDD reste candidate tant que l'identité exacte du point, le côté de voirie et le cheminement piéton ne sont pas vérifiés.
 
-**Bilan de la première revue :** la ligne 58 dispose d'une matière directionnelle exploitable pour organiser la vérification, mais le rapprochement actuel n'a identifié aucun arrêt DDD unique. La suite utile est une vérification d'arrêts sur preuves indépendantes, pas une activation prématurée de la ligne.
+**Bilan :** l'entrée « 58 » du tri de couverture n'est pas une priorité d'activation. La progression correcte consiste à garder les trois pièces séparées, à exploiter uniquement la séquence SAHM–COMICO sous son identité non numérotée, puis à résoudre la numérotation avec une preuve opérateur ou terrain.
