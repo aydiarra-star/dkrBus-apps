@@ -31,7 +31,7 @@ describe('validated AFTU candidate graph', () => {
     expect(line?.public_name).toBe('AFTU 58')
 
     const direction = graph.directions.find(item => item.line_id === line?.id
-      && item.direction_code === 'SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43')
+      && item.direction_code === 'inbound · SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43')
     expect(direction).toMatchObject({
       status: 'candidate',
       direction_method: 'source_documented',
@@ -63,7 +63,7 @@ describe('validated AFTU candidate graph', () => {
     const ride = forward.journeys[0].legs.find(leg => leg.kind === 'ride')
     expect(ride?.kind).toBe('ride')
     if (ride?.kind === 'ride') {
-      expect(ride.directionCode).toBe('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43')
+      expect(ride.directionCode).toBe('inbound · SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43')
       expect(ride.directionStatus).toBe('candidate')
       expect(ride.servicePatterns).toEqual([expect.objectContaining({
         headwayMinMinutes: 9,
