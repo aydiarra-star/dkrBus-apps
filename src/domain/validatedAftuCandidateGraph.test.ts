@@ -100,7 +100,7 @@ describe('validated AFTU candidate graph', () => {
       graph,
       { stopId: calls58[0].stop_id },
       { stopId: calls88.at(-1)!.stop_id },
-      { maxChanges: 1, maxJourneys: 10, networkCodes: ['aftu'] },
+      { maxChanges: 1, maxJourneys: 10, maxExpandedStates: 50_000, networkCodes: ['aftu'] },
     )
     expect(plan.status).toBe('candidate')
     const journey = plan.journeys.find(item => item.legs.some(leg =>
