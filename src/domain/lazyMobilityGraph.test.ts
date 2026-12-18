@@ -32,7 +32,7 @@ describe('lazy mobility graph', () => {
     expect(graphMocks.setGraph).toHaveBeenCalledTimes(1)
     const loadedGraph = graphMocks.setGraph.mock.calls[0][0] as {
       lines: Array<{ id: string; code: string; status: string }>
-      directions: Array<{ line_id: string; direction_code: string }>
+      directions: Array<{ id: string; line_id: string; direction_code: string }>
       ordered_line_stops: Array<{ direction_id: string }>
     }
     const line58 = loadedGraph.lines.find((line: { code: string }) => line.code === '58')
