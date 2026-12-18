@@ -9,9 +9,9 @@ import { countdownLabel, isMaritimeServiceFinished, nextCosamaDeparture, nextF1D
 // Compatibility export: App.tsx and existing tests still import this helper here.
 export { isMaritimeServiceFinished }
 
-function Clock({ departure, now }: { departure: Departure | null; now: number }) {
+function Clock({ departure, now, alwaysShow = false }: { departure: Departure | null; now: number; alwaysShow?: boolean }) {
   const withinActivationWindow = departure !== null && departure.timestamp - now <= 60 * 60 * 1000
-  if (!departure || !withinActivationWindow) return null
+  if (!departure || (!alwaysShow && !withinActivationWindow)) return null
   return (
     <div className="maritime-countdown" role="timer" aria-live="off">
       <strong>{departure.serviceActive && <PassageArcs />}{countdownLabel(departure, now)}</strong>
@@ -132,7 +132,7 @@ export function MaritimeFerryBoard() {
           <button type="button" aria-pressed={directions.COSAMA === 'outbound'} onClick={() => setDirection('COSAMA', 'outbound')}>Dakar → Ziguinchor</button>
           <button type="button" aria-pressed={directions.COSAMA === 'inbound'} onClick={() => setDirection('COSAMA', 'inbound')}>Ziguinchor → Dakar</button>
         </div>
-        <Clock departure={cosama} now={now} />
+        <Clock departure={cosama} now={now} alwaysShow />
         <p className="maritime-source">Aline Sitoé Diatta : mar. et ven. à 20 h / jeu. et dim. à 13 h. Aguène : rotations complémentaires publiées selon le programme. Diambogne : aucun départ affiché (NA). Présence à la gare maritime au moins 2 h avant le départ ; horaires susceptibles d’être modifiés.</p>
       </article>
     </section>
