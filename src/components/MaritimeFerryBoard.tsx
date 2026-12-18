@@ -4,7 +4,7 @@ import { PassageArcs } from './PassageArcs'
 import { usePassageClock } from './PassageClock'
 import './MaritimeFerryBoard.css'
 
-import { countdownLabel, isMaritimeServiceFinished, nextF1Departure, nextIntervalDeparture, WEEKEND, type Departure, type Direction } from '../domain/maritime'
+import { countdownLabel, isMaritimeServiceFinished, nextCosamaDeparture, nextF1Departure, nextIntervalDeparture, WEEKEND, type Departure, type Direction } from '../domain/maritime'
 
 // Compatibility export: App.tsx and existing tests still import this helper here.
 export { isMaritimeServiceFinished }
@@ -32,6 +32,7 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
       (weekday) => WEEKEND.includes(weekday) ? '06:15' : '06:10',
       (weekday) => WEEKEND.includes(weekday) ? '17:45' : '17:50',
       (weekday) => WEEKEND.includes(weekday) ? 15 : 10),
+    COSAMA: nextCosamaDeparture(now),
   }), [now])
   const allDepartures = Object.values(departures).filter((departure): departure is Departure => departure !== null)
   const nextDeparture = allDepartures.sort((a, b) => a.timestamp - b.timestamp)[0] ?? null
@@ -52,7 +53,7 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
 
 export function MaritimeFerryBoard() {
   const now = usePassageClock()
-  const [directions, setDirections] = useState<Record<string, Direction>>({ F1: 'outbound', F2: 'outbound', F3: 'outbound', F4: 'outbound' })
+  const [directions, setDirections] = useState<Record<string, Direction>>({ F1: 'outbound', F2: 'outbound', F3: 'outbound', F4: 'outbound', COSAMA: 'outbound' })
 
   const f1 = useMemo(() => nextF1Departure(now, directions.F1), [now, directions.F1])
   const f2 = useMemo(() => {
@@ -77,6 +78,7 @@ export function MaritimeFerryBoard() {
       (weekday) => WEEKEND.includes(weekday) ? 15 : 10,
     )
   }, [now, directions.F4])
+  const cosama = useMemo(() => nextCosamaDeparture(now, directions.COSAMA), [now, directions.COSAMA])
   const setDirection = (line: string, direction: Direction) => setDirections((current) => ({ ...current, [line]: direction }))
 
   return (
@@ -122,6 +124,17 @@ export function MaritimeFerryBoard() {
         {directions.F4 === 'outbound' && <Clock departure={f4} now={now} />}
       </article>
 
+
+      <article className="maritime-line maritime-line-cosama">
+        <div className="maritime-line-top"><span className="maritime-line-code">F5</span><div><strong>Dakar ↔ Ziguinchor</strong><small>Navette interurbaine · COSAMA · Port de Dakar / Port de Ziguinchor</small></div></div>
+        <div className="maritime-direction-toggle" role="group" aria-label="Sens de la liaison COSAMA">
+          <button type="button" aria-pressed={directions.COSAMA === 'outbound'} onClick={() => setDirection('COSAMA', 'outbound')}>Dakar → Ziguinchor</button>
+          <button type="button" aria-pressed={directions.COSAMA === 'inbound'} onClick={() => setDirection('COSAMA', 'inbound')}>Ziguinchor → Dakar</button>
+        </div>
+        <Clock departure={cosama} now={now} />
+        <p className="maritime-source">Aline Sitoé Diatta : mar. et ven. à 20 h / jeu. et dim. à 13 h. Aguène : rotations complémentaires publiées selon le programme. Diambogne : aucun départ affiché (NA). Présence à la gare maritime au moins 2 h avant le départ ; horaires susceptibles d’être modifiés.</p>
+        <div className="maritime-board-sources"><a href="https://www.cosama.sn/horaire_voyage.php" target="_blank" rel="noreferrer">Horaires COSAMA ↗</a><a href="https://batobi.sn/" target="_blank" rel="noreferrer">Billetterie BATOBI ↗</a></div>
+      </article>
     </section>
   )
 }
