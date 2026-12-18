@@ -49,7 +49,7 @@ export function appendValidatedAftuCandidateSheets(
 
     const directionId = `${LOCAL_SOURCE_PREFIX}-direction-${sheet.line}-${sheet.side}-${sheet.variant?.validatedAt ?? 'validated'}`
     const directionCode = sheet.variant
-      ? `${sheet.variant.origin} → ${sheet.variant.destination}`
+      ? `${sheet.side} · ${sheet.variant.origin} → ${sheet.variant.destination}`
       : sheet.side
     if (!directions.some(direction => direction.id === directionId)) {
       directions.push({
