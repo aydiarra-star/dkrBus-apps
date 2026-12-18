@@ -477,7 +477,7 @@ describe('planCandidateBusJourneys', () => {
       'Thiaroye', 'Yeumbeul', 'Keur Mbaye Fall', 'PNR', 'Rufisque', 'Bargny', 'Diamniadio',
     ].map((name, index) => ({ id: name === 'Keur Mbaye Fall' ? 'keur-mbaye-fall' : `ter-${index}`, rank: index + 1, name }))
     const aftu55Outbound = [
-      'Terminus Rufisque Sonadis', 'Boulevard Maurice Gueye', 'Route nationale n° 1',
+      'Terminus Rufisque Sonadis', 'Boulevard Maurice Guèye', 'Route nationale n° 1',
       'Keur Mbaye Fall', 'Croisement Keur Massar', 'Poste Thiaroye', 'Bountou Pikine',
       'Croisement Cambérène', "Échangeur Patte d’Oie", 'Autoroute', 'Avenue Malick Sy',
       'Allées Papa Guèye Fall', 'Terminus Petersen',
