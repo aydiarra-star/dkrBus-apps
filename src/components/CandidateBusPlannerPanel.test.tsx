@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { CandidateBusPlannerPanel } from './CandidateBusPlannerPanel'
 import { setRemoteMobilityGraph, type RemoteMobilityGraph } from '../domain/mobilityKnowledge'
-import { directionLabel, isIdentifiableEndpoint, keepBusLinkedCandidatePlan, networkLabel, servicePatternLabel } from './CandidateBusPlannerPanel'
+import { directionEvidenceLabel, directionLabel, isIdentifiableEndpoint, keepBusLinkedCandidatePlan, networkLabel, servicePatternLabel } from './CandidateBusPlannerPanel'
 import type { CandidateBusPlan } from '../routing/candidateBusTopology'
 
 describe('directionLabel', () => {
@@ -27,6 +27,18 @@ describe('directionLabel', () => {
   it('shows an unnumbered SAHM–COMICO route by its explicit endpoints', () => {
     expect(directionLabel('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43', 'candidate'))
       .toBe('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43 · direction candidate à confirmer')
+  })
+})
+
+describe('directionEvidenceLabel', () => {
+  it('does not describe a reverse-derived order as documented', () => {
+    expect(directionEvidenceLabel('reverse_derived')).toBe('ordre inverse dérivé du sens aller ; retour non confirmé.')
+  })
+
+  it('distinguishes a source-published order from an unknown direction method', () => {
+    expect(directionEvidenceLabel('source_documented')).toBe('ordre des arrêts issu de la source ; ligne et sens à confirmer.')
+    expect(directionEvidenceLabel('unknown')).toBe('méthode de sens non documentée ; à vérifier.')
+    expect(directionEvidenceLabel(null)).toBe('méthode de sens non documentée ; à vérifier.')
   })
 })
 
