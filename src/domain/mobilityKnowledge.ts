@@ -266,10 +266,15 @@ function graphSupplement(line: BusLine, text: string): string {
     const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens|aller retour/.test(text)
     const stopLines = details.flatMap(({ direction, valid, segments, issues }) => {
       const isReturn = isReturnDirection(direction.direction_code, direction.direction_method)
+      const explicitDirection = direction.origin_label?.trim() && direction.destination_label?.trim()
+        ? `${direction.origin_label.trim()} → ${direction.destination_label.trim()}`
+        : null
+      const directionLabel = explicitDirection ?? (isReturn ? 'Retour'
+        : /outbound|aller/i.test(direction.direction_code) ? 'Aller' : direction.direction_code)
       if (returnOnly && !isReturn) return []
       if (line.waypoints.length && !isReturn) return []
       if (!segments.length) return []
-      const label = isReturn ? 'Retour' : /outbound|aller/i.test(direction.direction_code) ? 'Aller' : direction.direction_code
+      const label = directionLabel
       const derivedReturn = isReturn && (/reverse|derived/i.test(direction.direction_method ?? '') || /reverse|derived/i.test(direction.direction_code))
       const status = derivedReturn ? 'candidat partiel — sens inverse candidat, non certifié' : valid && direction.status === 'verified' ? 'vérifié' : 'candidat incomplet'
       const fragments = segments.map((segment) => segment.stops.join(' → ')).join(' … ')
@@ -285,7 +290,9 @@ function graphSupplement(line: BusLine, text: string): string {
   if (asksFrequency) {
     const patternLines = details.flatMap(({ direction }) => {
       const patterns = remoteMobilityGraph!.service_patterns.filter((pattern) => pattern.direction_id === direction.id && ['candidate', 'verified'].includes(pattern.status))
-      const label = isReturnDirection(direction.direction_code, direction.direction_method) ? 'Retour' : 'Aller'
+      const explicitDirection = direction.origin_label?.trim() && direction.destination_label?.trim()
+        ? `${direction.origin_label.trim()} → ${direction.destination_label.trim()}` : null
+      const label = explicitDirection ?? (isReturnDirection(direction.direction_code, direction.direction_method) ? 'Retour' : 'Aller')
       return patterns.map((pattern) => `${label} — ${formatPattern(pattern)}`)
     })
     if (patternLines.length) sections.push(`Repères de fréquence centralisés (distincts des séquences d’arrêts et sans prochain passage en direct) :\n${patternLines.join('\n')}`)
