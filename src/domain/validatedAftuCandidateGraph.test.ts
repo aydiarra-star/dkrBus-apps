@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { RemoteMobilityGraph } from './mobilityKnowledge'
 import { appendValidatedAftuCandidateSheets } from './validatedAftuCandidateGraph'
 import { planCandidateBusJourneys } from '../routing/candidateBusTopology'
+import { buildDocumentaryStopOptions } from '../routing/documentaryStops'
 
 function emptyGraph(): RemoteMobilityGraph {
   return {
@@ -51,6 +52,8 @@ describe('validated AFTU candidate graph', () => {
       .toHaveLength(49)
     expect(graph.stop_network_memberships.filter(item => calls.some(call => call.stop_id === item.stop_id))
       .every(item => item.has_geolocation === false && item.physical_interchange_verified === false)).toBe(true)
+    const endpointOptions = buildDocumentaryStopOptions(graph)
+    expect(endpointOptions.find(option => option.stopId === calls[0].stop_id)?.hint).toContain('rang 1')
 
     const forward = planCandidateBusJourneys(graph, { stopId: calls[0].stop_id }, { stopId: calls.at(-1)!.stop_id }, { networkCodes: ['aftu'] })
     expect(forward.status).toBe('candidate')
