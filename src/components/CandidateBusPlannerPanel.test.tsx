@@ -18,7 +18,7 @@ describe('directionLabel', () => {
   })
 
   it('preserves explicit origin and destination labels for project-validated variants', () => {
-    expect(directionLabel('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43', 'candidate'))
+    expect(directionLabel('inbound · SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43', 'candidate'))
       .toContain('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43')
     expect(directionLabel('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43', 'candidate'))
       .toContain('direction candidate à confirmer')
