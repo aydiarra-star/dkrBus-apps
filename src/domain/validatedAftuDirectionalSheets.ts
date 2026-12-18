@@ -87,6 +87,7 @@ export interface ProjectValidatedAftuSequence {
   labels: readonly string[]
   sourceStatus: 'project-validated-sequence-number-unresolved'
   sourceFile: 'aftu-58-directions.json'
+  reportedHeadwayMinutes: 9
   url: string
 }
 
@@ -100,6 +101,7 @@ export const PROJECT_VALIDATED_SAHM_COMICO_SEQUENCE: ProjectValidatedAftuSequenc
     labels: back.waypoints,
     sourceStatus: 'project-validated-sequence-number-unresolved',
     sourceFile: 'aftu-58-directions.json',
+    reportedHeadwayMinutes: 9,
     url: `${DIRECTIONAL_TRANSCRIPTION_BASE}data/aftu-58-directions.json`,
   }
   : null
