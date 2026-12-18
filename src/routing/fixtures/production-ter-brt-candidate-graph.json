@@ -13,6 +13,13 @@
       "status": "candidate",
       "network_id": "63c21933-1c50-48e9-a90c-e26cedad51d3",
       "public_name": "BRT B1 Petersen–Guédiawaye"
+    },
+    {
+      "id": "25ddc097-6f02-4197-82e4-7af0ddf5d336",
+      "code": "55",
+      "status": "candidate",
+      "network_id": "0e01f4f8-5a48-4a04-a463-53e11475ba0d",
+      "public_name": "Terminus Rufisque Sonadis → Petersen"
     }
   ],
   "networks": [
@@ -25,6 +32,11 @@
       "id": "63c21933-1c50-48e9-a90c-e26cedad51d3",
       "code": "brt",
       "name": "BRT"
+    },
+    {
+      "id": "0e01f4f8-5a48-4a04-a463-53e11475ba0d",
+      "code": "aftu",
+      "name": "AFTU"
     }
   ],
   "transfers": [
@@ -107,6 +119,15 @@
       "direction_notes": null,
       "direction_method": "source_documented",
       "destination_label": "Diamniadio"
+    },
+    {
+      "id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "status": "candidate",
+      "line_id": "25ddc097-6f02-4197-82e4-7af0ddf5d336",
+      "origin_label": "Terminus Rufisque Sonadis",
+      "destination_label": "Petersen",
+      "direction_code": "outbound_candidate",
+      "direction_method": "source_documented"
     }
   ],
   "graph_only": true,
@@ -381,6 +402,66 @@
         "gare centrale"
       ],
       "canonical_name": "Dakar"
+    },
+    {
+      "id": "f59abe23-d4db-487a-8697-978528fcbf48",
+      "canonical_name": "Terminus Rufisque Sonadis",
+      "aliases": []
+    },
+    {
+      "id": "885c5a87-3a02-4c09-b1ca-c18088b5e50e",
+      "canonical_name": "Boulevard Maurice Guèye",
+      "aliases": []
+    },
+    {
+      "id": "222eddfc-510d-4e1f-bf3b-d99432a1487e",
+      "canonical_name": "Route nationale n° 1",
+      "aliases": []
+    },
+    {
+      "id": "997b1c67-a5ec-4944-8fec-9b1c11d7b115",
+      "canonical_name": "Croisement Keur Massar",
+      "aliases": []
+    },
+    {
+      "id": "20452f03-ac58-40c1-8067-74e1e346585f",
+      "canonical_name": "Poste Thiaroye",
+      "aliases": []
+    },
+    {
+      "id": "b480e108-a27f-4e34-b326-e7590bb4be4d",
+      "canonical_name": "Bountou Pikine",
+      "aliases": []
+    },
+    {
+      "id": "824aef32-cdee-4bd6-a198-be90335b8e3c",
+      "canonical_name": "Croisement Cambérène",
+      "aliases": []
+    },
+    {
+      "id": "39092cee-1bff-4f70-aa8f-ca4e375942c1",
+      "canonical_name": "Échangeur Patte d’Oie",
+      "aliases": []
+    },
+    {
+      "id": "e8706de8-4cc0-4683-8e7f-b9b3544d8f40",
+      "canonical_name": "Autoroute",
+      "aliases": []
+    },
+    {
+      "id": "aa35ecc5-e2e0-45a7-b11e-0b551e4daa76",
+      "canonical_name": "Avenue Malick Sy",
+      "aliases": []
+    },
+    {
+      "id": "a71e76c9-7cf7-428c-8484-a0fa9e667ab7",
+      "canonical_name": "Allées Papa Guèye Fall",
+      "aliases": []
+    },
+    {
+      "id": "9c79d9be-373d-46f9-a209-79a6aaeb08f0",
+      "canonical_name": "Terminus Petersen",
+      "aliases": []
     }
   ],
   "mobility_sources": [],
@@ -817,6 +898,149 @@
       "stop_id": "099c8932-7028-4447-99b2-3c482565e2de",
       "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
       "stop_sequence": 13
+    },
+    {
+      "id": "live-aftu55-1",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "stop_id": "f59abe23-d4db-487a-8697-978528fcbf48",
+      "stop_sequence": 1,
+      "stop": {
+        "id": "f59abe23-d4db-487a-8697-978528fcbf48",
+        "canonical_name": "Terminus Rufisque Sonadis",
+        "aliases": []
+      }
+    },
+    {
+      "id": "live-aftu55-2",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "stop_id": "885c5a87-3a02-4c09-b1ca-c18088b5e50e",
+      "stop_sequence": 2,
+      "stop": {
+        "id": "885c5a87-3a02-4c09-b1ca-c18088b5e50e",
+        "canonical_name": "Boulevard Maurice Guèye",
+        "aliases": []
+      }
+    },
+    {
+      "id": "live-aftu55-3",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "stop_id": "222eddfc-510d-4e1f-bf3b-d99432a1487e",
+      "stop_sequence": 3,
+      "stop": {
+        "id": "222eddfc-510d-4e1f-bf3b-d99432a1487e",
+        "canonical_name": "Route nationale n° 1",
+        "aliases": []
+      }
+    },
+    {
+      "id": "live-aftu55-4",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "stop_id": "c88169fa-994b-41fa-8a38-3094fdc7ad94",
+      "stop_sequence": 4,
+      "stop": {
+        "id": "c88169fa-994b-41fa-8a38-3094fdc7ad94",
+        "canonical_name": "Keur Mbaye Fall",
+        "aliases": []
+      }
+    },
+    {
+      "id": "live-aftu55-5",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "stop_id": "997b1c67-a5ec-4944-8fec-9b1c11d7b115",
+      "stop_sequence": 5,
+      "stop": {
+        "id": "997b1c67-a5ec-4944-8fec-9b1c11d7b115",
+        "canonical_name": "Croisement Keur Massar",
+        "aliases": []
+      }
+    },
+    {
+      "id": "live-aftu55-6",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "stop_id": "20452f03-ac58-40c1-8067-74e1e346585f",
+      "stop_sequence": 6,
+      "stop": {
+        "id": "20452f03-ac58-40c1-8067-74e1e346585f",
+        "canonical_name": "Poste Thiaroye",
+        "aliases": []
+      }
+    },
+    {
+      "id": "live-aftu55-7",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "stop_id": "b480e108-a27f-4e34-b326-e7590bb4be4d",
+      "stop_sequence": 7,
+      "stop": {
+        "id": "b480e108-a27f-4e34-b326-e7590bb4be4d",
+        "canonical_name": "Bountou Pikine",
+        "aliases": []
+      }
+    },
+    {
+      "id": "live-aftu55-8",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "stop_id": "824aef32-cdee-4bd6-a198-be90335b8e3c",
+      "stop_sequence": 8,
+      "stop": {
+        "id": "824aef32-cdee-4bd6-a198-be90335b8e3c",
+        "canonical_name": "Croisement Cambérène",
+        "aliases": []
+      }
+    },
+    {
+      "id": "live-aftu55-9",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "stop_id": "39092cee-1bff-4f70-aa8f-ca4e375942c1",
+      "stop_sequence": 9,
+      "stop": {
+        "id": "39092cee-1bff-4f70-aa8f-ca4e375942c1",
+        "canonical_name": "Échangeur Patte d’Oie",
+        "aliases": []
+      }
+    },
+    {
+      "id": "live-aftu55-10",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "stop_id": "e8706de8-4cc0-4683-8e7f-b9b3544d8f40",
+      "stop_sequence": 10,
+      "stop": {
+        "id": "e8706de8-4cc0-4683-8e7f-b9b3544d8f40",
+        "canonical_name": "Autoroute",
+        "aliases": []
+      }
+    },
+    {
+      "id": "live-aftu55-11",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "stop_id": "aa35ecc5-e2e0-45a7-b11e-0b551e4daa76",
+      "stop_sequence": 11,
+      "stop": {
+        "id": "aa35ecc5-e2e0-45a7-b11e-0b551e4daa76",
+        "canonical_name": "Avenue Malick Sy",
+        "aliases": []
+      }
+    },
+    {
+      "id": "live-aftu55-12",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "stop_id": "a71e76c9-7cf7-428c-8484-a0fa9e667ab7",
+      "stop_sequence": 12,
+      "stop": {
+        "id": "a71e76c9-7cf7-428c-8484-a0fa9e667ab7",
+        "canonical_name": "Allées Papa Guèye Fall",
+        "aliases": []
+      }
+    },
+    {
+      "id": "live-aftu55-13",
+      "direction_id": "a45e0de8-273f-417f-a54a-07cb052f4701",
+      "stop_id": "9c79d9be-373d-46f9-a209-79a6aaeb08f0",
+      "stop_sequence": 13,
+      "stop": {
+        "id": "9c79d9be-373d-46f9-a209-79a6aaeb08f0",
+        "canonical_name": "Terminus Petersen",
+        "aliases": []
+      }
     }
   ],
   "stop_network_memberships": [
@@ -1248,15 +1472,18 @@
     {
       "stop_id": "c88169fa-994b-41fa-8a38-3094fdc7ad94",
       "line_codes": [
-        "TER"
+        "TER",
+        "55"
       ],
       "network_codes": [
-        "ter"
+        "ter",
+        "aftu"
       ],
       "canonical_name": "Keur Mbaye Fall",
       "direction_codes": [
         "Dakar → Diamniadio",
-        "Diamniadio → Dakar"
+        "Diamniadio → Dakar",
+        "outbound_candidate"
       ],
       "has_geolocation": true,
       "interchange_status": "unverified",
@@ -1430,6 +1657,198 @@
       ],
       "has_geolocation": true,
       "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "f59abe23-d4db-487a-8697-978528fcbf48",
+      "canonical_name": "Terminus Rufisque Sonadis",
+      "network_codes": [
+        "aftu"
+      ],
+      "line_codes": [
+        "55"
+      ],
+      "direction_codes": [
+        "outbound_candidate"
+      ],
+      "has_geolocation": false,
+      "interchange_status": "unknown",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "885c5a87-3a02-4c09-b1ca-c18088b5e50e",
+      "canonical_name": "Boulevard Maurice Guèye",
+      "network_codes": [
+        "aftu"
+      ],
+      "line_codes": [
+        "55"
+      ],
+      "direction_codes": [
+        "outbound_candidate"
+      ],
+      "has_geolocation": false,
+      "interchange_status": "unknown",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "222eddfc-510d-4e1f-bf3b-d99432a1487e",
+      "canonical_name": "Route nationale n° 1",
+      "network_codes": [
+        "aftu"
+      ],
+      "line_codes": [
+        "55"
+      ],
+      "direction_codes": [
+        "outbound_candidate"
+      ],
+      "has_geolocation": false,
+      "interchange_status": "unknown",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "997b1c67-a5ec-4944-8fec-9b1c11d7b115",
+      "canonical_name": "Croisement Keur Massar",
+      "network_codes": [
+        "aftu"
+      ],
+      "line_codes": [
+        "55"
+      ],
+      "direction_codes": [
+        "outbound_candidate"
+      ],
+      "has_geolocation": false,
+      "interchange_status": "unknown",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "20452f03-ac58-40c1-8067-74e1e346585f",
+      "canonical_name": "Poste Thiaroye",
+      "network_codes": [
+        "aftu"
+      ],
+      "line_codes": [
+        "55"
+      ],
+      "direction_codes": [
+        "outbound_candidate"
+      ],
+      "has_geolocation": false,
+      "interchange_status": "unknown",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "b480e108-a27f-4e34-b326-e7590bb4be4d",
+      "canonical_name": "Bountou Pikine",
+      "network_codes": [
+        "aftu"
+      ],
+      "line_codes": [
+        "55"
+      ],
+      "direction_codes": [
+        "outbound_candidate"
+      ],
+      "has_geolocation": false,
+      "interchange_status": "unknown",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "824aef32-cdee-4bd6-a198-be90335b8e3c",
+      "canonical_name": "Croisement Cambérène",
+      "network_codes": [
+        "aftu"
+      ],
+      "line_codes": [
+        "55"
+      ],
+      "direction_codes": [
+        "outbound_candidate"
+      ],
+      "has_geolocation": false,
+      "interchange_status": "unknown",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "39092cee-1bff-4f70-aa8f-ca4e375942c1",
+      "canonical_name": "Échangeur Patte d’Oie",
+      "network_codes": [
+        "aftu"
+      ],
+      "line_codes": [
+        "55"
+      ],
+      "direction_codes": [
+        "outbound_candidate"
+      ],
+      "has_geolocation": false,
+      "interchange_status": "unknown",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "e8706de8-4cc0-4683-8e7f-b9b3544d8f40",
+      "canonical_name": "Autoroute",
+      "network_codes": [
+        "aftu"
+      ],
+      "line_codes": [
+        "55"
+      ],
+      "direction_codes": [
+        "outbound_candidate"
+      ],
+      "has_geolocation": false,
+      "interchange_status": "unknown",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "aa35ecc5-e2e0-45a7-b11e-0b551e4daa76",
+      "canonical_name": "Avenue Malick Sy",
+      "network_codes": [
+        "aftu"
+      ],
+      "line_codes": [
+        "55"
+      ],
+      "direction_codes": [
+        "outbound_candidate"
+      ],
+      "has_geolocation": false,
+      "interchange_status": "unknown",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "a71e76c9-7cf7-428c-8484-a0fa9e667ab7",
+      "canonical_name": "Allées Papa Guèye Fall",
+      "network_codes": [
+        "aftu"
+      ],
+      "line_codes": [
+        "55"
+      ],
+      "direction_codes": [
+        "outbound_candidate"
+      ],
+      "has_geolocation": false,
+      "interchange_status": "unknown",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "9c79d9be-373d-46f9-a209-79a6aaeb08f0",
+      "canonical_name": "Terminus Petersen",
+      "network_codes": [
+        "aftu"
+      ],
+      "line_codes": [
+        "55"
+      ],
+      "direction_codes": [
+        "outbound_candidate"
+      ],
+      "has_geolocation": false,
+      "interchange_status": "unknown",
       "physical_interchange_verified": false
     }
   ]
