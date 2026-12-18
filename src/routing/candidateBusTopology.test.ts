@@ -493,6 +493,8 @@ describe('planCandidateBusJourneys', () => {
       { code: '55', network: 'aftu', direction: 'outbound_candidate', stops: aftu55Outbound },
       { code: '55', network: 'aftu', direction: 'return_reverse_candidate', stops: [...aftu55Outbound].reverse().map((stop, index) => ({ ...stop, rank: index + 1 })) },
     ])
+    graph.directions[1].direction_method = 'reverse_derived'
+    graph.directions[3].direction_method = 'reverse_derived'
 
     const outbound = planCandidateBusJourneys(graph, { stopId: 'ter-0' }, { stopId: 'croisement-keur-massar' }, {
       networkCodes: ['ter', 'aftu', 'tata'], maxChanges: 1,
@@ -518,6 +520,7 @@ describe('planCandidateBusJourneys', () => {
     const inboundRides = inbound.journeys[0].legs.filter(leg => leg.kind === 'ride')
     expect(inboundRides.map(leg => leg.lineCode)).toEqual(['55', 'TER'])
     expect(inboundRides.every(leg => leg.kind === 'ride' && leg.sourceStatus === 'candidate')).toBe(true)
+    expect(inboundRides.every(leg => leg.kind === 'ride' && leg.directionMethod === 'reverse_derived')).toBe(true)
     expect(inboundRides[0].kind === 'ride' && inboundRides[0].directionCode).toContain('reverse')
     expect(inbound.journeys[0].totalSeconds).toBeNull()
   })
