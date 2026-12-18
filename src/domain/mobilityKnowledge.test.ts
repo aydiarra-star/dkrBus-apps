@@ -290,6 +290,13 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
         headway_min_minutes: 7,
         headway_max_minutes: 10,
         status: 'candidate',
+      }, {
+        id: 'pattern-reported',
+        direction_id: 'direction-out',
+        pattern_type: 'reported_headway',
+        period_label: 'Fréquence rapportée · non vérifiée indépendamment',
+        headway_minutes: 9,
+        status: 'candidate',
       }],
       transfers: [{
         id: 'transfer-1',
@@ -311,6 +318,7 @@ describe('mémoire documentaire actualisée le 10 novembre 2026', () => {
     expect(stopsReply).toContain('Retour (candidat partiel — sens inverse candidat, non certifié)')
     const frequencyReply = ask('fréquence DDD 999')
     expect(frequencyReply).toContain('pointe : 7–10 min')
+    expect(frequencyReply).toContain('Fréquence rapportée · non vérifiée indépendamment : 9 min (à confirmer)')
     const transferReply = ask('correspondance DDD 999')
     expect(transferReply).toContain('Correspondances potentielles')
     expect(transferReply).toContain('Colobane (aftu/ddd)')
