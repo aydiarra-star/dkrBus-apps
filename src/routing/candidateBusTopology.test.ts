@@ -242,10 +242,18 @@ describe('planCandidateBusJourneys', () => {
       { code: '2', direction: 'outbound', stops: [
         { id: 'generic-b', rank: 1, name: 'Arrêt de bus' }, { id: 'z', rank: 2, name: 'Z' },
       ] },
+      { code: '3', direction: 'outbound', stops: [
+        { id: 'a2', rank: 1, name: 'A2' }, { id: 'terminal-a', rank: 2, name: 'Terminus' },
+      ] },
+      { code: '4', direction: 'outbound', stops: [
+        { id: 'terminal-b', rank: 1, name: 'Terminus' }, { id: 'z2', rank: 2, name: 'Z2' },
+      ] },
     ])
-    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'z' })
-    expect(result.status).toBe('unavailable')
-    expect(result.journeys).toHaveLength(0)
+    for (const [origin, destination] of [['a', 'z'], ['a2', 'z2']]) {
+      const result = planCandidateBusJourneys(graph, { stopId: origin }, { stopId: destination })
+      expect(result.status).toBe('unavailable')
+      expect(result.journeys).toHaveLength(0)
+    }
   })
 
   it('respects the enabled network filter for TER and BRT candidate directions', () => {
