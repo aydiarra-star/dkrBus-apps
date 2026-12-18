@@ -56,7 +56,6 @@ These seven lines were prioritized because the ordered-name comparison found the
 | 11 | 16 | 23 | 2 | Unresolved |
 | 12 | 20 | 40 | 5 | Forward order compatible |
 | 16A | 19 | 13 | 2 | Unresolved |
-| 4 | — | — | — | Listed above; not a priority candidate |
 | 227 | 16 | 8 | 3 | Forward order compatible |
 | 232 | 15 | 23 | 3 | Forward order compatible |
 
