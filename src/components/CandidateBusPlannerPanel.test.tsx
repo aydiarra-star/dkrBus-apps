@@ -16,6 +16,13 @@ describe('directionLabel', () => {
     expect(directionLabel('candidate_return', 'candidate')).toContain('sens retour')
     expect(directionLabel('reverse_derived', 'candidate')).toContain('sens inverse candidat')
   })
+
+  it('preserves explicit origin and destination labels for project-validated variants', () => {
+    expect(directionLabel('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43', 'candidate'))
+      .toContain('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43')
+    expect(directionLabel('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43', 'candidate'))
+      .toContain('direction candidate à confirmer')
+  })
 })
 
 describe('servicePatternLabel', () => {
