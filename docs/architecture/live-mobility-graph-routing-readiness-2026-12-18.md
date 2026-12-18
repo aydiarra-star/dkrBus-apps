@@ -71,6 +71,19 @@ Sources checked:
 - AFTU current catalogue: https://aftu-senegal.org/infos-pratiques/
 - AFTU detailed route page 58: https://aftu-senegal.org/map/dakar-urbain-ligne-58/
 
+## Official GTFS and black-box validation lead
+
+The CETUD's official data-system page states that it has digitized Dakar's public-transport network into GTFS files containing schedules, stops, routes, trips, fares and services, with the stated aim of supporting open data and passenger applications: https://cetud.sn/observatoire/systeme-de-donnees/
+
+The page does **not** expose a direct GTFS download URL. The repository must not invent one, scrape a private endpoint, or treat the statement as proof that a public feed is currently downloadable. Keep this as the highest-priority official data-acquisition lead. No CETUD contact/request has been sent.
+
+CETUD also announced its official CETUD Mobilités app on 16 November 2026. Its public description says it plans trips across AFTU, Dakar Dem Dikk, BRT, TER and other networks, combines public transport with walking, and compares duration, cost and walking time:
+- Official announcement: https://cetud.sn/cetud-mobilites-une-application-pour-simplifier-vos-deplacements/
+- App Store listing: https://apps.apple.com/fr/app/cetud-mobilit%C3%A9s/id6814449080
+- Google Play listing: https://play.google.com/store/apps/details?id=sn.cetud.move
+
+This app is a potential **black-box reference for validating selected origin/destination journeys**, not a source whose results should be copied blindly. For each comparison, capture the same date/time, endpoints, selected networks, route legs, transfer location, walk duration and total duration; investigate disagreements rather than automatically treating either output as ground truth. Its public listing does not establish that an API or downloadable feed is open to third-party apps.
+
 ## First real cross-network candidate corridor
 
 The connected database exposes one concrete, reproducible candidate path:
