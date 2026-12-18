@@ -89,16 +89,20 @@ export function appendValidatedAftuCandidateSheets(
           stop_sequence: rank,
         })
       }
-      const existingMembership = memberships.find(item => item.stop_id === stopId)
+      const membershipIndex = memberships.findIndex(item => item.stop_id === stopId)
       const lineCode = `AFTU ${sheet.line}`
       const directionLabel = `${directionCode} · rang ${rank}`
-      if (existingMembership) {
-        if (!existingMembership.network_codes.includes('aftu')) existingMembership.network_codes.push('aftu')
-        if (!existingMembership.line_codes.includes(lineCode)) existingMembership.line_codes.push(lineCode)
-        if (!existingMembership.direction_codes.includes(directionLabel)) existingMembership.direction_codes.push(directionLabel)
-        existingMembership.has_geolocation = false
-        existingMembership.interchange_status = 'unverified'
-        existingMembership.physical_interchange_verified = false
+      if (membershipIndex >= 0) {
+        const existingMembership = memberships[membershipIndex]
+        memberships[membershipIndex] = {
+          ...existingMembership,
+          network_codes: [...new Set([...existingMembership.network_codes, 'aftu'])],
+          line_codes: [...new Set([...existingMembership.line_codes, lineCode])],
+          direction_codes: [...new Set([...existingMembership.direction_codes, directionLabel])],
+          has_geolocation: false,
+          interchange_status: 'unverified',
+          physical_interchange_verified: false,
+        }
       } else {
         memberships.push({
           stop_id: stopId,
