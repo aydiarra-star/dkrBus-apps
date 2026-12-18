@@ -97,6 +97,32 @@ CETUD also announced its official CETUD Mobilités app on 16 November 2026. Its 
 
 This app is a potential **black-box reference for validating selected origin/destination journeys**, not a source whose results should be copied blindly. For each comparison, capture the same date/time, endpoints, selected networks, route legs, transfer location, walk duration and total duration; investigate disagreements rather than automatically treating either output as ground truth. Its public listing does not establish that an API or downloadable feed is open to third-party apps.
 
+## OSM geocode-match quality audit
+
+The OSM sync has imported 1,111 objects. The current candidate-match table contains 498 candidate pairs across 201 mobility stop identities:
+- 37 exact-name pairs.
+- 461 fuzzy-name pairs.
+- 422 pairs have a similarity score below 0.70.
+- All matches remain `candidate`; the public coordinate RPC reads only `mobility_stops.location`, not candidate OSM matches. Therefore, these suggestions are not yet used as canonical boarding coordinates.
+
+The current database function `refresh_mobility_osm_stop_matches` ranks by trigram similarity of the stop name/aliases only (threshold 0.45, up to three candidates). It does not currently filter for bus-specific OSM tags, compare the OSM network/operator to the mobility network, or use line-sequence/geographic context. This is safe only because matches remain candidates and are not automatically promoted.
+
+Concrete false-positive / ambiguity examples from the current candidate set:
+- **Bountou Pikine** has fuzzy matches (score 0.4667) to OSM objects named `Pikine` tagged `railway=platform`, `train=yes`, `operator=SETER`, `public_transport=platform`. These are TER railway platforms, not bus boarding points.
+- **Petersen** has multiple exact-name OSM candidates tagged `network=SunuBRT`; the same name does not prove that the DDD/AFTU bus bay and BRT platform are the same physical access point.
+- **UCAD** has multiple exact-name candidate points, with about 20 m maximum pairwise separation; separate platforms/directions must not be collapsed into one coordinate.
+- **Marché Tilène** has nine candidate pairs across several mobility stop identities, with up to 318 m between candidate points. Exact name alone cannot identify the correct boarding side or route-specific stop.
+
+Required improvement before any coordinate admission:
+1. Exclude rail-only platforms unless the OSM object explicitly also supports bus service.
+2. Prefer `highway=bus_stop`, `amenity=bus_station`, and bus-tagged `public_transport=platform/stop_position`; keep ambiguous objects as manual-review leads.
+3. Compare OSM `network`/`operator` tags with the mobility network and line evidence.
+4. Keep multiple physical access points per logical stop and direction; do not overwrite a stop coordinate with a single centroid.
+5. Add route-sequence, nearby-stop order and map-review evidence before a candidate becomes a verified boarding/alighting point.
+6. Keep candidate OSM geometry outside the passenger graph until a reviewer admits the specific access point.
+
+No OSM match was promoted and no canonical stop coordinate was changed during this audit.
+
 ## First real cross-network candidate corridor
 
 The connected database exposes one concrete, reproducible candidate path:
