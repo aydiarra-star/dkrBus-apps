@@ -288,7 +288,7 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
   for (const [name, nodes] of nodesByName) {
     // Generic labels are not identities. Matching "Arrêt de bus" across
     // unrelated lines would manufacture attractive but meaningless transfers.
-    if (['arret de bus', 'arret', 'bus stop', 'stop', 'station'].includes(name)) continue
+    if (['arret de bus', 'arret', 'bus stop', 'stop', 'station', 'terminus'].includes(name)) continue
     const uniqueIds = [...new Set(nodes.map(n => n.id))]
     if (uniqueIds.length < 2) continue
     for (const from of nodes) for (const to of nodes) {
