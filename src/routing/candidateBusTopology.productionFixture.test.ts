@@ -39,7 +39,9 @@ describe('candidate routing against a read-only production-shaped snapshot', () 
 
       const rides = journey.legs.filter((leg): leg is CandidateBusRide => leg.kind === 'ride')
       expect(rides.length).toBe(2)
-      expect(rides.every(ride => ride.kind === 'ride' && ride.sourceStatus === 'candidate')).toBe(true)
+      expect(rides.every(ride => ride.sourceStatus === 'candidate')).toBe(true)
+      expect(rides.map(ride => ride.directionMethod).sort()).toEqual(['reverse_derived', 'source_documented'])
+      expect(rides.every(ride => ride.servicePatterns.length === 0)).toBe(true)
 
       const transfers = journey.legs.filter((leg): leg is CandidateBusTransfer => leg.kind === 'transfer')
       expect(transfers).toHaveLength(1)
