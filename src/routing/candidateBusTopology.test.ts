@@ -234,6 +234,20 @@ describe('planCandidateBusJourneys', () => {
     expect(transfer?.kind === 'transfer' && transfer.walkingSeconds).toBeNull()
   })
 
+  it('never creates name-based transfer candidates from generic stop labels', () => {
+    const graph = graphFor([
+      { code: '1', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'A' }, { id: 'generic-a', rank: 2, name: 'Arrêt De Bus' },
+      ] },
+      { code: '2', direction: 'outbound', stops: [
+        { id: 'generic-b', rank: 1, name: 'Arrêt de bus' }, { id: 'z', rank: 2, name: 'Z' },
+      ] },
+    ])
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'z' })
+    expect(result.status).toBe('unavailable')
+    expect(result.journeys).toHaveLength(0)
+  })
+
   it('respects the enabled network filter for TER and BRT candidate directions', () => {
     const terGraph = graphFor([{ code: 'TER', network: 'ter', direction: 'Dakar → Diamniadio', stops: [
       { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' },
