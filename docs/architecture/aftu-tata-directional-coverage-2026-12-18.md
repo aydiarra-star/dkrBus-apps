@@ -67,3 +67,43 @@ Les 62 fiches TATA restent des repères d'itinéraire à sens unique. La prochai
 Pour chaque ligne et chaque sens : séquence sourcée, arrêt normalisé, identifiant stable, preuve de localisation, rang le long de la géométrie, statut de validation, horaire et période de validité lorsqu'ils existent, puis preuve d'accès piéton pour chaque correspondance envisagée. Les champs inconnus restent explicitement inconnus.
 
 **Conclusion opérationnelle :** l'audit révèle une base documentaire AFTU plus avancée que TATA sur les deux sens et les horaires, mais aucun arrêt AFTU/TATA n'est géocodé dans cet artefact. La priorité immédiate est donc une revue des arrêts, en commençant par la ligne 58, et non l'injection automatique de 18 lignes dans le calculateur.
+
+
+## Dossier détaillé — AFTU 58 (première ligne de revue)
+
+Sources de travail internes utilisées : inventaire de couverture des panneaux et artefact de rapprochement AFTU/TATA–DDD produits par la CI du 18 décembre 2026. Les listes directionnelles proviennent d'une source secondaire de parcours ; elles restent des pistes documentaires, pas des données publiques certifiées.
+
+### Séquences et terminus à distinguer
+
+| Sens source | Fiche | Arrêts listés | Premier libellé | Dernier libellé |
+|---|---|---:|---|---|
+| Aller | `aftu:58/3` | 39 | Arrêt De Bus | Bvar. Tapée / Rue 18 |
+| Retour | `aftu:58/4` | 43 | Bvar. Tapée / Av. Diop | Arrêt De Bus |
+
+Les libellés de terminus ne sont pas strictement symétriques dans les deux fiches : « Bvar. Tapée / Rue 18 » à l'aller et « Bvar. Tapée / Av. Diop » au retour. Ne pas fusionner ces points sans preuve qu'ils désignent le même quai ou un accès piéton continu. Les libellés « Arrêt De Bus » en tête ou fin de liste ne permettent pas d'identifier un arrêt.
+
+### Résultat du rapprochement de noms
+
+Pour les occurrences des deux listes directionnelles dans le crosswalk AFTU/TATA–DDD :
+
+| Statut | Occurrences | Interprétation |
+|---|---:|---|
+| Libellé générique sans géocodage | 19 | « Arrêt De Bus », impossible à localiser par le nom |
+| Nom avec plusieurs lieux DDD possibles | 2 | « Ucad », 7 candidats DDD ; ambigu |
+| Aucun nom DDD exact | 61 | Pas de correspondance exacte exploitable |
+| Correspondance exacte DDD unique | 0 | Aucun arrêt ne peut être retenu automatiquement |
+
+Le point « Avenue Bourguiba » apparaît dans le corridor AFTU publié, avec 36 candidats DDD : c'est un repère de corridor trop étendu, pas un arrêt précis. Il ne résout donc pas le géocodage de la ligne.
+
+### Écart à réconcilier entre deux inventaires
+
+L'export de couverture des panneaux contient 22 occurrences « Arrêt De Bus » sur les 82 rangs (10 dans la fiche aller, 12 dans la fiche retour), alors que le crosswalk directionnel ne comptabilise que 19 occurrences génériques. Trois libellés génériques de bord de séquence ne sont pas représentés dans le crosswalk : deux au début de l'aller et un à la fin du retour. Il faut conserver les deux comptes et corriger la règle d'extraction ou son périmètre avant de considérer le décompte des arrêts génériques comme réconcilié.
+
+### Décision pour le calculateur
+
+- La ligne 58 ne doit pas encore être injectée dans le graphe voyageurs, même si les deux séquences et les horaires apparaissent dans l'audit de couverture.
+- Garder les 39 et 43 rangs séparés ; ne pas inverser une séquence ni combler les rangs génériques.
+- Priorité de terrain/documentation : identifier les deux terminus côté Boulevard de la Tapée, puis les arrêts nommés le long de la RN1, SIPS, Pikine, Bourguiba et UCAD. Ce sont des secteurs de recherche, pas des coordonnées ni des correspondances validées.
+- Toute correspondance avec DDD reste bloquée tant que l'identité exacte du point, le côté de voirie, le sens et l'accès piéton ne sont pas vérifiés.
+
+**Bilan de la première revue :** la ligne 58 dispose d'une matière directionnelle exploitable pour organiser la vérification, mais le rapprochement actuel n'a identifié aucun arrêt DDD unique. La suite utile est une vérification d'arrêts sur preuves indépendantes, pas une activation prématurée de la ligne.
