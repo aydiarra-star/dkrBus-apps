@@ -47,7 +47,7 @@ function candidateSequences(): CandidateSequence[] {
       labels: sahmComico.labels,
       sourceStatus: sahmComico.sourceStatus,
       sourceUrl: sahmComico.url,
-      headwayMinutes: 9,
+      headwayMinutes: sahmComico.reportedHeadwayMinutes,
       identityNote: 'Numéro de ligne non résolu : le catalogue AFTU actuel associe 57 à SAHM–COMICO et 58 à Diamalaye–Cité Gendarmerie ; des documents antérieurs attribuent 58 à SAHM–COMICO, tandis que la fiche détaillée 58 décrit un autre corridor.',
     })
   }
