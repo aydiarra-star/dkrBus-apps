@@ -1,18 +1,70 @@
 import type { RemoteMobilityGraph } from './mobilityKnowledge'
-import { VALIDATED_AFTU_DIRECTIONAL_SHEETS } from './validatedAftuDirectionalSheets'
+import {
+  PROJECT_VALIDATED_SAHM_COMICO_SEQUENCE,
+  VALIDATED_AFTU_DIRECTIONAL_SHEETS,
+} from './validatedAftuDirectionalSheets'
 
 const LOCAL_SOURCE_PREFIX = 'local-validated-aftu'
 
+interface CandidateSequence {
+  key: string
+  lineCode: string
+  publicName: string
+  directionCode: string
+  origin: string
+  destination: string
+  labels: readonly string[]
+  sourceStatus: string
+  sourceUrl: string
+  headwayMinutes?: number
+  identityNote?: string
+}
+
+function candidateSequences(): CandidateSequence[] {
+  const sequences: CandidateSequence[] = VALIDATED_AFTU_DIRECTIONAL_SHEETS
+    .filter(sheet => sheet.labels.length >= 2)
+    .map(sheet => ({
+      key: `line-${sheet.line}-${sheet.side}`,
+      lineCode: sheet.line,
+      publicName: `AFTU ${sheet.line}`,
+      directionCode: sheet.side,
+      origin: sheet.labels[0],
+      destination: sheet.labels[sheet.labels.length - 1],
+      labels: sheet.labels,
+      sourceStatus: sheet.sourceStatus,
+      sourceUrl: sheet.url,
+    }))
+
+  const sahmComico = PROJECT_VALIDATED_SAHM_COMICO_SEQUENCE
+  if (sahmComico && sahmComico.labels.length >= 2) {
+    sequences.push({
+      key: sahmComico.routeKey,
+      lineCode: 'SAHM–COMICO · numéro à confirmer',
+      publicName: 'SAHM–COMICO · numéro à confirmer',
+      directionCode: `${sahmComico.origin} → ${sahmComico.destination}`,
+      origin: sahmComico.origin,
+      destination: sahmComico.destination,
+      labels: sahmComico.labels,
+      sourceStatus: sahmComico.sourceStatus,
+      sourceUrl: sahmComico.url,
+      headwayMinutes: 9,
+      identityNote: 'Numéro de ligne non résolu : le catalogue AFTU actuel associe 57 à SAHM–COMICO et 58 à Diamalaye–Cité Gendarmerie ; des documents antérieurs attribuent 58 à SAHM–COMICO, tandis que la fiche détaillée 58 décrit un autre corridor.',
+    })
+  }
+  return sequences
+}
+
 /**
- * Adds only project-validated AFTU directional transcriptions to the
- * documentary candidate graph. These rows deliberately have no coordinates
- * and remain candidate-only; they never enter the confirmed passenger graph.
+ * Adds project-validated AFTU transcriptions to the documentary candidate
+ * graph. The SAHM–COMICO sequence remains unnumbered while catalogue identity
+ * conflicts are unresolved. All added stops have no coordinates and remain
+ * candidate-only; they never enter the confirmed passenger graph.
  */
 export function appendValidatedAftuCandidateSheets(
   graph: RemoteMobilityGraph,
 ): RemoteMobilityGraph {
-  const sheets = VALIDATED_AFTU_DIRECTIONAL_SHEETS.filter(sheet => sheet.labels.length >= 2)
-  if (!sheets.length) return graph
+  const sequences = candidateSequences()
+  if (!sequences.length) return graph
 
   const networks = [...graph.networks]
   let network = networks.find(item => item.code === 'aftu')
@@ -29,58 +81,59 @@ export function appendValidatedAftuCandidateSheets(
   const servicePatterns = [...graph.service_patterns]
   const mobilitySources = [...graph.mobility_sources]
 
-  for (const sheet of sheets) {
+  for (const sequence of sequences) {
     const existingLine = lines.find(line =>
       line.network_id === network!.id
-      && line.code === sheet.line
+      && line.code === sequence.lineCode
       && (line.status === 'candidate' || line.status === 'verified'),
     )
-    const lineId = existingLine?.id ?? `${LOCAL_SOURCE_PREFIX}-line-${sheet.line}`
+    const lineId = existingLine?.id ?? `${LOCAL_SOURCE_PREFIX}-line-${sequence.key}`
     if (!existingLine && !lines.some(line => line.id === lineId)) {
       lines.push({
         id: lineId,
         network_id: network.id,
-        code: sheet.line,
-        public_name: `AFTU ${sheet.line}`,
+        code: sequence.lineCode,
+        public_name: sequence.publicName,
         status: 'candidate',
-        source_id: `${LOCAL_SOURCE_PREFIX}-source-${sheet.line}-${sheet.side}`,
+        source_id: `${LOCAL_SOURCE_PREFIX}-source-${sequence.key}`,
       })
     }
 
-    const directionId = `${LOCAL_SOURCE_PREFIX}-direction-${sheet.line}-${sheet.side}-${sheet.variant?.validatedAt ?? 'validated'}`
-    const directionCode = sheet.variant
-      ? `${sheet.side} · ${sheet.variant.origin} → ${sheet.variant.destination}`
-      : sheet.side
+    const directionId = `${LOCAL_SOURCE_PREFIX}-direction-${sequence.key}`
     if (!directions.some(direction => direction.id === directionId)) {
       directions.push({
         id: directionId,
         line_id: lineId,
-        direction_code: directionCode,
-        origin_label: sheet.variant?.origin ?? sheet.labels[0],
-        destination_label: sheet.variant?.destination ?? sheet.labels[sheet.labels.length - 1],
+        direction_code: sequence.directionCode,
+        origin_label: sequence.origin,
+        destination_label: sequence.destination,
         status: 'candidate',
         direction_method: 'source_documented',
-        direction_notes: `Séquence ${sheet.sourceStatus} ; géolocalisation des positions et accès physiques non confirmés. Aucun sens opposé n'est déduit.`,
+        direction_notes: [
+          `Séquence ${sequence.sourceStatus} ; géolocalisation des positions et accès physiques non confirmés.`,
+          sequence.identityNote,
+          `Aucun sens opposé n'est déduit.`,
+        ].filter(Boolean).join(' '),
       })
     }
 
-    const sourceId = `${LOCAL_SOURCE_PREFIX}-source-${sheet.line}-${sheet.side}`
+    const sourceId = `${LOCAL_SOURCE_PREFIX}-source-${sequence.key}`
     if (!mobilitySources.some(source => source.id === sourceId)) {
       mobilitySources.push({
         id: sourceId,
-        name: `Transcription directionnelle AFTU ${sheet.line} — ${sheet.sourceStatus}`,
-        url: sheet.url,
+        name: `Transcription AFTU ${sequence.publicName} — ${sequence.sourceStatus}`,
+        url: sequence.sourceUrl,
         reliability_level: 'project-validated-sequence',
       })
     }
 
-    sheet.labels.forEach((label, index) => {
+    sequence.labels.forEach((label, index) => {
       const rank = index + 1
-      const stopId = `${LOCAL_SOURCE_PREFIX}-stop-${sheet.line}-${sheet.side}-${rank}`
+      const stopId = `${LOCAL_SOURCE_PREFIX}-stop-${sequence.key}-${rank}`
       if (!referenceStops.some(stop => stop.id === stopId)) {
         referenceStops.push({ id: stopId, canonical_name: label, aliases: [] })
       }
-      const callId = `${LOCAL_SOURCE_PREFIX}-call-${sheet.line}-${sheet.side}-${rank}`
+      const callId = `${LOCAL_SOURCE_PREFIX}-call-${sequence.key}-${rank}`
       if (!orderedLineStops.some(call => call.id === callId)) {
         orderedLineStops.push({
           id: callId,
@@ -90,14 +143,13 @@ export function appendValidatedAftuCandidateSheets(
         })
       }
       const membershipIndex = memberships.findIndex(item => item.stop_id === stopId)
-      const lineCode = `AFTU ${sheet.line}`
-      const directionLabel = `${directionCode} · rang ${rank}`
+      const directionLabel = `${sequence.directionCode} · rang ${rank}`
       if (membershipIndex >= 0) {
         const existingMembership = memberships[membershipIndex]
         memberships[membershipIndex] = {
           ...existingMembership,
           network_codes: [...new Set([...existingMembership.network_codes, 'aftu'])],
-          line_codes: [...new Set([...existingMembership.line_codes, lineCode])],
+          line_codes: [...new Set([...existingMembership.line_codes, sequence.lineCode])],
           direction_codes: [...new Set([...existingMembership.direction_codes, directionLabel])],
           has_geolocation: false,
           interchange_status: 'unverified',
@@ -108,7 +160,7 @@ export function appendValidatedAftuCandidateSheets(
           stop_id: stopId,
           canonical_name: label,
           network_codes: ['aftu'],
-          line_codes: [lineCode],
+          line_codes: [sequence.lineCode],
           direction_codes: [directionLabel],
           has_geolocation: false,
           interchange_status: 'unverified',
@@ -117,17 +169,18 @@ export function appendValidatedAftuCandidateSheets(
       }
     })
 
-    // The 9-minute headway is project-reported, not an independently verified
-    // operator timetable. Keep it visible only as a candidate service pattern.
-    if (sheet.line === '58' && sheet.sourceStatus === 'project-validated-return') {
-      const patternId = `${LOCAL_SOURCE_PREFIX}-headway-58-${sheet.side}`
+    // This 9-minute headway is reported by the project, not an operator
+    // timetable. It remains candidate-only and is attached to the unnumbered
+    // SAHM–COMICO identity, never to catalogue line 57 or 58.
+    if (sequence.headwayMinutes) {
+      const patternId = `${LOCAL_SOURCE_PREFIX}-headway-${sequence.key}`
       if (!servicePatterns.some(pattern => pattern.id === patternId)) {
         servicePatterns.push({
           id: patternId,
           direction_id: directionId,
           pattern_type: 'reported_headway',
           period_label: 'Fréquence rapportée par le projet · non vérifiée indépendamment',
-          headway_minutes: 9,
+          headway_minutes: sequence.headwayMinutes,
           status: 'candidate',
           notes: 'Information rapportée ; ne constitue ni une grille de départs ni un temps de passage par arrêt.',
         })
