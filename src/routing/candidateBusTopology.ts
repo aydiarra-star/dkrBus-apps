@@ -363,8 +363,10 @@ export function planCandidateBusJourneys(
   const found: CandidateBusJourney[] = []
   const signatures = new Set<string>()
   let expandedStates = 0
-  while (queue.length && expandedStates < maxExpandedStates) {
-    const state = queue.shift()!
+  let queueCursor = 0
+  // Avoid Array.shift(): it reindexes the remaining frontier on every expansion.
+  while (queueCursor < queue.length && expandedStates < maxExpandedStates) {
+    const state = queue[queueCursor++]!
     expandedStates += 1
     if (destinations.has(state.stopId) && state.legs.length) {
       const signature = JSON.stringify(state.legs.map(leg => leg.kind === 'ride'
@@ -407,7 +409,7 @@ export function planCandidateBusJourneys(
     }
   }
 
-  const searchTruncated = queue.length > 0
+  const searchTruncated = queueCursor < queue.length
   const rankJourney = (journey: CandidateBusJourney) => {
     const candidateTransfers = journey.legs.filter(leg => leg.kind === 'transfer' && leg.status !== 'verified').length
     const unverifiedRideDirections = journey.legs.filter(leg => leg.kind === 'ride' && leg.directionStatus !== 'verified').length
