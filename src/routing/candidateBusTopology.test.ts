@@ -442,6 +442,34 @@ describe('planCandidateBusJourneys', () => {
     expect(result.journeys[0].legs.every(leg => leg.kind === 'ride' && leg.lineCode === 'DIRECT')).toBe(true)
   })
 
+  
+  it('does not elevate a verified direction on a candidate line to a verified ride', () => {
+    const graph = graphFor([{ code: '1', direction: 'outbound', stops: [
+      { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' },
+    ] }])
+    graph.directions[0].status = 'verified'
+
+    const candidateLine = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' })
+    const candidateRide = candidateLine.journeys[0].legs.find(leg => leg.kind === 'ride')
+    expect(candidateRide?.kind).toBe('ride')
+    if (candidateRide?.kind === 'ride') {
+      expect(candidateRide.directionStatus).toBe('verified')
+      expect(candidateRide.sourceStatus).toBe('candidate')
+    }
+
+    graph.lines[0].status = 'verified'
+    const verifiedLineAndDirection = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' })
+    const verifiedRide = verifiedLineAndDirection.journeys[0].legs.find(leg => leg.kind === 'ride')
+    expect(verifiedRide?.kind).toBe('ride')
+    if (verifiedRide?.kind === 'ride') expect(verifiedRide.sourceStatus).toBe('verified')
+
+    graph.directions[0].status = 'candidate'
+    const candidateDirection = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' })
+    const candidateDirectionRide = candidateDirection.journeys[0].legs.find(leg => leg.kind === 'ride')
+    expect(candidateDirectionRide?.kind).toBe('ride')
+    if (candidateDirectionRide?.kind === 'ride') expect(candidateDirectionRide.sourceStatus).toBe('candidate')
+  })
+
 
   it('does not mark an exhausted frontier as truncated when the budget is reached exactly', () => {
     const branches = Array.from({ length: 101 }, (_, index) => ({
