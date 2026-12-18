@@ -17,9 +17,9 @@ Règle stricte : une séquence de noms d'arrêts, même présente dans les deux 
 - TATA : les 62 lignes recensées ne présentent qu'une séquence aller. Cette séquence ne prouve pas le trajet retour.
 - Aucun waypoint AFTU/TATA de cet artefact n'a de latitude/longitude fiable. Aucun de ces parcours ne doit donc être ajouté au graphe voyageurs sur la seule base de ce rapport.
 
-## File AFTU — première vague de géocodage documentaire
+## Classement automatique AFTU — couverture documentaire, pas priorité opérationnelle
 
-Les 18 lignes ci-dessous ont une séquence aller, une séquence retour et des horaires présents dans les deux sens selon l'artefact. Elles sont classées par nombre croissant de libellés génériques, uniquement pour organiser une première revue manuelle moins coûteuse. Ce classement n'est pas un classement d'importance commerciale, de fréquentation ou de qualité de service.
+Les 18 lignes ci-dessous ont une séquence aller, une séquence retour et des horaires présents dans les deux sens selon l'artefact. Elles sont classées par nombre croissant de libellés génériques, uniquement comme tri mécanique de l'artefact. Ce classement ne tient pas compte des conflits d'identité et ne fixe pas l'ordre réel des travaux. En particulier, la ligne 58 arrive première par ce seul indicateur, mais doit rester en quarantaine tant que les fiches secondaires Mbao–Gueule Tapée ne sont pas réconciliées avec la liaison officielle SAHM–COMICO.
 
 | Ordre de revue | Ligne | Libellés génériques | Séquences aller/retour | Horaires aller/retour |
 |---:|---:|---:|---|---|
@@ -66,7 +66,7 @@ Les 62 fiches TATA restent des repères d'itinéraire à sens unique. La prochai
 
 Pour chaque ligne et chaque sens : séquence sourcée, arrêt normalisé, identifiant stable, preuve de localisation, rang le long de la géométrie, statut de validation, horaire et période de validité lorsqu'ils existent, puis preuve d'accès piéton pour chaque correspondance envisagée. Les champs inconnus restent explicitement inconnus.
 
-**Conclusion opérationnelle :** l'audit révèle une base documentaire AFTU plus avancée que TATA sur les deux sens et les horaires, mais aucun arrêt AFTU/TATA n'est géocodé dans cet artefact. La priorité immédiate est donc une revue des arrêts, en commençant par la ligne 58, et non l'injection automatique de 18 lignes dans le calculateur.
+**Conclusion opérationnelle :** l'audit révèle une base documentaire AFTU plus avancée que TATA sur les deux sens et les horaires, mais aucun arrêt AFTU/TATA n'est géocodé dans cet artefact. Le classement automatique ne suffit pas à choisir la prochaine ligne à activer : chaque fiche doit d'abord être confrontée à l'identité et au corridor officiels. La ligne 58 est explicitement exclue d'une géolocalisation de sa fiche secondaire Mbao–Gueule Tapée tant que le conflit d'identité n'est pas levé.
 
 
 ## Dossier détaillé — AFTU 58 (première ligne de revue)
@@ -95,9 +95,17 @@ Pour les occurrences des deux listes directionnelles dans le crosswalk AFTU/TATA
 
 Le point « Avenue Bourguiba » apparaît dans le corridor AFTU publié, avec 36 candidats DDD : c'est un repère de corridor trop étendu, pas un arrêt précis. Il ne résout donc pas le géocodage de la ligne.
 
-### Écart à réconcilier entre deux inventaires
+### Deux inventaires distincts — ne pas fusionner les rangs
 
-L'export de couverture des panneaux contient 22 occurrences « Arrêt De Bus » sur les 82 rangs (10 dans la fiche aller, 12 dans la fiche retour), alors que le crosswalk directionnel ne comptabilise que 19 occurrences génériques. Trois libellés génériques de bord de séquence ne sont pas représentés dans le crosswalk : deux au début de l'aller et un à la fin du retour. Il faut conserver les deux comptes et corriger la règle d'extraction ou son périmètre avant de considérer le décompte des arrêts génériques comme réconcilié.
+Le crosswalk directionnel généré depuis `src/data/aftu-58-directions.json` compte 19 occurrences « Arrêt De Bus » (8 dans l'aller, 11 dans le retour). L'export de couverture des panneaux contient également deux fiches de 39 et 43 rangs, mais avec 22 occurrences « Arrêt De Bus » (10 dans la fiche `aftu:58/3`, 12 dans `aftu:58/4`) et des libellés de tête/fin différents. Ces deux exports ont le même nombre total de rangs, mais ils ne portent pas les mêmes libellés : ce sont des inventaires de provenance distincte, pas une même séquence que l'on peut aligner rang par rang. L'écart de trois libellés génériques doit donc être traité comme une divergence entre inventaires, et non comme trois arrêts manquants dans le crosswalk. Aucune fusion n'est autorisée sans source de rattachement.
+
+### Conflit d'identité de la ligne 58 — priorité de revue suspendue
+
+Les documents déjà présents dans le dépôt établissent que l'index AFTU et le guide officiel de mobilité JOJ identifient la ligne 58 comme la liaison **SAHM ↔ COMICO Yeumbeul**. La séquence complète de **49 arrêts SAHM → COMICO Yeumbeul** a été transmise puis explicitement validée par l'utilisateur le 8 décembre 2026. Pour le sens COMICO → SAHM, 41 arrêts sont annoncés, mais la capture est partielle et la liste complète n'est pas disponible. La fréquence de 9 minutes est une information rapportée par l'utilisateur, non une fréquence indépendamment vérifiée par une grille opérateur complète.
+
+À l'inverse, les fiches secondaires de la source Moovit nommées « ligne 58 » décrivent Mbao ↔ Gueule Tapée (39 et 43 arrêts), avec des terminus et des horaires distincts. Malgré le recoupement de certains repères du corridor, ces fiches ne doivent pas être substituées à la liaison officielle SAHM–COMICO ni fusionnées avec la séquence utilisateur de 49 arrêts.
+
+**Décision :** conserver la séquence utilisateur validée de 49 arrêts dans son statut actuel ; conserver les 41 arrêts opposés comme incomplets ; ne pas géocoder ni injecter les 39/43 arrêts Moovit comme ligne AFTU 58. Ne pas importer les fréquences Moovit ni présenter la fréquence rapportée de 9 minutes comme vérifiée indépendamment. La ligne 58 ne doit donc pas être la première ligne activée sur la seule base de son faible nombre de libellés génériques.
 
 ### Décision pour le calculateur
 
