@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import productionCandidateGraph from './fixtures/production-ter-brt-candidate-graph.json'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
-import { planCandidateBusJourneys } from './candidateBusTopology'
+import { planCandidateBusJourneys, type CandidateBusRide, type CandidateBusTransfer } from './candidateBusTopology'
 
 const graph = productionCandidateGraph as unknown as RemoteMobilityGraph
 
@@ -37,11 +37,11 @@ describe('candidate routing against a read-only production-shaped snapshot', () 
       expect(journey.walkingSeconds).toBeNull()
       expect(journey.totalSeconds).toBeNull()
 
-      const rides = journey.legs.filter(leg => leg.kind === 'ride')
+      const rides = journey.legs.filter((leg): leg is CandidateBusRide => leg.kind === 'ride')
       expect(rides.length).toBe(2)
       expect(rides.every(ride => ride.kind === 'ride' && ride.sourceStatus === 'candidate')).toBe(true)
 
-      const transfers = journey.legs.filter(leg => leg.kind === 'transfer')
+      const transfers = journey.legs.filter((leg): leg is CandidateBusTransfer => leg.kind === 'transfer')
       expect(transfers).toHaveLength(1)
       for (const transfer of transfers) {
         expect(transfer.kind).toBe('transfer')
