@@ -4,6 +4,7 @@ import {
   isMaritimeServiceFinished,
   MARITIME_SCHEDULE_EVIDENCE,
   nextF1Departure,
+  nextCosamaDeparture,
   nextIntervalDeparture,
 } from './maritime'
 
@@ -15,6 +16,24 @@ describe('maritime departure calculations', () => {
     expect(MARITIME_SCHEDULE_EVIDENCE.F2.status).toBe('UNKNOWN')
     expect(MARITIME_SCHEDULE_EVIDENCE.F3.status).toBe('UNKNOWN')
     expect(MARITIME_SCHEDULE_EVIDENCE.F4.status).toBe('UNKNOWN')
+  })
+
+  it('uses COSAMA published weekly departures in both directions and keeps Aguène complementary', () => {
+    const monday = Date.parse('2026-12-14T08:00:00Z')
+    const outbound = nextCosamaDeparture(monday, 'outbound')
+    expect(outbound?.timestamp).toBe(Date.parse('2026-12-15T20:00:00Z'))
+    expect(outbound?.label).toContain('Aline Sitoé Diatta')
+
+    const thursday = Date.parse('2026-12-17T08:00:00Z')
+    const inbound = nextCosamaDeparture(thursday, 'inbound')
+    expect(inbound?.timestamp).toBe(Date.parse('2026-12-17T13:00:00Z'))
+    expect(inbound?.label).toContain('Aline Sitoé Diatta')
+
+    const friday = Date.parse('2026-12-18T08:00:00Z')
+    const complementary = nextCosamaDeparture(friday, 'inbound')
+    expect(complementary?.timestamp).toBe(Date.parse('2026-12-18T13:00:00Z'))
+    expect(complementary?.label).toContain('Aguène')
+    expect(complementary?.label).toContain('complémentaire')
   })
 
   it('uses Dakar time and returns the first published interval departure', () => {
