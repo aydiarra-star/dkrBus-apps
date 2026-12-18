@@ -266,7 +266,7 @@ function graphSupplement(line: BusLine, text: string): string {
     const returnOnly = /\bretour\b/.test(text) && !/\baller\b|deux sens|aller retour/.test(text)
     const stopLines = details.flatMap(({ direction, valid, segments, issues }) => {
       const isReturn = isReturnDirection(direction.direction_code, direction.direction_method)
-      const explicitDirection = direction.origin_label?.trim() && direction.destination_label?.trim()
+      const explicitDirection = direction.direction_method === 'source_documented' && direction.origin_label?.trim() && direction.destination_label?.trim()
         ? `${direction.origin_label.trim()} → ${direction.destination_label.trim()}`
         : null
       const directionLabel = explicitDirection ?? (isReturn ? 'Retour'
@@ -276,7 +276,7 @@ function graphSupplement(line: BusLine, text: string): string {
       if (!segments.length) return []
       const label = directionLabel
       const derivedReturn = isReturn && (/reverse|derived/i.test(direction.direction_method ?? '') || /reverse|derived/i.test(direction.direction_code))
-      const status = derivedReturn ? 'candidat partiel — sens inverse candidat, non certifié' : valid && direction.status === 'verified' ? 'vérifié' : 'candidat incomplet'
+      const status = derivedReturn ? 'candidat partiel — sens inverse candidat, non certifié' : valid && direction.status === 'verified' ? 'vérifié' : valid ? 'séquence documentée · candidat à confirmer' : 'candidat incomplet'
       const fragments = segments.map((segment) => segment.stops.join(' → ')).join(' … ')
       const warnings = issues.length ? ` [${issues.join(', ')}]` : ''
       return [`${label} (${status}) : ${fragments}${warnings}`]
@@ -290,7 +290,7 @@ function graphSupplement(line: BusLine, text: string): string {
   if (asksFrequency) {
     const patternLines = details.flatMap(({ direction }) => {
       const patterns = remoteMobilityGraph!.service_patterns.filter((pattern) => pattern.direction_id === direction.id && ['candidate', 'verified'].includes(pattern.status))
-      const explicitDirection = direction.origin_label?.trim() && direction.destination_label?.trim()
+      const explicitDirection = direction.direction_method === 'source_documented' && direction.origin_label?.trim() && direction.destination_label?.trim()
         ? `${direction.origin_label.trim()} → ${direction.destination_label.trim()}` : null
       const label = explicitDirection ?? (isReturnDirection(direction.direction_code, direction.direction_method) ? 'Retour' : 'Aller')
       return patterns.map((pattern) => `${label} — ${formatPattern(pattern)}`)
