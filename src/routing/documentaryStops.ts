@@ -24,9 +24,9 @@ export function buildDocumentaryStopOptions(
     return {
       value: `documentary:${stop.id}`, kind: 'documentary', label: stop.canonical_name,
       group: GROUP_DOCUMENTARY,
-      hint: `Réf. ${stop.id.slice(0, 8)} · Arrêt documentaire · ${networkLabel} · position/quai à confirmer`,
+      hint: `Réf. ${stop.id.slice(0, 8)} · Arrêt documentaire · ${networkLabel}${contextCodes.length ? ` · ${contextCodes.join(' · ')}` : ''} · position/quai à confirmer`,
       selectable: true, networkId, stopId: stop.id, lat: null, lon: null,
-      keywords: [...(stop.aliases ?? []), ...lineCodes],
+      keywords: [...(stop.aliases ?? []), ...contextCodes],
     }
   })
 }
