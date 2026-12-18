@@ -238,7 +238,7 @@ function formatPattern(pattern: RemoteMobilityGraph['service_patterns'][number])
   const period = pattern.period_label === 'peak' ? 'pointe'
     : pattern.period_label === 'off_peak' ? 'hors pointe'
       : pattern.period_label === 'network_average' ? 'moyenne réseau'
-        : 'service'
+        : pattern.period_label?.trim() || 'service'
   const interval = pattern.headway_min_minutes != null && pattern.headway_max_minutes != null
     ? `${pattern.headway_min_minutes}–${pattern.headway_max_minutes} min`
     : pattern.headway_minutes != null ? `${pattern.headway_minutes} min` : ''
