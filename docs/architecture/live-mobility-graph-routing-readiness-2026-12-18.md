@@ -107,6 +107,8 @@ The OSM sync has imported 1,111 objects. The current candidate-match table conta
 
 The current database function `refresh_mobility_osm_stop_matches` ranks by trigram similarity of the stop name/aliases only (threshold 0.45, up to three candidates). It does not currently filter for bus-specific OSM tags, compare the OSM network/operator to the mobility network, or use line-sequence/geographic context. This is safe only because matches remain candidates and are not automatically promoted.
 
+The deployed `dakar-bus-osm-stops-sync` Edge Function and this SQL matcher are not currently represented in the repository's `supabase/functions` and `supabase/migrations` trees. They must be brought under version control before changing their behavior; do not hot-edit the live function or database. The next safe step is to vendor the deployed source and matcher definition into the repository, add SQL/Edge Function tests for bus-vs-rail filtering and network-aware matching, then deploy through the existing reviewed workflow.
+
 Concrete false-positive / ambiguity examples from the current candidate set:
 - **Bountou Pikine** has fuzzy matches (score 0.4667) to OSM objects named `Pikine` tagged `railway=platform`, `train=yes`, `operator=SETER`, `public_transport=platform`. These are TER railway platforms, not bus boarding points.
 - **Petersen** has multiple exact-name OSM candidates tagged `network=SunuBRT`; the same name does not prove that the DDD/AFTU bus bay and BRT platform are the same physical access point.
