@@ -58,6 +58,7 @@ describe('contrat commun des résultats de trajet', () => {
       lineCode: lineRecordId,
       lineRecordId,
       directionCode: 'outbound',
+      directionMethod: 'documented',
       directionRecordId: `direction-${lineRecordId}`,
       directionStatus: 'candidate' as const,
       fromStopId,
