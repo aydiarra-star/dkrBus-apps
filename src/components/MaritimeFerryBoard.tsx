@@ -134,7 +134,6 @@ export function MaritimeFerryBoard() {
         </div>
         <Clock departure={cosama} now={now} />
         <p className="maritime-source">Aline Sitoé Diatta : mar. et ven. à 20 h / jeu. et dim. à 13 h. Aguène : rotations complémentaires publiées selon le programme. Diambogne : aucun départ affiché (NA). Présence à la gare maritime au moins 2 h avant le départ ; horaires susceptibles d’être modifiés.</p>
-        <div className="maritime-board-sources"><a href="https://www.cosama.sn/horaire_voyage.php" target="_blank" rel="noreferrer">Horaires COSAMA ↗</a><a href="https://batobi.sn/" target="_blank" rel="noreferrer">Billetterie BATOBI ↗</a></div>
       </article>
     </section>
   )
