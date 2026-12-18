@@ -15,6 +15,10 @@ describe('AFTU SAHM–COMICO sequence identity', () => {
     })
     expect(PROJECT_VALIDATED_SAHM_COMICO_SEQUENCE?.labels).toHaveLength(49)
     expect(validatedDirectionalSheetsFor('57')).toEqual({ outbound: null, inbound: null })
-    expect(validatedDirectionalSheetsFor('58')).toEqual({ outbound: null, inbound: null })
+    expect(validatedDirectionalSheetsFor('58').outbound).toBeNull()
+    expect(validatedDirectionalSheetsFor('58').inbound).toMatchObject({
+      line: '58', side: 'inbound', sourceStatus: 'project-validated-sequence-number-unresolved',
+      variant: { origin: 'SAHM / Gueule Tapée', destination: 'COMICO Yeumbeul / Terminus 43' },
+    })
   })
 })
