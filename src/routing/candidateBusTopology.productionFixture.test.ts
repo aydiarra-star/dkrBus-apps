@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import productionCandidateGraph from './fixtures/production-ter-brt-candidate-graph.json'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
-import { planCandidateBusJourneys, type CandidateBusRide, type CandidateBusTransfer } from './candidateBusTopology'
+import { groupCandidateBusLegs, planCandidateBusJourneys, type CandidateBusRide, type CandidateBusTransfer } from './candidateBusTopology'
 
 const graph = productionCandidateGraph as unknown as RemoteMobilityGraph
 
@@ -37,10 +37,13 @@ describe('candidate routing against a read-only production-shaped snapshot', () 
       expect(journey.walkingSeconds).toBeNull()
       expect(journey.totalSeconds).toBeNull()
 
-      const rides = journey.legs.filter((leg): leg is CandidateBusRide => leg.kind === 'ride')
-      expect(rides.length).toBe(2)
-      expect(rides.every(ride => ride.sourceStatus === 'candidate')).toBe(true)
-      expect(rides.map(ride => ride.directionMethod).sort()).toEqual(['reverse_derived', 'source_documented'])
+      // The planner stores one ride edge per adjacent stop pair. The UI
+      // groups consecutive edges into one leg per line/direction.
+      const rideSegments = groupCandidateBusLegs(journey.legs).filter((leg): leg is Extract<ReturnType<typeof groupCandidateBusLegs>[number], { kind: 'ride' }> => leg.kind === 'ride')
+      expect(rideSegments).toHaveLength(2)
+      const rides = rideSegments.map(segment => segment.rides[0])
+      expect(rides.every((ride: CandidateBusRide) => ride.sourceStatus === 'candidate')).toBe(true)
+      expect(rides.map((ride: CandidateBusRide) => ride.directionMethod).sort()).toEqual(['reverse_derived', 'source_documented'])
       expect(rides.every(ride => ride.servicePatterns.length === 0)).toBe(true)
 
       const transfers = journey.legs.filter((leg): leg is CandidateBusTransfer => leg.kind === 'transfer')
