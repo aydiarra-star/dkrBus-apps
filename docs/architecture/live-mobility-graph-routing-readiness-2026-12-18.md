@@ -71,6 +71,22 @@ Sources checked:
 - AFTU current catalogue: https://aftu-senegal.org/infos-pratiques/
 - AFTU detailed route page 58: https://aftu-senegal.org/map/dakar-urbain-ligne-58/
 
+## First real cross-network candidate corridor
+
+The connected database exposes one concrete, reproducible candidate path:
+
+**Dakar TER → Keur Mbaye Fall → AFTU 55 → Croisement Keur Massar**
+
+- TER direction `Dakar → Diamniadio`: Keur Mbaye Fall is call 9 in the current 13-stop TER reference sequence.
+- AFTU line 55 source-documented direction: Keur Mbaye Fall is call 4 and Croisement Keur Massar is call 5. The stop identity at Keur Mbaye Fall is shared with the TER record, so the topology engine can join the two ride segments without inventing a station name match.
+- AFTU's detailed page 55, dated 6 July 2026, publishes the 13-stop sequence from Terminus Rufisque Sonadis to Petersen and explicitly lists Keur Mbaye Fall immediately before Croisement Keur Massar: https://aftu-senegal.org/map/dakar-urbain-ligne-55/
+- The shared stop is still a candidate stop, not a verified platform interchange. There is no reviewed pedestrian path, walking distance, walking time, or accessibility evidence. The result must therefore remain a candidate and must not display a guaranteed transfer or total duration.
+- The opposite direction is present in the database only as reverse-derived candidates for both AFTU 55 and TER. It may be shown as a clearly labelled reverse candidate, never as an independently documented or verified service.
+
+A regression test now reproduces the actual TER station order and AFTU 55 stop order in both directions. It asserts the one-change topology, candidate transfer status, null walking metrics, and null total time. This is a real-source-shaped fixture, not a claim that the live graph has been admitted to confirmed routing.
+
+There are 344 shared stop IDs across more than one network in the current database; 79 are shared by at least three networks, but only 15 of those shared identities are geolocated and none is verified or published. These are investigation candidates, not 344 proven physical interchanges.
+
 ## Consequences for the route planner
 
 1. **Keep direct topology search available for named, identifiable stops.** Consecutive documented calls can support a candidate ride even when there is no timetable. Keep time fields null.
