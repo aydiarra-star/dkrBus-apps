@@ -68,7 +68,7 @@ function isAdmitted(file: DirectionFile): boolean {
 
 /** La variante SAHM → COMICO est distincte des deux sens Fass Mbao ↔ Gueule Tapée. */
 const back = line58.projectValidatedDirections.inbound
-export const reviewedAftu58Return = line58.code === '58' && line58.network === 'aftu'
+const reviewedAftu58Return = line58.code === '58' && line58.network === 'aftu'
   && back.validatedAt === '2026-12-08'
   && back.origin === 'SAHM / Gueule Tapée'
   && back.destination === 'COMICO Yeumbeul / Terminus 43'
@@ -76,6 +76,33 @@ export const reviewedAftu58Return = line58.code === '58' && line58.network === '
   && back.waypoints[0] === 'Sham Terminus 38 45 58'
   && back.waypoints.at(-1) === 'Terminus 43 Yeumbeul Nord'
   ? back : null
+
+/** Séquence SAHM → COMICO validée par le projet, conservée sans attribution de numéro. */
+export interface ProjectValidatedAftuSequence {
+  network: 'aftu'
+  routeKey: 'sahm-comico-number-unresolved'
+  origin: string
+  destination: string
+  validatedAt: string
+  labels: readonly string[]
+  sourceStatus: 'project-validated-sequence-number-unresolved'
+  sourceFile: 'aftu-58-directions.json'
+  url: string
+}
+
+export const PROJECT_VALIDATED_SAHM_COMICO_SEQUENCE: ProjectValidatedAftuSequence | null = reviewedAftu58Return
+  ? {
+    network: 'aftu',
+    routeKey: 'sahm-comico-number-unresolved',
+    origin: back.origin,
+    destination: back.destination,
+    validatedAt: back.validatedAt,
+    labels: back.waypoints,
+    sourceStatus: 'project-validated-sequence-number-unresolved',
+    sourceFile: 'aftu-58-directions.json',
+    url: `${DIRECTIONAL_TRANSCRIPTION_BASE}data/aftu-58-directions.json`,
+  }
+  : null
 
 export function excludedAftuSheet(file: DirectionFile): boolean {
   return file.network !== 'aftu' || file.code.endsWith('-unverified')
@@ -94,18 +121,7 @@ const reviewedPairs = Object.values(files)
     url: `${DIRECTIONAL_TRANSCRIPTION_BASE}data/aftu-${file.code}-directions.json`,
   })))
 
-export const VALIDATED_AFTU_DIRECTIONAL_SHEETS: readonly ValidatedDirectionalSheet[] = [
-  ...reviewedPairs,
-  ...(reviewedAftu58Return ? [{
-    network: 'aftu' as const,
-    line: line58.code,
-    side: 'inbound' as const,
-    variant: { origin: back.origin, destination: back.destination, validatedAt: back.validatedAt },
-    labels: back.waypoints,
-    sourceStatus: 'project-validated-return',
-    url: `${DIRECTIONAL_TRANSCRIPTION_BASE}data/aftu-58-directions.json`,
-  }] : []),
-]
+export const VALIDATED_AFTU_DIRECTIONAL_SHEETS: readonly ValidatedDirectionalSheet[] = reviewedPairs
 
 /** Libellé de provenance commun aux fiches voyageurs et au copilote. */
 export const DIRECTIONAL_SHEET_SOURCE_LABEL =
