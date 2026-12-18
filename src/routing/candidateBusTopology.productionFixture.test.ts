@@ -76,4 +76,47 @@ describe('candidate routing against a read-only production-shaped snapshot', () 
     expect(plan.status).toBe('unavailable')
     expect(plan.journeys).toHaveLength(0)
   })
+  it('finds the live TER Dakar → AFTU 55 corridor through the shared Keur Mbaye Fall stop identity', () => {
+    const plan = planCandidateBusJourneys(
+      graph,
+      { stopId: stopId('Dakar') },
+      { stopId: '997b1c67-a5ec-4944-8fec-9b1c11d7b115' },
+      { maxChanges: 1, maxJourneys: 10, networkCodes: ['ter', 'aftu'] },
+    )
+
+    expect(plan.status).toBe('candidate')
+    const journey = plan.journeys.find(item => item.legs.some(leg =>
+      leg.kind === 'transfer' && leg.transferKind === 'same-stop-identity',
+    ))
+    expect(journey).toBeDefined()
+    expect(journey!.lineChanges).toBe(1)
+    expect(journey!.departureAt).toBeNull()
+    expect(journey!.waitingSeconds).toBeNull()
+    expect(journey!.rideSeconds).toBeNull()
+    expect(journey!.walkingSeconds).toBeNull()
+    expect(journey!.totalSeconds).toBeNull()
+
+    const displayLegs = groupCandidateBusLegs(journey!.legs)
+    const rides = displayLegs.filter((leg): leg is Extract<ReturnType<typeof groupCandidateBusLegs>[number], { kind: 'ride' }> => leg.kind === 'ride')
+    expect(rides.map(leg => [leg.rides[0].networkCode, leg.rides[0].lineCode])).toEqual([['ter', 'TER'], ['aftu', '55']])
+    expect(rides[1].rides[0].directionMethod).toBe('source_documented')
+    expect(rides[1].rides[0].sourceStatus).toBe('candidate')
+    expect(rides[1].rides[0].servicePatterns).toHaveLength(1)
+    expect(rides[1].rides[0].servicePatterns[0]).toMatchObject({
+      status: 'candidate', headwayMinMinutes: 11.6, headwayMaxMinutes: 11.6, expectedWaitMinutes: 8,
+    })
+
+    const transfer = journey!.legs.find((leg): leg is CandidateBusTransfer => leg.kind === 'transfer')
+    expect(transfer).toMatchObject({
+      transferKind: 'same-stop-identity',
+      fromStopId: 'c88169fa-994b-41fa-8a38-3094fdc7ad94',
+      toStopId: 'c88169fa-994b-41fa-8a38-3094fdc7ad94',
+      fromStopName: 'Keur Mbaye Fall',
+      toStopName: 'Keur Mbaye Fall',
+      status: 'candidate',
+      walkingMeters: null,
+      walkingSeconds: null,
+    })
+  })
+
 })
