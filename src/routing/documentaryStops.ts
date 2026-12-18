@@ -18,6 +18,8 @@ export function buildDocumentaryStopOptions(
     const networkIds = [...new Set((membership?.network_codes ?? []).map((code) => NETWORK_IDS[code]).filter((id): id is NetworkId => Boolean(id)))]
     const networkId = networkIds.length === 1 ? networkIds[0] : null
     const lineCodes = membership?.line_codes ?? []
+    const directionCodes = membership?.direction_codes ?? []
+    const contextCodes = [...lineCodes, ...directionCodes]
     const networkLabel = networkIds.length > 0 ? networkIds.map((id) => id === 'aftu_tata' ? 'AFTU / TATA' : id.toUpperCase()).join(' / ') : 'Réseau à confirmer'
     return {
       value: `documentary:${stop.id}`, kind: 'documentary', label: stop.canonical_name,
