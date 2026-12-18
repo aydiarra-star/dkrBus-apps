@@ -1,0 +1,1436 @@
+{
+  "lines": [
+    {
+      "id": "c02414fa-303e-4ae9-8aa9-98f5cc5897a8",
+      "code": "TER",
+      "status": "candidate",
+      "network_id": "12e6ea99-8d66-4e31-bc01-c6cf43171c90",
+      "public_name": "TER Dakar–Diamniadio"
+    },
+    {
+      "id": "f5400cc5-f505-4246-b6a5-68c689222939",
+      "code": "B1",
+      "status": "candidate",
+      "network_id": "63c21933-1c50-48e9-a90c-e26cedad51d3",
+      "public_name": "BRT B1 Petersen–Guédiawaye"
+    }
+  ],
+  "networks": [
+    {
+      "id": "12e6ea99-8d66-4e31-bc01-c6cf43171c90",
+      "code": "ter",
+      "name": "TER"
+    },
+    {
+      "id": "63c21933-1c50-48e9-a90c-e26cedad51d3",
+      "code": "brt",
+      "name": "BRT"
+    }
+  ],
+  "transfers": [
+    {
+      "id": "a40e60c8-157c-49d0-8bdf-f59c91525ca4",
+      "label": "Gare TER Dakar ↔ station BRT Petersen – Papa Gueye Fall",
+      "notes": "Correspondance déclarée dans le référentiel du dépôt ; distance piétonne indicative, cheminement exact à contrôler.",
+      "status": "candidate",
+      "to_stop": {
+        "id": "cee4655f-60e8-480f-b59d-5d84caff9c90",
+        "canonical_name": "Petersen – Papa Gueye Fall"
+      },
+      "from_stop": {
+        "id": "ffd392eb-6f41-447d-955a-1be6e5066c9f",
+        "canonical_name": "Dakar"
+      },
+      "to_stop_id": "cee4655f-60e8-480f-b59d-5d84caff9c90",
+      "from_stop_id": "ffd392eb-6f41-447d-955a-1be6e5066c9f",
+      "walking_distance_m": 1000,
+      "accessibility_status": "unknown",
+      "walking_duration_seconds": null
+    },
+    {
+      "id": "7ec67e5d-9392-4dee-a43e-2dfbb62bfc2f",
+      "label": "Gare TER Colobane ↔ station BRT Place de la Nation",
+      "notes": "Correspondance déclarée dans le référentiel du dépôt ; distance piétonne indicative, cheminement exact à contrôler.",
+      "status": "candidate",
+      "to_stop": {
+        "id": "80c26615-fb8f-4692-970b-a3ad6f9ee944",
+        "canonical_name": "Place de la Nation"
+      },
+      "from_stop": {
+        "id": "f86ba610-0b8f-4d50-be92-ee3c6c690ebb",
+        "canonical_name": "Colobane"
+      },
+      "to_stop_id": "80c26615-fb8f-4692-970b-a3ad6f9ee944",
+      "from_stop_id": "f86ba610-0b8f-4d50-be92-ee3c6c690ebb",
+      "walking_distance_m": 1400,
+      "accessibility_status": "unknown",
+      "walking_duration_seconds": null
+    }
+  ],
+  "directions": [
+    {
+      "id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "status": "candidate",
+      "line_id": "c02414fa-303e-4ae9-8aa9-98f5cc5897a8",
+      "origin_label": "Diamniadio",
+      "direction_code": "Diamniadio → Dakar",
+      "direction_notes": "Sens inverse calculé à partir de la séquence aller ; à confirmer auprès de l’opérateur avant utilisation comme itinéraire réel.",
+      "direction_method": "reverse_derived",
+      "destination_label": "Dakar"
+    },
+    {
+      "id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "status": "candidate",
+      "line_id": "f5400cc5-f505-4246-b6a5-68c689222939",
+      "origin_label": "Préfecture de Guédiawaye",
+      "direction_code": "Guédiawaye → Petersen",
+      "direction_notes": "Sens inverse calculé à partir de la séquence aller ; à confirmer auprès de l’opérateur avant utilisation comme itinéraire réel.",
+      "direction_method": "reverse_derived",
+      "destination_label": "Petersen"
+    },
+    {
+      "id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "status": "candidate",
+      "line_id": "f5400cc5-f505-4246-b6a5-68c689222939",
+      "origin_label": "Petersen",
+      "direction_code": "Petersen → Guédiawaye",
+      "direction_notes": null,
+      "direction_method": "source_documented",
+      "destination_label": "Préfecture de Guédiawaye"
+    },
+    {
+      "id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "status": "candidate",
+      "line_id": "c02414fa-303e-4ae9-8aa9-98f5cc5897a8",
+      "origin_label": "Dakar",
+      "direction_code": "Dakar → Diamniadio",
+      "direction_notes": null,
+      "direction_method": "source_documented",
+      "destination_label": "Diamniadio"
+    }
+  ],
+  "graph_only": true,
+  "generated_at": "2026-12-18T15:55:00Z",
+  "data_assertions": [
+    {
+      "kind": "read_only_production_snapshot",
+      "scope": "TER Dakar–Diamniadio + BRT B1, four directions and two candidate transfer records",
+      "reason": "The fixture validates topology and transfer status only; timetable freshness is tested separately.",
+      "snapshot_date": "2026-12-18",
+      "service_patterns_included": false
+    }
+  ],
+  "reference_stops": [
+    {
+      "id": "045eb5c0-7031-4517-922f-6572b2fcdcbd",
+      "aliases": [
+        "hann maristes"
+      ],
+      "canonical_name": "Hann"
+    },
+    {
+      "id": "06935296-0d55-4def-8779-1b56b197fb49",
+      "aliases": [
+        "dalal diam",
+        "dalal jam",
+        "hopital dalal jamm"
+      ],
+      "canonical_name": "Dalal Jamm"
+    },
+    {
+      "id": "08a135b7-2f82-46bf-929d-39bceb0f4293",
+      "aliases": [
+        "mosquee de dakar",
+        "grande mosquee"
+      ],
+      "canonical_name": "Grande Mosquée"
+    },
+    {
+      "id": "099c8932-7028-4447-99b2-3c482565e2de",
+      "aliases": [
+        "ville nouvelle"
+      ],
+      "canonical_name": "Diamniadio"
+    },
+    {
+      "id": "17e7d5fc-ec7e-4936-8184-418e95f15e97",
+      "aliases": [
+        "fith mith"
+      ],
+      "canonical_name": "Fith Mith"
+    },
+    {
+      "id": "1bb872e0-e927-4d43-b64a-3a75ae77a1fd",
+      "aliases": [
+        "thiaroye gare"
+      ],
+      "canonical_name": "Thiaroye"
+    },
+    {
+      "id": "1fa27014-4bd3-4f58-bef9-d5e379822675",
+      "aliases": [
+        "croisement 22"
+      ],
+      "canonical_name": "Croisement 22"
+    },
+    {
+      "id": "25a3cafd-8122-4764-ba83-e71834ed12ac",
+      "aliases": [
+        "parcelles assainies"
+      ],
+      "canonical_name": "Parcelles"
+    },
+    {
+      "id": "34eb0590-f96a-4457-804d-728db0031d37",
+      "aliases": [
+        "sacre coeur",
+        "college sacre-coeur"
+      ],
+      "canonical_name": "Sacré-Cœur"
+    },
+    {
+      "id": "3cd71bd6-5fb4-4837-97c5-a56906568761",
+      "aliases": [],
+      "canonical_name": "Dalifort"
+    },
+    {
+      "id": "3f409866-9740-46be-95bf-4a3c1eb46228",
+      "aliases": [
+        "beaux maraichers",
+        "baux maraichers"
+      ],
+      "canonical_name": "Baux Maraîchers"
+    },
+    {
+      "id": "46682611-9d1c-47b0-8ecb-76c423a0bffd",
+      "aliases": [
+        "pole nouvelle rufisque"
+      ],
+      "canonical_name": "PNR"
+    },
+    {
+      "id": "4d197c2a-2209-416a-b199-babcec5ba960",
+      "aliases": [
+        "gueule tapee"
+      ],
+      "canonical_name": "Gueule Tapée"
+    },
+    {
+      "id": "50d89341-20d8-4c8f-aafa-93b2f06d3ad9",
+      "aliases": [
+        "thiandoum"
+      ],
+      "canonical_name": "Cardinal Hyacinthe Thiandoum"
+    },
+    {
+      "id": "56552ced-7514-4592-a0e7-a002f488c38d",
+      "aliases": [
+        "golf sud guediawaye"
+      ],
+      "canonical_name": "Golf Sud"
+    },
+    {
+      "id": "678523d6-6113-44fe-8b3d-581a684f1499",
+      "aliases": [
+        "khar yalla",
+        "khar yallah"
+      ],
+      "canonical_name": "Khar Yalla"
+    },
+    {
+      "id": "6e3bfc14-0536-421b-b2eb-119046e8b460",
+      "aliases": [
+        "grand medine",
+        "pem grand medine"
+      ],
+      "canonical_name": "Grand Médine"
+    },
+    {
+      "id": "80c26615-fb8f-4692-970b-a3ad6f9ee944",
+      "aliases": [
+        "obelisque",
+        "place de l’obelisque"
+      ],
+      "canonical_name": "Place de la Nation"
+    },
+    {
+      "id": "83f74b6d-ff53-4140-9105-4800ec09f3cf",
+      "aliases": [],
+      "canonical_name": "Bargny"
+    },
+    {
+      "id": "9f013b22-1c24-4e55-ae9c-6ea284cbf1cc",
+      "aliases": [
+        "golf nord guediawaye"
+      ],
+      "canonical_name": "Golf Nord"
+    },
+    {
+      "id": "a06d933f-0102-42b6-80b3-d89d12ffc792",
+      "aliases": [
+        "ndinguela"
+      ],
+      "canonical_name": "Ndingala"
+    },
+    {
+      "id": "a37a8234-416c-44e3-a7ec-76c83f7116ba",
+      "aliases": [
+        "boulevard dial diop"
+      ],
+      "canonical_name": "Dial Diop"
+    },
+    {
+      "id": "b1c544af-59cf-4688-9c64-c58bde3d030b",
+      "aliases": [],
+      "canonical_name": "Pikine"
+    },
+    {
+      "id": "b9b23bd4-c8ae-4734-a309-117febc72617",
+      "aliases": [],
+      "canonical_name": "Rufisque"
+    },
+    {
+      "id": "bd66f4b2-26c1-43ce-b080-3bec8b9c4be9",
+      "aliases": [
+        "liberte 6",
+        "rond-point liberte 6"
+      ],
+      "canonical_name": "Liberté 6"
+    },
+    {
+      "id": "c88169fa-994b-41fa-8a38-3094fdc7ad94",
+      "aliases": [
+        "mbao",
+        "keur massar"
+      ],
+      "canonical_name": "Keur Mbaye Fall"
+    },
+    {
+      "id": "cee4655f-60e8-480f-b59d-5d84caff9c90",
+      "aliases": [
+        "petersen",
+        "papa gueye fall",
+        "gare de petersen",
+        "gare routiere de petersen",
+        "terminal cabral",
+        "pem petersen"
+      ],
+      "canonical_name": "Petersen – Papa Gueye Fall"
+    },
+    {
+      "id": "dbe005d5-a40d-4530-9391-d678a1071c9a",
+      "aliases": [],
+      "canonical_name": "Grand Dakar"
+    },
+    {
+      "id": "dffecf3f-b803-436c-bb5b-27186001b979",
+      "aliases": [
+        "prefecture guediawaye",
+        "guédiawaye",
+        "guediawaye",
+        "pole guediawaye",
+        "pem guediawaye"
+      ],
+      "canonical_name": "Préfecture de Guédiawaye"
+    },
+    {
+      "id": "e1c11afe-0ffe-4f29-a8f8-f20b867c871d",
+      "aliases": [
+        "police parcelles assainies"
+      ],
+      "canonical_name": "Police des Parcelles"
+    },
+    {
+      "id": "e4ca57fc-0656-4d6b-8ef7-460fa5da6686",
+      "aliases": [],
+      "canonical_name": "Yeumbeul"
+    },
+    {
+      "id": "f6b52d2e-35f0-4acc-8631-a249033b6f7e",
+      "aliases": [
+        "scat"
+      ],
+      "canonical_name": "Scat Urbam"
+    },
+    {
+      "id": "f782369f-553b-4dd2-9a81-c3072991aa33",
+      "aliases": [
+        "liberte 1"
+      ],
+      "canonical_name": "Liberté 1"
+    },
+    {
+      "id": "f86ba610-0b8f-4d50-be92-ee3c6c690ebb",
+      "aliases": [
+        "colobanne"
+      ],
+      "canonical_name": "Colobane"
+    },
+    {
+      "id": "f89f6dec-33e4-4090-ae3c-7a12a7bf0d67",
+      "aliases": [
+        "liberte 5"
+      ],
+      "canonical_name": "Liberté 5"
+    },
+    {
+      "id": "ffd392eb-6f41-447d-955a-1be6e5066c9f",
+      "aliases": [
+        "gare de dakar",
+        "plateau",
+        "gare centrale"
+      ],
+      "canonical_name": "Dakar"
+    }
+  ],
+  "mobility_sources": [],
+  "service_patterns": [],
+  "ordered_line_stops": [
+    {
+      "id": "716445b2-91a9-4ca4-a0f4-00ec0c6a9f5f",
+      "stop_id": "099c8932-7028-4447-99b2-3c482565e2de",
+      "direction_id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "stop_sequence": 1
+    },
+    {
+      "id": "b5f16e02-65bc-411c-8423-1b0e7b5cc058",
+      "stop_id": "83f74b6d-ff53-4140-9105-4800ec09f3cf",
+      "direction_id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "stop_sequence": 2
+    },
+    {
+      "id": "ecd59a74-276d-4802-b66c-930d435d284f",
+      "stop_id": "b9b23bd4-c8ae-4734-a309-117febc72617",
+      "direction_id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "stop_sequence": 3
+    },
+    {
+      "id": "9f7d39df-b7ad-4a2d-b828-6e387b709b61",
+      "stop_id": "46682611-9d1c-47b0-8ecb-76c423a0bffd",
+      "direction_id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "stop_sequence": 4
+    },
+    {
+      "id": "e9c0f6c7-5e6d-4509-9cd2-b01c0c3fc5a4",
+      "stop_id": "c88169fa-994b-41fa-8a38-3094fdc7ad94",
+      "direction_id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "stop_sequence": 5
+    },
+    {
+      "id": "260e2095-0edf-42e0-b685-908b17de5105",
+      "stop_id": "e4ca57fc-0656-4d6b-8ef7-460fa5da6686",
+      "direction_id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "stop_sequence": 6
+    },
+    {
+      "id": "78cde04b-b08b-4c91-83d7-d53ca3be683a",
+      "stop_id": "1bb872e0-e927-4d43-b64a-3a75ae77a1fd",
+      "direction_id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "stop_sequence": 7
+    },
+    {
+      "id": "457cc54a-7dd1-4a79-bdac-665f8b2ca230",
+      "stop_id": "b1c544af-59cf-4688-9c64-c58bde3d030b",
+      "direction_id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "stop_sequence": 8
+    },
+    {
+      "id": "ed5b59c0-884e-48a4-bcd1-b1f6585c1f7a",
+      "stop_id": "3f409866-9740-46be-95bf-4a3c1eb46228",
+      "direction_id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "stop_sequence": 9
+    },
+    {
+      "id": "cf33562c-f925-48f0-b9f0-83034ebb0229",
+      "stop_id": "3cd71bd6-5fb4-4837-97c5-a56906568761",
+      "direction_id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "stop_sequence": 10
+    },
+    {
+      "id": "3479857f-b409-436a-a4b6-019d589fe91c",
+      "stop_id": "045eb5c0-7031-4517-922f-6572b2fcdcbd",
+      "direction_id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "stop_sequence": 11
+    },
+    {
+      "id": "f1aeb3fc-0ccb-47d4-82df-75f155839432",
+      "stop_id": "f86ba610-0b8f-4d50-be92-ee3c6c690ebb",
+      "direction_id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "stop_sequence": 12
+    },
+    {
+      "id": "16f9bbc1-fbf7-4f16-858d-7d934697b46a",
+      "stop_id": "ffd392eb-6f41-447d-955a-1be6e5066c9f",
+      "direction_id": "6553775d-1aa6-4375-8999-666d7ffc2e75",
+      "stop_sequence": 13
+    },
+    {
+      "id": "79dea87e-0030-4702-91d9-9abef2472f7a",
+      "stop_id": "dffecf3f-b803-436c-bb5b-27186001b979",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 1
+    },
+    {
+      "id": "46ac01c3-7088-4426-830c-ba739877a637",
+      "stop_id": "4d197c2a-2209-416a-b199-babcec5ba960",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 2
+    },
+    {
+      "id": "964a4955-19f7-49d9-8358-bb32e24c45e2",
+      "stop_id": "9f013b22-1c24-4e55-ae9c-6ea284cbf1cc",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 3
+    },
+    {
+      "id": "340d46fa-e975-452c-8dfa-235cf844a0c1",
+      "stop_id": "17e7d5fc-ec7e-4936-8184-418e95f15e97",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 4
+    },
+    {
+      "id": "a3ef7001-f0ea-4bdd-8086-b483f483338e",
+      "stop_id": "06935296-0d55-4def-8779-1b56b197fb49",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 5
+    },
+    {
+      "id": "4ffe9ef0-0f46-40d4-b7b5-1b5f19f74c36",
+      "stop_id": "56552ced-7514-4592-a0e7-a002f488c38d",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 6
+    },
+    {
+      "id": "5c9ea0bc-5a31-4d3c-9d67-224f7dfc79ad",
+      "stop_id": "a06d933f-0102-42b6-80b3-d89d12ffc792",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 7
+    },
+    {
+      "id": "2292e38d-8421-4fbb-b766-8e1595bf9fc2",
+      "stop_id": "25a3cafd-8122-4764-ba83-e71834ed12ac",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 8
+    },
+    {
+      "id": "31c06805-e9a8-4a25-ad99-1673b572a6a4",
+      "stop_id": "1fa27014-4bd3-4f58-bef9-d5e379822675",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 9
+    },
+    {
+      "id": "25d22cb9-85a8-4486-a72d-da4f3bb34a7c",
+      "stop_id": "e1c11afe-0ffe-4f29-a8f8-f20b867c871d",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 10
+    },
+    {
+      "id": "68685035-bcb5-4ae9-8c6b-6f2732eab10b",
+      "stop_id": "6e3bfc14-0536-421b-b2eb-119046e8b460",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 11
+    },
+    {
+      "id": "e6760b83-0f31-4985-b788-b08bbe2cc543",
+      "stop_id": "50d89341-20d8-4c8f-aafa-93b2f06d3ad9",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 12
+    },
+    {
+      "id": "05411d44-816f-48f3-92f9-949e3d8f6e91",
+      "stop_id": "f6b52d2e-35f0-4acc-8631-a249033b6f7e",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 13
+    },
+    {
+      "id": "3813416f-0bac-408b-bd92-4092aa9a68f1",
+      "stop_id": "678523d6-6113-44fe-8b3d-581a684f1499",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 14
+    },
+    {
+      "id": "39c24eab-23d3-4dd8-aca7-d6a400eddce0",
+      "stop_id": "bd66f4b2-26c1-43ce-b080-3bec8b9c4be9",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 15
+    },
+    {
+      "id": "6ee25438-aaa4-46e6-950d-a6dc4c96c668",
+      "stop_id": "f89f6dec-33e4-4090-ae3c-7a12a7bf0d67",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 16
+    },
+    {
+      "id": "0515a697-0713-47a9-a2f1-d3d573013b35",
+      "stop_id": "34eb0590-f96a-4457-804d-728db0031d37",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 17
+    },
+    {
+      "id": "fa37255f-9c52-4dca-b61c-7fa9a778fb26",
+      "stop_id": "f782369f-553b-4dd2-9a81-c3072991aa33",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 18
+    },
+    {
+      "id": "a8bb3d5a-21cc-4f99-add7-d73781976c1e",
+      "stop_id": "dbe005d5-a40d-4530-9391-d678a1071c9a",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 19
+    },
+    {
+      "id": "6f39c4a1-f08a-47eb-b27b-5b91bc877f9b",
+      "stop_id": "a37a8234-416c-44e3-a7ec-76c83f7116ba",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 20
+    },
+    {
+      "id": "47540df3-e4da-4c22-866f-b931651f3df2",
+      "stop_id": "80c26615-fb8f-4692-970b-a3ad6f9ee944",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 21
+    },
+    {
+      "id": "75cabf74-55df-4086-b214-6fca4164ab19",
+      "stop_id": "08a135b7-2f82-46bf-929d-39bceb0f4293",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 22
+    },
+    {
+      "id": "d1dc559f-8c85-4399-a18a-5e846f9f2b38",
+      "stop_id": "cee4655f-60e8-480f-b59d-5d84caff9c90",
+      "direction_id": "abfa9fd4-7b61-4350-bab7-6a4941b84af4",
+      "stop_sequence": 23
+    },
+    {
+      "id": "a5b5840f-6912-4bab-a3aa-0f853de9bbbf",
+      "stop_id": "cee4655f-60e8-480f-b59d-5d84caff9c90",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 1
+    },
+    {
+      "id": "90b74075-6571-448d-93a3-7e87cf0b4e3d",
+      "stop_id": "08a135b7-2f82-46bf-929d-39bceb0f4293",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 2
+    },
+    {
+      "id": "f026742d-0c5b-41b3-abf2-855018206d5c",
+      "stop_id": "80c26615-fb8f-4692-970b-a3ad6f9ee944",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 3
+    },
+    {
+      "id": "6a104182-62b8-41ec-9980-ecdaa27d6b71",
+      "stop_id": "a37a8234-416c-44e3-a7ec-76c83f7116ba",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 4
+    },
+    {
+      "id": "a10cbdf1-ad12-4cca-b179-c88ddcff3e3b",
+      "stop_id": "dbe005d5-a40d-4530-9391-d678a1071c9a",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 5
+    },
+    {
+      "id": "f0ea1dc1-c7b8-4de3-8ee1-adaf1faa7d37",
+      "stop_id": "f782369f-553b-4dd2-9a81-c3072991aa33",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 6
+    },
+    {
+      "id": "487d7271-e39b-45a7-8bc2-6c92bc7d7832",
+      "stop_id": "34eb0590-f96a-4457-804d-728db0031d37",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 7
+    },
+    {
+      "id": "de31e226-39cb-42cf-a6b1-9ee8c2d0b9dd",
+      "stop_id": "f89f6dec-33e4-4090-ae3c-7a12a7bf0d67",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 8
+    },
+    {
+      "id": "ec17369b-40f1-4e38-b8e1-426c9d41e4b1",
+      "stop_id": "bd66f4b2-26c1-43ce-b080-3bec8b9c4be9",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 9
+    },
+    {
+      "id": "d78e1868-565a-4a8e-983c-a21c58e8c895",
+      "stop_id": "678523d6-6113-44fe-8b3d-581a684f1499",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 10
+    },
+    {
+      "id": "d856b089-9c5d-4759-9130-9bb6889a7b57",
+      "stop_id": "f6b52d2e-35f0-4acc-8631-a249033b6f7e",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 11
+    },
+    {
+      "id": "7857269a-d75b-4424-9c92-c11e99b13393",
+      "stop_id": "50d89341-20d8-4c8f-aafa-93b2f06d3ad9",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 12
+    },
+    {
+      "id": "10e69b4a-0e19-4c42-a86e-09857f507982",
+      "stop_id": "6e3bfc14-0536-421b-b2eb-119046e8b460",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 13
+    },
+    {
+      "id": "708b60ed-b6f6-48d6-a950-0c4fba2ebe98",
+      "stop_id": "e1c11afe-0ffe-4f29-a8f8-f20b867c871d",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 14
+    },
+    {
+      "id": "7bb8d6fa-661e-4b1d-ba7d-75bfacbb7021",
+      "stop_id": "1fa27014-4bd3-4f58-bef9-d5e379822675",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 15
+    },
+    {
+      "id": "53b21328-5cbd-4c10-b2af-2aa2da043c3f",
+      "stop_id": "25a3cafd-8122-4764-ba83-e71834ed12ac",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 16
+    },
+    {
+      "id": "7c9429ff-ae01-4a8c-8b70-c9be0218822b",
+      "stop_id": "a06d933f-0102-42b6-80b3-d89d12ffc792",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 17
+    },
+    {
+      "id": "979ba955-994a-4af3-a90b-59b39bd7927d",
+      "stop_id": "56552ced-7514-4592-a0e7-a002f488c38d",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 18
+    },
+    {
+      "id": "91181ae7-6c0d-49a9-9ddc-0c6a6accfa7c",
+      "stop_id": "06935296-0d55-4def-8779-1b56b197fb49",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 19
+    },
+    {
+      "id": "1ac76a8d-f6b3-4801-8375-cdc98c63de42",
+      "stop_id": "17e7d5fc-ec7e-4936-8184-418e95f15e97",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 20
+    },
+    {
+      "id": "1ddbb02d-f6dd-466a-bd13-6b1a57cad7b4",
+      "stop_id": "9f013b22-1c24-4e55-ae9c-6ea284cbf1cc",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 21
+    },
+    {
+      "id": "268cc874-f6ab-4132-ad56-71c1492ebc0c",
+      "stop_id": "4d197c2a-2209-416a-b199-babcec5ba960",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 22
+    },
+    {
+      "id": "539d4c18-2417-4bef-8726-20d21d93b60e",
+      "stop_id": "dffecf3f-b803-436c-bb5b-27186001b979",
+      "direction_id": "b90b0504-f02d-4bc4-9aa3-e7c8ce274dd9",
+      "stop_sequence": 23
+    },
+    {
+      "id": "6848c485-e929-4997-8169-71a19ed869d8",
+      "stop_id": "ffd392eb-6f41-447d-955a-1be6e5066c9f",
+      "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "stop_sequence": 1
+    },
+    {
+      "id": "00e4a0e2-6251-4a29-a5a2-f56effca02f6",
+      "stop_id": "f86ba610-0b8f-4d50-be92-ee3c6c690ebb",
+      "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "stop_sequence": 2
+    },
+    {
+      "id": "037e2f55-dc67-42dd-8e6c-f24f69217b6d",
+      "stop_id": "045eb5c0-7031-4517-922f-6572b2fcdcbd",
+      "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "stop_sequence": 3
+    },
+    {
+      "id": "40376d82-208b-4d8b-8088-4d933f42a012",
+      "stop_id": "3cd71bd6-5fb4-4837-97c5-a56906568761",
+      "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "stop_sequence": 4
+    },
+    {
+      "id": "761eac82-06eb-4a6e-9fa4-a0df35bf0cf9",
+      "stop_id": "3f409866-9740-46be-95bf-4a3c1eb46228",
+      "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "stop_sequence": 5
+    },
+    {
+      "id": "15a9618b-060a-4532-a0bf-faf9b4ebfb4e",
+      "stop_id": "b1c544af-59cf-4688-9c64-c58bde3d030b",
+      "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "stop_sequence": 6
+    },
+    {
+      "id": "72718e36-e077-472b-b464-2f9a63ddc9a7",
+      "stop_id": "1bb872e0-e927-4d43-b64a-3a75ae77a1fd",
+      "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "stop_sequence": 7
+    },
+    {
+      "id": "a1e83752-44b5-40ba-858c-f09381c248a7",
+      "stop_id": "e4ca57fc-0656-4d6b-8ef7-460fa5da6686",
+      "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "stop_sequence": 8
+    },
+    {
+      "id": "193e8515-938a-491b-b84b-07b2f5dbb076",
+      "stop_id": "c88169fa-994b-41fa-8a38-3094fdc7ad94",
+      "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "stop_sequence": 9
+    },
+    {
+      "id": "f25e9ff7-96fd-40ba-a014-b844cb3ab523",
+      "stop_id": "46682611-9d1c-47b0-8ecb-76c423a0bffd",
+      "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "stop_sequence": 10
+    },
+    {
+      "id": "50c8e4b5-49d9-403a-954d-efe53eb1300b",
+      "stop_id": "b9b23bd4-c8ae-4734-a309-117febc72617",
+      "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "stop_sequence": 11
+    },
+    {
+      "id": "a3e4c693-a806-437d-b745-b0221436aee4",
+      "stop_id": "83f74b6d-ff53-4140-9105-4800ec09f3cf",
+      "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "stop_sequence": 12
+    },
+    {
+      "id": "0548d79a-1a39-4789-8a56-08bafa6f1965",
+      "stop_id": "099c8932-7028-4447-99b2-3c482565e2de",
+      "direction_id": "d6ee684f-fd48-46df-af70-a81d1b4bfd8b",
+      "stop_sequence": 13
+    }
+  ],
+  "stop_network_memberships": [
+    {
+      "stop_id": "045eb5c0-7031-4517-922f-6572b2fcdcbd",
+      "line_codes": [
+        "TER"
+      ],
+      "network_codes": [
+        "ter"
+      ],
+      "canonical_name": "Hann",
+      "direction_codes": [
+        "Dakar → Diamniadio",
+        "Diamniadio → Dakar"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "06935296-0d55-4def-8779-1b56b197fb49",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Dalal Jamm",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "08a135b7-2f82-46bf-929d-39bceb0f4293",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Grande Mosquée",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "099c8932-7028-4447-99b2-3c482565e2de",
+      "line_codes": [
+        "TER"
+      ],
+      "network_codes": [
+        "ter"
+      ],
+      "canonical_name": "Diamniadio",
+      "direction_codes": [
+        "Dakar → Diamniadio",
+        "Diamniadio → Dakar"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "17e7d5fc-ec7e-4936-8184-418e95f15e97",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Fith Mith",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "1bb872e0-e927-4d43-b64a-3a75ae77a1fd",
+      "line_codes": [
+        "TER"
+      ],
+      "network_codes": [
+        "ter"
+      ],
+      "canonical_name": "Thiaroye",
+      "direction_codes": [
+        "Dakar → Diamniadio",
+        "Diamniadio → Dakar"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "1fa27014-4bd3-4f58-bef9-d5e379822675",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Croisement 22",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "25a3cafd-8122-4764-ba83-e71834ed12ac",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Parcelles",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "34eb0590-f96a-4457-804d-728db0031d37",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Sacré-Cœur",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "3cd71bd6-5fb4-4837-97c5-a56906568761",
+      "line_codes": [
+        "TER"
+      ],
+      "network_codes": [
+        "ter"
+      ],
+      "canonical_name": "Dalifort",
+      "direction_codes": [
+        "Dakar → Diamniadio",
+        "Diamniadio → Dakar"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "3f409866-9740-46be-95bf-4a3c1eb46228",
+      "line_codes": [
+        "TER"
+      ],
+      "network_codes": [
+        "ter"
+      ],
+      "canonical_name": "Baux Maraîchers",
+      "direction_codes": [
+        "Dakar → Diamniadio",
+        "Diamniadio → Dakar"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "46682611-9d1c-47b0-8ecb-76c423a0bffd",
+      "line_codes": [
+        "TER"
+      ],
+      "network_codes": [
+        "ter"
+      ],
+      "canonical_name": "PNR",
+      "direction_codes": [
+        "Dakar → Diamniadio",
+        "Diamniadio → Dakar"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "4d197c2a-2209-416a-b199-babcec5ba960",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Gueule Tapée",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "50d89341-20d8-4c8f-aafa-93b2f06d3ad9",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Cardinal Hyacinthe Thiandoum",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "56552ced-7514-4592-a0e7-a002f488c38d",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Golf Sud",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "678523d6-6113-44fe-8b3d-581a684f1499",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Khar Yalla",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "6e3bfc14-0536-421b-b2eb-119046e8b460",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Grand Médine",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "80c26615-fb8f-4692-970b-a3ad6f9ee944",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Place de la Nation",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "83f74b6d-ff53-4140-9105-4800ec09f3cf",
+      "line_codes": [
+        "TER"
+      ],
+      "network_codes": [
+        "ter"
+      ],
+      "canonical_name": "Bargny",
+      "direction_codes": [
+        "Dakar → Diamniadio",
+        "Diamniadio → Dakar"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "9f013b22-1c24-4e55-ae9c-6ea284cbf1cc",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Golf Nord",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "a06d933f-0102-42b6-80b3-d89d12ffc792",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Ndingala",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "a37a8234-416c-44e3-a7ec-76c83f7116ba",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Dial Diop",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "b1c544af-59cf-4688-9c64-c58bde3d030b",
+      "line_codes": [
+        "TER"
+      ],
+      "network_codes": [
+        "ter"
+      ],
+      "canonical_name": "Pikine",
+      "direction_codes": [
+        "Dakar → Diamniadio",
+        "Diamniadio → Dakar"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "b9b23bd4-c8ae-4734-a309-117febc72617",
+      "line_codes": [
+        "TER"
+      ],
+      "network_codes": [
+        "ter"
+      ],
+      "canonical_name": "Rufisque",
+      "direction_codes": [
+        "Dakar → Diamniadio",
+        "Diamniadio → Dakar"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "bd66f4b2-26c1-43ce-b080-3bec8b9c4be9",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Liberté 6",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "c88169fa-994b-41fa-8a38-3094fdc7ad94",
+      "line_codes": [
+        "TER"
+      ],
+      "network_codes": [
+        "ter"
+      ],
+      "canonical_name": "Keur Mbaye Fall",
+      "direction_codes": [
+        "Dakar → Diamniadio",
+        "Diamniadio → Dakar"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "cee4655f-60e8-480f-b59d-5d84caff9c90",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Petersen – Papa Gueye Fall",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "dbe005d5-a40d-4530-9391-d678a1071c9a",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Grand Dakar",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "dffecf3f-b803-436c-bb5b-27186001b979",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Préfecture de Guédiawaye",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "e1c11afe-0ffe-4f29-a8f8-f20b867c871d",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Police des Parcelles",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "e4ca57fc-0656-4d6b-8ef7-460fa5da6686",
+      "line_codes": [
+        "TER"
+      ],
+      "network_codes": [
+        "ter"
+      ],
+      "canonical_name": "Yeumbeul",
+      "direction_codes": [
+        "Dakar → Diamniadio",
+        "Diamniadio → Dakar"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "f6b52d2e-35f0-4acc-8631-a249033b6f7e",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Scat Urbam",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "f782369f-553b-4dd2-9a81-c3072991aa33",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Liberté 1",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "f86ba610-0b8f-4d50-be92-ee3c6c690ebb",
+      "line_codes": [
+        "TER"
+      ],
+      "network_codes": [
+        "ter"
+      ],
+      "canonical_name": "Colobane",
+      "direction_codes": [
+        "Dakar → Diamniadio",
+        "Diamniadio → Dakar"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "f89f6dec-33e4-4090-ae3c-7a12a7bf0d67",
+      "line_codes": [
+        "B1"
+      ],
+      "network_codes": [
+        "brt"
+      ],
+      "canonical_name": "Liberté 5",
+      "direction_codes": [
+        "Guédiawaye → Petersen",
+        "Petersen → Guédiawaye"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    },
+    {
+      "stop_id": "ffd392eb-6f41-447d-955a-1be6e5066c9f",
+      "line_codes": [
+        "TER"
+      ],
+      "network_codes": [
+        "ter"
+      ],
+      "canonical_name": "Dakar",
+      "direction_codes": [
+        "Dakar → Diamniadio",
+        "Diamniadio → Dakar"
+      ],
+      "has_geolocation": true,
+      "interchange_status": "unverified",
+      "physical_interchange_verified": false
+    }
+  ]
+}
