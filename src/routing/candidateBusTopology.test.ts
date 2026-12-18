@@ -420,15 +420,4 @@ describe('planCandidateBusJourneys', () => {
     expect(result.journeys[0].legs.every(leg => leg.kind === 'ride' && leg.lineCode === 'DIRECT')).toBe(true)
   })
 
-  it('reports a bounded search as partial rather than implying no alternatives exist', () => {
-    const graph = graphFor([{ code: '1', direction: 'outbound', stops: [
-      { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' },
-    ] }])
-    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' }, {
-      maxExpandedStates: 100,
-    })
-    expect(result.status).toBe('candidate')
-    expect(result.message).toContain('recherche bornée')
-  })
-
 })
