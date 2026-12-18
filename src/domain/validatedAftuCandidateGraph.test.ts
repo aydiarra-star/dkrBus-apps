@@ -76,6 +76,47 @@ describe('validated AFTU candidate graph', () => {
     expect(reverse.status).toBe('unavailable')
   })
 
+  it('offers a same-name AFTU interchange as an explicitly unverified candidate', () => {
+    const graph = appendValidatedAftuCandidateSheets(emptyGraph())
+    const line58 = graph.lines.find(line => line.code === '58')
+    const line88 = graph.lines.find(line => line.code === '88')
+    const direction58 = graph.directions.find(direction => direction.line_id === line58?.id
+      && direction.direction_code.includes('SAHM'))
+    const calls58 = graph.ordered_line_stops.filter(call => call.direction_id === direction58?.id)
+      .sort((a, b) => a.stop_sequence - b.stop_sequence)
+    const stopNames = new Map(graph.reference_stops.map(stop => [stop.id, stop.canonical_name]))
+    const direction88 = graph.directions.find(direction => direction.line_id === line88?.id
+      && graph.ordered_line_stops.some(call => call.direction_id === direction.id
+        && stopNames.get(call.stop_id) === 'Devant Pharmacie Diamalaye'))
+    const calls88 = graph.ordered_line_stops.filter(call => call.direction_id === direction88?.id)
+      .sort((a, b) => a.stop_sequence - b.stop_sequence)
+    const shared58 = calls58.find((call, index) => index > 0
+      && stopNames.get(call.stop_id) === 'Devant Pharmacie Diamalaye')
+    expect(shared58).toBeDefined()
+    expect(calls88.some((call, index) => index < calls88.length - 1
+      && stopNames.get(call.stop_id) === 'Devant Pharmacie Diamalaye')).toBe(true)
+
+    const plan = planCandidateBusJourneys(
+      graph,
+      { stopId: calls58[0].stop_id },
+      { stopId: calls88.at(-1)!.stop_id },
+      { maxChanges: 1, maxJourneys: 10, networkCodes: ['aftu'] },
+    )
+    expect(plan.status).toBe('candidate')
+    const journey = plan.journeys.find(item => item.legs.some(leg =>
+      leg.kind === 'transfer' && leg.transferKind === 'same-name-unverified',
+    ))
+    expect(journey).toBeDefined()
+    const transfer = journey?.legs.find(leg => leg.kind === 'transfer')
+    expect(transfer?.kind).toBe('transfer')
+    if (transfer?.kind === 'transfer') {
+      expect(transfer.status).toBe('candidate')
+      expect(transfer.walkingMeters).toBeNull()
+      expect(transfer.walkingSeconds).toBeNull()
+    }
+    expect(journey?.totalSeconds).toBeNull()
+  })
+
   it('is idempotent and preserves the source graph arrays', () => {
     const source = emptyGraph()
     const once = appendValidatedAftuCandidateSheets(source)
