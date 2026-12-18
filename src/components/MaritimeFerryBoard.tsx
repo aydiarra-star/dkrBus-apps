@@ -32,7 +32,8 @@ export function MaritimeFerrySummary({ now }: { now: number }) {
       (weekday) => WEEKEND.includes(weekday) ? '06:15' : '06:10',
       (weekday) => WEEKEND.includes(weekday) ? '17:45' : '17:50',
       (weekday) => WEEKEND.includes(weekday) ? 15 : 10),
-    COSAMA: nextCosamaDeparture(now),
+    COSAMAOutbound: nextCosamaDeparture(now, 'outbound'),
+    COSAMAInbound: nextCosamaDeparture(now, 'inbound'),
   }), [now])
   const allDepartures = Object.values(departures).filter((departure): departure is Departure => departure !== null)
   const nextDeparture = allDepartures.sort((a, b) => a.timestamp - b.timestamp)[0] ?? null
