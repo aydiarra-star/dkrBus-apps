@@ -23,6 +23,11 @@ describe('directionLabel', () => {
     expect(directionLabel('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43', 'candidate'))
       .toContain('direction candidate à confirmer')
   })
+
+  it('shows an unnumbered SAHM–COMICO route by its explicit endpoints', () => {
+    expect(directionLabel('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43', 'candidate'))
+      .toBe('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43 · direction candidate à confirmer')
+  })
 })
 
 describe('servicePatternLabel', () => {
