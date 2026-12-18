@@ -73,6 +73,15 @@ export default defineConfig({
               test: /bidirectionalBusLines|publicBusLineCatalog|dddPublishedRoutes/,
             },
             {
+              name: 'candidate-bus-routing',
+              priority: 19,
+              // Ces deux modules forment un contrat commun : la topologie réexporte
+              // le présentateur, utilisé aussi par l'agrégateur principal et le
+              // panneau lazy. Un motif basé sur les noms évite les différences de
+              // séparateurs et de chemins absolus dans les identifiants Rolldown.
+              test: /candidateBus(?:Presentation|Topology)/
+            },
+            {
               name: 'bus-geography',
               priority: 15,
               test: /[\\/]src[\\/](?:data[\\/](?:busSection(?:Review|Ways)|reviewedPassengerLinks)|routing[\\/](?:geometry|busGeography)|domain[\\/](?:roadNetworkRouting|routeGeometrySlice))\.ts$/,

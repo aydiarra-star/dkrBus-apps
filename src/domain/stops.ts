@@ -22,7 +22,7 @@ import { busMapPoints } from '../routing/busGeography'
 import type { Place } from '../routing/model'
 import type { PublishedStop } from './published'
 
-export type StopOptionKind = 'network' | 'reference' | 'published' | 'landmark' | 'sheet'
+export type StopOptionKind = 'network' | 'reference' | 'published' | 'landmark' | 'sheet' | 'documentary'
 
 export interface StopOption {
   snapshotId?: string
@@ -43,6 +43,7 @@ export interface StopOption {
   keywords: readonly string[]
 }
 
+export const GROUP_DOCUMENTARY = 'Arrêts documentaires — position/quai à confirmer'
 export const GROUP_ACCESSES = 'Accès et quais vérifiés'
 export const GROUP_LANDMARKS = 'Lieux et repères'
 export const GROUP_MOBILITY = 'Mobilités'
@@ -261,7 +262,7 @@ function scoreOption(option: StopOption, needle: string): number | null {
   return fuzzyTokenScore(option, needle)
 }
 
-const GROUP_ORDER: readonly string[] = [GROUP_MOBILITY, GROUP_LANDMARKS, 'Portions de bus cartographiées', GROUP_ACCESSES, GROUP_PUBLISHED, GROUP_TER, GROUP_BRT, GROUP_DDD, GROUP_AFTU_TATA, 'Fiches sans coordonnées']
+const GROUP_ORDER: readonly string[] = [GROUP_MOBILITY, GROUP_LANDMARKS, 'Portions de bus cartographiées', GROUP_ACCESSES, GROUP_PUBLISHED, GROUP_TER, GROUP_BRT, GROUP_DDD, GROUP_AFTU_TATA, GROUP_DOCUMENTARY, 'Fiches sans coordonnées']
 
 /**
  * Recherche tolérante (accents, apostrophes, tirets) sur l'index complet.

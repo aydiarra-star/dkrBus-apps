@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
+import type { CandidateBusPlan } from '../routing/candidateBusTopology'
+import { resolveCandidateEndpoint } from '../routing/documentaryEndpoint'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
-import { groupCandidateBusLegs, type CandidateBusPlan } from '../routing/candidateBusTopology'
-import { candidateRouteResults, type RouteResult } from '../routing/routeResults'
+import { candidateBusRouteResults, groupCandidateBusLegs } from '../routing/candidateBusPresentation'
+import type { RouteResult } from '../routing/routeResults'
 
-export type CandidateEndpoint = { stopId?: string; label?: string }
+export type CandidateEndpoint = { kind?: 'documentary' | 'reference' | 'published' | 'map'; stopId?: string; label?: string; lat?: number; lng?: number }
+
+const UNRESOLVED_CANDIDATE_ENDPOINT_MESSAGE = 'Pour les propositions bus documentaires, choisissez un arrêt nommé ou publié : les points GPS ne sont pas encore reliés à des quais vérifiés.'
 
 export function isIdentifiableEndpoint(endpoint: CandidateEndpoint): boolean {
+  if (endpoint.kind === 'map') return false
   if (endpoint.stopId?.trim()) return true
   const label = endpoint.label?.trim()
   return Boolean(label && !/^(ma position|point choisi sur la carte|point de départ|destination)$/i.test(label))
@@ -17,12 +22,7 @@ type ViewState =
   | { status: 'error'; message: string }
 
 function endpointFor(graph: RemoteMobilityGraph, endpoint: CandidateEndpoint) {
-  if (endpoint.stopId && graph.reference_stops.some((stop) => stop.id === endpoint.stopId)) {
-    return { stopId: endpoint.stopId }
-  }
-  const label = endpoint.label?.trim()
-  if (!label || /^(ma position|point choisi sur la carte|point de départ|destination)$/i.test(label)) return null
-  return { name: label }
+  return resolveCandidateEndpoint(graph, endpoint)
 }
 
 export function networkLabel(code: string): string {
@@ -95,12 +95,16 @@ export function CandidateBusPlannerPanel({
   maxChanges,
   networkCodes,
   enabled,
+  onPlan,
+  requestKey,
 }: {
   origin?: CandidateEndpoint
   destination?: CandidateEndpoint
   maxChanges: number
   networkCodes: string[]
   enabled: boolean
+  onPlan?: (plan: CandidateBusPlan | null, requestKey: string) => void
+  requestKey: string
 }) {
   const [view, setView] = useState<ViewState>({ status: 'loading' })
   const headingNetworks = [
@@ -112,13 +116,15 @@ export function CandidateBusPlannerPanel({
 
   useEffect(() => {
     let current = true
+    onPlan?.(null, requestKey)
     if (!enabled || !origin || !destination || !isIdentifiableEndpoint(origin) || !isIdentifiableEndpoint(destination)) {
       const message = origin && destination && (!isIdentifiableEndpoint(origin) || !isIdentifiableEndpoint(destination))
-        ? 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.'
+        ? UNRESOLVED_CANDIDATE_ENDPOINT_MESSAGE
         : 'Sélectionnez deux arrêts identifiables pour rechercher un parcours bus candidat.'
       const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message }
-      setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
-      return () => { current = false }
+      onPlan?.(plan, requestKey)
+      setView({ status: 'ready', plan, results: candidateBusRouteResults(plan) })
+      return () => { current = false; onPlan?.(null, requestKey) }
     }
     setView({ status: 'loading' })
     void (async () => {
@@ -129,24 +135,26 @@ export function CandidateBusPlannerPanel({
         const { planCandidateBusJourneys } = await import('../routing/candidateBusTopology')
         const graph = getRemoteMobilityGraph()
         if (!graph) {
-          if (current) setView({ status: 'error', message: 'Le graphe documentaire multimodal est indisponible. Aucun parcours candidat ne peut être calculé.' })
+          if (current) { onPlan?.(null, requestKey); setView({ status: 'error', message: 'Le graphe documentaire multimodal est indisponible. Aucun parcours candidat ne peut être calculé.' }) }
           return
         }
         const from = endpointFor(graph, origin)
         const to = endpointFor(graph, destination)
         if (!from || !to) {
-          const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: 'Choisissez des arrêts nommés ou publiés ; un point cartographique sans identité d’arrêt ne suffit pas.' }
-          if (current) setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
+          const plan: CandidateBusPlan = { status: 'unavailable', journeys: [], message: UNRESOLVED_CANDIDATE_ENDPOINT_MESSAGE }
+          if (current) { onPlan?.(plan, requestKey); setView({ status: 'ready', plan, results: candidateBusRouteResults(plan) }) }
           return
         }
         const plan = keepBusLinkedCandidatePlan(planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5, networkCodes }))
-        if (current) setView({ status: 'ready', plan, results: candidateRouteResults(plan) })
+        if (current) { onPlan?.(plan, requestKey); setView({ status: 'ready', plan, results: candidateBusRouteResults(plan) }) }
       } catch {
-        if (current) setView({ status: 'error', message: 'Le calcul des parcours bus candidats a échoué. Les trajets confirmés restent indépendants.' })
+        if (current) { onPlan?.(null, requestKey); setView({ status: 'error', message: 'Le calcul des parcours bus candidats a échoué. Les trajets confirmés restent indépendants.' }) }
       }
     })()
-    return () => { current = false }
-  }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, networkCodes.join('|'), enabled])
+    return () => { current = false; onPlan?.(null, requestKey) }
+  }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, networkCodes.join('|'), enabled, onPlan, requestKey])
+
+  const usesExactNameCrosswalk = [origin, destination].some(endpoint => endpoint?.kind === 'reference' || endpoint?.kind === 'published')
 
   const candidateResults = view.status === 'ready'
     ? view.results.filter((result): result is Extract<RouteResult, { kind: 'candidate' }> => result.kind === 'candidate')
@@ -158,6 +166,9 @@ export function CandidateBusPlannerPanel({
         <span className="eyebrow">{headingNetworks}</span>
         <strong>Parcours candidats — à vérifier</strong>
       </div>
+      {usesExactNameCrosswalk && view.status !== 'loading' && (
+        <p role="status">Rapprochement par nom exact du catalogue géographique vers le graphe documentaire : identité candidate uniquement ; accès et quai non confirmés.</p>
+      )}
       {view.status === 'loading' ? (
         <p role="status">Recherche des segments documentaires…</p>
       ) : view.status === 'error' ? (
@@ -168,8 +179,8 @@ export function CandidateBusPlannerPanel({
         <>
           <p>{view.plan.message}</p>
           <ol className="candidate-bus-journeys">
-            {candidateResults.map(({ journey }, index) => (
-              <li key={journey.legs.map((leg) => leg.kind === 'ride' ? leg.directionRecordId + leg.fromStopId : leg.fromStopId + leg.toStopId).join('|')}>
+            {candidateResults.map(({ journey, id }, index) => (
+              <li key={id}>
                 <strong>Parcours candidat {index + 1} · {journey.lineChanges === 0 ? 'sans correspondance' : journey.lineChanges + ' correspondance' + (journey.lineChanges > 1 ? 's' : '')}</strong>
                 <ol>
                   {groupCandidateBusLegs(journey.legs).map((displayLeg, legIndex) => displayLeg.kind === 'ride' ? (() => {
