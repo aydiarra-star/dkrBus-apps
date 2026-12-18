@@ -30,7 +30,11 @@ describe('lazy mobility graph', () => {
     expect(graphMocks.hydrate).toHaveBeenCalledTimes(1)
     expect(graphMocks.refresh).toHaveBeenCalledTimes(1)
     expect(graphMocks.setGraph).toHaveBeenCalledTimes(1)
-    const loadedGraph = graphMocks.setGraph.mock.calls[0][0]
+    const loadedGraph = graphMocks.setGraph.mock.calls[0][0] as {
+      lines: Array<{ id: string; code: string; status: string }>
+      directions: Array<{ line_id: string; direction_code: string }>
+      ordered_line_stops: Array<{ direction_id: string }>
+    }
     const line58 = loadedGraph.lines.find((line: { code: string }) => line.code === '58')
     expect(line58).toMatchObject({ code: '58', status: 'candidate' })
     const line58Direction = loadedGraph.directions.find((direction: { line_id: string; direction_code: string }) =>
