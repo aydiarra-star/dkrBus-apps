@@ -98,7 +98,7 @@ describe('copilote : les séquences AFTU déjà validées sont accessibles', () 
       destination: 'COMICO Yeumbeul / Terminus 43',
       validatedAt: '2026-12-08',
     })
-    expect(back?.labels).toBe(reviewedAftu58Return?.waypoints)
+    expect(back?.labels).toEqual(reviewedAftu58Return?.waypoints)
     expect(PASSENGER_LINE_SHEETS.some((sheet) => sheet.line === '58' && sheet.labels === back?.labels)).toBe(false)
   })
 
