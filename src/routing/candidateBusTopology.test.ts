@@ -470,6 +470,58 @@ describe('planCandidateBusJourneys', () => {
     if (candidateDirectionRide?.kind === 'ride') expect(candidateDirectionRide.sourceStatus).toBe('candidate')
   })
 
+  
+  it('calculates the live Dakar TER → AFTU 55 corridor in both directions without claiming confirmed transfers', () => {
+    const terOutbound = [
+      'Dakar', 'Colobane', 'Hann', 'Dalifort', 'Baux Maraîchers', 'Pikine',
+      'Thiaroye', 'Yeumbeul', 'Keur Mbaye Fall', 'PNR', 'Rufisque', 'Bargny', 'Diamniadio',
+    ].map((name, index) => ({ id: name === 'Keur Mbaye Fall' ? 'keur-mbaye-fall' : `ter-${index}`, rank: index + 1, name }))
+    const aftu55Outbound = [
+      'Terminus Rufisque Sonadis', 'Boulevard Maurice Gueye', 'Route nationale n° 1',
+      'Keur Mbaye Fall', 'Croisement Keur Massar', 'Poste Thiaroye', 'Bountou Pikine',
+      'Croisement Cambérène', "Échangeur Patte d’Oie", 'Autoroute', 'Avenue Malick Sy',
+      'Allées Papa Guèye Fall', 'Terminus Petersen',
+    ].map((name, index) => ({
+      id: name === 'Keur Mbaye Fall' ? 'keur-mbaye-fall'
+        : name === 'Croisement Keur Massar' ? 'croisement-keur-massar' : `aftu55-${index}`,
+      rank: index + 1,
+      name,
+    }))
+    const graph = graphFor([
+      { code: 'TER', network: 'ter', direction: 'Dakar → Diamniadio', stops: terOutbound },
+      { code: 'TER', network: 'ter', direction: 'return_reverse_candidate', stops: [...terOutbound].reverse().map((stop, index) => ({ ...stop, rank: index + 1 })) },
+      { code: '55', network: 'aftu', direction: 'outbound_candidate', stops: aftu55Outbound },
+      { code: '55', network: 'aftu', direction: 'return_reverse_candidate', stops: [...aftu55Outbound].reverse().map((stop, index) => ({ ...stop, rank: index + 1 })) },
+    ])
+
+    const outbound = planCandidateBusJourneys(graph, { stopId: 'ter-0' }, { stopId: 'croisement-keur-massar' }, {
+      networkCodes: ['ter', 'aftu', 'tata'], maxChanges: 1,
+    })
+    expect(outbound.status).toBe('candidate')
+    expect(outbound.journeys[0].lineChanges).toBe(1)
+    expect(outbound.journeys[0].totalSeconds).toBeNull()
+    expect(outbound.journeys[0].legs.filter(leg => leg.kind === 'ride').map(leg => leg.lineCode)).toEqual(['TER', '55'])
+    const outboundTransfer = outbound.journeys[0].legs.find(leg => leg.kind === 'transfer')
+    expect(outboundTransfer?.kind).toBe('transfer')
+    if (outboundTransfer?.kind === 'transfer') {
+      expect(outboundTransfer.transferKind).toBe('same-stop-identity')
+      expect(outboundTransfer.status).toBe('candidate')
+      expect(outboundTransfer.walkingSeconds).toBeNull()
+      expect(outboundTransfer.walkingMeters).toBeNull()
+    }
+
+    const inbound = planCandidateBusJourneys(graph, { stopId: 'croisement-keur-massar' }, { stopId: 'ter-0' }, {
+      networkCodes: ['ter', 'aftu', 'tata'], maxChanges: 1,
+    })
+    expect(inbound.status).toBe('candidate')
+    expect(inbound.journeys[0].lineChanges).toBe(1)
+    const inboundRides = inbound.journeys[0].legs.filter(leg => leg.kind === 'ride')
+    expect(inboundRides.map(leg => leg.lineCode)).toEqual(['55', 'TER'])
+    expect(inboundRides.every(leg => leg.kind === 'ride' && leg.sourceStatus === 'candidate')).toBe(true)
+    expect(inboundRides[0].kind === 'ride' && inboundRides[0].directionCode).toContain('reverse')
+    expect(inbound.journeys[0].totalSeconds).toBeNull()
+  })
+
 
   it('does not mark an exhausted frontier as truncated when the budget is reached exactly', () => {
     const branches = Array.from({ length: 101 }, (_, index) => ({
