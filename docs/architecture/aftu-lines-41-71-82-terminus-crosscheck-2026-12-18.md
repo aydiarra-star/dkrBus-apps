@@ -20,13 +20,15 @@ Ces libellés sont des repères de relation et de terminus. Ils ne donnent pas, 
 
 Sources : Guide officiel de la mobilité des JOJ Dakar, rubrique « Le réseau de bus AFTU », page 24 ; AFTU-Sénégal, page « Infos pratiques », rubriques lignes 41, 71 et 82 (consultés le 18 décembre 2026).
 
-## Recoupement CETUD pour la ligne 82
+## Fiche détaillée AFTU-Sénégal et recoupement CETUD — ligne 82
+
+La fiche détaillée AFTU-Sénégal, datée du 14 juillet 2026, publie la séquence suivante :
+
+COMICO – Mbedou Fass – Fass Mbao – Poste Thiaroye – Autoroute à péage – Colobane – Lycée Kennedy – Place de l’Obélisque – Rue 37 – Rue 22 – Marché Tilène – Avenue Blaise Diagne – Service d’Hygiène – Terminus Lat-Dior.
 
 Un article CETUD daté du 23 mai 2016 décrit historiquement la ligne 82, exploitée par le GIE Ndiambour, entre Cité COMICO et Lat-Dior, avec des repères intermédiaires tels que Boune, Fass Mbao, RN1, Poste Thiaroye, Cambérène, Colobane et Médina.
 
-Cette concordance entre le corridor historique CETUD et les terminus du guide JOJ 2026 renforce l'identification documentaire de la relation 82. Elle ne prouve pas que tous les arrêts historiques sont encore desservis aujourd'hui, ni que leur ordre et leurs variantes sont inchangés.
-
-Source : CETUD, « Transports urbains à Dakar : 300 nouveaux minibus et 3 nouvelles lignes pour renforcer le réseau de l’AFTU », 23 mai 2016.
+Les terminus et plusieurs repères communs recoupent la relation publiée en 2026. Les listes intermédiaires diffèrent : les deux sources ne doivent donc pas être concaténées en une séquence unique. La fiche AFTU 2026 est une séquence documentaire dans un sens seulement ; le retour, les quais exacts, les coordonnées et les horaires ne sont pas établis par cette fiche.
 
 ## Fiche détaillée AFTU-Sénégal — ligne 71
 
@@ -69,9 +71,9 @@ Les statistiques générales du réseau CETUD (72 lignes, 2 300 bus et plage de 
 ## Décisions pour le chantier
 
 1. Conserver les deux sources JOJ et AFTU-Sénégal séparément dans le dossier de la ligne 41 ; demander une confirmation opérateur de la relation en vigueur avant d'aligner les séquences.
-2. Pour la ligne 82, conserver séparément la trace CETUD de 2016 et ne pas présenter ses arrêts comme une séquence actuelle confirmée.
-3. Pour la ligne 71, garder « Keur Massar – Claudel » comme relation concordante ; résoudre l'écart avec les descriptions tierces de Fann avant tout alignement de séquences.
-4. Rechercher pour les trois lignes les fiches datées donnant les arrêts ordonnés dans les deux sens.
+2. Pour la ligne 82, conserver la séquence AFTU du 14/07/2026 et la trace CETUD de 2016 dans deux pièces distinctes ; ne pas concaténer leurs listes d'arrêts.
+3. Pour la ligne 71, garder la séquence AFTU du 13/07/2026 comme sens documentaire publié ; demander la séquence retour séparée avant de la déclarer bidirectionnelle.
+4. Pour la ligne 41, conserver les trois versions (JOJ, catalogue AFTU, fiche détaillée AFTU) et demander une clarification de l'opérateur. Rechercher pour les trois lignes les séquences retour datées, les horaires par sens et les positions de quais.
 5. Ne pas importer de fréquence, d'heure, de durée, de coordonnée ou de correspondance à partir de ces seuls repères.
 6. Maintenir les données contradictoires en dossiers distincts plutôt que de les fusionner par numéro de ligne ou par proximité de nom.
 
