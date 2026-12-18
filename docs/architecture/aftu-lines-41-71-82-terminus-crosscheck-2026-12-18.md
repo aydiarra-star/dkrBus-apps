@@ -52,6 +52,18 @@ Les publications consultées sont contradictoires :
 
 La fiche détaillée ne correspond exactement ni au couple de terminus de la liste de lignes, ni à celui du guide JOJ. Elle ne permet pas de déterminer s'il s'agit d'une variante, d'une fiche mal classée ou d'une mise à jour non répercutée dans le catalogue. La relation 41 reste donc contradictoire et non résolue. Ne pas géocoder ou raccorder ses repères sur la seule base de cette séquence.
 
+## Alerte complémentaire — ligne 58 (fiche AFTU datée du 7 juillet 2026)
+
+La page de catalogue AFTU-Sénégal annonce la relation SAHM – COMICO pour la ligne 58. Le guide JOJ 2026 indique COMICO Yeumbeul – SAHM. Ces deux sources concordent sur les deux pôles, avec un ordre d'affichage inversé.
+
+Cependant, la fiche détaillée AFTU-Sénégal datée du 7 juillet 2026 publie une séquence différente : « Terminus Fass Mbao (Rail-Ba) – Route nationale 1 – Fass Mbao – Sicap Mbao – Diamaguène – Poste Thiaroye – Péage – Échangeur Hann – Avenue Bourguiba – École normale – UCAD – Terminus SHAM ».
+
+Cette fiche détaillée ne cite pas COMICO comme terminus et décrit un autre pôle de départ (Fass Mbao/Rail-Ba) et un autre passage (UCAD). Elle ne doit pas être alignée automatiquement avec la relation SAHM–COMICO ni avec les 49 arrêts déjà conservés dans le dossier documentaire de travail. Il faut demander à l'opérateur si la fiche décrit une variante, une ancienne configuration, une erreur d'étiquetage ou une évolution de la ligne.
+
+La séquence publiée du 7 juillet 2026 est conservée comme pièce contradictoire, sans supprimer les traces antérieures et sans choisir un tracé à la place de l'opérateur. Aucun des arrêts de cette fiche n'est géocodé ni admis dans le graphe passager par ce recoupement.
+
+Source : AFTU-Sénégal, fiche détaillée ligne 58, datée du 7 juillet 2026 : https://aftu-senegal.org/map/dakar-urbain-ligne-58/
+
 ## État de preuve et règles d'admission
 
 | Élément | 41 | 71 | 82 |
@@ -86,5 +98,6 @@ Les statistiques générales du réseau CETUD (72 lignes, 2 300 bus et plage de 
 - AFTU-Sénégal, fiche détaillée ligne 41 (30 juin 2026) : https://aftu-senegal.org/map/dakar-urbain-ligne-41/
 - AFTU-Sénégal, fiche détaillée ligne 71 (13 juillet 2026) : https://aftu-senegal.org/map/dakar-urbain-ligne-71/
 - AFTU-Sénégal, fiche détaillée ligne 82 (14 juillet 2026) : https://aftu-senegal.org/map/dakar-urbain-ligne-82/
+- AFTU-Sénégal, fiche détaillée ligne 58 (7 juillet 2026, anomalie documentaire) : https://aftu-senegal.org/map/dakar-urbain-ligne-58/
 
 Document de traçabilité uniquement. Aucune activation de ligne, de séquence, d'horaire ou de correspondance n'en découle.
