@@ -420,4 +420,27 @@ describe('planCandidateBusJourneys', () => {
     expect(result.journeys[0].legs.every(leg => leg.kind === 'ride' && leg.lineCode === 'DIRECT')).toBe(true)
   })
 
+
+  it('marks a search that reaches its expansion budget as inconclusive', () => {
+    const branches = Array.from({ length: 101 }, (_, index) => ({
+      code: `BRANCH-${index}`,
+      direction: 'outbound',
+      stops: [
+        { id: 'a', rank: 1, name: 'A' },
+        { id: `branch-${index}`, rank: 2, name: `Branch ${index}` },
+      ],
+    }))
+    const graph = graphFor([
+      ...branches,
+      { code: 'UNRELATED', direction: 'outbound', stops: [
+        { id: 'x', rank: 1, name: 'X' }, { id: 'y', rank: 2, name: 'Y' },
+      ] },
+    ])
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'y' }, {
+      maxExpandedStates: 100,
+    })
+    expect(result.status).toBe('unavailable')
+    expect(result.message).toContain('Limite de recherche atteinte')
+  })
+
 })
