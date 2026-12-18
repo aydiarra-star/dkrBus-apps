@@ -421,6 +421,30 @@ describe('planCandidateBusJourneys', () => {
   })
 
 
+  it('does not mark an exhausted frontier as truncated when the budget is reached exactly', () => {
+    const branches = Array.from({ length: 101 }, (_, index) => ({
+      code: `BRANCH-${index}`,
+      direction: 'outbound',
+      stops: [
+        { id: 'a', rank: 1, name: 'A' },
+        { id: `branch-${index}`, rank: 2, name: `Branch ${index}` },
+      ],
+    }))
+    const graph = graphFor([
+      ...branches,
+      { code: 'UNRELATED', direction: 'outbound', stops: [
+        { id: 'x', rank: 1, name: 'X' }, { id: 'y', rank: 2, name: 'Y' },
+      ] },
+    ])
+    // One start state plus 101 terminal branch states exhausts the queue.
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'y' }, {
+      maxExpandedStates: 102,
+    })
+    expect(result.status).toBe('unavailable')
+    expect(result.message).toContain('Aucun chemin topologique candidat')
+    expect(result.message).not.toContain('Limite de recherche atteinte')
+  })
+
   it('marks a search that reaches its expansion budget as inconclusive', () => {
     const branches = Array.from({ length: 101 }, (_, index) => ({
       code: `BRANCH-${index}`,
