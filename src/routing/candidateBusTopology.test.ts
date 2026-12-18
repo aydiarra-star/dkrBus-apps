@@ -389,4 +389,46 @@ describe('planCandidateBusJourneys', () => {
     expect(result.status).toBe('ambiguous')
     expect(result.journeys).toHaveLength(0)
   })
+
+  it('continues exploring after the display limit and prefers a direct route over an earlier multi-transfer path', () => {
+    const graph = graphFor([
+      { code: '1', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'A' }, { id: 'hub-1', rank: 2, name: 'Hub 1' },
+      ] },
+      { code: '2', direction: 'outbound', stops: [
+        { id: 'hub-1', rank: 1, name: 'Hub 1' }, { id: 'hub-2', rank: 2, name: 'Hub 2' },
+      ] },
+      { code: '3', direction: 'outbound', stops: [
+        { id: 'hub-2', rank: 1, name: 'Hub 2' }, { id: 'z', rank: 2, name: 'Z' },
+      ] },
+      { code: 'DIRECT', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'A' },
+        { id: 'd1', rank: 2, name: 'D1' },
+        { id: 'd2', rank: 3, name: 'D2' },
+        { id: 'd3', rank: 4, name: 'D3' },
+        { id: 'd4', rank: 5, name: 'D4' },
+        { id: 'd5', rank: 6, name: 'D5' },
+        { id: 'z', rank: 7, name: 'Z' },
+      ] },
+    ])
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'z' }, {
+      maxChanges: 2, maxJourneys: 1,
+    })
+    expect(result.status).toBe('candidate')
+    expect(result.journeys).toHaveLength(1)
+    expect(result.journeys[0].lineChanges).toBe(0)
+    expect(result.journeys[0].legs.every(leg => leg.kind === 'ride' && leg.lineCode === 'DIRECT')).toBe(true)
+  })
+
+  it('reports a bounded search as partial rather than implying no alternatives exist', () => {
+    const graph = graphFor([{ code: '1', direction: 'outbound', stops: [
+      { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' },
+    ] }])
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' }, {
+      maxExpandedStates: 100,
+    })
+    expect(result.status).toBe('candidate')
+    expect(result.message).toContain('recherche bornée')
+  })
+
 })
