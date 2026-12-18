@@ -25,13 +25,14 @@ describe('validated AFTU candidate graph', () => {
   it('exposes the user-validated SAHM to COMICO sequence as a one-way coordinate-free candidate', () => {
     const graph = appendValidatedAftuCandidateSheets(emptyGraph())
     const network = graph.networks.find(item => item.code === 'aftu')
-    const line = graph.lines.find(item => item.network_id === network?.id && item.code === '58')
+    const line = graph.lines.find(item => item.network_id === network?.id && item.code === 'SAHM–COMICO · numéro à confirmer')
     expect(network?.name).toBe('AFTU / TATA')
     expect(line?.status).toBe('candidate')
-    expect(line?.public_name).toBe('AFTU 58')
+    expect(line?.public_name).toBe('SAHM–COMICO · numéro à confirmer')
+    expect(graph.lines.some(item => item.code === '58')).toBe(false)
 
     const direction = graph.directions.find(item => item.line_id === line?.id
-      && item.direction_code === 'inbound · SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43')
+      && item.direction_code === 'SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43')
     expect(direction).toMatchObject({
       status: 'candidate',
       direction_method: 'source_documented',
@@ -63,7 +64,7 @@ describe('validated AFTU candidate graph', () => {
     const ride = forward.journeys[0].legs.find(leg => leg.kind === 'ride')
     expect(ride?.kind).toBe('ride')
     if (ride?.kind === 'ride') {
-      expect(ride.directionCode).toBe('inbound · SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43')
+      expect(ride.directionCode).toBe('SAHM / Gueule Tapée → COMICO Yeumbeul / Terminus 43')
       expect(ride.directionStatus).toBe('candidate')
       expect(ride.servicePatterns).toEqual([expect.objectContaining({
         headwayMinMinutes: 9,
@@ -78,9 +79,9 @@ describe('validated AFTU candidate graph', () => {
 
   it('offers a same-name AFTU interchange as an explicitly unverified candidate', () => {
     const graph = appendValidatedAftuCandidateSheets(emptyGraph())
-    const line58 = graph.lines.find(line => line.code === '58')
+    const sahmComico = graph.lines.find(line => line.code === 'SAHM–COMICO · numéro à confirmer')
     const line88 = graph.lines.find(line => line.code === '88')
-    const direction58 = graph.directions.find(direction => direction.line_id === line58?.id
+    const direction58 = graph.directions.find(direction => direction.line_id === sahmComico?.id
       && direction.direction_code.includes('SAHM'))
     const calls58 = graph.ordered_line_stops.filter(call => call.direction_id === direction58?.id)
       .sort((a, b) => a.stop_sequence - b.stop_sequence)
