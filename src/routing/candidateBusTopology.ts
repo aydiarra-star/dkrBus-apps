@@ -285,7 +285,10 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
     if (!list.some(item => item.id === node.id && item.networkCode === node.networkCode && item.lineRecordId === node.lineRecordId && item.directionRecordId === node.directionRecordId)) list.push(node)
     nodesByName.set(key, list)
   }
-  for (const nodes of nodesByName.values()) {
+  for (const [name, nodes] of nodesByName) {
+    // Generic labels are not identities. Matching "Arrêt de bus" across
+    // unrelated lines would manufacture attractive but meaningless transfers.
+    if (['arret de bus', 'arret', 'bus stop', 'stop', 'station'].includes(name)) continue
     const uniqueIds = [...new Set(nodes.map(n => n.id))]
     if (uniqueIds.length < 2) continue
     for (const from of nodes) for (const to of nodes) {
