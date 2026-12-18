@@ -28,6 +28,7 @@ export interface CandidateBusRide {
   lineCode: string
   lineRecordId: string
   directionCode: string
+  directionMethod: string
   directionRecordId: string
   directionStatus: 'candidate' | 'verified'
   fromStopId: string
@@ -183,6 +184,7 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
               lineCode: line.code,
               lineRecordId: line.id,
               directionCode: entry.direction.direction_code,
+              directionMethod: entry.direction.direction_method ?? 'unknown',
               directionRecordId: entry.direction.id,
               directionStatus: entry.direction.status as 'candidate' | 'verified',
               fromStopId,
