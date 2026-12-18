@@ -325,7 +325,7 @@ export function planCandidateBusJourneys(
   graph: RemoteMobilityGraph,
   from: CandidateEndpoint,
   to: CandidateEndpoint,
-  options: { maxChanges?: number; maxJourneys?: number; networkCodes?: readonly string[] } = {},
+  options: { maxChanges?: number; maxJourneys?: number; maxExpandedStates?: number; networkCodes?: readonly string[] } = {},
 ): CandidateBusPlan {
   const origins = endpointIds(graph, from)
   const destinations = new Set(endpointIds(graph, to))
@@ -346,6 +346,8 @@ export function planCandidateBusJourneys(
 
   const maxChanges = Math.max(0, Math.min(4, options.maxChanges ?? 2))
   const maxJourneys = Math.max(1, Math.min(10, options.maxJourneys ?? 5))
+  // Explore beyond the display limit so an early, short transfer path cannot hide a later direct route.
+  const maxExpandedStates = Math.max(100, Math.min(50_000, options.maxExpandedStates ?? 20_000))
   const allowedNetworkCodes = options.networkCodes ? new Set(options.networkCodes.filter(code => ['ddd', 'aftu', 'tata', 'ter', 'brt'].includes(code))) : undefined
   const edges = buildEdges(graph, allowedNetworkCodes)
   const adjacency = new Map<string, Edge[]>()
@@ -360,8 +362,10 @@ export function planCandidateBusJourneys(
   const queue: State[] = [{ stopId: origins[0], context: null, legs: [], changes: 0, visited: new Set([startKey]) }]
   const found: CandidateBusJourney[] = []
   const signatures = new Set<string>()
-  while (queue.length && found.length < maxJourneys) {
+  let expandedStates = 0
+  while (queue.length && expandedStates < maxExpandedStates) {
     const state = queue.shift()!
+    expandedStates += 1
     if (destinations.has(state.stopId) && state.legs.length) {
       const signature = JSON.stringify(state.legs.map(leg => leg.kind === 'ride'
         ? ['ride', publicNetworkCode(leg.networkCode), leg.lineCode, leg.directionCode, leg.fromStopId, leg.toStopId]
@@ -403,7 +407,36 @@ export function planCandidateBusJourneys(
     }
   }
 
-  return found.length
-    ? { status: 'candidate', journeys: found, message: 'Parcours calculés à partir des segments et correspondances documentés ; les horaires ou durées absents restent inconnus.' }
-    : { status: 'unavailable', journeys: [], message: 'Aucun chemin topologique candidat trouvé dans les segments actuellement documentés et les correspondances publiées.' }
+  const searchTruncated = queue.length > 0
+  const rankJourney = (journey: CandidateBusJourney) => {
+    const candidateTransfers = journey.legs.filter(leg => leg.kind === 'transfer' && leg.status !== 'verified').length
+    const unverifiedRideDirections = journey.legs.filter(leg => leg.kind === 'ride' && leg.directionStatus !== 'verified').length
+    const stableKey = JSON.stringify(journey.legs.map(leg => leg.kind === 'ride'
+      ? ['ride', publicNetworkCode(leg.networkCode), leg.lineRecordId, leg.directionRecordId, leg.fromStopId, leg.toStopId]
+      : ['transfer', leg.transferKind, leg.fromStopId, leg.toStopId]))
+    return { changes: journey.lineChanges, candidateTransfers, unverifiedRideDirections, stableKey }
+  }
+  found.sort((a, b) => {
+    const left = rankJourney(a)
+    const right = rankJourney(b)
+    return left.changes - right.changes
+      || left.candidateTransfers - right.candidateTransfers
+      || left.unverifiedRideDirections - right.unverifiedRideDirections
+      || left.stableKey.localeCompare(right.stableKey)
+  })
+  const journeys = found.slice(0, maxJourneys).map(journey => searchTruncated
+    ? { ...journey, warnings: [...journey.warnings, 'Recherche partielle : limite de sécurité atteinte ; d’autres alternatives peuvent exister.'] }
+    : journey)
+
+  return journeys.length
+    ? {
+      status: 'candidate',
+      journeys,
+      message: searchTruncated
+        ? 'Parcours candidats trouvés dans une recherche bornée ; d’autres alternatives peuvent exister. Horaires et durées absents restent inconnus.'
+        : 'Parcours calculés à partir des segments et correspondances documentés ; les horaires ou durées absents restent inconnus.',
+    }
+    : { status: 'unavailable', journeys: [], message: searchTruncated
+      ? 'Limite de recherche atteinte avant de trouver un parcours ; résultat non concluant.'
+      : 'Aucun chemin topologique candidat trouvé dans les segments actuellement documentés et les correspondances publiées.' }
 }
