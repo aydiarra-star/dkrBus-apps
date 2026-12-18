@@ -14,6 +14,13 @@ export const MARITIME_SCHEDULE_EVIDENCE = {
   F2: { status: 'UNKNOWN' as const, authority: null, sourceUrl: null, verifiedAt: null },
   F3: { status: 'UNKNOWN' as const, authority: null, sourceUrl: null, verifiedAt: null },
   F4: { status: 'UNKNOWN' as const, authority: null, sourceUrl: null, verifiedAt: null },
+  COSAMA: {
+    status: 'VERIFIED' as const,
+    authority: 'COSAMA (horaires) + BATOBI (calendrier de billetterie)',
+    sourceUrl: 'https://www.cosama.sn/horaire_voyage.php',
+    bookingUrl: 'https://batobi.sn/',
+    verifiedAt: '2026-12-18',
+  },
 } as const
 const F1_DAKAR_WEEKDAY = ['06:15', '07:30', '10:00', '11:00', '12:30', '14:30', '16:00', '17:00', '18:30', '20:00', '22:30']
 const F1_GOREE_WEEKDAY = ['06:45', '08:00', '10:30', '12:00', '14:00', '15:00', '16:30', '18:00', '19:00', '20:30', '23:00']
@@ -101,6 +108,41 @@ export function nextF1Departure(now: number, direction: Direction): Departure | 
   }
   return null
 }
+
+/**
+ * Horaires COSAMA publiés. Les rotations Aguène sont complémentaires et
+ * restent identifiées comme telles ; aucune rotation Diambogne n'est créée
+ * lorsque la grille officielle indique NA.
+ */
+export function nextCosamaDeparture(now: number, direction?: Direction): Departure | null {
+  const today = dakarParts(now)
+  const candidates: Departure[] = []
+  const rotations: Array<{ weekday: number; time: string; direction: Direction; vessel: string; arrival: string; complementary: boolean }> = [
+    { weekday: 2, time: '20:00', direction: 'outbound', vessel: 'Aline Sitoé Diatta', arrival: 'mercredi vers 11 h', complementary: false },
+    { weekday: 5, time: '20:00', direction: 'outbound', vessel: 'Aline Sitoé Diatta', arrival: 'samedi vers 11 h', complementary: false },
+    { weekday: 4, time: '13:00', direction: 'inbound', vessel: 'Aline Sitoé Diatta', arrival: 'vendredi vers 6 h', complementary: false },
+    { weekday: 0, time: '13:00', direction: 'inbound', vessel: 'Aline Sitoé Diatta', arrival: 'lundi vers 6 h', complementary: false },
+    { weekday: 4, time: '20:00', direction: 'outbound', vessel: 'Aguène', arrival: 'vendredi vers 10 h', complementary: true },
+    { weekday: 5, time: '13:00', direction: 'inbound', vessel: 'Aguène', arrival: 'samedi vers 6 h', complementary: true },
+  ]
+  for (let offset = 0; offset < 8; offset += 1) {
+    const date = new Date(Date.UTC(today.year, today.month - 1, today.day + offset))
+    const weekday = date.getUTCDay()
+    for (const rotation of rotations) {
+      if (rotation.weekday !== weekday || (direction && rotation.direction !== direction)) continue
+      const timestamp = timeOnDakarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), rotation.time)
+      if (timestamp < now) continue
+      candidates.push({
+        label: `${rotation.vessel}${rotation.complementary ? ' · rotation complémentaire' : ''} · arrivée ${rotation.arrival}`,
+        timestamp,
+        minutes: Math.max(0, (timestamp - now) / 60_000),
+        serviceActive: false,
+      })
+    }
+  }
+  return candidates.sort((a, b) => a.timestamp - b.timestamp)[0] ?? null
+}
+
 export function isMaritimeServiceFinished(now: number) {
   const today = dakarParts(now)
   const nextDeparture = nextF1Departure(now, 'outbound')
