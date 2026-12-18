@@ -87,7 +87,7 @@ interface StopNode {
   lineRecordId: string
   directionCode: string
   directionRecordId: string
-  directionStatus: 'candidate' | 'verified'
+  sourceStatus: 'candidate' | 'verified'
 }
 interface Edge {
   from: string
@@ -158,6 +158,11 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
     if (!['candidate', 'verified'].includes(line.status)) continue
     for (const entry of documentaryDirections(graph, line.id)) {
       if (!['candidate', 'verified'].includes(entry.direction.status)) continue
+      // A direction cannot elevate an unverified line to a verified ride.
+      // Both the line record and its independently documented direction must
+      // be verified before the ride evidence is considered verified.
+      const legEvidenceStatus = line.status === 'verified' && entry.direction.status === 'verified'
+        ? 'verified' as const : 'candidate' as const
       // Only consecutive calls inside each preserved segment become ride edges.
       // No edge is ever created across a missing or ambiguous sequence rank.
       for (const segment of entry.segments) {
@@ -185,7 +190,7 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
               toStopId,
               toStopName,
               sequenceStatus: 'documented-contiguous',
-              sourceStatus: entry.direction.status as 'candidate' | 'verified',
+              sourceStatus: legEvidenceStatus,
               servicePatterns: servicePatternsForDirection(graph, entry.direction.id),
             },
           })
@@ -203,7 +208,7 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
       const node: StopNode = {
         id, name, networkCode: edge.leg.networkCode, lineCode: edge.leg.lineCode,
         lineRecordId: edge.leg.lineRecordId, directionCode: edge.leg.directionCode,
-        directionRecordId: edge.leg.directionRecordId, directionStatus: edge.leg.directionStatus,
+        directionRecordId: edge.leg.directionRecordId, sourceStatus: edge.leg.sourceStatus,
       }
       const list = callsByStop.get(id) ?? []
       if (!list.some(item => item.networkCode === node.networkCode && item.lineRecordId === node.lineRecordId && item.directionRecordId === node.directionRecordId)) list.push(node)
@@ -415,7 +420,7 @@ export function planCandidateBusJourneys(
   const searchTruncated = queueCursor < queue.length
   const rankJourney = (journey: CandidateBusJourney) => {
     const candidateTransfers = journey.legs.filter(leg => leg.kind === 'transfer' && leg.status !== 'verified').length
-    const unverifiedRideDirections = journey.legs.filter(leg => leg.kind === 'ride' && leg.directionStatus !== 'verified').length
+    const unverifiedRideDirections = journey.legs.filter(leg => leg.kind === 'ride' && leg.sourceStatus !== 'verified').length
     const stableKey = JSON.stringify(journey.legs.map(leg => leg.kind === 'ride'
       ? ['ride', publicNetworkCode(leg.networkCode), leg.lineRecordId, leg.directionRecordId, leg.fromStopId, leg.toStopId]
       : ['transfer', leg.transferKind, leg.fromStopId, leg.toStopId]))
