@@ -22,7 +22,7 @@ interface CandidateSequence {
 
 function candidateSequences(): CandidateSequence[] {
   const sequences: CandidateSequence[] = VALIDATED_AFTU_DIRECTIONAL_SHEETS
-    .filter(sheet => sheet.labels.length >= 2)
+    .filter(sheet => sheet.labels.length >= 2 && !sheet.variant)
     .map(sheet => ({
       key: `line-${sheet.line}-${sheet.side}`,
       lineCode: sheet.line,
