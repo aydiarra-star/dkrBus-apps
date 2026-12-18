@@ -81,6 +81,12 @@ export function servicePatternLabel(pattern: {
   return `${pattern.status === 'verified' ? 'Donnée de service documentée' : 'Service à confirmer'} : ${parts.join(' · ')}.`
 }
 
+export function directionEvidenceLabel(directionMethod: string | null | undefined): string {
+  if (directionMethod === 'reverse_derived') return 'ordre inverse dérivé du sens aller ; retour non confirmé.'
+  if (directionMethod === 'source_documented') return 'ordre des arrêts issu de la source ; ligne et sens à confirmer.'
+  return 'méthode de sens non documentée ; à vérifier.'
+}
+
 export function directionLabel(code: string, status: 'candidate' | 'verified'): string {
   const endpoints = code.split('→').map(value => value.trim())
   const originLabel = endpoints[0]?.replace(/^(?:outbound|inbound|aller|retour)\s*[·:–-]?\s*/i, '').trim()
@@ -193,7 +199,7 @@ export function CandidateBusPlannerPanel({
                     return (
                       <li key={first.directionRecordId + first.fromStopId}>
                         <strong>{networkLabel(first.networkCode)} {first.lineCode}</strong> · {stopNames.join(' → ')}
-                        <small>{directionLabel(first.directionCode, first.directionStatus)} · {first.directionMethod === 'reverse_derived' ? 'ordre inverse dérivé du sens aller ; retour non confirmé.' : first.directionMethod === 'source_documented' ? 'ordre des arrêts issu de la source ; ligne et sens à confirmer.' : 'méthode de sens non documentée ; à vérifier.'}</small>
+                        <small>{directionLabel(first.directionCode, first.directionStatus)} · {directionEvidenceLabel(first.directionMethod)}</small>
                         <small>{first.sourceStatus === 'verified' ? 'Ligne et direction vérifiées.' : 'Ligne ou direction encore candidate : validation requise.'}</small>
                         {first.servicePatterns.map((pattern, patternIndex) => (
                           <small key={patternIndex}>{servicePatternLabel(pattern)}</small>
