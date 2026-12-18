@@ -82,10 +82,13 @@ export function servicePatternLabel(pattern: {
 }
 
 export function directionLabel(code: string, status: 'candidate' | 'verified'): string {
+  const endpoints = code.split('→').map(value => value.trim())
+  const explicitDirection = endpoints.length === 2 && endpoints.every(Boolean)
+    ? `${endpoints[0]} → ${endpoints[1]}` : null
   const value = code.toLowerCase().replace(/[-_]+/g, ' ')
-  const direction = /reverse|derived/.test(value) ? 'sens inverse candidat'
+  const direction = explicitDirection ?? (/reverse|derived/.test(value) ? 'sens inverse candidat'
     : /return|inbound|retour/.test(value) ? 'sens retour'
-      : /outbound|aller/.test(value) ? 'sens aller' : 'sens à confirmer'
+      : /outbound|aller/.test(value) ? 'sens aller' : 'sens à confirmer')
   return `${direction} · ${status === 'verified' ? 'direction vérifiée' : 'direction candidate à confirmer'}`
 }
 
