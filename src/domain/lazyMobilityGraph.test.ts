@@ -34,9 +34,9 @@ describe('lazy mobility graph', () => {
     const line58 = loadedGraph.lines.find((line: { code: string }) => line.code === '58')
     expect(line58).toMatchObject({ code: '58', status: 'candidate' })
     const line58Direction = loadedGraph.directions.find((direction: { line_id: string; direction_code: string }) =>
-      direction.line_id === line58.id && direction.direction_code.includes('SAHM'))
+      direction.line_id === line58!.id && direction.direction_code.includes('SAHM'))
     expect(loadedGraph.ordered_line_stops.filter((call: { direction_id: string }) =>
-      call.direction_id === line58Direction.id)).toHaveLength(49)
+      call.direction_id === line58Direction!.id)).toHaveLength(49)
     expect(graphMocks.setCandidates).toHaveBeenCalledTimes(1)
   })
 })
