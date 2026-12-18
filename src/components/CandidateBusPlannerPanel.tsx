@@ -193,7 +193,7 @@ export function CandidateBusPlannerPanel({
                     return (
                       <li key={first.directionRecordId + first.fromStopId}>
                         <strong>{networkLabel(first.networkCode)} {first.lineCode}</strong> · {stopNames.join(' → ')}
-                        <small>{directionLabel(first.directionCode, first.directionStatus)} · séquence contiguë documentée.</small>
+                        <small>{directionLabel(first.directionCode, first.directionStatus)} · {first.directionMethod === 'reverse_derived' ? 'ordre inverse dérivé du sens aller ; retour non confirmé.' : first.directionMethod === 'source_documented' ? 'ordre des arrêts issu de la source ; ligne et sens à confirmer.' : 'méthode de sens non documentée ; à vérifier.'}</small>
                         <small>{first.sourceStatus === 'verified' ? 'Ligne et direction vérifiées.' : 'Ligne ou direction encore candidate : validation requise.'}</small>
                         {first.servicePatterns.map((pattern, patternIndex) => (
                           <small key={patternIndex}>{servicePatternLabel(pattern)}</small>
