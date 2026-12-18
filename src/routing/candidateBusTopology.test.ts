@@ -502,7 +502,8 @@ describe('planCandidateBusJourneys', () => {
     expect(outbound.status).toBe('candidate')
     expect(outbound.journeys[0].lineChanges).toBe(1)
     expect(outbound.journeys[0].totalSeconds).toBeNull()
-    expect(outbound.journeys[0].legs.filter(leg => leg.kind === 'ride').map(leg => leg.lineCode)).toEqual(['TER', '55'])
+    const outboundRideSegments = groupCandidateBusLegs(outbound.journeys[0].legs).filter(leg => leg.kind === 'ride')
+    expect(outboundRideSegments.map(segment => segment.rides[0].lineCode)).toEqual(['TER', '55'])
     const outboundTransfer = outbound.journeys[0].legs.find(leg => leg.kind === 'transfer')
     expect(outboundTransfer?.kind).toBe('transfer')
     if (outboundTransfer?.kind === 'transfer') {
