@@ -11,7 +11,7 @@ import { trafficAlert, trafficPayload, TRAFFIC_TEST_NOW } from './test/trafficFi
 import { communityPayload, communityReport, COMMUNITY_TEST_ID, COMMUNITY_TEST_KEY } from './test/communityFixtures'
 import { setRemoteMobilityGraph, type RemoteMobilityGraph } from './domain/mobilityKnowledge'
 
-vi.mock('./domain/lazyMobilityGraph', () => ({ ensureMobilityGraphLoaded: vi.fn().mockResolvedValue(undefined) }))
+vi.mock('./domain/lazyMobilityGraph', () => ({ ensureMobilityGraphLoaded: vi.fn().mockResolvedValue({ complete: true, unavailableNetworks: [] }) }))
 
 async function settleLazyScheduleBoard() {
   await act(async () => {
