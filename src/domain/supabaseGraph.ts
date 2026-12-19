@@ -275,37 +275,45 @@ export async function refreshSupabaseGraph(
   config: { endpoint: string; publishableKey: string },
   fetcher: typeof fetch = fetch,
   localKeys: ReadonlySet<string> = new Set(),
-): Promise<{ ok: boolean; networks: number; lines: number; directions: number; stops: number; graph?: RemoteMobilityGraph; candidateLines?: BusLine[] }> {
+): Promise<{ ok: boolean; complete: boolean; unavailableNetworks: string[]; networks: number; lines: number; directions: number; stops: number; graph?: RemoteMobilityGraph; candidateLines?: BusLine[] }> {
   const results = await Promise.allSettled(
     NETWORKS_TO_SYNC.map((network) => fetchNetworkGraph(network, fetcher, config)),
   )
   const graphs = results
     .filter((result): result is PromiseFulfilledResult<RemoteMobilityGraph> => result.status === 'fulfilled')
     .map((result) => result.value)
-
-  // Ne jamais écraser le cache complet par un instantané auquel il manque un réseau.
-  if (graphs.length !== NETWORKS_TO_SYNC.length) {
-    return { ok: false, networks: graphs.length, lines: 0, directions: 0, stops: 0 }
+  const unavailableNetworks = NETWORKS_TO_SYNC.filter((network) =>
+    !graphs.some((graph) => graph.networks.some((item) => item.code === network)),
+  )
+  if (graphs.length === 0) {
+    return { ok: false, complete: false, unavailableNetworks: [...NETWORKS_TO_SYNC], networks: 0, lines: 0, directions: 0, stops: 0 }
   }
 
-  // Les références partagées peuvent apparaître dans plusieurs réponses ; leurs identités doivent rester cohérentes.
+  // Une réponse réseau défaillante ne doit pas rendre les autres arrêts invisibles.
+  // Les conflits d'identité restent bloquants : on ne fusionne jamais des données contradictoires.
   if (!hasCompatibleMobilityGraphOverlaps(graphs)) {
-    return { ok: false, networks: graphs.length, lines: 0, directions: 0, stops: 0 }
+    return { ok: false, complete: false, unavailableNetworks, networks: graphs.length, lines: 0, directions: 0, stops: 0 }
   }
 
   const merged = mergeGraphs(graphs)
   if (!hasValidMergedMobilityMemberships(merged)) {
-    return { ok: false, networks: graphs.length, lines: 0, directions: 0, stops: 0 }
+    return { ok: false, complete: false, unavailableNetworks, networks: graphs.length, lines: 0, directions: 0, stops: 0 }
   }
   const candidateLines = deriveCandidateLines(merged, localKeys)
-  try {
-    await writeCache(merged)
-  } catch {
-    // IndexedDB reste facultatif ; le graphe en mémoire est déjà utilisable.
+  const complete = unavailableNetworks.length === 0
+  // Un instantané partiel est utilisable en mémoire, mais ne remplace jamais le cache complet.
+  if (complete) {
+    try {
+      await writeCache(merged)
+    } catch {
+      // IndexedDB reste facultatif ; le graphe en mémoire est déjà utilisable.
+    }
   }
 
   return {
     ok: true,
+    complete,
+    unavailableNetworks,
     networks: merged.networks.length,
     lines: merged.lines.length,
     directions: merged.directions.length,
