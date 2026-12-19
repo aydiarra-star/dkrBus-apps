@@ -28,7 +28,7 @@ Until then, keep the match and any transfer candidate-only; do not generate walk
 | 4 | UCAD | AFTU 38, 58, 62; DDD 1, 7, 8, 20, 23 (plus a DDD 502 record requiring separate review) | Two exact-name OSM platforms tagged Dakar Dem Dikk, nodes 4666430963 and 4666430964, at `(-17.4620743, 14.6932398)` and `(-17.4621614, 14.6930841)` | Review as a cluster, not a single point. OSM currently attributes both mapped platforms to DDD; AFTU line-stop membership at the same canonical identity does not prove that AFTU boards at either platform. |
 | 5 | Terminus Lat Dior | AFTU 82; DDD 11 | One exact-name OSM platform node 5706104492 at `(-17.441483, 14.6692555)`; no bus/operator tag | Useful candidate terminal. Confirm current operator use, platform identity, and whether both networks serve the same side/access. |
 | 6 | Marché Tilène | AFTU 82; DDD 1, 4, 8 | Three exact-name OSM bus-stop/platform nodes 4666430951, 4666430952, 4666430953 at distinct coordinates; all tagged Dakar Dem Dikk | Do not collapse to one point. Review the three platforms against the exact route stop sequences and determine whether any AFTU boarding point is physically shared or walk-connected. |
-| 7 | Arrêt Dial Mbaye | AFTU 36, 45, 49; DDD 221, 227 | Three exact-name OSM nodes (IDs 4666430954–4666430956 in the current snapshot); mixed DDD/no-network tags and distinct positions | Ambiguous multi-point cluster. Resolve the correct node per route before considering any transfer. |
+| 7 | Arrêt Dial Mbaye | AFTU 36, 45, 49; DDD 221, 227 | Three exact-name OSM nodes at distinct positions; mixed DDD/no-network tags | Ambiguous multi-point cluster. Resolve the correct node per route before considering any transfer. |
 
 ### False-positive control: Castors
 
