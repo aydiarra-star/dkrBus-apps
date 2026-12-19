@@ -97,7 +97,7 @@ export interface RemoteMobilityGraph {
     stop_sequence: number
     stop?: { id: string; canonical_name: string; aliases?: string[] | null } | null
   }>
-  reference_stops: Array<{ id: string; canonical_name: string; aliases?: string[] | null }>
+  reference_stops: Array<{ id: string; canonical_name: string; aliases?: string[] | null; location?: unknown; status?: string }>
   stop_network_memberships: Array<{
     stop_id: string
     canonical_name?: string | null
