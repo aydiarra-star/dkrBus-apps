@@ -1,16 +1,14 @@
-/**
- * Le graphe documentaire DDD/AFTU/TATA sert uniquement aux réponses détaillées
- * du copilote. Il ne doit pas être téléchargé pendant le démarrage de l'app.
- * Le module et ses données sont chargés à la première ouverture du copilote.
- */
+/** Chargement du graphe documentaire : les réseaux disponibles restent utilisables même si un autre échoue. */
 import { BUS_LINES, setRemoteCandidateLines, setRemoteMobilityGraph } from './mobilityKnowledge'
 import { appendValidatedAftuCandidateSheets } from './validatedAftuCandidateGraph'
 import { SUPABASE_KNOWLEDGE_ENDPOINT, SUPABASE_PUBLISHABLE_KEY } from './supabaseConfig'
 
 const localLineKeys = new Set(BUS_LINES.map((line) => `${line.network}:${line.code}`))
-let loading: Promise<void> | null = null
+const NETWORKS = ['DDD', 'AFTU', 'TATA', 'TER', 'BRT']
+type GraphLoadStatus = { complete: boolean; unavailableNetworks: string[] }
+let loading: Promise<GraphLoadStatus> | null = null
 
-export function ensureMobilityGraphLoaded(): Promise<void> {
+export function ensureMobilityGraphLoaded(): Promise<GraphLoadStatus> {
   if (!loading) {
     loading = import('./supabaseGraph')
       .then(async ({ hydrateSupabaseGraphFromCache, refreshSupabaseGraph }) => {
@@ -20,16 +18,22 @@ export function ensureMobilityGraphLoaded(): Promise<void> {
           setRemoteCandidateLines(cached.candidateLines)
         }
         const result = await refreshSupabaseGraph({ endpoint: SUPABASE_KNOWLEDGE_ENDPOINT, publishableKey: SUPABASE_PUBLISHABLE_KEY }, fetch, localLineKeys)
-        if (result.ok && result.graph) {
+        if (result.ok && result.graph && (result.complete || !cached)) {
           setRemoteMobilityGraph(appendValidatedAftuCandidateSheets(result.graph))
           setRemoteCandidateLines(result.candidateLines ?? [])
-        } else {
-          loading = null
+        }
+        // Un cache complet reste préférable à un rafraîchissement partiel.
+        if (cached) return { complete: true, unavailableNetworks: [] }
+        if (result.ok && result.complete) return { complete: true, unavailableNetworks: [] }
+        loading = null
+        return {
+          complete: false,
+          unavailableNetworks: result.unavailableNetworks.map((code) => code.toUpperCase()),
         }
       })
       .catch(() => {
-        // Le copilote garde son référentiel local si le complément distant échoue.
         loading = null
+        return { complete: false, unavailableNetworks: [...NETWORKS] }
       })
   }
   return loading

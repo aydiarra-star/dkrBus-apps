@@ -550,7 +550,8 @@ function App() {
   const [routePoints, storeRoutePoints] = useState<Partial<Record<RoutePointKey, MapPoint>>>({})
   const [documentaryEndpoints, setDocumentaryEndpoints] = useState<Partial<Record<RoutePointKey, { kind: 'documentary'; stopId: string; label: string; detail: string }>>>({})
   const [documentaryStopOptions, setDocumentaryStopOptions] = useState<StopOption[]>([])
-  const [documentaryGraphStatus, setDocumentaryGraphStatus] = useState<'idle' | 'loading' | 'ready' | 'unavailable'>('idle')
+  const [documentaryGraphStatus, setDocumentaryGraphStatus] = useState<'idle' | 'loading' | 'ready' | 'partial' | 'unavailable'>('idle')
+  const [documentaryUnavailableNetworks, setDocumentaryUnavailableNetworks] = useState<string[]>([])
   const [roadResult, setSearchRoute] = useState<{ origin: MapPoint; destination: MapPoint; geometry: Coordinates[] } | null>(null)
   const searchRoute = roadResult && roadResult.origin === routePoints.origin && roadResult.destination === routePoints.destination ? roadResult.geometry : null
   const [departureInput, setDepartureInput] = useState(() => new Date().toISOString().slice(0, 16))
@@ -1403,17 +1404,19 @@ function App() {
     void (async () => {
       try {
         const { ensureMobilityGraphLoaded } = await import('./domain/lazyMobilityGraph')
-        await ensureMobilityGraphLoaded()
+        const loadStatus = await ensureMobilityGraphLoaded()
         const { getRemoteMobilityGraph } = await import('./domain/mobilityKnowledge')
         const graph = getRemoteMobilityGraph()
         if (!current) return
         if (!graph) {
           setDocumentaryStopOptions([])
+          setDocumentaryUnavailableNetworks(loadStatus.unavailableNetworks)
           setDocumentaryGraphStatus('unavailable')
           return
         }
         setDocumentaryStopOptions(buildDocumentaryStopOptions(graph))
-        setDocumentaryGraphStatus('ready')
+        setDocumentaryUnavailableNetworks(loadStatus.unavailableNetworks)
+        setDocumentaryGraphStatus(loadStatus.complete ? 'ready' : 'partial')
       } catch {
         if (current) { setDocumentaryStopOptions([]); setDocumentaryGraphStatus('unavailable') }
       }
@@ -2122,7 +2125,7 @@ function App() {
                 documentaryPoints={documentaryEndpoints}
                 candidateOrigin={candidateOrigin}
                 candidateDestination={candidateDestination}
-                documentaryGraphNotice={documentaryGraphStatus === 'loading' ? 'Chargement des arrêts documentaires…' : documentaryGraphStatus === 'unavailable' ? 'Référentiel documentaire indisponible. Les arrêts non chargés ne sont pas supposés absents.' : ''}
+                documentaryGraphNotice={documentaryGraphStatus === 'loading' ? 'Chargement des arrêts documentaires…' : documentaryGraphStatus === 'unavailable' ? 'Référentiel documentaire indisponible. Les arrêts non chargés ne sont pas supposés absents.' : documentaryGraphStatus === 'partial' ? `Référentiel partiel : ${documentaryUnavailableNetworks.join(', ')} non chargé(s). Leurs arrêts ne sont pas supposés absents.` : ''}
                 pickingPoint={pickingPoint}
                 routeAttempted={routeAttempted}
                 stopOptions={routeStopOptions}

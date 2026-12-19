@@ -65,15 +65,17 @@ async function expectInvalidGraph(mutator: (payload: Record<string, unknown>) =>
 }
 
 describe('remote mobility graph validation', () => {
-  it('refuses a partial refresh instead of replacing the complete cache', async () => {
+  it('keeps available network stops when one network refresh fails', async () => {
     const result = await refreshSupabaseGraph(
       config,
       fetcherFor((network) => network === 'ddd' ? graphFor(network) : new Error('network unavailable')),
     )
 
-    expect(result.ok).toBe(false)
+    expect(result.ok).toBe(true)
+    expect(result.complete).toBe(false)
+    expect(result.unavailableNetworks).toEqual(['aftu', 'tata', 'ter', 'brt'])
     expect(result.networks).toBe(1)
-    expect(result.graph).toBeUndefined()
+    expect(result.graph?.networks.map((item) => item.code)).toEqual(['ddd'])
   })
 
   it('rejects a valid graph returned for the wrong requested network', async () => {
@@ -82,7 +84,9 @@ describe('remote mobility graph validation', () => {
       fetcherFor((network) => graphFor(network === 'aftu' ? 'ddd' : network)),
     )
 
-    expect(result.ok).toBe(false)
+    expect(result.ok).toBe(true)
+    expect(result.complete).toBe(false)
+    expect(result.unavailableNetworks).toEqual(['aftu'])
     expect(result.networks).toBe(4)
   })
 
@@ -319,8 +323,10 @@ describe('remote mobility graph validation', () => {
       return payload
     }))
 
-    expect(result.ok).toBe(false)
-    expect(result.graph).toBeUndefined()
+    expect(result.ok).toBe(true)
+    expect(result.complete).toBe(false)
+    expect(result.unavailableNetworks).toContain('ddd')
+    expect(result.graph?.networks.some((item) => item.code === 'ddd')).toBe(false)
   })
 
 
@@ -342,9 +348,10 @@ describe('remote mobility graph validation', () => {
       if (network === 'aftu') {
         const referenceStops = payload.reference_stops as Array<Record<string, unknown>>
         referenceStops[0].id = 'ddd-stop-1'
+        referenceStops[0].canonical_name = 'Contradictory name'
         const orderedStops = payload.ordered_line_stops as Array<Record<string, unknown>>
         orderedStops[0].stop_id = 'ddd-stop-1'
-        orderedStops[0].stop = { id: 'ddd-stop-1', canonical_name: 'Origin' }
+        orderedStops[0].stop = { id: 'ddd-stop-1', canonical_name: 'Contradictory name' }
       }
       return payload
     }))
