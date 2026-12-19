@@ -65,7 +65,7 @@ async function expectInvalidGraph(mutator: (payload: Record<string, unknown>) =>
 }
 
 describe('remote mobility graph validation', () => {
-  it('refuses a partial refresh instead of replacing the complete cache', async () => {
+  it('keeps available network stops when one network refresh fails', async () => {
     const result = await refreshSupabaseGraph(
       config,
       fetcherFor((network) => network === 'ddd' ? graphFor(network) : new Error('network unavailable')),
