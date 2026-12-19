@@ -24,6 +24,11 @@ describe('documentary GPS endpoint resolution', () => {
     expect(parseDocumentaryPoint(COLOBANE_EWKB)).toEqual({ lat: 14.7003482, lng: -17.4416523 })
   })
 
+  it('accepts PostGIS EWKT when the transport serializes a geography as text', () => {
+    expect(parseDocumentaryPoint('SRID=4326;POINT(-17.4416523 14.7003482)'))
+      .toEqual({ lat: 14.7003482, lng: -17.4416523 })
+  })
+
   it('matches a GPS point only to a nearby bus-network reference stop', () => {
     const resolved = resolveCandidateEndpoint(graph(), { kind: 'map', lat: 14.7003482, lng: -17.4416523 })
     expect(resolved).toEqual({
