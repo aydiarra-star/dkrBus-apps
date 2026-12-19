@@ -63,6 +63,8 @@ describe('isIdentifiableEndpoint', () => {
     expect(isIdentifiableEndpoint({ label: 'Ma position' })).toBe(false)
     expect(isIdentifiableEndpoint({ label: 'Destination' })).toBe(false)
     expect(isIdentifiableEndpoint({ kind: 'map', label: 'Petersen' })).toBe(false)
+    expect(isIdentifiableEndpoint({ kind: 'map', lat: 14.7003, lng: -17.4416 })).toBe(true)
+    expect(isIdentifiableEndpoint({ kind: 'map', lat: 48.8566, lng: 2.3522 })).toBe(false)
   })
 
   it('accepts a stop identity or a named published stop', () => {
@@ -170,7 +172,7 @@ function keurMassarCandidateGraph(): RemoteMobilityGraph {
 
 describe('CandidateBusPlannerPanel — intégration des candidats multimodaux', () => {
 
-  it('explains why a GPS point cannot yet seed a documentary bus candidate', async () => {
+  it('explains why a generic GPS point without coordinates cannot seed a documentary bus candidate', async () => {
     const onPlan = vi.fn()
     render(
       <CandidateBusPlannerPanel
