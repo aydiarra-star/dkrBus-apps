@@ -7,10 +7,11 @@ import type { RouteResult } from '../routing/routeResults'
 
 export type CandidateEndpoint = { kind?: 'documentary' | 'reference' | 'published' | 'map'; stopId?: string; label?: string; lat?: number; lng?: number }
 
-const UNRESOLVED_CANDIDATE_ENDPOINT_MESSAGE = 'Pour les propositions bus documentaires, choisissez un arrêt nommé ou publié : les points GPS ne sont pas encore reliés à des quais vérifiés.'
+const UNRESOLVED_CANDIDATE_ENDPOINT_MESSAGE = 'Aucun arrêt documentaire géolocalisé et non ambigu n’a été trouvé à proximité du point GPS. Choisissez un arrêt nommé ou publié.'
 
 export function isIdentifiableEndpoint(endpoint: CandidateEndpoint): boolean {
-  if (endpoint.kind === 'map') return false
+  if (endpoint.kind === 'map') return Number.isFinite(endpoint.lat) && Number.isFinite(endpoint.lng)
+    && endpoint.lat! >= 12 && endpoint.lat! <= 17 && endpoint.lng! >= -18 && endpoint.lng! <= -11
   if (endpoint.stopId?.trim()) return true
   const label = endpoint.label?.trim()
   return Boolean(label && !/^(ma position|point choisi sur la carte|point de départ|destination)$/i.test(label))
@@ -155,14 +156,20 @@ export function CandidateBusPlannerPanel({
           if (current) { onPlan?.(plan, requestKey); setView({ status: 'ready', plan, results: candidateBusRouteResults(plan) }) }
           return
         }
-        const plan = keepBusLinkedCandidatePlan(planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5, networkCodes }))
+        let plan = keepBusLinkedCandidatePlan(planCandidateBusJourneys(graph, from, to, { maxChanges, maxJourneys: 5, networkCodes }))
+        const gpsMatches = [from, to].flatMap(endpoint => 'geographicMatch' in endpoint && endpoint.geographicMatch
+          ? [`Point GPS rapproché du repère « ${endpoint.geographicMatch.stopName} » à ${endpoint.geographicMatch.distanceMeters} m.`]
+          : [])
+        if (gpsMatches.length) {
+          plan = { ...plan, message: `${gpsMatches.join(' ')} Ce repère géographique n’est pas une preuve de quai bus ni d’accès voyageurs. ${plan.message}` }
+        }
         if (current) { onPlan?.(plan, requestKey); setView({ status: 'ready', plan, results: candidateBusRouteResults(plan) }) }
       } catch {
         if (current) { onPlan?.(null, requestKey); setView({ status: 'error', message: 'Le calcul des parcours bus candidats a échoué. Les trajets confirmés restent indépendants.' }) }
       }
     })()
     return () => { current = false; onPlan?.(null, requestKey) }
-  }, [origin, destination, origin?.stopId, origin?.label, destination?.stopId, destination?.label, maxChanges, networkCodes.join('|'), enabled, onPlan, requestKey])
+  }, [origin, destination, origin?.stopId, origin?.label, origin?.lat, origin?.lng, destination?.stopId, destination?.label, destination?.lat, destination?.lng, maxChanges, networkCodes.join('|'), enabled, onPlan, requestKey])
 
   const usesExactNameCrosswalk = [origin, destination].some(endpoint => endpoint?.kind === 'reference' || endpoint?.kind === 'published')
 

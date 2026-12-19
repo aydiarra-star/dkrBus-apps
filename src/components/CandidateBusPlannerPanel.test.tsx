@@ -63,6 +63,8 @@ describe('isIdentifiableEndpoint', () => {
     expect(isIdentifiableEndpoint({ label: 'Ma position' })).toBe(false)
     expect(isIdentifiableEndpoint({ label: 'Destination' })).toBe(false)
     expect(isIdentifiableEndpoint({ kind: 'map', label: 'Petersen' })).toBe(false)
+    expect(isIdentifiableEndpoint({ kind: 'map', lat: 14.7003, lng: -17.4416 })).toBe(true)
+    expect(isIdentifiableEndpoint({ kind: 'map', lat: 48.8566, lng: 2.3522 })).toBe(false)
   })
 
   it('accepts a stop identity or a named published stop', () => {
@@ -127,7 +129,7 @@ function keurMassarCandidateGraph(): RemoteMobilityGraph {
   ]
   const reference_stops = [
     { id: 'ter-dakar', canonical_name: 'Dakar', aliases: [] },
-    { id: 'keur-mbaye-fall', canonical_name: 'Keur Mbaye Fall', aliases: [] },
+    { id: 'keur-mbaye-fall', canonical_name: 'Keur Mbaye Fall', aliases: [], status: 'candidate', location: '0101000020E6100000256E5F515B5031C0E04735ECF77C2D40' },
     { id: 'croisement-keur-massar', canonical_name: 'Croisement Keur Massar', aliases: [] },
   ]
   const ordered_line_stops = [
@@ -147,8 +149,8 @@ function keurMassarCandidateGraph(): RemoteMobilityGraph {
       network_codes,
       line_codes: network_codes.flatMap(code => code === 'ter' ? ['TER'] : ['AFTU 55', 'AFTU 57']),
       direction_codes: network_codes.map(code => code === 'ter' ? 'Dakar → Diamniadio' : 'outbound_candidate'),
-      has_geolocation: false,
-      interchange_status: network_codes.length > 1 ? 'shared_name_reference_only' : 'single_network_reference',
+      has_geolocation: stop.id === 'keur-mbaye-fall',
+      interchange_status: network_codes.length > 1 ? (stop.id === 'keur-mbaye-fall' ? 'shared_reference_geolocated_candidate' : 'shared_name_reference_only') : 'single_network_reference',
       physical_interchange_verified: false,
     }
   })
@@ -170,7 +172,7 @@ function keurMassarCandidateGraph(): RemoteMobilityGraph {
 
 describe('CandidateBusPlannerPanel — intégration des candidats multimodaux', () => {
 
-  it('explains why a GPS point cannot yet seed a documentary bus candidate', async () => {
+  it('explains why a generic GPS point without coordinates cannot seed a documentary bus candidate', async () => {
     const onPlan = vi.fn()
     render(
       <CandidateBusPlannerPanel
@@ -186,13 +188,34 @@ describe('CandidateBusPlannerPanel — intégration des candidats multimodaux', 
 
     const panel = screen.getByRole('region', { name: /parcours bus candidats/i })
     await waitFor(() => expect(panel.getAttribute('data-result-kind')).toBe('unavailable'))
-    expect(panel.textContent).toContain('Pour les propositions bus documentaires, choisissez un arrêt nommé ou publié')
-    expect(panel.textContent).toContain('les points GPS ne sont pas encore reliés à des quais vérifiés')
+    expect(panel.textContent).toContain('Aucun arrêt documentaire géolocalisé et non ambigu')
+    expect(panel.textContent).toContain('Choisissez un arrêt nommé ou publié')
     expect(onPlan).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'unavailable' }), 'gps-origin-candidate-search')
   })
   afterEach(() => {
     cleanup()
     setRemoteMobilityGraph(null)
+  })
+
+
+  it('uses a nearby GPS reference only for a documentary candidate and warns that the bus platform is unverified', async () => {
+    setRemoteMobilityGraph(keurMassarCandidateGraph())
+    render(
+      <CandidateBusPlannerPanel
+        origin={{ kind: 'map', lat: 14.744079, lng: -17.3138934, label: 'Ma position' }}
+        destination={{ kind: 'documentary', stopId: 'croisement-keur-massar', label: 'Croisement Keur Massar' }}
+        maxChanges={1}
+        networkCodes={['aftu']}
+        enabled
+        requestKey="gps-near-reference-stop"
+      />,
+    )
+    const panel = screen.getByRole('region', { name: /parcours bus candidats/i })
+    await waitFor(() => expect(panel.getAttribute('data-result-kind')).toBe('candidate'))
+    expect(panel.textContent).toContain('Point GPS rapproché du repère « Keur Mbaye Fall » à 0 m.')
+    expect(panel.textContent).toContain('n’est pas une preuve de quai bus ni d’accès voyageurs')
+    expect(panel.textContent).toContain('AFTU / TATA 55')
+    expect(panel.textContent).toContain('Départ, attente, durée totale et marche : non calculés')
   })
 
   it('signale le rapprochement par nom exact entre catalogue géographique et graphe documentaire', async () => {
