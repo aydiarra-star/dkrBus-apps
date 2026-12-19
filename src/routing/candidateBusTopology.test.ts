@@ -389,6 +389,37 @@ describe('planCandidateBusJourneys', () => {
     expect(aftuEnabled.journeys[0].legs.some(leg => leg.kind === 'ride' && leg.networkCode === 'aftu')).toBe(true)
   })
 
+  it('honors the calculator maximum of five line changes without exceeding it', () => {
+    const graph = graphFor([
+      { code: '1', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'A' }, { id: 'hub-1', rank: 2, name: 'Hub 1' },
+      ] },
+      { code: '2', direction: 'outbound', stops: [
+        { id: 'hub-1', rank: 1, name: 'Hub 1' }, { id: 'hub-2', rank: 2, name: 'Hub 2' },
+      ] },
+      { code: '3', direction: 'outbound', stops: [
+        { id: 'hub-2', rank: 1, name: 'Hub 2' }, { id: 'hub-3', rank: 2, name: 'Hub 3' },
+      ] },
+      { code: '4', direction: 'outbound', stops: [
+        { id: 'hub-3', rank: 1, name: 'Hub 3' }, { id: 'hub-4', rank: 2, name: 'Hub 4' },
+      ] },
+      { code: '5', direction: 'outbound', stops: [
+        { id: 'hub-4', rank: 1, name: 'Hub 4' }, { id: 'hub-5', rank: 2, name: 'Hub 5' },
+      ] },
+      { code: '6', direction: 'outbound', stops: [
+        { id: 'hub-5', rank: 1, name: 'Hub 5' }, { id: 'z', rank: 2, name: 'Z' },
+      ] },
+    ])
+    const fiveChanges = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'z' }, { maxChanges: 5 })
+    expect(fiveChanges.status).toBe('candidate')
+    expect(fiveChanges.journeys[0].lineChanges).toBe(5)
+    expect(fiveChanges.journeys[0].legs.filter(leg => leg.kind === 'transfer')).toHaveLength(5)
+
+    const fourChanges = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'z' }, { maxChanges: 4 })
+    expect(fourChanges.status).toBe('unavailable')
+    expect(fourChanges.journeys).toHaveLength(0)
+  })
+
   it('never bridges a missing sequence rank', () => {
     const graph = graphFor([{ code: '1', direction: 'outbound', stops: [
       { id: 'a', rank: 1, name: 'A' }, { id: 'c', rank: 3, name: 'C' },
