@@ -133,6 +133,20 @@ export function hasCompatibleMobilityGraphOverlaps(graphs: unknown[]): boolean {
     }
   }
 
+  // Membership rows are keyed by stable stop ID rather than their own ID.
+  // Check their canonical identity before mergeGraphs can retain only the first copy.
+  const membershipNames = new Map<string, string | null>()
+  for (const graph of graphs) {
+    if (!isRow(graph) || !Array.isArray(graph.stop_network_memberships)) return false
+    for (const membership of graph.stop_network_memberships as unknown[]) {
+      if (!isRow(membership) || typeof membership.stop_id !== 'string') return false
+      const name = typeof membership.canonical_name === 'string' ? membership.canonical_name : null
+      const previous = membershipNames.get(membership.stop_id)
+      if (previous !== undefined && previous !== name) return false
+      membershipNames.set(membership.stop_id, name)
+    }
+  }
+
   return true
 }
 
