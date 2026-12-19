@@ -354,7 +354,7 @@ export function planCandidateBusJourneys(
     return { status: 'unavailable', journeys: [], message: 'Le départ et l’arrivée désignent le même arrêt.' }
   }
 
-  const maxChanges = Math.max(0, Math.min(4, options.maxChanges ?? 2))
+  const maxChanges = Math.max(0, Math.min(5, options.maxChanges ?? 2))
   const maxJourneys = Math.max(1, Math.min(10, options.maxJourneys ?? 5))
   // Explore beyond the display limit so an early, short transfer path cannot hide a later direct route.
   const maxExpandedStates = Math.max(100, Math.min(50_000, options.maxExpandedStates ?? 20_000))
