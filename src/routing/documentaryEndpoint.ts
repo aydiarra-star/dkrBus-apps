@@ -92,7 +92,7 @@ export function resolveCandidateEndpoint(
     const matches = graph.reference_stops.flatMap(stop => {
       if (!['candidate', 'verified', 'published'].includes(stop.status ?? '')) return []
       const membership = membershipByStop.get(stop.id)
-      if (!membership?.network_codes.some(code => BUS_NETWORKS.has(code))) return []
+      if (!membership?.has_geolocation || !membership.network_codes.some(code => BUS_NETWORKS.has(code))) return []
       const point = parseDocumentaryPoint(stop.location)
       if (!point) return []
       const distanceMeters = haversineMeters({ lat: endpoint.lat!, lng: endpoint.lng! }, point)
