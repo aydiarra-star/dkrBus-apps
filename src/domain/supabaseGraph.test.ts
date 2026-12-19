@@ -71,9 +71,11 @@ describe('remote mobility graph validation', () => {
       fetcherFor((network) => network === 'ddd' ? graphFor(network) : new Error('network unavailable')),
     )
 
-    expect(result.ok).toBe(false)
+    expect(result.ok).toBe(true)
+    expect(result.complete).toBe(false)
+    expect(result.unavailableNetworks).toEqual(['aftu', 'tata', 'ter', 'brt'])
     expect(result.networks).toBe(1)
-    expect(result.graph).toBeUndefined()
+    expect(result.graph?.networks.map((item) => item.code)).toEqual(['ddd'])
   })
 
   it('rejects a valid graph returned for the wrong requested network', async () => {
@@ -82,7 +84,9 @@ describe('remote mobility graph validation', () => {
       fetcherFor((network) => graphFor(network === 'aftu' ? 'ddd' : network)),
     )
 
-    expect(result.ok).toBe(false)
+    expect(result.ok).toBe(true)
+    expect(result.complete).toBe(false)
+    expect(result.unavailableNetworks).toEqual(['aftu'])
     expect(result.networks).toBe(4)
   })
 
