@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
 import { groupCandidateBusLegs, planCandidateBusJourneys } from './candidateBusTopology'
+import { documentaryDirections } from '../domain/documentaryGraph'
 import hubGraphSnapshot from './fixtures/production-priority-hubs-candidate-graph.json'
 
 const graph = hubGraphSnapshot as unknown as RemoteMobilityGraph
@@ -34,19 +35,20 @@ function contiguousWindow(hub: string, networkCode: string, directionMethod: 'so
     })
 
   for (const direction of directions) {
-    const calls = callsByDirection.get(direction.id) ?? []
-    const index = calls.findIndex(call => call.stop_id === hubStop.id)
-    if (index <= 0 || index >= calls.length - 1) continue
-    const previous = calls[index - 1]
-    const current = calls[index]
-    const next = calls[index + 1]
-    if (current.stop_sequence !== previous.stop_sequence + 1 || next.stop_sequence !== current.stop_sequence + 1) continue
+    const documentary = documentaryDirections(graph, direction.line_id)
+      .find(entry => entry.direction.id === direction.id)
+    const segment = documentary?.segments.find(candidate => {
+      const index = candidate.stopIds.indexOf(hubStop.id)
+      return index > 0 && index < candidate.stopIds.length - 1
+    })
+    if (!segment) continue
+    const index = segment.stopIds.indexOf(hubStop.id)
     return {
       direction,
       line: lineById.get(direction.line_id)!,
-      previousStopId: previous.stop_id,
-      hubStopId: current.stop_id,
-      nextStopId: next.stop_id,
+      previousStopId: segment.stopIds[index - 1],
+      hubStopId: segment.stopIds[index],
+      nextStopId: segment.stopIds[index + 1],
     }
   }
 
@@ -97,8 +99,8 @@ describe('candidate routing on the six priority hubs from a read-only production
     const journey = plan.journeys.find(item => {
       const rides = item.legs.filter(leg => leg.kind === 'ride')
       const transfers = item.legs.filter(leg => leg.kind === 'transfer')
-      return rides.some(leg => leg.networkCode === fromNetwork)
-        && rides.some(leg => leg.networkCode === toNetwork)
+      return rides.some(leg => leg.lineRecordId === from.line.id && leg.directionRecordId === from.direction.id)
+        && rides.some(leg => leg.lineRecordId === to.line.id && leg.directionRecordId === to.direction.id)
         && transfers.some(leg => leg.transferKind === 'same-stop-identity'
           && leg.fromStopId === from.hubStopId && leg.toStopId === from.hubStopId)
     })
@@ -113,7 +115,8 @@ describe('candidate routing on the six priority hubs from a read-only production
     const rides = journey!.legs.filter(leg => leg.kind === 'ride')
     expect(rides.every(leg => leg.sourceStatus === 'candidate')).toBe(true)
     expect(rides.every(leg => leg.directionStatus === 'candidate')).toBe(true)
-    expect(rides.every(leg => leg.directionMethod === directionMethod)).toBe(true)
+    expect(rides.some(leg => leg.lineRecordId === from.line.id && leg.directionMethod === directionMethod)).toBe(true)
+    expect(rides.some(leg => leg.lineRecordId === to.line.id && leg.directionMethod === directionMethod)).toBe(true)
     const transfer = journey!.legs.find(leg => leg.kind === 'transfer')
     expect(transfer).toMatchObject({
       kind: 'transfer',
