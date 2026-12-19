@@ -34,6 +34,17 @@ Until then, keep the match and any transfer candidate-only; do not generate walk
 
 The same canonical label appears against AFTU and TATA records for lines 38, 39, 66, 71 and 75, but this is not evidence of an inter-network transfer: AFTU/TATA is one bus family in the passenger-facing product, and the two exact-name OSM candidates are not tied to an independently established DDD stop. Do not rank it as a DDD ↔ AFTU interchange from this match alone.
 
+## Current transfer-registry snapshot
+
+The read-only query of `mobility_transfers` returned exactly two records in this snapshot; both are `repository_declared`, `candidate`, with `accessibility_status=unknown`:
+
+| Candidate transfer | Indicative distance stored | Walking duration |
+|---|---:|---|
+| TER Colobane ↔ BRT Place de la Nation | 1,400 m | Not recorded |
+| TER Dakar ↔ BRT Petersen – Papa Gueye Fall | 1,000 m | Not recorded |
+
+The records themselves describe these distances as indicative and say the exact pedestrian path still needs checking. They are not verified transfers and must not be presented as confirmed accessible connections. No DDD ↔ AFTU/TATA transfer appears in this transfer registry snapshot.
+
 ## Data-quality findings
 
 - All geocode matches examined here remain `candidate`; none is a verified geocode match.
