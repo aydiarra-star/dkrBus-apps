@@ -97,20 +97,6 @@ describe('candidate routing on the six priority hubs from a read-only production
       { networkCodes: [fromNetwork, toNetwork], maxChanges: 1, maxJourneys: 10 },
     )
 
-    // These two production combinations currently have no traversable candidate path.
-    // Keep that limitation explicit instead of weakening the route assertion or inventing a transfer.
-    const knownTopologyGaps = new Set([
-      'Croisement 22|aftu|ddd|source_documented',
-      'Khar Yalla|aftu|ddd|reverse_derived',
-    ])
-    const scenarioKey = `${hub}|${fromNetwork}|${toNetwork}|${directionMethod}`
-    if (knownTopologyGaps.has(scenarioKey)) {
-      expect(plan.status).toBe('unavailable')
-      expect(plan.journeys).toHaveLength(0)
-      expect(plan.message).toMatch(/Aucun chemin topologique candidat|Limite de recherche/)
-      return
-    }
-
     expect(plan.status).toBe('candidate')
     const journey = plan.journeys.find(item => {
       const rides = item.legs.filter(leg => leg.kind === 'ride')
