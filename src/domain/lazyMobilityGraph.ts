@@ -24,18 +24,17 @@ export function ensureMobilityGraphLoaded(): Promise<GraphLoadStatus> {
         }
         // Un cache complet reste préférable à un rafraîchissement partiel.
         if (cached) return { complete: true, unavailableNetworks: [] }
-        if (result.ok) {
-          return {
-            complete: result.complete,
-            unavailableNetworks: result.unavailableNetworks.map((code) => code.toUpperCase()),
-          }
+        if (result.ok && result.complete) return { complete: true, unavailableNetworks: [] }
+        loading = null
+        return {
+          complete: false,
+          unavailableNetworks: result.unavailableNetworks.map((code) => code.toUpperCase()),
         }
-        return { complete: false, unavailableNetworks: result.unavailableNetworks.map((code) => code.toUpperCase()) }
       })
-      .catch(() => ({
-        complete: false,
-        unavailableNetworks: [...NETWORKS],
-      }))
+      .catch(() => {
+        loading = null
+        return { complete: false, unavailableNetworks: [...NETWORKS] }
+      })
   }
   return loading
 }
