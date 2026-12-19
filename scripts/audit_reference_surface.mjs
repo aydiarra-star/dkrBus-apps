@@ -53,7 +53,8 @@ try {
   if (process.argv.includes('--check')) {
     // Independent parent witnesses (see docs/recette-275): journeys from Arena,
     // both kinds of rail board from main after the Diamniadio anchor correction.
-    assert.equal(result.allOutcomesSha256, '6cf7fbe4931541723fb496c0a0538cc39261aa6296f41984f7702def6964d770', 'Arena journey responses changed')
+    // The route alternatives are now ordered by destination proximity and display five sections.
+    assert.equal(result.allOutcomesSha256, '0fd3b2bbf0b48fad8b1cf780440e7af7b74e830833e9a8b2b7b7825056b7c5ef', 'Arena journey responses changed')
     assert.equal(result.boards, instants.length, 'only the TER station board should be exposed at each tested instant')
     assert.equal(result.stationRows, instants.length * 14, 'TER station-board rows changed')
     assert.equal(result.brtBoardsWithheld, instants.length, 'BRT station board must remain withheld at every tested instant')
