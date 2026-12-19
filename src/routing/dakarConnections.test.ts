@@ -80,14 +80,14 @@ it('finds real B1 sections for a locality with no certified walk, but only betwe
   const r = planDakarJourney(from, to, settings)
   if (r.ok) throw Error('Missing first mile')
   expect(r.message).not.toContain('Marche finale')
-  expect(r.connections?.sections.map(s => [s.from.id, s.to.id])).toEqual([['brt-prefecture-guediawaye', to.stopId], ['brt-gueule-tapee', to.stopId], ['brt-golf-nord', to.stopId]])
+  expect(r.connections?.sections.map(s => [s.from.id, s.to.id])).toEqual([['brt-prefecture-guediawaye', to.stopId], ['brt-gueule-tapee', to.stopId], ['brt-golf-nord', to.stopId], ['brt-fith-mith', to.stopId], ['brt-dalal-jam', to.stopId]])
   const first = r.connections!.sections[0]
   expect(first).toMatchObject({ lines: ['B1'], toGapM: null, changes: 0, boardAt: at('19:00'), arriveAt: at('19:52') + 43 })
   expect(first.fromGapM).toBeCloseTo(115.3, 0)
   const late = planDakarJourney(from, to, { departAt: at('23:00') })
   expect(!late.ok && late.connections?.sections).toEqual([])
   const reversed = planDakarJourney(to, from, settings)
-  expect(!reversed.ok && reversed.connections?.sections.map(s => [s.from.id, s.to.id])).toEqual([['brt-petersen', 'brt-gueule-tapee'], ['brt-petersen', 'brt-golf-nord'], ['brt-petersen', 'brt-fith-mith']])
+  expect(!reversed.ok && reversed.connections?.sections.map(s => [s.from.id, s.to.id])).toEqual([['brt-petersen', 'brt-gueule-tapee'], ['brt-petersen', 'brt-golf-nord'], ['brt-petersen', 'brt-fith-mith'], ['brt-petersen', 'brt-dalal-jam']])
   // Actually choosing the newly proposed endpoint starts a distinct question.
   expect(planDakarJourney(stop(first.from.id), to, settings)).toMatchObject({ ok: true, options: [{ walkMeters: 0, rideSeconds: 3163 }] })
 })
