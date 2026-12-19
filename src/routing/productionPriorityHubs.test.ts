@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest'
+import type { RemoteMobilityGraph } from '../domain/mobilityKnowledge'
+import { groupCandidateBusLegs, planCandidateBusJourneys } from './candidateBusTopology'
+import hubGraphSnapshot from './fixtures/production-priority-hubs-candidate-graph.json'
+
+const graph = hubGraphSnapshot as unknown as RemoteMobilityGraph
+const lineById = new Map(graph.lines.map(line => [line.id, line]))
+const networkById = new Map(graph.networks.map(network => [network.id, network.code]))
+const callsByDirection = new Map<string, RemoteMobilityGraph['ordered_line_stops']>()
+
+for (const direction of graph.directions) {
+  callsByDirection.set(direction.id, graph.ordered_line_stops
+    .filter(call => call.direction_id === direction.id)
+    .sort((a, b) => a.stop_sequence - b.stop_sequence))
+}
+
+function contiguousWindow(hub: string, networkCode: string) {
+  const hubStop = graph.reference_stops.find(stop => stop.canonical_name === hub)
+  if (!hubStop) throw new Error(`Missing production hub: ${hub}`)
+
+  const directions = graph.directions
+    .filter(direction => {
+      const line = lineById.get(direction.line_id)
+      return line
+        && networkById.get(line.network_id) === networkCode
+        && line.status === 'candidate'
+        && direction.status === 'candidate'
+        && direction.direction_method === 'source_documented'
+    })
+    .sort((a, b) => {
+      const left = lineById.get(a.line_id)!.code
+      const right = lineById.get(b.line_id)!.code
+      return left.localeCompare(right, 'fr', { numeric: true })
+    })
+
+  for (const direction of directions) {
+    const calls = callsByDirection.get(direction.id) ?? []
+    const index = calls.findIndex(call => call.stop_id === hubStop.id)
+    if (index <= 0 || index >= calls.length - 1) continue
+    const previous = calls[index - 1]
+    const current = calls[index]
+    const next = calls[index + 1]
+    if (current.stop_sequence !== previous.stop_sequence + 1 || next.stop_sequence !== current.stop_sequence + 1) continue
+    return {
+      direction,
+      line: lineById.get(direction.line_id)!,
+      previousStopId: previous.stop_id,
+      hubStopId: current.stop_id,
+      nextStopId: next.stop_id,
+    }
+  }
+
+  throw new Error(`No source-documented contiguous ${networkCode} window at ${hub}`)
+}
+
+const scenarios = [
+  ['Keur Mbaye Fall', 'aftu', 'ter'],
+  ['Keur Mbaye Fall', 'aftu', 'ddd'],
+  ['Colobane', 'aftu', 'ter'],
+  ['Colobane', 'aftu', 'ddd'],
+  ['Croisement 22', 'aftu', 'brt'],
+  ['Croisement 22', 'aftu', 'ddd'],
+  ['Khar Yalla', 'aftu', 'brt'],
+  ['Khar Yalla', 'aftu', 'ddd'],
+  ['Bargny', 'aftu', 'ter'],
+  ['Bargny', 'aftu', 'ddd'],
+  ['Gueule Tapée', 'aftu', 'brt'],
+  ['Gueule Tapée', 'aftu', 'ddd'],
+] as const
+
+describe('candidate routing on the six priority hubs from a read-only production snapshot', () => {
+  it.each(scenarios)('%s: %s → %s remains a candidate-only connection', (hub, fromNetwork, toNetwork) => {
+    const from = contiguousWindow(hub, fromNetwork)
+    const to = contiguousWindow(hub, toNetwork)
+    expect(from.hubStopId).toBe(to.hubStopId)
+
+    const plan = planCandidateBusJourneys(
+      graph,
+      { stopId: from.previousStopId },
+      { stopId: to.nextStopId },
+      { networkCodes: [fromNetwork, toNetwork], maxChanges: 1, maxJourneys: 10 },
+    )
+
+    expect(plan.status).toBe('candidate')
+    const journey = plan.journeys.find(item => {
+      const rides = item.legs.filter(leg => leg.kind === 'ride')
+      const transfers = item.legs.filter(leg => leg.kind === 'transfer')
+      return rides.some(leg => leg.networkCode === fromNetwork)
+        && rides.some(leg => leg.networkCode === toNetwork)
+        && transfers.some(leg => leg.transferKind === 'same-stop-identity'
+          && leg.fromStopId === from.hubStopId && leg.toStopId === from.hubStopId)
+    })
+    expect(journey).toBeDefined()
+    expect(journey?.lineChanges).toBe(1)
+    expect(journey?.departureAt).toBeNull()
+    expect(journey?.waitingSeconds).toBeNull()
+    expect(journey?.rideSeconds).toBeNull()
+    expect(journey?.walkingSeconds).toBeNull()
+    expect(journey?.totalSeconds).toBeNull()
+
+    const rides = journey!.legs.filter(leg => leg.kind === 'ride')
+    expect(rides.every(leg => leg.sourceStatus === 'candidate')).toBe(true)
+    expect(rides.every(leg => leg.directionStatus === 'candidate')).toBe(true)
+    expect(rides.every(leg => leg.directionMethod === 'source_documented')).toBe(true)
+    const transfer = journey!.legs.find(leg => leg.kind === 'transfer')
+    expect(transfer).toMatchObject({
+      kind: 'transfer',
+      transferKind: 'same-stop-identity',
+      status: 'candidate',
+      walkingMeters: null,
+      walkingSeconds: null,
+    })
+    expect(groupCandidateBusLegs(journey!.legs).filter(leg => leg.kind === 'ride')).toHaveLength(2)
+  })
+
+  it('keeps AFTU and TATA variants of line 55 separate when their ordered sequences differ', () => {
+    const sourceDirection = (networkCode: string) => graph.directions.find(direction => {
+      const line = lineById.get(direction.line_id)
+      return line?.code === '55'
+        && networkById.get(line.network_id) === networkCode
+        && direction.direction_method === 'source_documented'
+    })
+    const aftu = sourceDirection('aftu')
+    const tata = sourceDirection('tata')
+    expect(aftu).toBeDefined()
+    expect(tata).toBeDefined()
+    const aftuSequence = (callsByDirection.get(aftu!.id) ?? []).map(call => call.stop_id)
+    const tataSequence = (callsByDirection.get(tata!.id) ?? []).map(call => call.stop_id)
+    expect(aftuSequence.length).toBeGreaterThan(0)
+    expect(tataSequence.length).toBeGreaterThan(0)
+    expect(aftuSequence).not.toEqual(tataSequence)
+  })
+})
