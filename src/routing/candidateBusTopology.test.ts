@@ -234,6 +234,28 @@ describe('planCandidateBusJourneys', () => {
     expect(transfer?.kind === 'transfer' && transfer.walkingSeconds).toBeNull()
   })
 
+  it('never creates name-based transfer candidates from generic stop labels', () => {
+    const graph = graphFor([
+      { code: '1', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'A' }, { id: 'generic-a', rank: 2, name: 'Arrêt De Bus' },
+      ] },
+      { code: '2', direction: 'outbound', stops: [
+        { id: 'generic-b', rank: 1, name: 'Arrêt de bus' }, { id: 'z', rank: 2, name: 'Z' },
+      ] },
+      { code: '3', direction: 'outbound', stops: [
+        { id: 'a2', rank: 1, name: 'A2' }, { id: 'terminal-a', rank: 2, name: 'Terminus' },
+      ] },
+      { code: '4', direction: 'outbound', stops: [
+        { id: 'terminal-b', rank: 1, name: 'Terminus' }, { id: 'z2', rank: 2, name: 'Z2' },
+      ] },
+    ])
+    for (const [origin, destination] of [['a', 'z'], ['a2', 'z2']]) {
+      const result = planCandidateBusJourneys(graph, { stopId: origin }, { stopId: destination })
+      expect(result.status).toBe('unavailable')
+      expect(result.journeys).toHaveLength(0)
+    }
+  })
+
   it('respects the enabled network filter for TER and BRT candidate directions', () => {
     const terGraph = graphFor([{ code: 'TER', network: 'ter', direction: 'Dakar → Diamniadio', stops: [
       { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' },
@@ -389,4 +411,167 @@ describe('planCandidateBusJourneys', () => {
     expect(result.status).toBe('ambiguous')
     expect(result.journeys).toHaveLength(0)
   })
+
+  it('continues exploring after the display limit and prefers a direct route over an earlier multi-transfer path', () => {
+    const graph = graphFor([
+      { code: '1', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'A' }, { id: 'hub-1', rank: 2, name: 'Hub 1' },
+      ] },
+      { code: '2', direction: 'outbound', stops: [
+        { id: 'hub-1', rank: 1, name: 'Hub 1' }, { id: 'hub-2', rank: 2, name: 'Hub 2' },
+      ] },
+      { code: '3', direction: 'outbound', stops: [
+        { id: 'hub-2', rank: 1, name: 'Hub 2' }, { id: 'z', rank: 2, name: 'Z' },
+      ] },
+      { code: 'DIRECT', direction: 'outbound', stops: [
+        { id: 'a', rank: 1, name: 'A' },
+        { id: 'd1', rank: 2, name: 'D1' },
+        { id: 'd2', rank: 3, name: 'D2' },
+        { id: 'd3', rank: 4, name: 'D3' },
+        { id: 'd4', rank: 5, name: 'D4' },
+        { id: 'd5', rank: 6, name: 'D5' },
+        { id: 'z', rank: 7, name: 'Z' },
+      ] },
+    ])
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'z' }, {
+      maxChanges: 2, maxJourneys: 1,
+    })
+    expect(result.status).toBe('candidate')
+    expect(result.journeys).toHaveLength(1)
+    expect(result.journeys[0].lineChanges).toBe(0)
+    expect(result.journeys[0].legs.every(leg => leg.kind === 'ride' && leg.lineCode === 'DIRECT')).toBe(true)
+  })
+
+  
+  it('does not elevate a verified direction on a candidate line to a verified ride', () => {
+    const graph = graphFor([{ code: '1', direction: 'outbound', stops: [
+      { id: 'a', rank: 1, name: 'A' }, { id: 'b', rank: 2, name: 'B' },
+    ] }])
+    graph.directions[0].status = 'verified'
+
+    const candidateLine = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' })
+    const candidateRide = candidateLine.journeys[0].legs.find(leg => leg.kind === 'ride')
+    expect(candidateRide?.kind).toBe('ride')
+    if (candidateRide?.kind === 'ride') {
+      expect(candidateRide.directionStatus).toBe('verified')
+      expect(candidateRide.sourceStatus).toBe('candidate')
+    }
+
+    graph.lines[0].status = 'verified'
+    const verifiedLineAndDirection = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' })
+    const verifiedRide = verifiedLineAndDirection.journeys[0].legs.find(leg => leg.kind === 'ride')
+    expect(verifiedRide?.kind).toBe('ride')
+    if (verifiedRide?.kind === 'ride') expect(verifiedRide.sourceStatus).toBe('verified')
+
+    graph.directions[0].status = 'candidate'
+    const candidateDirection = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'b' })
+    const candidateDirectionRide = candidateDirection.journeys[0].legs.find(leg => leg.kind === 'ride')
+    expect(candidateDirectionRide?.kind).toBe('ride')
+    if (candidateDirectionRide?.kind === 'ride') expect(candidateDirectionRide.sourceStatus).toBe('candidate')
+  })
+
+  
+  it('calculates the live Dakar TER → AFTU 55 corridor in both directions without claiming confirmed transfers', () => {
+    const terOutbound = [
+      'Dakar', 'Colobane', 'Hann', 'Dalifort', 'Baux Maraîchers', 'Pikine',
+      'Thiaroye', 'Yeumbeul', 'Keur Mbaye Fall', 'PNR', 'Rufisque', 'Bargny', 'Diamniadio',
+    ].map((name, index) => ({ id: name === 'Keur Mbaye Fall' ? 'keur-mbaye-fall' : `ter-${index}`, rank: index + 1, name }))
+    const aftu55Outbound = [
+      'Terminus Rufisque Sonadis', 'Boulevard Maurice Guèye', 'Route nationale n° 1',
+      'Keur Mbaye Fall', 'Croisement Keur Massar', 'Poste Thiaroye', 'Bountou Pikine',
+      'Croisement Cambérène', "Échangeur Patte d’Oie", 'Autoroute', 'Avenue Malick Sy',
+      'Allées Papa Guèye Fall', 'Terminus Petersen',
+    ].map((name, index) => ({
+      id: name === 'Keur Mbaye Fall' ? 'keur-mbaye-fall'
+        : name === 'Croisement Keur Massar' ? 'croisement-keur-massar' : `aftu55-${index}`,
+      rank: index + 1,
+      name,
+    }))
+    const graph = graphFor([
+      { code: 'TER', network: 'ter', direction: 'Dakar → Diamniadio', stops: terOutbound },
+      { code: 'TER', network: 'ter', direction: 'return_reverse_candidate', stops: [...terOutbound].reverse().map((stop, index) => ({ ...stop, rank: index + 1 })) },
+      { code: '55', network: 'aftu', direction: 'outbound_candidate', stops: aftu55Outbound },
+      { code: '55', network: 'aftu', direction: 'return_reverse_candidate', stops: [...aftu55Outbound].reverse().map((stop, index) => ({ ...stop, rank: index + 1 })) },
+    ])
+    graph.directions[1].direction_method = 'reverse_derived'
+    graph.directions[3].direction_method = 'reverse_derived'
+
+    const outbound = planCandidateBusJourneys(graph, { stopId: 'ter-0' }, { stopId: 'croisement-keur-massar' }, {
+      networkCodes: ['ter', 'aftu', 'tata'], maxChanges: 1,
+    })
+    expect(outbound.status).toBe('candidate')
+    expect(outbound.journeys[0].lineChanges).toBe(1)
+    expect(outbound.journeys[0].totalSeconds).toBeNull()
+    const outboundRideSegments = groupCandidateBusLegs(outbound.journeys[0].legs).filter(leg => leg.kind === 'ride')
+    expect(outboundRideSegments.map(segment => segment.rides[0].lineCode)).toEqual(['TER', '55'])
+    const outboundTransfer = outbound.journeys[0].legs.find(leg => leg.kind === 'transfer')
+    expect(outboundTransfer?.kind).toBe('transfer')
+    if (outboundTransfer?.kind === 'transfer') {
+      expect(outboundTransfer.transferKind).toBe('same-stop-identity')
+      expect(outboundTransfer.status).toBe('candidate')
+      expect(outboundTransfer.walkingSeconds).toBeNull()
+      expect(outboundTransfer.walkingMeters).toBeNull()
+    }
+
+    const inbound = planCandidateBusJourneys(graph, { stopId: 'croisement-keur-massar' }, { stopId: 'ter-0' }, {
+      networkCodes: ['ter', 'aftu', 'tata'], maxChanges: 1,
+    })
+    expect(inbound.status).toBe('candidate')
+    expect(inbound.journeys[0].lineChanges).toBe(1)
+    const inboundRideSegments = groupCandidateBusLegs(inbound.journeys[0].legs).filter(leg => leg.kind === 'ride')
+    expect(inboundRideSegments.map(segment => segment.rides[0].lineCode)).toEqual(['55', 'TER'])
+    const inboundRides = inbound.journeys[0].legs.filter(leg => leg.kind === 'ride')
+    expect(inboundRides.every(leg => leg.kind === 'ride' && leg.sourceStatus === 'candidate')).toBe(true)
+    expect(inboundRides.every(leg => leg.kind === 'ride' && leg.directionMethod === 'reverse_derived')).toBe(true)
+    expect(inboundRides[0].kind === 'ride' && inboundRides[0].directionCode).toContain('reverse')
+    expect(inbound.journeys[0].totalSeconds).toBeNull()
+  })
+
+
+  it('does not mark an exhausted frontier as truncated when the budget is reached exactly', () => {
+    const branches = Array.from({ length: 101 }, (_, index) => ({
+      code: `BRANCH-${index}`,
+      direction: 'outbound',
+      stops: [
+        { id: 'a', rank: 1, name: 'A' },
+        { id: `branch-${index}`, rank: 2, name: `Branch ${index}` },
+      ],
+    }))
+    const graph = graphFor([
+      ...branches,
+      { code: 'UNRELATED', direction: 'outbound', stops: [
+        { id: 'x', rank: 1, name: 'X' }, { id: 'y', rank: 2, name: 'Y' },
+      ] },
+    ])
+    // One start state plus 101 terminal branch states exhausts the queue.
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'y' }, {
+      maxExpandedStates: 102,
+    })
+    expect(result.status).toBe('unavailable')
+    expect(result.message).toContain('Aucun chemin topologique candidat')
+    expect(result.message).not.toContain('Limite de recherche atteinte')
+  })
+
+  it('marks a search that reaches its expansion budget as inconclusive', () => {
+    const branches = Array.from({ length: 101 }, (_, index) => ({
+      code: `BRANCH-${index}`,
+      direction: 'outbound',
+      stops: [
+        { id: 'a', rank: 1, name: 'A' },
+        { id: `branch-${index}`, rank: 2, name: `Branch ${index}` },
+      ],
+    }))
+    const graph = graphFor([
+      ...branches,
+      { code: 'UNRELATED', direction: 'outbound', stops: [
+        { id: 'x', rank: 1, name: 'X' }, { id: 'y', rank: 2, name: 'Y' },
+      ] },
+    ])
+    const result = planCandidateBusJourneys(graph, { stopId: 'a' }, { stopId: 'y' }, {
+      maxExpandedStates: 100,
+    })
+    expect(result.status).toBe('unavailable')
+    expect(result.message).toContain('Limite de recherche atteinte')
+  })
+
 })

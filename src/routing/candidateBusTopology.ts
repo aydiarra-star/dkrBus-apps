@@ -28,6 +28,7 @@ export interface CandidateBusRide {
   lineCode: string
   lineRecordId: string
   directionCode: string
+  directionMethod: string
   directionRecordId: string
   directionStatus: 'candidate' | 'verified'
   fromStopId: string
@@ -57,31 +58,7 @@ export interface CandidateBusTransfer {
 
 export type CandidateBusLeg = CandidateBusRide | CandidateBusTransfer
 
-export type CandidateBusDisplayLeg =
-  | { kind: 'ride'; rides: CandidateBusRide[] }
-  | { kind: 'transfer'; transfer: CandidateBusTransfer }
-
-/** Regroupe les tronçons contigus d'un même sens sans traverser une correspondance. */
-export function groupCandidateBusLegs(legs: CandidateBusLeg[]): CandidateBusDisplayLeg[] {
-  const displayed: CandidateBusDisplayLeg[] = []
-  for (const leg of legs) {
-    const previous = displayed.at(-1)
-    if (leg.kind === 'ride') {
-      if (previous?.kind === 'ride') {
-        const lastRide = previous.rides.at(-1)
-        if (lastRide && lastRide.directionRecordId === leg.directionRecordId &&
-          lastRide.lineRecordId === leg.lineRecordId && lastRide.toStopId === leg.fromStopId) {
-          previous.rides.push(leg)
-          continue
-        }
-      }
-      displayed.push({ kind: 'ride', rides: [leg] })
-    } else {
-      displayed.push({ kind: 'transfer', transfer: leg })
-    }
-  }
-  return displayed
-}
+export { groupCandidateBusLegs } from './candidateBusPresentation'
 
 export interface CandidateBusJourney {
   status: 'candidate'
@@ -111,7 +88,7 @@ interface StopNode {
   lineRecordId: string
   directionCode: string
   directionRecordId: string
-  directionStatus: 'candidate' | 'verified'
+  sourceStatus: 'candidate' | 'verified'
 }
 interface Edge {
   from: string
@@ -182,6 +159,11 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
     if (!['candidate', 'verified'].includes(line.status)) continue
     for (const entry of documentaryDirections(graph, line.id)) {
       if (!['candidate', 'verified'].includes(entry.direction.status)) continue
+      // A direction cannot elevate an unverified line to a verified ride.
+      // Both the line record and its independently documented direction must
+      // be verified before the ride evidence is considered verified.
+      const legEvidenceStatus = line.status === 'verified' && entry.direction.status === 'verified'
+        ? 'verified' as const : 'candidate' as const
       // Only consecutive calls inside each preserved segment become ride edges.
       // No edge is ever created across a missing or ambiguous sequence rank.
       for (const segment of entry.segments) {
@@ -202,6 +184,7 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
               lineCode: line.code,
               lineRecordId: line.id,
               directionCode: entry.direction.direction_code,
+              directionMethod: entry.direction.direction_method ?? 'unknown',
               directionRecordId: entry.direction.id,
               directionStatus: entry.direction.status as 'candidate' | 'verified',
               fromStopId,
@@ -209,7 +192,7 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
               toStopId,
               toStopName,
               sequenceStatus: 'documented-contiguous',
-              sourceStatus: entry.direction.status as 'candidate' | 'verified',
+              sourceStatus: legEvidenceStatus,
               servicePatterns: servicePatternsForDirection(graph, entry.direction.id),
             },
           })
@@ -227,7 +210,7 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
       const node: StopNode = {
         id, name, networkCode: edge.leg.networkCode, lineCode: edge.leg.lineCode,
         lineRecordId: edge.leg.lineRecordId, directionCode: edge.leg.directionCode,
-        directionRecordId: edge.leg.directionRecordId, directionStatus: edge.leg.directionStatus,
+        directionRecordId: edge.leg.directionRecordId, sourceStatus: edge.leg.sourceStatus,
       }
       const list = callsByStop.get(id) ?? []
       if (!list.some(item => item.networkCode === node.networkCode && item.lineRecordId === node.lineRecordId && item.directionRecordId === node.directionRecordId)) list.push(node)
@@ -309,7 +292,10 @@ function buildEdges(graph: RemoteMobilityGraph, allowedNetworkCodes?: ReadonlySe
     if (!list.some(item => item.id === node.id && item.networkCode === node.networkCode && item.lineRecordId === node.lineRecordId && item.directionRecordId === node.directionRecordId)) list.push(node)
     nodesByName.set(key, list)
   }
-  for (const nodes of nodesByName.values()) {
+  for (const [name, nodes] of nodesByName) {
+    // Generic labels are not identities. Matching "Arrêt de bus" across
+    // unrelated lines would manufacture attractive but meaningless transfers.
+    if (['arret de bus', 'arret', 'bus stop', 'stop', 'station', 'terminus'].includes(name)) continue
     const uniqueIds = [...new Set(nodes.map(n => n.id))]
     if (uniqueIds.length < 2) continue
     for (const from of nodes) for (const to of nodes) {
@@ -349,7 +335,7 @@ export function planCandidateBusJourneys(
   graph: RemoteMobilityGraph,
   from: CandidateEndpoint,
   to: CandidateEndpoint,
-  options: { maxChanges?: number; maxJourneys?: number; networkCodes?: readonly string[] } = {},
+  options: { maxChanges?: number; maxJourneys?: number; maxExpandedStates?: number; networkCodes?: readonly string[] } = {},
 ): CandidateBusPlan {
   const origins = endpointIds(graph, from)
   const destinations = new Set(endpointIds(graph, to))
@@ -370,6 +356,8 @@ export function planCandidateBusJourneys(
 
   const maxChanges = Math.max(0, Math.min(4, options.maxChanges ?? 2))
   const maxJourneys = Math.max(1, Math.min(10, options.maxJourneys ?? 5))
+  // Explore beyond the display limit so an early, short transfer path cannot hide a later direct route.
+  const maxExpandedStates = Math.max(100, Math.min(50_000, options.maxExpandedStates ?? 20_000))
   const allowedNetworkCodes = options.networkCodes ? new Set(options.networkCodes.filter(code => ['ddd', 'aftu', 'tata', 'ter', 'brt'].includes(code))) : undefined
   const edges = buildEdges(graph, allowedNetworkCodes)
   const adjacency = new Map<string, Edge[]>()
@@ -384,8 +372,12 @@ export function planCandidateBusJourneys(
   const queue: State[] = [{ stopId: origins[0], context: null, legs: [], changes: 0, visited: new Set([startKey]) }]
   const found: CandidateBusJourney[] = []
   const signatures = new Set<string>()
-  while (queue.length && found.length < maxJourneys) {
-    const state = queue.shift()!
+  let expandedStates = 0
+  let queueCursor = 0
+  // Avoid Array.shift(): it reindexes the remaining frontier on every expansion.
+  while (queueCursor < queue.length && expandedStates < maxExpandedStates) {
+    const state = queue[queueCursor++]!
+    expandedStates += 1
     if (destinations.has(state.stopId) && state.legs.length) {
       const signature = JSON.stringify(state.legs.map(leg => leg.kind === 'ride'
         ? ['ride', publicNetworkCode(leg.networkCode), leg.lineCode, leg.directionCode, leg.fromStopId, leg.toStopId]
@@ -427,7 +419,36 @@ export function planCandidateBusJourneys(
     }
   }
 
-  return found.length
-    ? { status: 'candidate', journeys: found, message: 'Parcours calculés à partir des segments et correspondances documentés ; les horaires ou durées absents restent inconnus.' }
-    : { status: 'unavailable', journeys: [], message: 'Aucun chemin topologique candidat trouvé dans les segments actuellement documentés et les correspondances publiées.' }
+  const searchTruncated = queueCursor < queue.length
+  const rankJourney = (journey: CandidateBusJourney) => {
+    const candidateTransfers = journey.legs.filter(leg => leg.kind === 'transfer' && leg.status !== 'verified').length
+    const unverifiedRideDirections = journey.legs.filter(leg => leg.kind === 'ride' && leg.sourceStatus !== 'verified').length
+    const stableKey = JSON.stringify(journey.legs.map(leg => leg.kind === 'ride'
+      ? ['ride', publicNetworkCode(leg.networkCode), leg.lineRecordId, leg.directionRecordId, leg.fromStopId, leg.toStopId]
+      : ['transfer', leg.transferKind, leg.fromStopId, leg.toStopId]))
+    return { changes: journey.lineChanges, candidateTransfers, unverifiedRideDirections, stableKey }
+  }
+  found.sort((a, b) => {
+    const left = rankJourney(a)
+    const right = rankJourney(b)
+    return left.changes - right.changes
+      || left.candidateTransfers - right.candidateTransfers
+      || left.unverifiedRideDirections - right.unverifiedRideDirections
+      || left.stableKey.localeCompare(right.stableKey)
+  })
+  const journeys = found.slice(0, maxJourneys).map(journey => searchTruncated
+    ? { ...journey, warnings: [...journey.warnings, 'Recherche partielle : limite de sécurité atteinte ; d’autres alternatives peuvent exister.'] }
+    : journey)
+
+  return journeys.length
+    ? {
+      status: 'candidate',
+      journeys,
+      message: searchTruncated
+        ? 'Parcours candidats trouvés dans une recherche bornée ; d’autres alternatives peuvent exister. Horaires et durées absents restent inconnus.'
+        : 'Parcours calculés à partir des segments et correspondances documentés ; les horaires ou durées absents restent inconnus.',
+    }
+    : { status: 'unavailable', journeys: [], message: searchTruncated
+      ? 'Limite de recherche atteinte avant de trouver un parcours ; résultat non concluant.'
+      : 'Aucun chemin topologique candidat trouvé dans les segments actuellement documentés et les correspondances publiées.' }
 }

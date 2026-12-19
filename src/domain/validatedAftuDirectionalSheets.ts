@@ -77,35 +77,71 @@ export const reviewedAftu58Return = line58.code === '58' && line58.network === '
   && back.waypoints.at(-1) === 'Terminus 43 Yeumbeul Nord'
   ? back : null
 
+/** Séquence SAHM → COMICO validée par le projet, conservée sans attribution de numéro. */
+export interface ProjectValidatedAftuSequence {
+  network: 'aftu'
+  routeKey: 'sahm-comico-number-unresolved'
+  origin: string
+  destination: string
+  validatedAt: string
+  labels: readonly string[]
+  sourceStatus: 'project-validated-sequence-number-unresolved'
+  sourceFile: 'aftu-58-directions.json'
+  reportedHeadwayMinutes: 9
+  url: string
+}
+
+export const PROJECT_VALIDATED_SAHM_COMICO_SEQUENCE: ProjectValidatedAftuSequence | null = reviewedAftu58Return
+  ? {
+    network: 'aftu',
+    routeKey: 'sahm-comico-number-unresolved',
+    origin: back.origin,
+    destination: back.destination,
+    validatedAt: back.validatedAt,
+    labels: back.waypoints,
+    sourceStatus: 'project-validated-sequence-number-unresolved',
+    sourceFile: 'aftu-58-directions.json',
+    reportedHeadwayMinutes: 9,
+    url: `${DIRECTIONAL_TRANSCRIPTION_BASE}data/aftu-58-directions.json`,
+  }
+  : null
+
 export function excludedAftuSheet(file: DirectionFile): boolean {
   return file.network !== 'aftu' || file.code.endsWith('-unverified')
     || file.sourceStatus === 'unverified-terminal-crosswalk'
     || file.sourceStatus === 'quarantined-unverified-secondary-sheets'
 }
 
-const reviewedPairs = Object.values(files)
-  .filter((file) => !excludedAftuSheet(file) && isAdmitted(file))
-  .flatMap((file) => (['outbound', 'inbound'] as const).map((side) => ({
-    network: 'aftu' as const,
-    line: file.code,
-    side,
-    labels: [...file.directions![side]!.waypoints] as readonly string[],
-    sourceStatus: file.sourceStatus ?? 'unspecified',
-    url: `${DIRECTIONAL_TRANSCRIPTION_BASE}data/aftu-${file.code}-directions.json`,
-  })))
-
-export const VALIDATED_AFTU_DIRECTIONAL_SHEETS: readonly ValidatedDirectionalSheet[] = [
-  ...reviewedPairs,
+const reviewedPairs: ValidatedDirectionalSheet[] = [
+  ...Object.values(files)
+    .filter((file) => !excludedAftuSheet(file) && isAdmitted(file))
+    .flatMap((file) => (['outbound', 'inbound'] as const).map((side) => ({
+      network: 'aftu' as const,
+      line: file.code,
+      side,
+      labels: [...file.directions![side]!.waypoints] as readonly string[],
+      sourceStatus: file.sourceStatus ?? 'unspecified',
+      url: `${DIRECTIONAL_TRANSCRIPTION_BASE}data/aftu-${file.code}-directions.json`,
+    }))),
+  // Preserve the project-validated 49-stop variant for audits and the board,
+  // but keep its explicit corridor identity so it cannot be wired to the
+  // catalogue's opposite COMICO → SAHM direction or copied into passenger sheets.
   ...(reviewedAftu58Return ? [{
     network: 'aftu' as const,
-    line: line58.code,
+    line: '58',
     side: 'inbound' as const,
-    variant: { origin: back.origin, destination: back.destination, validatedAt: back.validatedAt },
-    labels: back.waypoints,
-    sourceStatus: 'project-validated-return',
+    variant: {
+      origin: reviewedAftu58Return.origin,
+      destination: reviewedAftu58Return.destination,
+      validatedAt: reviewedAftu58Return.validatedAt,
+    },
+    labels: [...reviewedAftu58Return.waypoints] as readonly string[],
+    sourceStatus: 'project-validated-sequence-number-unresolved',
     url: `${DIRECTIONAL_TRANSCRIPTION_BASE}data/aftu-58-directions.json`,
   }] : []),
 ]
+
+export const VALIDATED_AFTU_DIRECTIONAL_SHEETS: readonly ValidatedDirectionalSheet[] = reviewedPairs
 
 /** Libellé de provenance commun aux fiches voyageurs et au copilote. */
 export const DIRECTIONAL_SHEET_SOURCE_LABEL =

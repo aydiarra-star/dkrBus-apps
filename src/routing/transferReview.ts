@@ -82,11 +82,16 @@ export function assessTransfer(net: Network, candidate: TransferDirection, proof
     }
     const untimed = edges.filter(w=>!w.transferTiming)
     if (untimed.length) report('WALK_TIME_EVIDENCE', `Chronométrer la marche et les traversées dans ce sens pour : ${untimed.map(w=>w.id).join(', ')}.`)
-    if (path.gates) {
-      const [exit, entrance] = path.gates
-      if (!Array.isArray(path.gates) || path.gates.length !== 2 || net.places.get(exit)?.kind !== 'entrance' || net.places.get(entrance)?.kind !== 'entrance' ||
-          nodes.indexOf(exit) < 1 || nodes.indexOf(entrance) <= nodes.indexOf(exit)) {
-        report('PUBLIC_GATES', 'La sortie puis l’entrée voyageurs doivent être des accès revus traversés dans cet ordre par le chemin annoncé.')
+    if (path.gates !== undefined) {
+      const gates = path.gates
+      if (!Array.isArray(gates) || gates.length !== 2 || typeof gates[0] !== 'string' || typeof gates[1] !== 'string') {
+        report('PUBLIC_GATES', 'Fournir exactement une sortie et une entrée voyageurs identifiées, dans cet ordre.')
+      } else {
+        const [exit, entrance] = gates
+        if (net.places.get(exit)?.kind !== 'entrance' || net.places.get(entrance)?.kind !== 'entrance' ||
+            nodes.indexOf(exit) < 1 || nodes.indexOf(entrance) <= nodes.indexOf(exit)) {
+          report('PUBLIC_GATES', 'La sortie puis l’entrée voyageurs doivent être des accès revus traversés dans cet ordre par le chemin annoncé.')
+        }
       }
     }
   }

@@ -38,6 +38,17 @@ describe('qualification hors graphe, direction par direction', () => {
     expect(r).toMatchObject({ status: 'blocked', meters: null, walkStepFree: null })
     expect(r.findings.map(f => f.code)).toContain(code)
   })
+
+  it('rejects malformed gate containers and evidence without throwing during dossier review', () => {
+    const malformedGates = { ...proof, path: { ...proof.path, gates: { exit: 'qa-Exit', entrance: 'qa-Entry' } } } as unknown as TransferProof
+    expect(() => assessTransfer(fixtureNetwork, candidate, malformedGates)).not.toThrow()
+    expect(assessTransfer(fixtureNetwork, candidate, malformedGates).findings.map(f => f.code)).toContain('PUBLIC_GATES')
+
+    const malformedEvidence = { ...proof, path: { ...proof.path, evidence: { ...proof.path.evidence, reference: 17 } } } as unknown as TransferProof
+    expect(() => assessTransfer(fixtureNetwork, candidate, malformedEvidence)).not.toThrow()
+    expect(assessTransfer(fixtureNetwork, candidate, malformedEvidence).findings.map(f => f.code)).toContain('PATH_EVIDENCE')
+  })
+
   it('does not reinstate a crossing rejected at graph admission', () => {
     const net = buildNetwork({ ...fixtureData, footways: fixtureData.footways.map(w => w.kind === 'crossing' ? { ...w, crossingsAndBarriersChecked: false } : w) })
     expect(assessTransfer(net, candidate, proof).findings.map(f => f.code)).toEqual(expect.arrayContaining(['GRAPH_ADMISSION', 'DIRECTED_CHAIN']))
