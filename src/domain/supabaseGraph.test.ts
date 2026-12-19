@@ -348,9 +348,10 @@ describe('remote mobility graph validation', () => {
       if (network === 'aftu') {
         const referenceStops = payload.reference_stops as Array<Record<string, unknown>>
         referenceStops[0].id = 'ddd-stop-1'
+        referenceStops[0].canonical_name = 'Contradictory name'
         const orderedStops = payload.ordered_line_stops as Array<Record<string, unknown>>
         orderedStops[0].stop_id = 'ddd-stop-1'
-        orderedStops[0].stop = { id: 'ddd-stop-1', canonical_name: 'Origin' }
+        orderedStops[0].stop = { id: 'ddd-stop-1', canonical_name: 'Contradictory name' }
       }
       return payload
     }))
