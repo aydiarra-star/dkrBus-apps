@@ -35,7 +35,7 @@ export function parseDocumentaryPoint(location: unknown): { lat: number; lng: nu
       const parsed: unknown = JSON.parse(location)
       return parseDocumentaryPoint(parsed)
     } catch {
-      const match = location.match(/^SRID=4326;POINT\\s*\\(\\s*(-?[\\d.]+)\\s+(-?[\\d.]+)\\s*\\)$/i)
+      const match = location.match(/^SRID=4326;POINT\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)$/i)
       if (!match) return null
       const lng = Number(match[1]), lat = Number(match[2])
       return validDakarPoint(lat, lng) ? { lat, lng } : null
