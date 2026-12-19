@@ -14,7 +14,7 @@ for (const direction of graph.directions) {
     .sort((a, b) => a.stop_sequence - b.stop_sequence))
 }
 
-function contiguousWindow(hub: string, networkCode: string) {
+function contiguousWindow(hub: string, networkCode: string, directionMethod: 'source_documented' | 'reverse_derived' = 'source_documented') {
   const hubStop = graph.reference_stops.find(stop => stop.canonical_name === hub)
   if (!hubStop) throw new Error(`Missing production hub: ${hub}`)
 
@@ -25,7 +25,7 @@ function contiguousWindow(hub: string, networkCode: string) {
         && networkById.get(line.network_id) === networkCode
         && line.status === 'candidate'
         && direction.status === 'candidate'
-        && direction.direction_method === 'source_documented'
+        && direction.direction_method === directionMethod
     })
     .sort((a, b) => {
       const left = lineById.get(a.line_id)!.code
@@ -50,7 +50,7 @@ function contiguousWindow(hub: string, networkCode: string) {
     }
   }
 
-  throw new Error(`No source-documented contiguous ${networkCode} window at ${hub}`)
+  throw new Error(`No ${directionMethod} contiguous ${networkCode} window at ${hub}`)
 }
 
 const scenarios = [
@@ -65,13 +65,25 @@ const scenarios = [
   ['Bargny', 'aftu', 'ter'],
   ['Bargny', 'aftu', 'ddd'],
   ['Gueule Tapée', 'aftu', 'brt'],
-  ['Gueule Tapée', 'aftu', 'ddd'],
+  ['Gueule Tapée', 'aftu', 'ddd', 'source_documented'],
+  ['Keur Mbaye Fall', 'aftu', 'ter', 'reverse_derived'],
+  ['Keur Mbaye Fall', 'aftu', 'ddd', 'reverse_derived'],
+  ['Colobane', 'aftu', 'ter', 'reverse_derived'],
+  ['Colobane', 'aftu', 'ddd', 'reverse_derived'],
+  ['Croisement 22', 'aftu', 'brt', 'reverse_derived'],
+  ['Croisement 22', 'aftu', 'ddd', 'reverse_derived'],
+  ['Khar Yalla', 'aftu', 'brt', 'reverse_derived'],
+  ['Khar Yalla', 'aftu', 'ddd', 'reverse_derived'],
+  ['Bargny', 'aftu', 'ter', 'reverse_derived'],
+  ['Bargny', 'aftu', 'ddd', 'reverse_derived'],
+  ['Gueule Tapée', 'aftu', 'brt', 'reverse_derived'],
+  ['Gueule Tapée', 'aftu', 'ddd', 'reverse_derived'],
 ] as const
 
 describe('candidate routing on the six priority hubs from a read-only production snapshot', () => {
-  it.each(scenarios)('%s: %s → %s remains a candidate-only connection', (hub, fromNetwork, toNetwork) => {
-    const from = contiguousWindow(hub, fromNetwork)
-    const to = contiguousWindow(hub, toNetwork)
+  it.each(scenarios)('%s: %s → %s (%s) remains a candidate-only connection', (hub, fromNetwork, toNetwork, directionMethod) => {
+    const from = contiguousWindow(hub, fromNetwork, directionMethod)
+    const to = contiguousWindow(hub, toNetwork, directionMethod)
     expect(from.hubStopId).toBe(to.hubStopId)
 
     const plan = planCandidateBusJourneys(
@@ -101,7 +113,7 @@ describe('candidate routing on the six priority hubs from a read-only production
     const rides = journey!.legs.filter(leg => leg.kind === 'ride')
     expect(rides.every(leg => leg.sourceStatus === 'candidate')).toBe(true)
     expect(rides.every(leg => leg.directionStatus === 'candidate')).toBe(true)
-    expect(rides.every(leg => leg.directionMethod === 'source_documented')).toBe(true)
+    expect(rides.every(leg => leg.directionMethod === directionMethod)).toBe(true)
     const transfer = journey!.legs.find(leg => leg.kind === 'transfer')
     expect(transfer).toMatchObject({
       kind: 'transfer',
