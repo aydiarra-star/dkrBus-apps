@@ -301,8 +301,10 @@ describe('remote mobility graph validation', () => {
       return payload
     }))
 
-    expect(result.ok).toBe(false)
-    expect(result.graph).toBeUndefined()
+    expect(result.ok).toBe(true)
+    expect(result.complete).toBe(false)
+    expect(result.unavailableNetworks).toContain('ddd')
+    expect(result.graph?.networks.some((item) => item.code === 'ddd')).toBe(false)
   })
 
   it('rejects merged stop memberships whose canonical name conflicts with the reference stop', async () => {
@@ -323,8 +325,10 @@ describe('remote mobility graph validation', () => {
       return payload
     }))
 
-    expect(result.ok).toBe(false)
-    expect(result.graph).toBeUndefined()
+    expect(result.ok).toBe(true)
+    expect(result.complete).toBe(false)
+    expect(result.unavailableNetworks).toContain('ddd')
+    expect(result.graph?.networks.some((item) => item.code === 'ddd')).toBe(false)
   })
 
 
