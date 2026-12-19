@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 const graphMocks = vi.hoisted(() => ({
   hydrate: vi.fn(async () => null),
-  refresh: vi.fn(async () => ({ ok: true, networks: 3, lines: 0, directions: 0, stops: 0, graph: {
+  refresh: vi.fn(async () => ({ ok: true, complete: true, unavailableNetworks: [], networks: 3, lines: 0, directions: 0, stops: 0, graph: {
     generated_at: '2026-12-18T00:00:00Z', graph_only: true, networks: [], lines: [], directions: [],
     ordered_line_stops: [], reference_stops: [], stop_network_memberships: [], service_patterns: [],
     transfers: [], data_assertions: [], mobility_sources: [],
@@ -26,7 +26,8 @@ import { ensureMobilityGraphLoaded } from './lazyMobilityGraph'
 
 describe('lazy mobility graph', () => {
   it('hydrates and refreshes the remote graph once per session', async () => {
-    await Promise.all([ensureMobilityGraphLoaded(), ensureMobilityGraphLoaded()])
+    const statuses = await Promise.all([ensureMobilityGraphLoaded(), ensureMobilityGraphLoaded()])
+    expect(statuses.every((status) => status.complete)).toBe(true)
     expect(graphMocks.hydrate).toHaveBeenCalledTimes(1)
     expect(graphMocks.refresh).toHaveBeenCalledTimes(1)
     expect(graphMocks.setGraph).toHaveBeenCalledTimes(1)
