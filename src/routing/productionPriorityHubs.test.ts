@@ -15,7 +15,7 @@ for (const direction of graph.directions) {
     .sort((a, b) => a.stop_sequence - b.stop_sequence))
 }
 
-function contiguousWindow(hub: string, networkCode: string, directionMethod: 'source_documented' | 'reverse_derived' = 'source_documented') {
+function contiguousWindow(hub: string, networkCode: string, directionMethod: 'source_documented' | 'reverse_derived' = 'source_documented', avoidAdjacentStopId?: string) {
   const hubStop = graph.reference_stops.find(stop => stop.canonical_name === hub)
   if (!hubStop) throw new Error(`Missing production hub: ${hub}`)
 
@@ -40,6 +40,7 @@ function contiguousWindow(hub: string, networkCode: string, directionMethod: 'so
     const segment = documentary?.segments.find(candidate => {
       const index = candidate.stopIds.indexOf(hubStop.id)
       return index > 0 && index < candidate.stopIds.length - 1
+        && candidate.stopIds[index + 1] !== avoidAdjacentStopId
     })
     if (!segment) continue
     const index = segment.stopIds.indexOf(hubStop.id)
@@ -85,8 +86,9 @@ const scenarios = [
 describe('candidate routing on the six priority hubs from a read-only production snapshot', () => {
   it.each(scenarios)('%s: %s → %s (%s) remains a candidate-only connection', (hub, fromNetwork, toNetwork, directionMethod) => {
     const from = contiguousWindow(hub, fromNetwork, directionMethod)
-    const to = contiguousWindow(hub, toNetwork, directionMethod)
+    const to = contiguousWindow(hub, toNetwork, directionMethod, from.previousStopId)
     expect(from.hubStopId).toBe(to.hubStopId)
+    expect(from.previousStopId).not.toBe(to.nextStopId)
 
     const plan = planCandidateBusJourneys(
       graph,
