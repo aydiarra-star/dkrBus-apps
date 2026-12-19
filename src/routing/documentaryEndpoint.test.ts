@@ -9,7 +9,7 @@ function graph(): Pick<RemoteMobilityGraph, 'reference_stops' | 'stop_network_me
     reference_stops: [
       { id: 'colobane', canonical_name: 'Colobane', status: 'candidate', location: COLOBANE_EWKB },
       { id: 'ter-only', canonical_name: 'TER only', status: 'candidate', location: COLOBANE_EWKB },
-      { id: 'unlocated', canonical_name: 'No coordinates', status: 'candidate', location: null },
+      { id: 'unlocated', canonical_name: 'Geolocation flag missing', status: 'candidate', location: COLOBANE_EWKB },
     ],
     stop_network_memberships: [
       { stop_id: 'colobane', network_codes: ['ddd'], line_codes: ['DDD 18'], direction_codes: ['published_circuit_candidate'], has_geolocation: true, interchange_status: 'shared_reference_geolocated_candidate', physical_interchange_verified: false },
