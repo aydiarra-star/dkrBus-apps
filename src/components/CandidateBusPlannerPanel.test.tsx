@@ -149,8 +149,8 @@ function keurMassarCandidateGraph(): RemoteMobilityGraph {
       network_codes,
       line_codes: network_codes.flatMap(code => code === 'ter' ? ['TER'] : ['AFTU 55', 'AFTU 57']),
       direction_codes: network_codes.map(code => code === 'ter' ? 'Dakar → Diamniadio' : 'outbound_candidate'),
-      has_geolocation: false,
-      interchange_status: network_codes.length > 1 ? 'shared_name_reference_only' : 'single_network_reference',
+      has_geolocation: stop.id === 'keur-mbaye-fall',
+      interchange_status: network_codes.length > 1 ? (stop.id === 'keur-mbaye-fall' ? 'shared_reference_geolocated_candidate' : 'shared_name_reference_only') : 'single_network_reference',
       physical_interchange_verified: false,
     }
   })
